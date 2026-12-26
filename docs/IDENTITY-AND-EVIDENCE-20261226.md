@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 5c7db4f
+commit: 5237588
 timestamp: 2026-12-26
 reproduction: npm test && node scripts/docs-consistency.mjs
-result: JS 620 pass / 0 fail / 31 skipped operator-run; pilot 0, no independent reviewer
+result: JS 622 pass / 0 fail / 31 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
