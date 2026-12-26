@@ -9,30 +9,49 @@ result: documentation navigation index at anchor c3318c1; JS 616 pass / 0 fail /
 validation: operator-run
 -->
 
-## Read these five — everything else is archive
+## Three layers — read only your layer
 
-Judges and first-time readers need only:
+Workflow everywhere: **VALIDATE → PROTECT → RECOVER → VERIFY**
+(four steps, three pillars; VALIDATE is step 1 inside PROTECT, not a
+fourth pillar). Plain language first; internal detail stays in
+Layer 2 and 3. Nothing is deleted — dated reports remain as evidence.
+
+### Layer 1 — Judge (5 minutes, plain language)
 
 1. [JUDGE-GUIDE.md](JUDGE-GUIDE.md) — the whole product in 60 seconds.
-   [TOP5-JUDGE-PACKAGE.md](TOP5-JUDGE-PACKAGE.md) — differentiation matrix, labelled ROI model, evidence and calibrated odds on one page.
+   [TOP5-JUDGE-PACKAGE.md](TOP5-JUDGE-PACKAGE.md) — differentiation, labelled ROI, evidence, odds.
 2. [../compare.html](../compare.html) — interactive Praesidium vs SDP vs Horizon demo (SIMULATION).
 3. [../start.html](../start.html) — plain-language onboarding.
 4. [../SECURITY.md](../SECURITY.md) — security model and non-claims.
 5. [../CLAIMS.md](../CLAIMS.md) — every claim with evidence and limits.
 
-Primary docs: [../QUICKSTART.md](../QUICKSTART.md),
-[../ARCHITECTURE.md](../ARCHITECTURE.md), [../DEMO.md](../DEMO.md),
-[../INTEGRATION.md](../INTEGRATION.md). Engineers who want depth:
-[TECHNICAL-REFERENCE.md](TECHNICAL-REFERENCE.md)
-(the full engineering record moved out of the README),
-[MODULE-MAP.md](MODULE-MAP.md), [CORE-WORKFLOW.md](CORE-WORKFLOW.md).
+### Layer 2 — Developer / operator (build, run, integrate)
 
-## Archive / reference (not required reading)
+[../QUICKSTART.md](../QUICKSTART.md) · [../ARCHITECTURE.md](../ARCHITECTURE.md) ·
+[../DEMO.md](../DEMO.md) · [../INTEGRATION.md](../INTEGRATION.md) ·
+[TECHNICAL-REFERENCE.md](TECHNICAL-REFERENCE.md) ·
+[MODULE-MAP.md](MODULE-MAP.md) · [CORE-WORKFLOW.md](CORE-WORKFLOW.md) ·
+[SCRIPTS.md](SCRIPTS.md) · [MARKET-NEED-EVIDENCE.md](MARKET-NEED-EVIDENCE.md)
+
+### Layer 3 — Archive / reference (evidence, not required reading)
 
 Everything below is dated reports, audits, benchmarks, and market notes
 kept as evidence records — not current claims and not required to judge
-the product. Current claims live in the sync set (`README.md`,
-`CLAIMS.md`, `TEST-RESULTS.md`, `SECURITY.md`, `docs/JUDGE-BRIEFING.md`).
+the product. Historical snapshots stay labelled historical.
+
+### One authoritative source per topic (redundancy rule)
+
+| Topic | Authoritative source | Everything else |
+|---|---|---|
+| Product story, workflow | README.md + JUDGE-GUIDE.md | Summaries link here, never restate differently |
+| Claims and limits | CLAIMS.md | Reports cite it |
+| Test counts / anchor | TEST-RESULTS.md (canonical count) | Dated reports are historical checkpoints |
+| Security model | SECURITY.md | Audits are dated evidence |
+| Market need | MARKET-NEED-EVIDENCE.md | Market notes are archive |
+| Demo steps | DEMO.md | Scripts print the same flow |
+
+If two documents disagree, the authoritative source wins and the
+docs-consistency gate fails until they agree.
 
 ## Product, architecture, integration (24)
 
