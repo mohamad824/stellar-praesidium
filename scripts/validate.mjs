@@ -51,7 +51,7 @@ const results = [
   // say so.
   ...(process.env.AEGIS_PG_URL
     ? [run('JS suite (AEGIS_PG_URL set: PostgreSQL suites executed, count assertion skipped)', 'npm test')]
-    : [runCounted('JS suite (expect 622 pass / 0 fail / 31 skipped without AEGIS_PG_URL; PostgreSQL suites run in CI)',
+    : [runCounted('JS suite (expect 624 pass / 0 fail / 31 skipped without AEGIS_PG_URL; PostgreSQL suites run in CI)',
         'npm test', parseNodeTest, EXPECTED_JS)]),
   runCounted('Rust kernel (expect 62 pass / 0 fail)', 'cargo test --manifest-path rust/Cargo.toml',
     parseCargo, { pass: 62, fail: 0 }),
