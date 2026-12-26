@@ -45,12 +45,23 @@ wallets, signers) and replaces none of it: it
 </div>
 <p><b>Workflow (four steps, three pillars): VALIDATE → PROTECT → RECOVER → VERIFY</b> — VALIDATE is step 1 inside the PROTECT pillar, not a fourth pillar.</p>
 <p><b>Evidence classes:</b> SIMULATION = labelled local fixtures, proves no real payment · CI = automated suites incl. PostgreSQL, not production readiness · REAL TESTNET = operator-run hashes checkable on Horizon, not mainnet/customers · PRODUCTION = none yet, pilot 0, no production HA claimed. Market need and financial impact with sources and non-claims: <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/MARKET-NEED-EVIDENCE.md">docs/MARKET-NEED-EVIDENCE.md</a>.</p>
+<p><b>Three primary actions:</b> <a href="dashboard.html#protect">Check a payment</a> ·
+<a href="dashboard.html#recovery">Protect and recover a payout</a> ·
+<a href="dashboard.html#verify">Verify settlement evidence</a>.</p>
 <p><b>Judge journey:</b> 0–30 seconds — this screen (problem + who).
-30–120 seconds — the three pillars above. 2–5 minutes — the
-<a href="live.html">live testnet demo</a> or <code>npm run demo:core</code>
-(SIMULATED, labelled). 5–10 minutes — technical proof and reproduction
-below (<code>./verify.sh</code>). Simulated results are labelled
-simulation; testnet results are operator-run testnet evidence; pilot 0.</p>
+30–90 seconds — PROTECT, RECOVER, VERIFY above. 90–180 seconds — run
+the live demonstration (<code>npm run demo:ae</code>, SIMULATION,
+labelled). 3–5 minutes — technical proof below. 5–10 minutes —
+reproduction and limitations (<code>./verify.sh</code>). Pilot 0.</p>
+<section><h2>Demo A–E — show, don't tell</h2>
+<p>One command, real engines, offline fixtures:
+<code>npm run demo:ae</code>. <b>A</b> safe payment passes ·
+<b>B</b> duplicate blocked before signing · <b>C</b> UNKNOWN held,
+never blind-resent · <b>D</b> settlement proof verified ·
+<b>E</b> tampered evidence rejected. Each scenario prints the
+problem, decision, plain-language explanation, technical result, and
+checkable evidence. Label: SIMULATION; recorded REAL TESTNET
+evidence is referenced separately, never impersonated.</p></section>
 
 <h2>Business layer — the payment problem</h2>
 <p>Stellar payments fail in ways senders discover too late: missing
