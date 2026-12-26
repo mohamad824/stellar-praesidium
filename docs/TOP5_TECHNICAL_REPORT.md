@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: e314eea
+commit: 0d45b4e
 timestamp: 2026-12-25T20:40:00Z
 reproduction: npm ci && ./verify.sh && npm test
-result: synchronized to anchor e314eea; JS 622 pass / 0 fail / 31 skipped, Rust 62 pass / 0 fail operator-run; pilot 0, no independent reviewer; video held, BUIDL not submitted
+result: synchronized to anchor 0d45b4e; JS 624 pass / 0 fail / 31 skipped, Rust 62 pass / 0 fail operator-run; pilot 0, no independent reviewer; video held, BUIDL not submitted
 validation: operator-run
 -->
 
@@ -19,14 +19,14 @@ Before (22952bd): closed loop, Rust kernel, RIVF verifier, live testnet
 demo, operator-100 evidence — but no operator CSV import, no signed
 webhook delivery, no MPP adapter, competitive analysis was 8 lines, and
 the five differentiators were not stated in one judge-readable report.
-After (through anchor `646d028`; counts below re-synced to current anchor `e314eea`): `src/operator.mjs` (RFC4180 CSV,
+After (through anchor `646d028`; counts below re-synced to current anchor `0d45b4e`): `src/operator.mjs` (RFC4180 CSV,
 explainable SAFE/WARNING/BLOCKED/UNVERIFIED batch risk, HMAC webhooks
 with replay window and bounded retry, 100-row sample), operator CSV
 journey CLI, durable signing authorization registry, pilot feedback +
 operator-reported integration-time kit (pilot 0, no data yet), and an
 MPP/x402 audit classifying both adapters mapping-only (fixture E2E
 simulation-only; no wire protocol, facilitator client, or peer
-interop), this report set. JS suite: 622 pass / 0 fail / 31 skipped
+interop), this report set. JS suite: 624 pass / 0 fail / 31 skipped
 (PostgreSQL in CI); Rust 62 pass / 0 fail.
 
 ## Five differentiators (shipped, evidence-linked)
@@ -57,7 +57,7 @@ parity Rust–JS 10,000 vectors, differential 100,000 zero mismatch;
 PostgreSQL races 8/32/100/200 clients in CI; physical multi-host two
 GitHub VMs 13/13→16/16 (anti-affinity not guaranteed; not production HA).
 
-## Canonical claims at anchor e314eea (same wording as the sync set)
+## Canonical claims at anchor 0d45b4e (same wording as the sync set)
 Operator key rotation/revocation registry shipped: append-only
 hash-chained, pinned registry admin key, proof of possession;
 operator-run ceremony drill with ephemeral keys run 25 Dec 2026

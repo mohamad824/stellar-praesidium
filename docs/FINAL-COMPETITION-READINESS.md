@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: e314eea
+commit: 0d45b4e
 timestamp: 2026-12-27T05:16:00+07:00
 reproduction: npm run validate && node scripts/docs-consistency.mjs
-result: synchronized to anchor e314eea; JS 622 pass / 0 fail / 31 skipped operator-run; pilot 0, no independent reviewer
+result: synchronized to anchor 0d45b4e; JS 624 pass / 0 fail / 31 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
@@ -18,14 +18,15 @@ Horizon/RPC, SDP, wallets, and signers; it does not replace them.
 ## 1. Validation consistency — 613 vs 618 resolved
 
 Count lineage: JS **613** at product anchor `d95f266` (docs sync
-`a0be576`) → JS **616** at anchor `c3318c1` → **JS 622 at current
-anchor `e314eea`** (docs sync `b2023a1`). 613 is superseded history,
+`a0be576`) → JS **616** at `c3318c1` → JS **618** at `399adfe` →
+JS **620** at `5c7db4f` → JS **622** at `e314eea` → **JS 624 at
+current anchor `0d45b4e`**. 613 is superseded history,
 not a competing current result.
 
 Fresh canonical validation, run on the exact final HEAD before this
-document (`7c475f1`, which contains anchor `e314eea`):
+document (anchor `0d45b4e`):
 
-- `npm run validate` exit 0 — judge:path 4/4 PASS, JS **622 pass /
+- `npm run validate` exit 0 — judge:path 4/4 PASS, JS **624 pass /
   0 fail / 31 skipped** (skipped = PostgreSQL/environment-gated
   suites, executed in CI, never counted as passed), Rust **62 pass /
   0 fail**, evidence verifier PASS, demo PASS.

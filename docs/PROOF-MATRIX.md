@@ -2,7 +2,7 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: e314eea
+commit: 0d45b4e
 timestamp: 2026-12-27T00:00:00Z
 reproduction: npm run proof -- --json
 result: proof matrix; canonical proof PASS offline simulation; pilot 0, independent false
