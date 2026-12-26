@@ -26,6 +26,21 @@
 answers the question none of them answers alone: <b>has this exact payout already been
 reserved, did it really settle, and can we prove it without trusting our own database?</b></p>
 
+<section aria-labelledby="why"><h2 id="why">Why Praesidium, if you already use the Stellar SDK, Horizon, and SDP?</h2>
+<p class="lede">Because none of them reserves one payout across channels or forbids
+the blind retry after a timeout. SDK sends, Horizon records, SDP disburses —
+Praesidium is the assurance layer that stops the same seller being paid twice
+when the first outcome is uncertain. Run the proof yourself, offline:</p>
+<p><code>npm run why:praesidium</code> <span class="badge">SIMULATION</span></p>
+<p>One payout, one timeout, two arms: SDK+Horizon+SDP alone leaves a second
+valid payment buildable (baseline modelled from documented capabilities; SDP
+itself is not run, and SDP does track its own disbursements inside one
+tenant — the gap is the retry outside that one record). With Praesidium the
+real engines reserve once, block the duplicate before signing, hold UNKNOWN
+without resending, and settle only on ledger evidence bound to the
+reservation. Real testnet counterparts are labelled separately below.</p>
+</section>
+
 <section aria-labelledby="tryit"><h2 id="tryit">Try it: the same payout times out, three ways</h2>
 <p class="lede"><span class="badge">SIMULATION</span> One marketplace payout of 250 USDC to a seller.
 The network times out — did she get paid? Step through the incident and watch what
