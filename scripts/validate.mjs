@@ -14,7 +14,7 @@ const commit = (() => { try { return execSync('git rev-parse HEAD', { encoding: 
 // labels below are ASSERTED against the actual suite output, not
 // merely printed. A drifted count fails validation even when every
 // test passes, so docs/anchor claims cannot cite unmeasured numbers.
-const EXPECTED_JS = { pass: 622, fail: 0, skipped: 31 };
+const EXPECTED_JS = { pass: 624, fail: 0, skipped: 31 };
 const runCounted = (label, cmd, parse, expected) => {
   let out = '';
   try { out = execSync(cmd, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
