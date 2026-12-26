@@ -1,7 +1,7 @@
 {
   "kind": "stellar-aegis/validation-run",
-  "commit": "b2023a1cd9e9fe62eb20c568ef0a2c747a7bdcfb",
-  "at": "2026-12-26T21:59:25.156Z",
+  "commit": "2927c08c2798d8c4a2d85b7ba7258be9c47b611c",
+  "at": "2026-12-26T22:07:25.074Z",
   "reviewer": "UNSET — set AEGIS_REVIEWER to your name/handle before publishing",
   "independent": false,
   "note": "Independent only if run and published by someone other than the author. Publish pass or fail with this file.",
@@ -13,7 +13,7 @@
       "tail": [
         "      validate=WILL_FAIL(DESTINATION_NO_TRUSTLINE) repair-plan=[recipient_adds_trustline(unsigned),sender_reissues_payments(unsigned)] plan-alone=not-proof repair-verified(fresh-evidence) revalidate=GO reissue=REISSUE_PROPOSED settlement=SETTLEMENT_VERIFIED",
         "      label: LOCAL SIMULATION; real testnet counterpart: TESTNET-EVIDENCE-10 S3 (referenced, not contacted)",
-        "Result: 4/4 PASS in 0.09s — judge path OK.",
+        "Result: 4/4 PASS in 0.04s — judge path OK.",
         "Repo: https://github.com/mohamad824/stellar-praesidium · Demo: https://mohamad824.github.io/stellar-praesidium/",
         "Testnet evidence (real, not contacted by this run): docs/TESTNET-EVIDENCE-10.json (real testnet, hash-chained, Soroban-anchored; referenced, not contacted by this run — see docs/TESTNET-DEPLOYMENT.md)",
         "Honest limits: pilot 0, no independent reviewer, traction 0, not production-ready; this proves the controls compose and fail closed, not market adoption."
@@ -29,7 +29,7 @@
         "ℹ cancelled 0",
         "ℹ skipped 31",
         "ℹ todo 0",
-        "ℹ duration_ms 167095.056709"
+        "ℹ duration_ms 119118.653596"
       ],
       "actual": {
         "pass": 618,
