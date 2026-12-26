@@ -4,10 +4,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 399adfe
+commit: 5c7db4f
 timestamp: 2026-12-25T20:40:00Z
 reproduction: npm ci && npm run judge:path && npm test && node scripts/docs-consistency.mjs
-result: synchronized to anchor 399adfe; JS 618 pass / 0 fail / 31 skipped operator-run; pilot 0, no independent reviewer
+result: synchronized to anchor 5c7db4f; JS 620 pass / 0 fail / 31 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
@@ -98,7 +98,7 @@ labelled SIMULATION, not real transactions.*
 
 ## Proof and honest status
 
-- **Tests:** JS suite: 618 pass / 0 fail / 31 skipped (PostgreSQL suites
+- **Tests:** JS suite: 620 pass / 0 fail / 31 skipped (PostgreSQL suites
   run in CI); Rust 62 pass / 0 fail.
 - **Real testnet evidence** (operator-run, separate from simulation):
   100-payment operator run, an SDP 7.2.0 disbursement at ledger 6434451,
@@ -141,6 +141,12 @@ Do not take the positioning on faith. Open the
 the same payout times out three ways — SDP alone, Horizon alone, and
 SDP + Praesidium — and you step through what each one can and cannot
 tell the operator. It is labelled SIMULATION; no real money moves.
+Or run the same incident against the real engines:
+`npm run why:praesidium` — SDK+Horizon+SDP alone leaves a second valid
+payment buildable after the timeout; with Praesidium the duplicate is
+blocked before signing, UNKNOWN is held without resending, and only
+ledger evidence bound to the reservation settles it
+([scenario record](docs/WHY-PRAESIDIUM-SCENARIO.md)).
 
 ## Read only these five
 
@@ -164,7 +170,7 @@ claim-by-claim record. Primary docs: [QUICKSTART.md](QUICKSTART.md) ·
 [ARCHITECTURE.md](ARCHITECTURE.md) · [DEMO.md](DEMO.md) ·
 [INTEGRATION.md](INTEGRATION.md).
 
-> **Canonical test count (26 Dec 2026, anchor `399adfe`, `npm test` re-run): JS 618 pass / 0 fail / 31 skipped; Rust 62 pass / 0 fail.** Any other count anywhere in this repo is a dated historical checkpoint, labelled historical — not the current result.
+> **Canonical test count (26 Dec 2026, anchor `5c7db4f`, `npm test` re-run): JS 620 pass / 0 fail / 31 skipped; Rust 62 pass / 0 fail.** Any other count anywhere in this repo is a dated historical checkpoint, labelled historical — not the current result.
 
 **Signing authorization, in short:** A. In-memory unsigned authorization
 is single-process only. B. File-backed signed authorization and file

@@ -1,9 +1,9 @@
 <!-- docs-consistency: v1
 status: current
-commit: 399adfe
+commit: 5c7db4f
 timestamp: 2026-12-26T15:30:00+07:00
 reproduction: npm test; npm run docs:check; node scripts/market-evidence.mjs
-result: JS 618 pass / 0 fail / 31 skipped operator-run; pilot 0, independent reviewer 0, not production-ready
+result: JS 620 pass / 0 fail / 31 skipped operator-run; pilot 0, independent reviewer 0, not production-ready
 validation: operator-run
 -->
 
