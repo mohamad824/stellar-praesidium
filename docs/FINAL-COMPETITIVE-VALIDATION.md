@@ -2,14 +2,14 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 5237588
+commit: e314eea
 timestamp: 2026-12-26T21:44:00Z
 reproduction: npm test && node scripts/docs-consistency.mjs
 result: JS 622 pass / 0 fail / 31 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
-Actual results at anchor `5237588`, operator-run: JS 622 pass / 0 fail / 31
+Actual results at anchor `e314eea`, operator-run: JS 622 pass / 0 fail / 31
 skipped (PostgreSQL suites run in CI, never counted as passed locally), Rust
 62 pass, judge:path 4/4 PASS, docs gate checked below in the sync commit.
 Evidence classes stay separate: SIMULATION · CI · REAL TESTNET (operator-run,

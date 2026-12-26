@@ -2,7 +2,7 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 5237588
+commit: e314eea
 timestamp: 2026-12-25T20:36:00Z
 reproduction: npm run judge:path && npm test (script segments labelled simulation / fault injection / real testnet below)
 result: 3-5 minute demo script, VALIDATE PROTECT RECOVER VERIFY, segments labelled simulation/fault injection/real testnet; pilot 0, no independent reviewer; video held, BUIDL not submitted

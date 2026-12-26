@@ -2,7 +2,7 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 5237588
+commit: e314eea
 timestamp: 2026-12-27T00:00:00Z
 reproduction: read this file; interview an operator
 result: discovery package; zero interviews completed, pilot 0
