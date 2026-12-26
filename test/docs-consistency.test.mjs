@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ROOT_REPORTS, checkCurrentDocCounts, checkJudgeReadyFreshness, checkRealSuiteCount, checkReport, checkSemanticClaims, checkSyncDoc, checkSyncJson, isAnchorPath, parseHeader, runGate } from '../scripts/docs-consistency.mjs';
+import { ROOT_REPORTS, checkCurrentDocCounts, checkJudgeReadyFreshness, checkRealSuiteCount, checkReport, checkSemanticClaims, checkSyncDoc, checkSyncJson, checkValidationReport, isAnchorPath, parseHeader, runGate } from '../scripts/docs-consistency.mjs';
 
 const NOW = new Date('2026-12-25T12:00:00Z');
 
@@ -343,6 +343,34 @@ test('commit that is not an ancestor of HEAD is rejected', (t) => {
     { canonical: 552, canonicalSkipped: 23 }), []);
   assert.ok(checkRealSuiteCount({ pass: 551, fail: 0, skipped: 24 },
     { canonical: 552, canonicalSkipped: 23 }).length >= 2);
+  // validation-report.json must record canonical counts at a commit
+  // containing the anchor, reviewer UNSET, independent false
+  // (27 Dec 2026: report sat at JS 605 / 7bc9f5d vs headline 618).
+  const report = (over = {}) => JSON.stringify({
+    commit: 'b'.repeat(40), reviewer: 'UNSET — set AEGIS_REVIEWER',
+    independent: false,
+    results: [
+      { cmd: 'npm test', ok: true, actual: { pass: 618, fail: 0, skipped: 31 } },
+      { cmd: 'cargo test --manifest-path rust/Cargo.toml', ok: true, actual: { pass: 62, fail: 0 } },
+    ], ...over,
+  });
+  const reportOpts = { anchor: { sha: '399adfe' + '0'.repeat(33) },
+    canonical: 618, canonicalSkipped: 31, expectedRust: 62,
+    containsAnchor: () => true };
+  assert.deepEqual(checkValidationReport(report(), reportOpts), []);
+  assert.ok(checkValidationReport(report({
+    results: [
+      { cmd: 'npm test', ok: true, actual: { pass: 605, fail: 0, skipped: 31 } },
+      { cmd: 'cargo test --manifest-path rust/Cargo.toml', ok: true, actual: { pass: 62, fail: 0 } },
+    ] }), reportOpts).some((e) => /JS pass 605 != canonical JS 618/.test(e)),
+    'stale JS count in validation report must fail');
+  assert.ok(checkValidationReport(report(), { ...reportOpts, containsAnchor: () => false })
+    .some((e) => /does not contain anchor/.test(e)),
+    'validation report predating the anchor must fail');
+  assert.ok(checkValidationReport(report({ independent: true }), reportOpts)
+    .some((e) => /independent must be false/.test(e)));
+  assert.ok(checkValidationReport(report({ reviewer: 'someone' }), reportOpts)
+    .some((e) => /reviewer must stay UNSET/.test(e)));
   const { summary, results } = gate(t, {
     'BOGUS-REPORT.md': header({ commit: 'deadbee' }),
   });
