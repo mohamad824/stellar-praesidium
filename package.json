@@ -71,7 +71,8 @@
     "judge:ready9": "node scripts/judge-ready-9.mjs --write",
     "test:postgres:docker": "node scripts/pg-docker.mjs",
     "setup:guided": "node scripts/guided-setup.mjs",
-    "why:praesidium": "node scripts/why-praesidium.mjs"
+    "why:praesidium": "node scripts/why-praesidium.mjs",
+    "proof": "node scripts/proof.mjs"
   },
   "engines": {
     "node": ">=22.13.0"

@@ -1,0 +1,27 @@
+# Proof Matrix — every claim, its test, its limit
+
+<!-- docs-consistency: v1
+status: current
+commit: 5c7db4f
+timestamp: 2026-12-27T00:00:00Z
+reproduction: npm run proof -- --json
+result: proof matrix; canonical proof PASS offline simulation; pilot 0, independent false
+validation: operator-run
+-->
+
+Canonical proof: `npm run proof` (offline, deterministic, JSON with
+`--json`, nonzero exit on failure, exact commit recorded). Evidence
+classes: SIMULATION · AUTOMATED TEST · OPERATOR-RUN · TESTNET ·
+INDEPENDENTLY VERIFIED (none) · PRODUCTION (none).
+
+| Claim | Test | Evidence | Environment | Limitation |
+|---|---|---|---|---|
+| Duplicate prevention | `npm run proof`, guard suites | DUPLICATE_BLOCKED before signing | SIMULATION + AUTOMATED TEST | Local reservation guarantee, not network exactly-once |
+| Cross-channel retry protection | `npm run why:praesidium` | SECOND_PAYMENT_BUILDABLE vs blocked | SIMULATION, baseline modelled | SDP not run in scenario; SDP tracks own tenant disbursements |
+| UNKNOWN recovery | judge:path stage 3 | UNKNOWN_HELD, no reissue | SIMULATION; testnet S6/S7 referenced | Fixture hash not a real transaction |
+| Settlement verification | ledger-settlement suites | VERIFIED only on full intent match | AUTOMATED TEST + TESTNET evidence file | Payment operation only |
+| Evidence integrity | receipt suites, tamper rejected | seal/verify + tamper FAIL | AUTOMATED TEST | Author-run verifier |
+| Signing authorization | signing-gate suites | burn single-use, replay rejected | AUTOMATED TEST | Forms A/B/C scoped in SECURITY |
+| PostgreSQL concurrency | CI postgres suites (31 skipped locally) | exactly one winner | CI | Shared DB, not production HA proof |
+| Multi-instance behavior | CI two-VM 16/16 | duplicate=0, lost sync-acked=0 | CI | Manual promote; no orchestrator proof |
+| Testnet verification | docs/TESTNET-EVIDENCE-10.json, SDP ledger 6434451, x402 ledger 6443840 | hashes/ledgers recorded, Horizon-checkable | TESTNET, operator-run | Not independently reproduced; pilot 0 |

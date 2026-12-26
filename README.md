@@ -25,7 +25,7 @@ duplicate blocked, uncertain outcome held, settlement verified.
 No PostgreSQL, no Rust, no installation beyond `npm ci` — the judge demo
 runs the JavaScript engines only; Rust is the authoritative decision
 specification bound to them by parity/differential tests, and is not
-invoked by the demo (see ARCHITECTURE.md, "Execution paths"). Full validation is one command: `npm run validate:full` (docs gate + counted JS/Rust suites + verifier + demo). Specialist scripts remain for engineering; judges need only these two. If Horizon
+invoked by the demo (see ARCHITECTURE.md, "Execution paths"). Canonical proof is one command: `npm run proof` (offline; see [docs/PROOF-MATRIX.md](docs/PROOF-MATRIX.md)). Full validation is one command: `npm run validate:full` (docs gate + counted JS/Rust suites + verifier + demo). Specialist scripts remain for engineering; judges need only these two. If Horizon
 cannot be reached the run says `HORIZON_UNAVAILABLE_STALE` and treats
 the outcome as unverified — never as a pass.
 

@@ -24,6 +24,7 @@ one group, so this map cannot silently drift.
 - `npm run judge` — `node scripts/judge-60.mjs`
 - `npm run demo` — `node bin/praesidium.mjs demo`
 - `npm run why:praesidium` — `node scripts/why-praesidium.mjs`
+- `npm run proof` — `node scripts/proof.mjs`
 
 ## Developer — build, test, typecheck, docs
 
