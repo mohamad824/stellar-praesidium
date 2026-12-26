@@ -35,6 +35,12 @@ signs, and never submits</b> — you approve every payment in your own wallet.</
 <a class="btn alt" href="compare.html">See the difference vs SDP/Horizon</a></p>
 
 <section aria-labelledby="ov" id="overview"><h2 id="ov">Overview</h2>
+<div class="grid kpis" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))" aria-label="The four operator questions">
+<div class="card"><h3>Is this payment safe?</h3><p>VALIDATE checks the address checksum, amount, and intent before anything is signed. Unsafe means blocked, with the reason shown.</p></div>
+<div class="card"><h3>Has it already been paid?</h3><p>PROTECT reserves each payout once. A second attempt with the same reference is blocked before signing — duplicate payment prevented.</p></div>
+<div class="card"><h3>What if the result is uncertain?</h3><p>RECOVER holds the payment as UNKNOWN and investigates ledger evidence. It is never blindly resent.</p></div>
+<div class="card"><h3>Can settlement be verified?</h3><p>VERIFY proves settlement from Stellar ledger evidence with a signed receipt anyone can check independently.</p></div>
+</div>
 <div class="grid kpis" id="kpis" aria-live="polite"></div>
 <p class="hint">Counts are computed from the labelled demo dataset below — not production metrics. Pilot 0, independent reviewer 0.</p>
 <p class="hint">Plain language: <b>Duplicate payment prevented</b> · <b>Payment outcome uncertain</b> · <b>Safe to reconcile</b> · <b>Settlement verified</b> · <b>Operator action required</b>. Simple statuses: <b>PROTECTED</b> (ready, duplicate-blocked) · <b>PROCESSING</b> · <b>NEEDS REVIEW</b> (attention or UNKNOWN) · <b>RECOVERED</b> · <b>VERIFIED</b> (settled with evidence) · <b>FAILED</b> (blocked/failed, reason shown). Internal safety states are unchanged; these are display labels only.</p>
