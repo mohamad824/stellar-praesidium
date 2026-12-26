@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: c3318c1
+commit: 399adfe
 timestamp: 2026-12-26
 reproduction: open start.html; npm run demo:60-7
-result: UX onboarding at anchor c3318c1; JS 616 pass / 0 fail / 31 skipped operator-run; pilot 0, independent reviewer 0
+result: UX onboarding at anchor 399adfe; JS 618 pass / 0 fail / 31 skipped operator-run; pilot 0, independent reviewer 0
 validation: operator-run
 -->
 
