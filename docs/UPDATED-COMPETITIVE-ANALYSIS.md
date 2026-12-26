@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: d95f266
+commit: c3318c1
 timestamp: 2026-12-26
 reproduction: npm ci && npm run demo:market-fit && npm run judge:path
-result: market-fit final refinement at anchor d95f266; JS 613 pass / 0 fail / 31 skipped operator-run; pilot 0, independent reviewer 0, product-market fit not claimed
+result: market-fit final refinement at anchor c3318c1; JS 616 pass / 0 fail / 31 skipped operator-run; pilot 0, independent reviewer 0, product-market fit not claimed
 validation: operator-run
 -->
 
