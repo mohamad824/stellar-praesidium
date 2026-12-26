@@ -21,6 +21,7 @@ Layer 2 and 3. Nothing is deleted — dated reports remain as evidence.
 1. [JUDGE-GUIDE.md](JUDGE-GUIDE.md) — the whole product in 60 seconds.
    [TOP5-JUDGE-PACKAGE.md](TOP5-JUDGE-PACKAGE.md) — differentiation, labelled ROI, evidence, odds.
    [FINAL-TOP5-READINESS.md](FINAL-TOP5-READINESS.md) — submission package: gap closure, honest status, 60-second verify.
+   [FINAL-COMPETITION-READINESS.md](FINAL-COMPETITION-READINESS.md) — canonical validation, E2E proof, differentiation, quality gate.
 2. [../compare.html](../compare.html) — interactive Praesidium vs SDP vs Horizon demo (SIMULATION).
 3. [../start.html](../start.html) — plain-language onboarding.
 4. [../SECURITY.md](../SECURITY.md) — security model and non-claims.

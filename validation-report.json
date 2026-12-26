@@ -1,7 +1,7 @@
 {
   "kind": "stellar-aegis/validation-run",
-  "commit": "2927c08c2798d8c4a2d85b7ba7258be9c47b611c",
-  "at": "2026-12-26T22:07:25.074Z",
+  "commit": "7c475f120356668d8bc5bf93fb8d18fe22389e68",
+  "at": "2026-12-26T22:19:28.504Z",
   "reviewer": "UNSET — set AEGIS_REVIEWER to your name/handle before publishing",
   "independent": false,
   "note": "Independent only if run and published by someone other than the author. Publish pass or fail with this file.",
@@ -29,7 +29,7 @@
         "ℹ cancelled 0",
         "ℹ skipped 31",
         "ℹ todo 0",
-        "ℹ duration_ms 119118.653596"
+        "ℹ duration_ms 140389.564509"
       ],
       "actual": {
         "pass": 618,
