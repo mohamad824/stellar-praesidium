@@ -1,0 +1,33 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runDemoScenario } from '../assets/payment-demo.mjs';
+const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+const W = 'VALIDATE → PROTECT → RECOVER → VERIFY';
+
+test('four-step workflow identical on README, judge, dashboard, demo; not a fourth pillar', () => {
+  for (const f of ['README.md', 'judge.html', 'dashboard.html', 'DEMO.md', 'index.html']) {
+    const t = read(f);
+    assert.ok(t.includes(W), `${f} states the canonical workflow`);
+    assert.ok(t.includes('not a fourth pillar'), `${f} keeps three pillars`);
+  }
+});
+
+test('one transaction end to end in guided scenario, simulation labelled', () => {
+  const steps = runDemoScenario();
+  assert.deepEqual(steps.map((s) => s.step.split(' ')[1]),
+    ['VALIDATE', 'PROTECT', 'VALIDATE', 'RECOVER', 'VERIFY']);
+  assert.ok(steps.every((s) => s.env === 'SIMULATION'));
+  assert.ok(read('dashboard.html').includes('seller-1048-june'));
+  assert.ok(read('DEMO.md').includes('One transaction, end to end'));
+});
+
+test('evidence classes and market evidence separated honestly', () => {
+  for (const f of ['README.md', 'judge.html', 'dashboard.html', 'DEMO.md']) {
+    const t = read(f);
+    for (const k of ['SIMULATION', 'CI', 'REAL TESTNET', 'PRODUCTION'])
+      assert.ok(t.includes(k), `${f} labels ${k}`);
+  }
+  assert.ok(read('README.md').includes('MARKET-NEED-EVIDENCE.md'));
+  assert.ok(read('README.md').includes('pilot 0'));
+});

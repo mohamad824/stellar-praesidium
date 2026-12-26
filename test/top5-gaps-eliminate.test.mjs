@@ -127,8 +127,10 @@ test('judge surfaces: 30-second story, three pillars, honest limits consistent',
       assert.ok(text.includes(v), `${f} missing ${v}`);
     assert.match(text, /pilot 0/i, f);
   }
-  assert.ok(!read('judge.html').includes('VALIDATE → PROTECT'),
-    'judge.html must not present VALIDATE as a separate pillar');
+  // 27 Dec 2026: four workflow steps stated identically everywhere,
+  // explicitly not a fourth pillar (Zul presentation consistency).
+  assert.ok(read('judge.html').includes('VALIDATE → PROTECT → RECOVER → VERIFY'));
+  assert.ok(read('judge.html').includes('not a fourth pillar'));
   const readme = read('README.md');
   for (const v of ['PROTECT', 'RECOVER', 'VERIFY']) assert.ok(readme.includes(v), `README missing ${v}`);
   assert.match(readme, /pilot 0/i);

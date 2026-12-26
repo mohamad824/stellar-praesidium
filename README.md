@@ -67,7 +67,9 @@ signers. It replaces none of them, holds no keys, and never signs or submits.
 
 ## How it works
 
-One product, three pillars:
+One product, three pillars.
+
+Workflow (four steps, three pillars): **VALIDATE → PROTECT → RECOVER → VERIFY** — VALIDATE is step 1 inside the PROTECT pillar, not a fourth pillar. The three benefits above are the whole product; internal engines live in the technical documentation.
 
 1. **PROTECT — prevent duplicate payments.** Check the recipient and
    payment, then reserve the payout once so a repeat attempt is blocked
@@ -104,6 +106,20 @@ labelled SIMULATION, not real transactions.*
 - **Not yet validated:** pilot operator 0, independent reviewer 0,
   security audit 0, willingness-to-pay not measured. This is not
   production-ready and shared PostgreSQL is not proof of production HA.
+
+### What each kind of evidence proves
+
+| Evidence class | What it is | What it does not prove |
+|---|---|---|
+| SIMULATION | Labelled demo fixtures computed locally | Any real payment settled |
+| CI | Automated test suites on every push (incl. PostgreSQL) | Production readiness or adoption |
+| REAL TESTNET | Operator-run Stellar testnet transactions, hashes checkable on Horizon | Mainnet use, customers, or production HA |
+| PRODUCTION | Nothing yet — no production deployment, pilot 0 | — |
+
+Market need, financial impact, and honest usage results (SDP volume,
+duplicate-disbursement benchmark, mainnet failure scan, operator-run
+100-payment test, pilot 0, willingness-to-pay unmeasured):
+[docs/MARKET-NEED-EVIDENCE.md](docs/MARKET-NEED-EVIDENCE.md).
 
 ## Plain-language glossary
 

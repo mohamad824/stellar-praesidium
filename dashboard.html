@@ -41,6 +41,7 @@ signs, and never submits</b> — you approve every payment in your own wallet.</
 </section>
 
 <section aria-labelledby="wf"><h2 id="wf">How every payment flows</h2>
+<p class="hint"><b>Workflow (four steps, three pillars): VALIDATE → PROTECT → RECOVER → VERIFY</b> — VALIDATE is step 1 inside the PROTECT pillar, not a fourth pillar. Evidence classes: SIMULATION (labelled demo, no real payment) · CI (automated suites, not production readiness) · REAL TESTNET (operator-run, hash-checkable) · PRODUCTION (none yet, pilot 0).</p>
 <div class="stages" id="stages">
 <div class="stage active" data-stage="protect"><div class="n">1</div><h3>Protect Payments</h3><p>Check the payment is safe, then reserve it once — a duplicate is blocked before signing, with the reason shown.</p></div>
 <div class="stage" data-stage="recover"><div class="n">2</div><h3>Recover Payments</h3><p>Investigate uncertain outcomes from ledger evidence. Never blindly resend an UNKNOWN payment.</p></div>
@@ -73,8 +74,7 @@ signs, and never submits</b> — you approve every payment in your own wallet.</
 </section>
 
 <section aria-labelledby="scenario-h" id="scenario"><h2 id="scenario-h">Guided scenario: one payout, start to evidence <span class="env">SIMULATION</span></h2>
-<p class="lede">Follow one marketplace payout through validation, duplicate protection,
-a typo guard, an UNKNOWN outcome and settlement evidence. Every step is simulated and
+<p class="lede">One transaction, end to end: payout <code>seller-1048-june</code> (250.00 USDC) through VALIDATE → PROTECT → RECOVER → VERIFY, including a typo'd-address attempt and an UNKNOWN outcome, ending in checkable settlement evidence. Every step is simulated and
 labelled; the address checksum check inside it is real.</p>
 <button class="btn" type="button" id="run-scenario">Run guided demo scenario</button>
 <div id="scenario-result" aria-live="polite"></div>

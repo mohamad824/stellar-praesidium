@@ -43,6 +43,8 @@ wallets, signers) and replaces none of it: it
 <div class="stage"><b>2 · RECOVER</b><p>Resolve uncertain and failed payments safely — never blind-retry.</p></div>
 <div class="stage"><b>3 · VERIFY</b><p>Prove payment outcomes with verifiable, ledger-backed evidence.</p></div>
 </div>
+<p><b>Workflow (four steps, three pillars): VALIDATE → PROTECT → RECOVER → VERIFY</b> — VALIDATE is step 1 inside the PROTECT pillar, not a fourth pillar.</p>
+<p><b>Evidence classes:</b> SIMULATION = labelled local fixtures, proves no real payment · CI = automated suites incl. PostgreSQL, not production readiness · REAL TESTNET = operator-run hashes checkable on Horizon, not mainnet/customers · PRODUCTION = none yet, pilot 0, no production HA claimed. Market need and financial impact with sources and non-claims: <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/MARKET-NEED-EVIDENCE.md">docs/MARKET-NEED-EVIDENCE.md</a>.</p>
 <p><b>Judge journey:</b> 0–30 seconds — this screen (problem + who).
 30–120 seconds — the three pillars above. 2–5 minutes — the
 <a href="live.html">live testnet demo</a> or <code>npm run demo:core</code>

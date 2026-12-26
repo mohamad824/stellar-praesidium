@@ -186,17 +186,17 @@ export function runDemoScenario() {
   const input = { recipient: DEMO_RECIPIENT, asset: 'USDC', amount: '250.00', reference: 'seller-1048-june', memo: '' };
   const first = classifyDemoPayment(input, refs);
   const duplicate = classifyDemoPayment(input, [...refs, input.reference]);
-  const typo = classifyDemoPayment({ ...input, recipient: DEMO_RECIPIENT.slice(0, -1) + 'A', reference: 'seller-1049-june' }, refs);
+  const typo = classifyDemoPayment({ ...input, recipient: DEMO_RECIPIENT.slice(0, -1) + 'A', reference: 'seller-1048-june' }, refs);
   return [
-    { step: '1. Validate', env: 'SIMULATION', status: first.status,
+    { step: '1. VALIDATE', env: 'SIMULATION', status: first.status,
       text: `Payout ${input.reference} for ${input.amount} ${input.asset}: address checksum verified for real, demo policy says ${STATUS_META[first.status].label}.` },
-    { step: '2. Protect', env: 'SIMULATION', status: duplicate.status,
+    { step: '2. PROTECT', env: 'SIMULATION', status: duplicate.status,
       text: `The same reference submitted again is ${STATUS_META[duplicate.status].label} before signing — the seller cannot be paid twice.` },
-    { step: '3. Typo guard', env: 'SIMULATION', status: typo.status,
+    { step: '3. VALIDATE (typo guard, same payout)', env: 'SIMULATION', status: typo.status,
       text: 'One changed character in the address fails the StrKey checksum and is blocked before anything is signed.' },
-    { step: '4. Recover', env: 'SIMULATION', status: 'unknown',
+    { step: '4. RECOVER', env: 'SIMULATION', status: 'unknown',
       text: 'Pretend the result never came back: outcome UNKNOWN. The demo investigation below shows the safe path; a real investigation queries Horizon by transaction hash. Never blindly resend.' },
-    { step: '5. Verify', env: 'SIMULATION', status: 'verified',
+    { step: '5. VERIFY', env: 'SIMULATION', status: 'verified',
       text: 'In this simulated scenario the pretend ledger evidence shows the payout arrived exactly once, so the correct action is to do nothing. Real settlement proof is the Horizon investigation and the evidence verifier — not this demo.' },
   ];
 }

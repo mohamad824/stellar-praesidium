@@ -19,8 +19,8 @@ Judge one-pager: [`docs/JUDGE-BRIEFING.md`](docs/JUDGE-BRIEFING.md).
 Video held by Zul; everything below is runnable without it.
 
 Browser: https://mohamad824.github.io/stellar-praesidium/ opens with
-a 60-second Validate → Execute (duplicate rejected) → Recover
-UNKNOWN → Verify flow computed live by the production engine in the
+a 60-second VALIDATE → PROTECT → RECOVER → VERIFY flow
+(duplicate rejected in PROTECT, UNKNOWN held in RECOVER) — four workflow steps, three pillars (VALIDATE is step 1 inside PROTECT, not a fourth pillar), the same workflow stated in README, judge.html, and dashboard.html computed live by the production engine in the
 page (simulation fixtures labelled), followed by P0/P1 cards, the
 critical-path benchmark table (`npm run bench -- --write`,
 docs/BENCHMARKS.md, operator-run), the 12-scenario simulator, real
@@ -42,6 +42,23 @@ staged repair verification. Evidence in this run is labelled
 **local simulation** (fixtures; nothing signed/submitted/settled);
 real testnet counterparts S1/S4+S10/S6+S7/S3 in
 `docs/TESTNET-EVIDENCE-10.json` are referenced, not contacted.
+
+## One transaction, end to end (checkable)
+
+The dashboard guided scenario follows a single payout,
+`seller-1048-june` (250.00 USDC, SIMULATION): VALIDATE (real StrKey
+checksum, policy verdict) → PROTECT (same reference resubmitted is
+blocked before signing; a typo'd address fails checksum) → RECOVER
+(outcome UNKNOWN, investigated, never blindly resent) → VERIFY
+(simulated ledger evidence shows exactly one arrival; the real,
+checkable counterpart is the REAL TESTNET Horizon investigation on
+the same page and the testnet hashes below).
+
+Evidence classes, never mixed: SIMULATION = labelled local fixtures ·
+CI = automated suites incl. PostgreSQL · REAL TESTNET = operator-run
+hashes checkable on Horizon · PRODUCTION = none yet (pilot 0, no
+production HA claimed). Market need, financial impact, and honest
+usage results: `docs/MARKET-NEED-EVIDENCE.md`.
 
 ## Judge demo: 9 scenarios, < 3 minutes
 
