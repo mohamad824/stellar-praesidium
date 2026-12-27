@@ -538,14 +538,14 @@ Operator-run only: pilot 0, independent reviewer 0, not production-ready.
   docs/INDEPENDENT-VALIDATION.json — **no independent reviewer yet**.
   Latest operator-run results: JS suite: 685 pass / 0 fail / 32 skipped
   locally (PostgreSQL suites skip without a server; see
-  TEST-RESULTS.md), Rust kernel 62/62 (57/57 at `f6191f9` is historical), fmt/clippy clean;
+  TEST-RESULTS.md), Rust kernel 65/65 (57/57 at `f6191f9` is historical), fmt/clippy clean;
   PostgreSQL
   suites (JS 16/16 + Rust 15/15) run in CI against a real server
   (TEST-RESULTS.md). Reviewer package ready for an independent
   party — one command after clone + `npm ci`:
   `AEGIS_REVIEWER="<your name/handle>" npm run validate` (expected:
   judge:path 4/4 PASS, JS suite: 685 pass / 0 fail / 32 skipped,
-  Rust 62 pass / 0 fail, exit 0, `validation-report.json` written);
+  Rust 65 pass / 0 fail, exit 0, `validation-report.json` written);
   fill in docs/REVIEWER-RESULT-TEMPLATE.md and follow its
   publication checklist, pass or fail. Independent reviewer
   remains 0 until someone else publishes that result.

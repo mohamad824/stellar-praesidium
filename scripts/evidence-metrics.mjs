@@ -25,6 +25,11 @@ const anchor = anchorArg >= 0 ? process.argv[anchorArg + 1]
 const validate = readFileSync(join(root, 'scripts/validate.mjs'), 'utf8');
 const m = validate.match(/expect (\d+) pass \/ 0 fail \/ (\d+) skipped/);
 if (!m) { console.error('evidence-metrics: canonical JS count not found in scripts/validate.mjs'); process.exit(1); }
+// Rust count likewise derived from the canonical validate label —
+// a hardcoded 62 here drifted behind the real 65 while JS stayed
+// synced (27 Dec 2026 evidence-sync audit).
+const rm = validate.match(/Rust kernel \(expect (\d+) pass \/ 0 fail\)/);
+if (!rm) { console.error('evidence-metrics: canonical Rust count not found in scripts/validate.mjs'); process.exit(1); }
 
 // Adversarial/blind counts are derived, never hand-copied: shipped
 // suite files + the committed operator-run test-results summaries
@@ -56,6 +61,7 @@ const metrics = {
   kind: 'stellar-praesidium/evidence-metrics/v1',
   generatedBy: 'node scripts/evidence-metrics.mjs',
   anchorCommit: anchor,
+  anchorMeaning: 'anchorCommit is the code anchor: the product commit whose code the counts were measured on. Documentation HEAD may be a later docs-only sync commit that cites this anchor; counts belong to the anchor, not to the docs commit.',
   validation: 'operator-run',
   pilot: 0,
   independentReviewer: 0,
@@ -63,7 +69,7 @@ const metrics = {
     unitAndIntegration: {
       jsSuite: { pass: Number(m[1]), fail: 0, skipped: Number(m[2]),
         note: 'skipped = PostgreSQL suites without a local server; they run in CI' },
-      rustKernel: { pass: 62, fail: 0 },
+      rustKernel: { pass: Number(rm[1]), fail: 0 },
       rustJsParityVectors: 10000,
       differentialVectors: 100000,
     },

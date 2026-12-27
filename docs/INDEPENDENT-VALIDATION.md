@@ -74,7 +74,7 @@ hardening evidence), [INDEPENDENT-VALIDATION.md](INDEPENDENT-VALIDATION.md)
 [../THREAT-MODEL.md](../THREAT-MODEL.md),
 [../TEST-RESULTS.md](../TEST-RESULTS.md) (latest operator-run results
 at the current revision: JS **685 pass / 0 fail / 32 skipped** locally —
-PostgreSQL suites skip without a server and run in CI — Rust 62/62,
+PostgreSQL suites skip without a server and run in CI — Rust 65/65,
 PostgreSQL JS 28/28 + Rust 15/15 against a real server, parity
 10,000 shared vectors plus a 100,000-vector differential run with
 zero mismatches; historical `f6191f9`: JS 123, Rust 57),

@@ -329,6 +329,18 @@ export function canonicalJsCount(root, anchor) {
   return { count: counts[0], skipped, errors: [] };
 }
 
+// Canonical Rust pass count: the expected count scripts/validate.mjs
+// states for the cargo run. Metrics and reviewer-package artifacts
+// must cite it exactly — a hardcoded Rust 62 in evidence-metrics
+// drifted behind the real 65 (27 Dec 2026).
+export function canonicalRustCount(root) {
+  const validatePath = join(root, 'scripts/validate.mjs');
+  if (!existsSync(validatePath)) return { count: null, errors: ['canonical Rust count unknown: scripts/validate.mjs missing'] };
+  const m = readFileSync(validatePath, 'utf8').match(/Rust kernel \(expect ([\d,]+) pass \/ 0 fail\)/);
+  if (!m) return { count: null, errors: ['canonical Rust count unknown: scripts/validate.mjs states no Rust expected count'] };
+  return { count: parseCount(m[1]), errors: [] };
+}
+
 // Real-count assertion (hardening 9/10): canonical counts above are
 // claims in a commit subject / validate label. When a real suite
 // run result is supplied (PRAESIDIUM_JS_RESULT_FILE, JSON
@@ -572,7 +584,7 @@ export const SEMANTIC_CLAIMS = {
     required: [
       [/npm run validate/, 'one command: npm run validate'],
       [/judge:path[^.]{0,40}4\/4|4\/4 PASS/i, 'expected judge:path 4/4'],
-      [/rust[^.]{0,30}62\s*(?:pass|\/)/i, 'expected Rust 62 pass'],
+      [/rust[^.]{0,30}65\s*(?:pass|\/)/i, 'expected Rust 65 pass'],
       [/REVIEWER-RESULT-TEMPLATE/, 'reviewer result template linked'],
       [/publication checklist/i, 'publication checklist'],
       [/validation-report\.json/, 'validation-report.json published with the result'],
@@ -1178,6 +1190,13 @@ export function runSyncChecks(root, { anchor, syncDocs = SYNC_DOCS } = {}) {
       const jsPass = metrics.categories?.unitAndIntegration?.jsSuite?.pass;
       if (jsPass !== canonical)
         errors.push(`docs/EVIDENCE-METRICS.json: jsSuite.pass ${jsPass ?? '(missing)'} != canonical JS ${canonical}`);
+      const rustCanonical = canonicalRustCount(root);
+      errors.push(...rustCanonical.errors);
+      const rustPass = metrics.categories?.unitAndIntegration?.rustKernel?.pass;
+      if (rustCanonical.count != null && rustPass !== rustCanonical.count)
+        errors.push(`docs/EVIDENCE-METRICS.json: rustKernel.pass ${rustPass ?? '(missing)'} != canonical Rust ${rustCanonical.count}; regenerate with node scripts/evidence-metrics.mjs --anchor ${resolvedAnchor.sha.slice(0, 7)}`);
+      if (!String(metrics.anchorMeaning ?? '').includes('code anchor'))
+        errors.push('docs/EVIDENCE-METRICS.json: anchorMeaning must explain code anchor vs documentation HEAD; regenerate metrics');
       if (metrics.pilot !== 0 || metrics.independentReviewer !== 0)
         errors.push('docs/EVIDENCE-METRICS.json: pilot/independentReviewer must stay 0 until real validation exists');
       const adv = adversarialCounts(root);

@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ROOT_REPORTS, checkCurrentDocCounts, checkJudgeReadyFreshness, checkRealSuiteCount, checkReport, checkSemanticClaims, checkSyncDoc, checkSyncJson, checkValidationReport, isAnchorPath, parseHeader, runGate } from '../scripts/docs-consistency.mjs';
+import { ROOT_REPORTS, checkCurrentDocCounts, checkJudgeReadyFreshness, checkRealSuiteCount, checkReport, checkSemanticClaims, checkSyncDoc, checkSyncJson, checkValidationReport, canonicalRustCount, isAnchorPath, parseHeader, runGate } from '../scripts/docs-consistency.mjs';
 
 const NOW = new Date('2026-12-25T12:00:00Z');
 
@@ -45,7 +45,7 @@ function fixtureRepo(t) {
     + 'Dual-Horizon: two distinct-origin sources must agree exactly, disagreement is UNKNOWN/UNVERIFIED, no single-source fallback, corroborates the indexer view not consensus, mock sources in tests, live dual-source run recorded operator-run. '
     + 'Physical two-VM chaos run 51739053477 PASS 16/16; chassis/AZ anti-affinity not guaranteed; not a production multi-server deployment. '
     + 'Pilot 0, independent reviewer 0, no security audit, not production-ready. '
-    + 'Reviewer package: npm run validate, judge:path 4/4 PASS, Rust 62 pass / 0 fail, docs/REVIEWER-RESULT-TEMPLATE.md publication checklist, validation-report.json.';
+    + 'Reviewer package: npm run validate, judge:path 4/4 PASS, Rust 65 pass / 0 fail, docs/REVIEWER-RESULT-TEMPLATE.md publication checklist, validation-report.json.';
   const syncBody = (extra = '') => header({
     commit: sha, result: 'JS 10 pass / 0 fail / 0 skipped; pilot 0, independent reviewer 0',
   }) + `JS suite: 10 pass / 0 fail / 0 skipped. Pilot 0, no independent reviewer. ${semantic} ${extra}\n`;
@@ -380,6 +380,11 @@ test('commit that is not an ancestor of HEAD is rejected', (t) => {
 });
 
 test('missing header and missing fields are rejected', (t) => {
+  // Rust evidence sync (27 Dec 2026): canonical Rust count comes
+  // from validate.mjs; metrics hardcoded 62 drifted behind real 65.
+  const real = canonicalRustCount(new URL('..', import.meta.url).pathname);
+  assert.equal(real.count, 65);
+  assert.deepEqual(real.errors, []);
   const { summary } = gate(t, {
     'NOHEADER-REPORT.md': '# Report\n\nNo metadata.\n',
     'PARTIAL-REPORT.md': header({ commit: '__SHA__', result: undefined }),
