@@ -60,7 +60,7 @@ keys, no network for the suites, nothing signed or submitted.
 - [ ] `npm run judge:path` 4/4 PASS (success / duplicate rejected /
       UNKNOWN investigated / recovery repaired)
 - [ ] Tamper test: edit one byte of docs/TESTNET-EVIDENCE-10.json → verifier rejects
-- [ ] Duplicate test: `npm run pilot` → second reservation refused
+- [ ] Duplicate test: `node scripts/pilot.mjs` → second reservation refused
 - [ ] Key lifecycle: `node --test test/operator-key-rotation.test.mjs`
       → operator key rotation/revocation registry (append-only
       hash-chained, pinned registry admin key, proof of

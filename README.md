@@ -53,7 +53,7 @@ The product is the three pillars — **PROTECT, RECOVER, VERIFY**. All other sur
 2. Clone, then `npm ci`.
 3. `npm run demo:60` — the 60-second judge path.
 4. `npm run demo:channels` — three channels, one execution (`demo:postgres:channels` for cross-instance; NOT RUN without a database, runs in CI).
-5. `npm run proof` — canonical proof. `npm run validate:full` — full validation.
+5. `npm run proof` — canonical proof. `npm run validate` — full validation.
 
 ## Architecture in one paragraph
 

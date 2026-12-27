@@ -23,7 +23,7 @@ test('compose pins the same PostgreSQL digest as CI, loopback only', () => {
   assert.match(compose, /127\.0\.0\.1:5432:5432/);
   assert.match(compose, /healthcheck/);
   const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
-  assert.equal(pkg.scripts['test:postgres:docker'], 'node scripts/pg-docker.mjs');
+  assert.equal(pkg.scripts['test:postgres:docker'], undefined); // alias trimmed 28 Dec 2026; node scripts/pg-docker.mjs direct
   assert.equal(pkg.scripts['setup:guided'], undefined); // pruned alias, script archived
 });
 

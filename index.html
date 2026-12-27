@@ -111,7 +111,7 @@ footer{margin-top:40px;color:var(--mut);font-size:13.5px;line-height:1.7;border-
 <p class="lede">Prevent duplicate payouts, safely investigate uncertain outcomes, and verify settlement — without holding funds or signing transactions.</p>
 <p><button onclick="location.href='dashboard.html#guided-demo'">Try the Demo</button><button class="alt" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">How It Works</button></p>
 <div class="chips">
-<span class="chip">JS suite: <b>712 pass / 0 fail / 34 skipped</b> (PostgreSQL suites run in CI)</span>
+<span class="chip">JS suite: <b>713 pass / 0 fail / 34 skipped</b> (PostgreSQL suites run in CI)</span>
 <span class="chip">Pilot <b>0</b> · independent reviewer <b>0</b> · not production-ready</span>
 <span class="chip"><a href="https://github.com/mohamad824/stellar-praesidium">GitHub repo</a></span>
 </div>
@@ -121,7 +121,7 @@ footer{margin-top:40px;color:var(--mut);font-size:13.5px;line-height:1.7;border-
 </section>
 
 <section aria-label="Who, problem, and why existing tools are not enough"><h2>Who this is for — and why SDK/Horizon/SDP alone are not enough</h2>
-<p class="sub"><b>Who:</b> marketplace and disbursement operators paying many sellers/recipients from more than one channel (API, worker retries, manual re-send, recovery process). <b>Problem:</b> each channel can prepare a genuinely valid, distinct transaction for the same business obligation; a lost response leaves the outcome UNKNOWN, and blind retry can pay twice. <b>Why existing tools are insufficient:</b> the SDK builds transactions, Horizon records what settled, SDP moves disbursements, and the wallet signs — none of them owns the business-obligation identity across channels <i>before</i> signing, or holds UNKNOWN fail-closed until ledger evidence resolves it. Praesidium adds exactly that layer and complements SDK/Horizon/SDP/wallet/signer: non-custodial, no keys, never signs, never submits. <b>Verify it yourself:</b> <code>npm run demo:channels</code> (SIMULATION, in-memory single-process store), <code>npm run demo:postgres:channels</code> (shared PostgreSQL, independent API/worker/recovery processes), <code>npm run demo:e2e-external</code> (REAL TESTNET, operator-run, external signer). Memory-store evidence is single-process only and is never presented as multi-instance proof; pilot 0, not independently validated.</p></section>
+<p class="sub"><b>Who:</b> marketplace and disbursement operators paying many sellers/recipients from more than one channel (API, worker retries, manual re-send, recovery process). <b>Problem:</b> each channel can prepare a genuinely valid, distinct transaction for the same business obligation; a lost response leaves the outcome UNKNOWN, and blind retry can pay twice. <b>Why existing tools are insufficient:</b> the SDK builds transactions, Horizon records what settled, SDP moves disbursements, and the wallet signs — none of them owns the business-obligation identity across channels <i>before</i> signing, or holds UNKNOWN fail-closed until ledger evidence resolves it. Praesidium adds exactly that layer and complements SDK/Horizon/SDP/wallet/signer: non-custodial, no keys, never signs, never submits. <b>Verify it yourself:</b> <code>npm run demo:channels</code> (SIMULATION, in-memory single-process store), <code>npm run demo:postgres:channels</code> (shared PostgreSQL, independent API/worker/recovery processes), <code>node scripts/demo-e2e-external.mjs</code> (REAL TESTNET, operator-run, external signer). Memory-store evidence is single-process only and is never presented as multi-instance proof; pilot 0, not independently validated.</p></section>
 
 <section class="card" aria-label="Core innovation"><span class="k">The core innovation</span><h2 style="margin-top:4px">Cross-Channel Payment Intent Protection</h2><p class="sub">The rule: one business obligation, exactly one execution claim, whichever channel asks — API, worker retry, recovery process, second instance, or manual re-send. Everything else in Praesidium serves that single mechanism. Reproduce: <code>npm run demo:channels</code>.</p></section>
 
@@ -138,8 +138,8 @@ footer{margin-top:40px;color:var(--mut);font-size:13.5px;line-height:1.7;border-
 <p class="sub">Bulk payouts on Stellar are real and growing: the Stellar Development Foundation reports SDP partners processed $4.2M year-to-date in Q3 2025 (+50% quarter-over-quarter). Duplicate and erroneous disbursements are a measured operations problem: APQC benchmarking puts the median organization at 1.5% of disbursements duplicate or erroneous. On Stellar mainnet itself, 94–205 payout-class failures appear in every 5,000-transaction window we scanned. None of this is Praesidium adoption — pilot is still 0. Sources, dates, and what each figure does and does not prove: <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/MARKET-NEED-EVIDENCE.md">docs/MARKET-NEED-EVIDENCE.md</a>.</p>
 <details><summary><b>Demo scenario: a 500-payment payout</b> (simulated numbers)</summary>
 <p class="sub"><b>SIMULATED scenario</b> (deterministic, reproducible with
-<code>npm run demo:market-fit</code>): a business pays 500 marketplace sellers
-10 USDC each. Real testnet evidence is separate: <code>npm run operator:100</code>
+<code>node scripts/demo-marketplace-1000.mjs</code>): a business pays 500 marketplace sellers
+10 USDC each. Real testnet evidence is separate: <code>node scripts/operator-100-testnet.mjs</code>
 and the live demo. Prevented, attempted, failed, and confirmed are never mixed.</p>
 <div class="grid" aria-label="500 payment dashboard">
 <div class="card"><span class="k">Batch</span><h3>5,000 USDC · 500 recipients</h3><p>Ready 495 · Blocked before signing 5</p></div>

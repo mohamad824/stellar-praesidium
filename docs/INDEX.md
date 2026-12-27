@@ -57,7 +57,7 @@ Optional, still plain language: [../compare.html](../compare.html)
 ### Layer 3 — Evidence: examination, not required reading
 
 - Claims and counts: [PROOF-MATRIX.md](PROOF-MATRIX.md) · [../TEST-RESULTS.md](../TEST-RESULTS.md) · [BENCHMARKS.md](BENCHMARKS.md)
-- Provenance: [EVIDENCE-PROVENANCE.md](EVIDENCE-PROVENANCE.md) · manifest `EVIDENCE-MANIFEST.json` (`npm run evidence:verify`) · raw evidence JSON in this directory
+- Provenance: [EVIDENCE-PROVENANCE.md](EVIDENCE-PROVENANCE.md) · manifest `EVIDENCE-MANIFEST.json` (`node scripts/evidence-manifest.mjs --verify`) · raw evidence JSON in this directory
 - Independent validation status: [INDEPENDENT-VALIDATION.md](INDEPENDENT-VALIDATION.md) · [REVIEWER-RESULT-TEMPLATE.md](REVIEWER-RESULT-TEMPLATE.md) · [RECEIPT-VERIFICATION.md](RECEIPT-VERIFICATION.md)
 - Testnet: [STELLAR-END-TO-END-REPORT.md](STELLAR-END-TO-END-REPORT.md) · [SDP-LIVE-DEPLOYMENT-20261225.md](SDP-LIVE-DEPLOYMENT-20261225.md)
 - Market need: [MARKET-NEED-EVIDENCE.md](MARKET-NEED-EVIDENCE.md) · [OPERATOR-NEED-VALIDATION.md](OPERATOR-NEED-VALIDATION.md) · [CROSS-CHANNEL-PROBLEM-EVIDENCE.md](CROSS-CHANNEL-PROBLEM-EVIDENCE.md) · [MARKET-FIT-VERDICT.md](MARKET-FIT-VERDICT.md) · [ROI-VALIDATION.md](ROI-VALIDATION.md)

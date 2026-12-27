@@ -4,12 +4,12 @@
 status: current
 commit: c4af1a2
 timestamp: 2026-12-25T04:45:17.755Z
-reproduction: npm run bench -- --write
+reproduction: node scripts/benchmark.mjs cpu --write
 result: p50/p95/p99 + throughput table in body from run at stated timestamp (operator-run)
 validation: operator-run
 -->
 
-Generated: 2026-12-25T04:45:17.755Z · `npm run bench -- --write`
+Generated: 2026-12-25T04:45:17.755Z · `node scripts/benchmark.mjs cpu --write`
 (equivalently `node bin/praesidium.mjs benchmark --write`).
 Operator-run on the machine below; pilot 0, independent
 reviewer 0. Regenerate rather than quoting stale numbers.
@@ -31,7 +31,7 @@ records, one warmup iteration excluded); throughput is
 records/sec derived from the p50 latency. The Check column is
 the correctness assertion that ran with the timing (winners /
 verified count) — a fast wrong answer would show here.
-`npm run bench:check` re-runs quick mode against loose p95
+`node scripts/benchmark.mjs cpu --quick` re-runs quick mode against loose p95
 regression ceilings (order-of-magnitude smoke bounds, not SLOs);
 it runs in the manual/weekly Performance workflow, never as a
 gate on the main CI, so runner variance cannot redden pushes.

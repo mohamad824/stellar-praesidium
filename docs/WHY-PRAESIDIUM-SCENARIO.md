@@ -4,7 +4,7 @@
 status: current
 commit: 799c653
 timestamp: 2026-12-27T05:46:00+07:00
-reproduction: npm run why:praesidium && npm test && node scripts/docs-consistency.mjs
+reproduction: node scripts/why-praesidium.mjs && npm test && node scripts/docs-consistency.mjs
 result: synchronized to anchor 799c653; JS 712 pass / 0 fail / 34 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
@@ -12,7 +12,7 @@ validation: operator-run
 Question: why does a marketplace operator need Praesidium if they
 already use the Stellar SDK, Horizon, and SDP?
 
-Answer, proven by one reproducible scenario (`npm run why:praesidium`,
+Answer, proven by one reproducible scenario (`node scripts/why-praesidium.mjs`,
 offline, deterministic): a marketplace pays seller-1048; the submission
 response times out; nobody knows whether the seller was paid.
 

@@ -3,7 +3,7 @@
 // the Stellar SDK, Horizon, and SDP? One reproducible scenario, two
 // arms, same payout, same timeout:
 //
-//   npm run why:praesidium        (offline, deterministic, --json ok)
+//   node scripts/why-praesidium.mjs        (offline, deterministic, --json ok)
 //
 // Scenario: a marketplace pays seller-1048 250 USDC (modelled here as
 // 250 XLM to keep the fixture asset-free). The submission response

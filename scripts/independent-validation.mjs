@@ -1,9 +1,9 @@
 // Independent-validation aggregator (clean-room friendly).
 //
-//   npm run validate:independent            print aggregated JSON
-//   npm run validate:independent -- --write regenerate
+//   node scripts/independent-validation.mjs            print aggregated JSON
+//   node scripts/independent-validation.mjs -- --write regenerate
 //     docs/VALIDATION-RESULTS.json + docs/VALIDATION-REPORT.md
-//   npm run validate:independent -- --check verify the committed
+//   node scripts/independent-validation.mjs -- --check verify the committed
 //     pair still satisfies the honesty invariants (exit 1 if not)
 //
 // "Clean-room": run it in a fresh clone after `npm ci`; it reads only
@@ -124,7 +124,7 @@ export function renderValidationReport(r, { commit } = {}) {
 status: current
 commit: ${commit ?? r.commit.slice(0, 7)}
 timestamp: ${r.generatedAt}
-reproduction: npm run validate:independent -- --write
+reproduction: node scripts/independent-validation.mjs -- --write
 result: author operator-run + CI workflows present; external/pilot/production NOT_PROVEN (pilot 0, reviewer 0); demo A-G simulation re-run ok=${c.author.demoAG.ok}
 validation: operator-run
 -->
@@ -143,7 +143,7 @@ ${r.note}
 
 Clean-room reproduction: \`git clone
 https://github.com/mohamad824/stellar-praesidium && cd
-stellar-praesidium && npm ci && npm run validate:independent --
+stellar-praesidium && npm ci && node scripts/independent-validation.mjs --
 --check\` (plus \`npm run validate\` for the full suite). A pass by
 the author is still author evidence. Pilot 0, independent
 reviewer 0, not production-ready. Video held by Zul; BUIDL not

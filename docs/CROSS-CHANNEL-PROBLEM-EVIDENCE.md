@@ -4,7 +4,7 @@
 status: current
 commit: 6a694c7
 timestamp: 2026-12-27
-reproduction: npm run demo:operator-need -- --json
+reproduction: node scripts/operator-need-comparison.mjs -- --json
 result: A-F three-arm comparison, SIMULATION; pilot 0, independent reviewer 0
 validation: operator-run
 -->

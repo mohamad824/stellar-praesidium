@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Ecosystem complementarity demo — Praesidium beside Stellar infra.
 //
-//   npm run demo:ecosystem       (offline, deterministic, --json ok)
+//   node scripts/demo-ecosystem.mjs       (offline, deterministic, --json ok)
 //
 // One marketplace payout obligation arrives through three channels.
 // Each channel uses the REAL Stellar SDK to prepare a valid unsigned

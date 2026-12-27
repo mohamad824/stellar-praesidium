@@ -58,7 +58,7 @@ git clone https://github.com/mohamad824/stellar-praesidium && cd stellar-praesid
 
 Expected output: `PASS` for judge:path (4/4 PASS), JS suite
 (712 pass / 0 fail / 34 skipped without a PostgreSQL server), Rust
-kernel (62 pass / 0 fail), evidence verifier, and demo; exit 0;
+kernel (65 pass / 0 fail), evidence verifier, and demo; exit 0;
 `validation-report.json` written with the exact commit. Then fill
 in [REVIEWER-RESULT-TEMPLATE.md](REVIEWER-RESULT-TEMPLATE.md) and
 follow its publication checklist — publish pass or fail with the
@@ -157,7 +157,7 @@ pilot, an audit, or production traffic. JS suite grew 308 → 336
   `test/p1-dual-shared-tenant-idempotency.test.mjs`,
   [INNOVATION-HARDENING.md](INNOVATION-HARDENING.md).
 - **P2:** Critical-path benchmark, one command
-  (`npm run bench -- --write`, p50/p95/p99 + throughput, environment
+  (`node scripts/benchmark.mjs cpu --write`, p50/p95/p99 + throughput, environment
   recorded; operator-run synthetic fixtures, not a production SLO)
   and the 60-second judge demo flow (Validate → Execute duplicate
   rejected → Recover UNKNOWN → Verify) on the demo page and in
@@ -343,7 +343,7 @@ npm run judge                 # 60-second path; 8 PASS + 1 UNVERIFIED anchor
 #     run in CI — a local skip is not a pass, see notes below) ---
 npm test
 
-# --- Rust kernel (62/62 at last full run; incl. parity vectors and
+# --- Rust kernel (65/65 at last full run; incl. parity vectors and
 #     deterministic property cases) ---
 cargo test --manifest-path rust/Cargo.toml -- --nocapture
 cargo run  --manifest-path rust/Cargo.toml -- demo
@@ -393,8 +393,8 @@ shows:
 | Check | Expected |
 |---|---|
 | `npm run judge:path` | 4/4 PASS, exit 0 (offline, local simulation labelled) |
-| `npm test` | 569 pass, 0 fail, 34 skipped locally (PostgreSQL suites skip without a server; they run in CI) |
-| `cargo test` (no features) | 62 pass, 0 fail (incl. parity marker `PARITY VECTORS EXECUTED: 10000 cases`) |
+| `npm test` | 712 pass, 0 fail, 34 skipped locally (PostgreSQL suites skip without a server; they run in CI) |
+| `cargo test` (no features) | 65 pass, 0 fail (incl. parity marker `PARITY VECTORS EXECUTED: 10000 cases`) |
 | `cargo test --features postgres` with `AEGIS_PG_URL` | above + PostgreSQL integration tests pass (Rust 15/15, JS 28/28 in CI), with `PG ... EXECUTED` lines in `--nocapture` output |
 | `cargo fmt --check`, `clippy -D warnings`, `cargo doc` with `RUSTDOCFLAGS=-D warnings` | clean, no output |
 | MCP `tools/list` | decision/read tools only; no sign/submit tool |
@@ -507,7 +507,7 @@ command, and full output — including deviations you consider minor.
   database restart, and split-brain under a real network (not
   tunnels): **not run.**
 - Benchmarks are operator-run synthetic fixtures on one VM
-  (`npm run bench`), not a production SLO or TPS claim.
+  (`node scripts/benchmark.mjs cpu`), not a production SLO or TPS claim.
 - Mainnet value transfer end-to-end: **not run.** Praesidium never signs
   or submits, so there is no Praesidium-executed mainnet payment to cite.
 - If you reproduce and any suite is skipped (especially PostgreSQL
@@ -656,7 +656,7 @@ No independent reviewer has done this yet.
   window = replication lag at kill time, unbounded under partition.
   A lost reservation can allow a duplicate after failover; production
   mitigation is synchronous commit, trading latency/availability.
-- Pilot kit: `npm run pilot` (docs/PILOT-KIT.md). Pilot count: 0.
+- Pilot kit: `node scripts/pilot.mjs` (docs/PILOT-KIT.md). Pilot count: 0.
 
 ## 11. One-command reproduction; publish pass, fail, or disagreement
 
@@ -671,7 +671,7 @@ only, no install, no secret):
 ```bash
 ./verify.sh
 # equivalently:
-npm run reproduce:one
+bash verify.sh
 ```
 
 The full package is `npm ci && npm run validate` (judge:path, JS

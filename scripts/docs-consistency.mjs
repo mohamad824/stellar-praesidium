@@ -341,6 +341,50 @@ export function canonicalRustCount(root) {
   return { count: parseCount(m[1]), errors: [] };
 }
 
+// Expected-output count claims (28 Dec 2026, Zul catch: README
+// stated Rust 65 while INDEPENDENT-VALIDATION expected output still
+// said Rust 62 and npm test 569 — the gate checked metrics JSON
+// but never the reviewer-package prose). Any expected-output /
+// last-full-run Rust or JS count in a living doc must equal the
+// canonical counts.
+export function checkExpectedOutputCounts(file, text, { canonical, canonicalRust }) {
+  const errors = [];
+  const flat = text.replace(/\s+/g, ' ');
+  const rustClaims = [
+    ...[...flat.matchAll(/Rust kernel \(([\d,]+) pass \/ 0 fail\)/gi)].map((m) => m[1]),
+    ...[...flat.matchAll(/Rust kernel \(([\d,]+)\/([\d,]+) at last full run/gi)].map((m) => m[1]),
+    ...[...flat.matchAll(/`cargo test` \(no features\) \| ([\d,]+) pass/gi)].map((m) => m[1]),
+    ...[...flat.matchAll(/Rust ([\d,]+) pass \/ 0 fail/gi)].map((m) => m[1]),
+  ];
+  if (canonicalRust != null) {
+    for (const c of rustClaims) {
+      if (parseCount(c) !== canonicalRust)
+        errors.push(`${file}: expected-output Rust ${c} pass != canonical Rust ${canonicalRust} pass; sync the reviewer-package counts`);
+    }
+  }
+  if (canonical != null) {
+    for (const m of flat.matchAll(/`npm test` \| ([\d,]+) pass/gi)) {
+      if (parseCount(m[1]) !== canonical)
+        errors.push(`${file}: expected-output npm test ${m[1]} pass != canonical JS ${canonical} pass; sync the reviewer-package counts`);
+    }
+  }
+  return errors;
+}
+
+// Command-reference audit (28 Dec 2026, Zul: PROOF-MATRIX cited
+// `npm run why:praesidium`, an alias deleted in the cleanup, and
+// the weekly workflow cited bench:check/bench:v2). Every
+// `npm run X` in a living surface must name a package.json script;
+// archived tooling is invoked as `node scripts/...` directly.
+export function checkNpmRunReferences(file, text, scriptNames) {
+  const errors = [];
+  for (const m of text.matchAll(/npm run ([a-zA-Z0-9:_-]+)/g)) {
+    if (!scriptNames.has(m[1]))
+      errors.push(`${file}: references deleted npm alias "npm run ${m[1]}" (not in package.json scripts); use the direct node scripts/... invocation or restore the alias`);
+  }
+  return errors;
+}
+
 // Real-count assertion (hardening 9/10): canonical counts above are
 // claims in a commit subject / validate label. When a real suite
 // run result is supplied (PRAESIDIUM_JS_RESULT_FILE, JSON
@@ -1222,6 +1266,38 @@ export function runSyncChecks(root, { anchor, syncDocs = SYNC_DOCS } = {}) {
       errors = [`PRAESIDIUM_JS_RESULT_FILE unreadable: ${e.message}`];
     }
     results.push({ file: '(real-js-suite-count)', outcome: errors.length ? 'fail' : 'pass', errors, via: 'sync' });
+  }
+  // Living-surface command + expected-count audit: current docs,
+  // judge HTML pages, and workflows may only cite npm aliases that
+  // exist, and expected-output counts must match canonical.
+  {
+    const rustCanonical = canonicalRustCount(root);
+    let scriptNames = new Set();
+    try {
+      scriptNames = new Set(Object.keys(JSON.parse(
+        readFileSync(join(root, 'package.json'), 'utf8')).scripts ?? {}));
+    } catch { scriptNames = null; /* fixture repo without package.json: audit not applicable */ }
+    const surfaces = [...collectReports(root),
+      'index.html', 'dashboard.html', 'judge.html', 'compare.html',
+      '.github/workflows/ci.yml', '.github/workflows/weekly-assurance.yml',
+      '.github/workflows/docs-consistency.yml'];
+    const errors = [];
+    for (const rel of surfaces) {
+      const path = join(root, rel);
+      if (!existsSync(path)) continue;
+      if (/20\d{6}/.test(rel)) continue; // dated historical record
+      const text = readFileSync(path, 'utf8');
+      const parsed = rel.endsWith('.md') ? parseHeader(text) : null;
+      if (parsed?.meta?.status === 'historical') continue;
+      if (scriptNames) errors.push(...checkNpmRunReferences(rel, text, scriptNames));
+      // Expected-output counts: reviewer package + README only;
+      // TEST-RESULTS lineage sections state dated stage counts.
+      if (rel === 'docs/INDEPENDENT-VALIDATION.md' || rel === 'README.md')
+        errors.push(...checkExpectedOutputCounts(rel, text,
+          { canonical, canonicalRust: rustCanonical.count }));
+    }
+    results.push({ file: '(command-and-count-audit)',
+      outcome: errors.length ? 'fail' : 'pass', errors, via: 'sync' });
   }
   const ivErrors = checkIndependentValidationPackage(root, { anchor: resolvedAnchor });
   results.push({ file: 'independent-validation/', outcome: ivErrors.length ? 'fail' : 'pass', errors: ivErrors, via: 'sync' });

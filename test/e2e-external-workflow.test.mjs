@@ -2,7 +2,7 @@
 // separate OS process on testnet; Praesidium side holds no keys,
 // never signs, never submits. Offline tests pin the boundary and the
 // recorded real-testnet evidence; the live run is
-// `npm run demo:e2e-external` (operator-run, pilot 0).
+// `node scripts/demo-e2e-external.mjs` (operator-run, pilot 0).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -100,6 +100,6 @@ test('e2e external: recorded evidence is real testnet, non-custodial', () => {
   assert.equal(ev.boundary.submittedByPraesidium, 0);
   assert.equal(ev.receiptChainVerified, true);
   assert.doesNotMatch(JSON.stringify(ev), /\bS[A-Z2-7]{55}\b/);
-  assert.match(read('compare.html'), /demo:e2e-external/);
-  assert.match(read('docs/SCRIPTS.md'), /demo:e2e-external/);
+  assert.match(read('compare.html'), /demo-e2e-external\.mjs/);
+  assert.match(read('docs/SCRIPTS.md'), /demo-e2e-external\.mjs/);
 });

@@ -7,10 +7,10 @@
 // gated by Praesidium before their own signer.
 //
 // Usage:
-//   npm run pilot:self-service -- --network testnet --hash <64hex>
-//   npm run pilot:self-service -- --network public --hash <64hex> \
+//   node scripts/self-service-pilot.mjs -- --network testnet --hash <64hex>
+//   node scripts/self-service-pilot.mjs -- --network public --hash <64hex> \
 //     --expected-destination G... --expected-amount 25 --expected-asset XLM
-//   npm run pilot:self-service -- --network testnet \
+//   node scripts/self-service-pilot.mjs -- --network testnet \
 //     --csv docs/examples/self-service-pilot-sample.csv \
 //     --out self-service-pilot-report [--force]
 //
@@ -27,7 +27,7 @@ import { parsePilotCsv, runSelfServicePilot,
 
 const argv = process.argv.slice(2);
 if (argv.includes('--help') || argv.includes('-h')) {
-  console.log('Usage: npm run pilot:self-service -- --network testnet|public '
+  console.log('Usage: node scripts/self-service-pilot.mjs -- --network testnet|public '
     + '(--hash <64hex> [--expected-destination G...] '
     + '[--expected-amount N] [--expected-asset XLM|CODE:ISSUER] '
     + '| --csv <file>) [--out <prefix>] [--force]\n'

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Operator-need comparative test A-F — SIMULATION, real Praesidium engine.
 //
-//   npm run demo:operator-need        (--json ok)
+//   node scripts/operator-need-comparison.mjs        (--json ok)
 //
 // One business obligation (pay seller-1048 250 USDC) arrives via:
 //   A original API request          D second instance, concurrent

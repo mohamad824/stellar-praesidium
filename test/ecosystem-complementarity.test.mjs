@@ -42,7 +42,7 @@ test('compare page: responsibility map, diagram, positioning', () => {
     assert.ok(html.includes(tool), `compare names ${tool}`);
   assert.match(html, /MARKETPLACE \/ PAYMENT APPLICATION/);
   assert.match(html, /EXISTING STELLAR INFRASTRUCTURE/);
-  assert.match(html, /demo:ecosystem/);
+  assert.match(html, /demo-ecosystem\.mjs/);
   assert.match(read('README.md'),
     /non-custodial payment assurance layer that complements/);
 });

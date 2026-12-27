@@ -93,7 +93,7 @@ question: paid, exactly once, with a receipt anyone can verify.</li>
 SDP and a wallet each cannot solve, and what Praesidium adds:
 <a href="compare.html#gap">compare.html — the concrete gap</a> ·
 <a href="compare.html#tryit">try the timeout, three ways</a>.
-Reproduce it offline: <code>npm run why:praesidium</code>.</p></section>
+Reproduce it offline: <code>node scripts/why-praesidium.mjs</code>.</p></section>
 <section><h2>One seller. One payout. Three channels. One execution.</h2>
 <p><span class="warn">SIMULATION</span> <b>Cross-Channel Payment Intent
 Protection</b> — the innovation in one picture. One business obligation
@@ -127,12 +127,12 @@ recovery decision evidence-based."</p></section>
 <p><b>Evidence classes:</b> SIMULATION = labelled local fixtures, proves no real payment · CI = automated suites incl. PostgreSQL, not production readiness · REAL TESTNET = operator-run hashes checkable on Horizon, not mainnet/customers · PRODUCTION = none yet, pilot 0, no production HA claimed. Market need and financial impact with sources and non-claims: <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/MARKET-NEED-EVIDENCE.md">docs/MARKET-NEED-EVIDENCE.md</a>.</p>
 <p><b>Judge journey:</b> 0–30 seconds — this screen (problem + who).
 30–90 seconds — PROTECT, RECOVER, VERIFY above. 90–180 seconds — run
-the live demonstration (<code>npm run demo:ae</code>, SIMULATION,
+the live demonstration (<code>npm run demo:60</code>, SIMULATION,
 labelled). 3–5 minutes — technical proof below. 5–10 minutes —
 reproduction and limitations (<code>./verify.sh</code>). Pilot 0.</p>
 <section><h2>Demo A–E — show, don't tell</h2>
 <p>One command, real engines, offline fixtures:
-<code>npm run demo:ae</code>. <b>A</b> safe payment passes ·
+<code>npm run demo:60</code>. <b>A</b> safe payment passes ·
 <b>B</b> duplicate blocked before signing · <b>C</b> UNKNOWN held,
 never blind-resent · <b>D</b> settlement proof verified ·
 <b>E</b> tampered evidence rejected. Each scenario prints the
@@ -219,7 +219,7 @@ recovered, 1 UNKNOWN resolved, 1 duplicate rejected, reconciliation
 pain evidence from public mainnet daily-scan data (pilot 0, no users
 claimed) in
 <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/MARKET-NEED-EVIDENCE.md">docs/MARKET-NEED-EVIDENCE.md</a>;
-pilot kit one command: <code>npm ci &amp;&amp; npm run pilot</code>.</li>
+pilot kit one command: <code>npm ci &amp;&amp; node scripts/pilot.mjs</code>.</li>
 <li>Live demo: <a href="https://mohamad824.github.io/stellar-praesidium/">mohamad824.github.io/stellar-praesidium</a>
 — 60-second PROTECT (validate, then duplicate rejected) → RECOVER UNKNOWN → VERIFY flow.</li>
 <li>Judge path (offline, Node): <code>npm ci &amp;&amp; npm run judge:path</code> — 4/4 PASS.</li>
@@ -305,4 +305,4 @@ false-block next month's payout or another tenant. A send-ready
 shadow-mode pilot package exists and has <b>not been sent</b> —
 demand stays NOT VALIDATED until an operator runs it:
 <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/SHADOW-PILOT-PACKAGE.md">docs/SHADOW-PILOT-PACKAGE.md</a>.</p></section>
-<section><h2>Proof at a glance</h2><p>Reproduce: <code>npm run proof</code> (offline SIMULATION fixtures, real engines) · <code>npm run why:praesidium</code> · <code>npm run validate</code>. Rust/JS parity and PostgreSQL results: validation-report.json (operator-run). Testnet evidence: recorded hashes/ledgers, Horizon-checkable.</p><p>Validation status, as-is: pilot operators 0 · independent reviewers 0 · external reproductions 0 · security audits 0 · production deployments 0.</p></section></main></body></html>
+<section><h2>Proof at a glance</h2><p>Reproduce: <code>npm run proof</code> (offline SIMULATION fixtures, real engines) · <code>node scripts/why-praesidium.mjs</code> · <code>npm run validate</code>. Rust/JS parity and PostgreSQL results: validation-report.json (operator-run). Testnet evidence: recorded hashes/ledgers, Horizon-checkable.</p><p>Validation status, as-is: pilot operators 0 · independent reviewers 0 · external reproductions 0 · security audits 0 · production deployments 0.</p></section></main></body></html>

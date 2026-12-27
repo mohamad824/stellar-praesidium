@@ -58,8 +58,8 @@ suite asserted — and `parity_vectors`/`evidence_verifier` cannot
 run inside the package copy cargo-mutants makes (they read
 `../test-vectors` / `../docs`). Fix: label contract asserted in
 `rust/tests/kernel.rs`; re-run: 7 caught, 1 unviable, 0 missed
-in 54s. JS mutation (`npm run mutation`, 23 anchored
-mutations) remains the broad mutation gate.
+in 54s. JS mutation (23 anchored mutations, script archived/deleted in the
+27 Dec 2026 cleanup) was the broad mutation gate at that run.
 
 ## CI wiring (`.github/workflows/ci.yml`)
 

@@ -22,7 +22,7 @@ Browser: https://mohamad824.github.io/stellar-praesidium/ opens with
 a 60-second VALIDATE → PROTECT → RECOVER → VERIFY flow
 (duplicate rejected in PROTECT, UNKNOWN held in RECOVER) — four workflow steps, three pillars (VALIDATE is step 1 inside PROTECT, not a fourth pillar), the same workflow stated in README, judge.html, and dashboard.html computed live by the production engine in the
 page (simulation fixtures labelled), followed by P0/P1 cards, the
-critical-path benchmark table (`npm run bench -- --write`,
+critical-path benchmark table (`node scripts/benchmark.mjs cpu --write`,
 docs/BENCHMARKS.md, operator-run), the 12-scenario simulator, real
 testnet evidence, and the verification portal.
 
@@ -42,7 +42,7 @@ npm run demo:postgres:channels # REAL POSTGRESQL (local/CI): independent
                                # API/worker/recovery processes, one
                                # shared DB, concurrent duplicate +
                                # conflict, atomic claim+receipt.
-npm run demo:e2e-external      # REAL TESTNET (operator-run): unsigned
+node scripts/demo-e2e-external.mjs      # REAL TESTNET (operator-run): unsigned
                                # SDK txs from an external process, only
                                # the ALLOW reaches the external signer,
                                # Horizon evidence (sender, destination,

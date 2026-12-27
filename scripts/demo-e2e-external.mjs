@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // End-to-end scenario: SDK + external workflow, really running.
 //
-//   npm run demo:e2e-external          (REAL TESTNET, operator-run)
-//   npm run demo:e2e-external -- --json
+//   node scripts/demo-e2e-external.mjs          (REAL TESTNET, operator-run)
+//   node scripts/demo-e2e-external.mjs -- --json
 //
 // One marketplace payout obligation (1 XLM, testnet, no real funds)
 // arrives through three channels. Each channel's existing

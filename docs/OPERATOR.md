@@ -4,7 +4,7 @@
 status: current
 commit: 799c653
 timestamp: 2026-12-26
-reproduction: npm run operator -- payouts.csv --sender G... --out operator-out
+reproduction: node scripts/operator-batch.mjs -- payouts.csv --sender G... --out operator-out
 result: operator CLI shipped at anchor 799c653; JS 712 pass / 0 fail / 34 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
@@ -13,13 +13,13 @@ One command (read-only Horizon testnet evidence by default):
 
 ```bash
 npm ci
-npm run operator -- payouts.csv --sender G... --out operator-out
+node scripts/operator-batch.mjs -- payouts.csv --sender G... --out operator-out
 ```
 
 Offline (no account states — verdict stays `DRAFT_DO_NOT_SIGN`, fail-closed):
 
 ```bash
-npm run operator -- payouts.csv --sender G... --offline --sequence 123 --out operator-out
+node scripts/operator-batch.mjs -- payouts.csv --sender G... --offline --sequence 123 --out operator-out
 ```
 
 ## CSV format
@@ -46,4 +46,4 @@ submits — review the XDR, sign with your signer, submit, then reconcile by
 tx hash. An uncertain outcome is UNKNOWN: investigate by hash, never blindly
 reissue. Export the report JSON as batch evidence.
 
-Pilot count today: 0. Self-service dry run: `npm run pilot`.
+Pilot count today: 0. Self-service dry run: `node scripts/pilot.mjs`.

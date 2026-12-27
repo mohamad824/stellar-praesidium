@@ -179,6 +179,6 @@ testnet only, no consumer surface, not production-ready. Field sampling basis: 2
 Verdict: complement, not duplication — and demand NOT VALIDATED
 (pilot 0, interviews 0). Evidence: OPERATOR-NEED-VALIDATION.md,
 CROSS-CHANNEL-PROBLEM-EVIDENCE.md, MARKET-FIT-VERDICT.md;
-reproduce with `npm run demo:operator-need`.
+reproduce with `node scripts/operator-need-comparison.mjs`.
 
 Not production-ready; pilot 0, no independent reviewer.

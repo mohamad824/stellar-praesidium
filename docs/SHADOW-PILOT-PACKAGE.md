@@ -4,7 +4,7 @@
 status: current
 commit: 6a694c7
 timestamp: 2026-12-27
-reproduction: npm run demo:operator-need
+reproduction: node scripts/operator-need-comparison.mjs
 result: send-ready shadow pilot package; not sent to any operator; pilot 0, independent reviewer 0
 validation: operator-run
 -->
@@ -21,15 +21,15 @@ arrive through different channels, and holds uncertain outcomes
 instead of blind-retrying. We are looking for one marketplace payout
 operator to run it in **shadow mode on testnet with synthetic data**
 — no real funds, no signing, no production change. It takes one
-command to reproduce our evidence (`npm run demo:operator-need`)
+command to reproduce our evidence (`node scripts/operator-need-comparison.mjs`)
 and about 30 minutes to run the shadow check against your own
 synthetic payout list. We publish the result either way, including
 "this does not solve a problem we have."
 
 ## What the operator runs (shadow, testnet, synthetic)
 
-1. `npm ci && npm run demo:operator-need` — see the A-J comparison.
-2. `npm run pilot:self-service -- --network testnet --csv <their
+1. `npm ci && node scripts/operator-need-comparison.mjs` — see the A-J comparison.
+2. `node scripts/self-service-pilot.mjs -- --network testnet --csv <their
    synthetic hashes>` — read-only recovery report on their hashes.
 3. Optional: `node scripts/roi-model.mjs --payouts <n> --avg-usd
    <n> --unknown-rate <their measured rate>` — their numbers, not

@@ -57,11 +57,11 @@ EXISTING STELLAR INFRASTRUCTURE
 <p class="hint">Logical responsibilities, not a claim that Praesidium sits between
 every Stellar component: the application asks Praesidium before signing, then the
 existing wallet/SDP, signer and Horizon/RPC workflow proceeds unchanged. Prove it:
-<code>npm run demo:ecosystem</code> <span class="badge">SIMULATION</span> — real SDK
+<code>node scripts/demo-ecosystem.mjs</code> <span class="badge">SIMULATION</span> — real SDK
 prepares three valid unsigned transactions, one ALLOW reaches the external signer
 boundary, duplicates and a changed amount are refused before signing, nothing is
 signed or submitted.</p>
-<p>Or run it end-to-end for real: <code>npm run demo:e2e-external</code>
+<p>Or run it end-to-end for real: <code>node scripts/demo-e2e-external.mjs</code>
 <span class="badge">REAL TESTNET</span> — a separate external operator process
 holds disposable testnet keys and does the SDK preparation, signing and Horizon
 submission; Praesidium holds no keys and never signs or submits, yet one payout
@@ -81,7 +81,7 @@ settlement. Recorded run:
 the blind retry after a timeout. SDK sends, Horizon records, SDP disburses —
 Praesidium is the assurance layer that stops the same seller being paid twice
 when the first outcome is uncertain. Run the proof yourself, offline:</p>
-<p><code>npm run why:praesidium</code> <span class="badge">SIMULATION</span></p>
+<p><code>node scripts/why-praesidium.mjs</code> <span class="badge">SIMULATION</span></p>
 <p>One payout, one timeout, two arms: SDK+Horizon+SDP alone leaves a second
 valid payment buildable (baseline modelled from documented capabilities; SDP
 itself is not run, and SDP does track its own disbursements inside one
@@ -118,7 +118,7 @@ uncertain and somebody is about to pay again.</p>
 <p>Net: SDK sends, Horizon records, SDP disburses, the wallet signs —
 <b>none of them reserves one payout across channels or forbids the blind
 retry after a timeout</b>. That assurance layer is Praesidium, proven by
-<code>npm run why:praesidium</code> above and stepped through below.
+<code>node scripts/why-praesidium.mjs</code> above and stepped through below.
 Baseline behaviour is modelled from documented capabilities; SDP itself
 is not run in the scenario, and its in-tenant tracking is credited, not
 denied.</p>

@@ -380,7 +380,7 @@ was decided and bound, not that a payment settled.
   payload is 409; idempotency records are in-memory, with the
   guard as the post-restart backstop). This is still not
   production auth — put a real gateway in front.
-- Benchmarks/demo (P2): `npm run bench` measures critical paths
+- Benchmarks/demo (P2): `node scripts/benchmark.mjs cpu` measures critical paths
   (validate, reserve race, signing gate, signed certificate,
   approval/policy, persistent recovery, dual-Horizon logic, REST
   reserve handler, evidence verify) with p50/p95/p99 on synthetic

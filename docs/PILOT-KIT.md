@@ -4,7 +4,7 @@
 status: current
 commit: b1da348
 timestamp: 2026-12-25T15:30:00+07:00
-reproduction: npm ci; npm run pilot -- --operator <name> --network testnet --destination G... --amount 25 --asset XLM --memo pay-1 --key <stable-idempotency-key>
+reproduction: npm ci; node scripts/pilot.mjs -- --operator <name> --network testnet --destination G... --amount 25 --asset XLM --memo pay-1 --key <stable-idempotency-key>
 result: customer pilot count 0 (25 Dec 2026); onboarding checklist, operator-reported integration-time measurement and structured feedback added; no pilot, feedback, or integration-time data exists yet
 validation: operator-run
 -->
@@ -27,7 +27,7 @@ submits. Signing and submission stay with the signer you already trust.
 2. **Dry run with your own values** (no network, nothing signed):
 
    ```
-   npm run pilot -- --operator "Your Org" --network testnet \
+   node scripts/pilot.mjs -- --operator "Your Org" --network testnet \
      --sender G... --destination G... --amount 25 --asset XLM \
      --memo pay-1 --key <stable-idempotency-key>
    ```

@@ -68,7 +68,7 @@ test('quick benchmark covers P0/P1 critical paths, checks hold, markdown gated',
   assert.match(r.environment.commit, /^[0-9a-f]{7,40}$|^unknown$/);
   const md = formatBenchmarkMarkdown(r);
   assert.match(md, /<!-- docs-consistency: v1\nstatus: current/);
-  assert.match(md, /reproduction: npm run bench -- --write/);
+  assert.match(md, /reproduction: node scripts\/benchmark\.mjs cpu --write/);
   assert.match(md, /validation: operator-run/);
   assert.match(md, /\| p50 \(ms\) \| p95 \(ms\) \| p99 \(ms\) \|/);
   assert.match(md, /not production capacity/);

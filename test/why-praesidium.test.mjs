@@ -16,7 +16,7 @@ test('why scenario: baseline gap vs praesidium exactly-once', async () => {
 test('compare page answers why with reproducible command', () => {
   const html = readFileSync(new URL('../compare.html', import.meta.url), 'utf8');
   assert.match(html, /already use the Stellar SDK, Horizon, and SDP/);
-  assert.match(html, /npm run why:praesidium/);
+  assert.match(html, /node scripts\/why-praesidium\.mjs/);
   assert.match(html, /SIMULATION/);
   // Concrete per-tool gap: SDK, Horizon, SDP and wallet each named with
   // the moment they do not solve and the Praesidium fill.

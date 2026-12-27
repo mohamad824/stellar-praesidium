@@ -13,8 +13,8 @@
 //
 // Usage:
 //   node scripts/verify-evidence-registry.mjs [--json] [--offline]
-//   npm run verify:registry
-//   npm run verify:registry -- --json
+//   node scripts/verify-evidence-registry.mjs
+//   node scripts/verify-evidence-registry.mjs -- --json
 //
 // Exit codes (also the final status word printed):
 //   0  VERIFIED    live Horizon/RPC data matches the record exactly

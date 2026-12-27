@@ -148,7 +148,7 @@ export function formatMarketFitDemo(demo) {
   const lines = [
     demo.positioning.headline,
     demo.positioning.subtitle,
-    `Evidence: ${d.evidenceLabel} (real testnet: npm run operator:100)`,
+    `Evidence: ${d.evidenceLabel} (real testnet: node scripts/operator-100-testnet.mjs)`,
     `Batch: ${d.totalRecipients} recipients, ${d.totalPayoutAmount} ${d.asset} total`,
     `Ready ${d.readyPayments} | Blocked ${d.blockedPayments} | Duplicate rejected ${d.duplicateAttemptsRejected}`,
     `Confirmed ${d.confirmedSettlements} | Failed ${d.failedPayments} | UNKNOWN ${d.unknownPayments} (recovered ${d.unknownRecovered})`,

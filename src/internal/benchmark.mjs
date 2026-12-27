@@ -1,7 +1,7 @@
 // Benchmarks — local, deterministic fixtures, one command:
-//   npm run bench            (full run, prints the table)
-//   npm run bench -- --write (also regenerates docs/BENCHMARKS.md)
-//   npm run bench:check      (quick run + loose regression ceilings)
+//   node scripts/benchmark.mjs cpu            (full run, prints the table)
+//   node scripts/benchmark.mjs cpu --write (also regenerates docs/BENCHMARKS.md)
+//   node scripts/benchmark.mjs cpu --quick      (quick run + loose regression ceilings)
 //
 // Scenarios cover the critical paths, including the P0/P1 surfaces:
 // validate/gate verdict, duplicate-guard reserve (same-key race +
@@ -503,12 +503,12 @@ export function formatBenchmarkMarkdown(result) {
     'status: current',
     `commit: ${e.commit}`,
     `timestamp: ${result.generatedAt}`,
-    'reproduction: npm run bench -- --write',
+    'reproduction: node scripts/benchmark.mjs cpu --write',
     'result: p50/p95/p99 + throughput table in body from run at stated timestamp (operator-run)',
     'validation: operator-run',
     '-->',
     '',
-    `Generated: ${result.generatedAt} · \`npm run bench -- --write\``,
+    `Generated: ${result.generatedAt} · \`node scripts/benchmark.mjs cpu --write\``,
     '(equivalently `node bin/praesidium.mjs benchmark --write`).',
     'Operator-run on the machine below; pilot 0, independent',
     'reviewer 0. Regenerate rather than quoting stale numbers.',
@@ -530,7 +530,7 @@ export function formatBenchmarkMarkdown(result) {
     'records/sec derived from the p50 latency. The Check column is',
     'the correctness assertion that ran with the timing (winners /',
     'verified count) — a fast wrong answer would show here.',
-    '`npm run bench:check` re-runs quick mode against loose p95',
+    '`node scripts/benchmark.mjs cpu --quick` re-runs quick mode against loose p95',
     'regression ceilings (order-of-magnitude smoke bounds, not SLOs);',
     'it runs in the manual/weekly Performance workflow, never as a',
     'gate on the main CI, so runner variance cannot redden pushes.',

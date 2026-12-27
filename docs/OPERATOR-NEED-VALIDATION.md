@@ -4,7 +4,7 @@
 status: current
 commit: 6a694c7
 timestamp: 2026-12-27
-reproduction: npm run demo:operator-need
+reproduction: node scripts/operator-need-comparison.mjs
 result: operator-need A-F comparison; demand NOT VALIDATED; pilot 0, independent reviewer 0
 validation: operator-run
 -->

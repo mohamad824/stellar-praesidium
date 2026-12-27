@@ -4,7 +4,7 @@
 status: current
 commit: 269fdfd
 timestamp: 2026-12-25T20:36:00Z
-reproduction: npm run pilot:self-service -- --help
+reproduction: node scripts/self-service-pilot.mjs -- --help
 result: pilot evaluation plan with entry criteria, measurements, success/failure thresholds and publication rule; no pilot has run, pilot 0, reviewer 0
 validation: operator-run
 -->
@@ -13,7 +13,7 @@ Pilot 0, independent reviewer 0. This plan defines, in advance, what
 counts as a pilot and what its results would mean — so a future
 pilot cannot be retro-labelled a success. Outreach status lives in
 docs/SHADOW-PILOT-PACKAGE.md; self-service instruments
-(`npm run pilot`, `npm run pilot:self-service`) are not pilots.
+(`node scripts/pilot.mjs`, `node scripts/self-service-pilot.mjs`) are not pilots.
 
 ## What counts as a pilot
 

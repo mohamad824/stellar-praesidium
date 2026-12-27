@@ -4,7 +4,7 @@
 status: current
 commit: e1f20ea
 timestamp: 2026-12-27
-reproduction: npm run demo:ecosystem-90 && npm run experiment:necessity
+reproduction: node scripts/demo-ecosystem-90.mjs && node -e "import('./src/obligation.mjs').then(m=>console.log(JSON.stringify(m.runNecessityExperiment(),null,2)))"
 result: responsibility boundaries documented against official component purposes; pilot 0, no independent reviewer, no partnership claimed
 validation: operator-run
 -->

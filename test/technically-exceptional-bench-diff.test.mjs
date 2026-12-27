@@ -1,8 +1,8 @@
 // Scale benchmark + differential verification (scripts/benchmark-scale.mjs,
 // scripts/differential-verification.mjs). Fast, deterministic, no network:
 // benchmark uses small sizes/targets here; differential runs without
-// --testnet. The full-size runs are `npm run bench:scale` and
-// `npm run verify:differential`.
+// --testnet. The full-size runs are `node scripts/benchmark.mjs cpu:scale` and
+// `node scripts/differential-verification.mjs`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';

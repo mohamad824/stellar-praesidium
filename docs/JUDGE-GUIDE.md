@@ -41,7 +41,7 @@ Workflow: **VALIDATE → PROTECT → RECOVER → VERIFY** (four steps, three pil
 
 ## What makes it different? (15 seconds)
 
-The core innovation is **Cross-Channel Payment Intent Protection**: one business obligation, exactly one execution claim, whichever channel asks. Stellar sees each attempt as a new valid transaction; SDP tracks only its own tenant record; a wallet signs a duplicate as easily as the original. Praesidium recognises the same obligation across all of them: ALLOW once, DUPLICATE before signing, CONFLICT if the payload changed, HOLD / UNKNOWN when unprovable — every decision with a verifiable receipt. It complements the SDK, Horizon/RPC, SDP, wallets, and signers; it replaces none of them ([compare.html](../compare.html), or `npm run why:praesidium`).
+The core innovation is **Cross-Channel Payment Intent Protection**: one business obligation, exactly one execution claim, whichever channel asks. Stellar sees each attempt as a new valid transaction; SDP tracks only its own tenant record; a wallet signs a duplicate as easily as the original. Praesidium recognises the same obligation across all of them: ALLOW once, DUPLICATE before signing, CONFLICT if the payload changed, HOLD / UNKNOWN when unprovable — every decision with a verifiable receipt. It complements the SDK, Horizon/RPC, SDP, wallets, and signers; it replaces none of them ([compare.html](../compare.html), or `node scripts/why-praesidium.mjs`).
 
 Why trust the decisions? The product runs in JavaScript. The same rules are also written independently in Rust — a rulebook and a referee. The two never call each other; instead, identical test cases are fed to both, and the build fails unless every decision matches exactly. Detail lives in the technical reference, not here.
 

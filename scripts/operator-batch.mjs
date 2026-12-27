@@ -3,8 +3,8 @@
 // submits; the operator's signer does. Default evidence source is
 // read-only Horizon testnet; --offline never upgrades unknown state
 // (gate stays DRAFT — DO NOT SIGN without account states).
-// Usage: npm run operator -- payouts.csv --sender G... --out out/
-//        npm run operator -- payouts.csv --sender G... --offline --sequence 123
+// Usage: node scripts/operator-batch.mjs -- payouts.csv --sender G... --out out/
+//        node scripts/operator-batch.mjs -- payouts.csv --sender G... --offline --sequence 123
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import * as S from '@stellar/stellar-sdk';
@@ -21,7 +21,7 @@ const sender = arg('sender');
 const outDir = arg('out', 'operator-out');
 const offline = args.includes('--offline');
 if (!csvPath || !sender || !existsSync(csvPath)) {
-  console.error('Usage: npm run operator -- payouts.csv --sender G... [--out dir] [--offline --sequence N]');
+  console.error('Usage: node scripts/operator-batch.mjs -- payouts.csv --sender G... [--out dir] [--offline --sequence N]');
   process.exit(2);
 }
 const rows = parsePayoutCsv(readFileSync(csvPath, 'utf8'))

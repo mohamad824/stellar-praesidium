@@ -74,7 +74,7 @@ lost=0/14 dup=0/14; first CI dispatch 51876363581 FAILED 47/48 on
 S8 async failback, root-caused and fixed — synchronous standby
 names re-set on the promoted primary, `sync=sync`); physical
 two-runner-VM chaos dispatch run **51876357366 PASS** (chassis/AZ
-anti-affinity not guaranteed). Judge demo `npm run demo:60-7 --
+anti-affinity not guaranteed). Judge demo `npm run demo:60 --
 --testnet`: one flow PROBLEM → PROTECTION → RECOVERY →
 SETTLEMENT_PROOF, 7 SIMULATION steps (wrong-amount ledger
 evidence rejected in step 5) + TESTNET anchor read-back VERIFIED
@@ -230,7 +230,7 @@ does not yet have.
 
 JS suite: 336 pass / 0 fail / 18 skipped (was 333/0/18 at `c4af1a2`;
 +3 benchmark tests in `test/benchmark-p2.test.mjs`, all passing).
-Critical-path benchmark one command (`npm run bench -- --write` →
+Critical-path benchmark one command (`node scripts/benchmark.mjs cpu --write` →
 docs/BENCHMARKS.md, p50/p95/p99 + throughput, environment recorded,
 operator-run synthetic fixtures; loose-ceiling `bench:check` in the
 manual/weekly Performance workflow only) and a 60-second

@@ -22,10 +22,10 @@ test('only binary is praesidium; no aegis alias or shim remains', () => {
 test('one judge demo command and one full-validation command', () => {
   const pkg = JSON.parse(read('package.json'));
   assert.equal(pkg.scripts['demo:60'], 'node scripts/judge-path.mjs');
-  assert.match(pkg.scripts['validate:full'], /docs-consistency/);
-  assert.match(pkg.scripts['validate:full'], /scripts\/validate\.mjs/);
+  assert.equal(pkg.scripts['validate:full'], undefined);
+  assert.match(pkg.scripts.validate, /scripts\/validate\.mjs/);
   assert.match(read('README.md'), /npm run demo:60/);
-  assert.match(read('README.md'), /npm run validate:full/);
+  assert.match(read('README.md'), /npm run validate/);
 });
 
 test('judge surfaces carry no active Aegis branding; timeout story first', () => {

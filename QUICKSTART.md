@@ -38,7 +38,7 @@ is never counted as passed. With Docker, one command runs them against
 the same digest-pinned PostgreSQL CI uses — no manual install:
 
 ```bash
-npm run test:postgres:docker   # compose up --wait, PG suite (fail, never skip), teardown
+node scripts/pg-docker.mjs   # compose up --wait, PG suite (fail, never skip), teardown
 ```
 
 Horizon investigation falls back to a second operator source when the

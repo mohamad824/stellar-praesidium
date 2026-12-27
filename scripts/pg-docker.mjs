@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // One command for the PostgreSQL suites — no manual install:
-//   npm run test:postgres:docker
+//   node scripts/pg-docker.mjs
 // Brings up the digest-pinned PostgreSQL from docker-compose.yml,
 // waits for its healthcheck, runs the JS PostgreSQL suite with
 // AEGIS_PG_REQUIRE=1 (a missing database FAILS, never skips), then
@@ -32,7 +32,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   if (docker.error || docker.status !== 0) {
     console.log('NOT RUN: Docker Compose is not available on this machine, so the ' +
       'PostgreSQL suites were not executed here. Install Docker, then re-run ' +
-      '`npm run test:postgres:docker`. This is not a pass.');
+      '`node scripts/pg-docker.mjs`. This is not a pass.');
     process.exit(2);
   }
   console.log('Docker Compose available:', (docker.stdout || '').trim().split('\n')[0]);

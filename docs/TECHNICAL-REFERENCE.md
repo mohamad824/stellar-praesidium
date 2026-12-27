@@ -29,7 +29,7 @@ historical engineering provenance. The product surface is one name:
 **The one demo — one problem, one flow, one proof:**
 *Problem:* a marketplace payout times out; the operator cannot tell whether
 the seller was paid, and retrying can pay twice.
-*Flow:* `npm run demo:60-7` — payout validated → duplicate attempt blocked →
+*Flow:* `npm run demo:60` — payout validated → duplicate attempt blocked →
 outcome UNKNOWN → blind retry refused → ledger evidence checked → settled.
 *Proof:* the run prints a signed receipt that verifies, and the same receipt
 tampered is rejected; `--testnet` read-back checks the real Soroban anchor
@@ -166,7 +166,7 @@ a third-party tenant, not production). See
 [docs/SDP-LIVE-DEPLOYMENT-20261225.md](SDP-LIVE-DEPLOYMENT-20261225.md),
 [docs/TECHNICAL-REFERENCE.md](TECHNICAL-REFERENCE.md),
 [docs/TECHNICAL-REFERENCE.md](TECHNICAL-REFERENCE.md) (one architecture map),
-[docs/INDEX.md](INDEX.md), and `npm run compare:ecosystem`.
+[docs/INDEX.md](INDEX.md), and `node scripts/demo-ecosystem.mjs`.
 
 Version 0.2.0 · Repo: https://github.com/mohamad824/stellar-praesidium
 Demo60: https://mohamad824.github.io/stellar-praesidium/ · Evidence: https://mohamad824.github.io/stellar-praesidium/evidence.html
@@ -241,8 +241,8 @@ and `data/daily-scan-history.json` on the same branch. Full page:
 ## Self-service pilot recovery check (bring your own hash)
 
 ```bash
-npm run pilot:self-service -- --network testnet --hash <64-hex-tx-hash>
-npm run pilot:self-service -- --network public \
+node scripts/self-service-pilot.mjs -- --network testnet --hash <64-hex-tx-hash>
+node scripts/self-service-pilot.mjs -- --network public \
   --csv docs/examples/self-service-pilot-sample.csv --out my-report
 ```
 
@@ -266,7 +266,7 @@ keeps disbursement and signing; see
 ## Reproduce in one command; publish pass, fail, or disagreement
 
 ```bash
-./verify.sh            # or equivalently: npm run reproduce:one
+./verify.sh            # or equivalently: bash verify.sh
 npm run validate       # full package (judge:path, JS suite, Rust)
 ```
 
@@ -288,8 +288,8 @@ explainable SAFE / WARNING / BLOCKED / UNVERIFIED risk summary
 signable), keep signing authority, reconcile against the ledger,
 recover UNKNOWN by hash, receive HMAC-signed webhooks, export
 cryptographic evidence. Sample data: `samplePayoutCsv(100)`;
-self-service testnet pilot: `npm run pilot` (pilot count today: 0).
-One-command journey: `npm run operator -- payouts.csv --sender G... --out operator-out`
+self-service testnet pilot: `node scripts/pilot.mjs` (pilot count today: 0).
+One-command journey: `node scripts/operator-batch.mjs -- payouts.csv --sender G... --out operator-out`
 (CSV -> risk -> reserve -> unsigned XDR -> final gate -> report; offline
 stays DRAFT — DO NOT SIGN). See docs/OPERATOR.md.
 
@@ -551,7 +551,7 @@ Operator-run only: pilot 0, independent reviewer 0, not production-ready.
   fill in docs/REVIEWER-RESULT-TEMPLATE.md and follow its
   publication checklist, pass or fail. Independent reviewer
   remains 0 until someone else publishes that result.
-  Self-serve pilot kit: `npm run pilot` (docs/PILOT-KIT.md) — pilot
+  Self-serve pilot kit: `node scripts/pilot.mjs` (docs/PILOT-KIT.md) — pilot
   count is still 0.
 - **P3 ecosystem:** adapters in `src/integrations.mjs` — Stellar wallets
   (Freighter-style sign handoff), Soroban invocation descriptor, x402
@@ -695,13 +695,13 @@ Out-of-band signing bypassing Praesidium cannot be prevented
   2.0 sweep: docs/BENCHMARKS.md (local decision cost on a shared
   VM, not capacity or an SLO).
 - Critical-path benchmarks (P2, 25 Dec 2026): one command,
-  `npm run bench -- --write`, regenerates docs/BENCHMARKS.md with
+  `node scripts/benchmark.mjs cpu --write`, regenerates docs/BENCHMARKS.md with
   p50/p95/p99 + throughput for validate, duplicate-guard reserve,
   signing gate, signed certificate, approval/policy, persistent
   recovery, dual-Horizon corroboration (fake fetch), REST reserve
   (handler-only) and evidence verify — environment (Node/CPU/OS/
   commit/timestamp) recorded, operator-run, synthetic fixtures.
-  `npm run bench:check` enforces loose p95 regression ceilings in
+  `node scripts/benchmark.mjs cpu --quick` enforces loose p95 regression ceilings in
   the manual/weekly Performance workflow only, never on main CI.
   The live demo (index.html) opens with the same story as a
   60-second Validate → Execute → Recover → Verify flow computed by

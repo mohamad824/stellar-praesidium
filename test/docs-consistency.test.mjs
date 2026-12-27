@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ROOT_REPORTS, checkCurrentDocCounts, checkRealSuiteCount, checkReport, checkSemanticClaims, checkSyncDoc, checkSyncJson, checkValidationReport, canonicalRustCount, isAnchorPath, parseHeader, runGate } from '../scripts/docs-consistency.mjs';
+import { ROOT_REPORTS, checkCurrentDocCounts, checkRealSuiteCount, checkReport, checkSemanticClaims, checkSyncDoc, checkSyncJson, checkValidationReport, canonicalRustCount, checkExpectedOutputCounts, checkNpmRunReferences, isAnchorPath, parseHeader, runGate } from '../scripts/docs-consistency.mjs';
 
 const NOW = new Date('2026-12-25T12:00:00Z');
 
@@ -449,4 +449,20 @@ test('parseHeader rejects unknown/duplicate fields; checkReport rejects bad enum
   }, { now: NOW, isAncestor: () => true });
   assert.match(errors.join(' '), /status must be/);
   assert.match(errors.join(' '), /validation must be/);
+});
+
+test('expected-output counts and npm aliases cannot drift (28 Dec 2026)', () => {
+  const opts = { canonical: 712, canonicalRust: 65 };
+  assert.ok(checkExpectedOutputCounts('docs/INDEPENDENT-VALIDATION.md',
+    'Rust kernel (62 pass / 0 fail)', opts).some((e) => /Rust 62/.test(e)));
+  assert.ok(checkExpectedOutputCounts('docs/INDEPENDENT-VALIDATION.md',
+    '| `npm test` | 569 pass, 0 fail, 34 skipped |', opts)
+    .some((e) => /569/.test(e)));
+  assert.deepEqual(checkExpectedOutputCounts('README.md',
+    'Rust 65 pass / 0 fail', opts), []);
+  const scripts = new Set(['demo:60', 'validate']);
+  assert.ok(checkNpmRunReferences('docs/PROOF-MATRIX.md',
+    '`npm run why:praesidium`', scripts).some((e) => /why:praesidium/.test(e)));
+  assert.deepEqual(checkNpmRunReferences('README.md',
+    '`npm run demo:60` and `node scripts/why-praesidium.mjs`', scripts), []);
 });

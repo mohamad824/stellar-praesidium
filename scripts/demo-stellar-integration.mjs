@@ -2,7 +2,7 @@
 // Stellar integration demo (master upgrade): Praesidium beside SDK,
 // wallet/signer, Horizon/RPC and SDP — complementing, never replacing.
 //
-//   npm run demo:stellar-integration [--json]
+//   node scripts/demo-stellar-integration.mjs [--json]
 //
 // Marketplace payout -> obligation -> Praesidium protection -> real
 // Stellar SDK unsigned transaction -> external signer boundary

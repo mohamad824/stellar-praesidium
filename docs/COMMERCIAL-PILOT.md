@@ -10,7 +10,7 @@ validation: operator-run
 -->
 
 
-Pilot count 0. Package: synthetic dataset (`npm run demo:marketplace-1000`),
+Pilot count 0. Package: synthetic dataset (`node scripts/demo-marketplace-1000.mjs`),
 sandbox demo, integration checklist in
 [CUSTOMER-ONBOARDING.md](CUSTOMER-ONBOARDING.md), metrics in
 [PILOT-METRICS.md](PILOT-METRICS.md), shadow package
@@ -22,7 +22,7 @@ validation.
 
 ## Self-service pilot on your own dataset (27 Dec 2026)
 
-`npm run pilot:dataset -- --csv your-attempts.csv` replays the
+`node scripts/pilot-dataset.mjs -- --csv your-attempts.csv` replays the
 operator's own payout-attempt rows (one row per execution attempt:
 `obligation_id,payer,beneficiary,amount` required; `channel,asset,
 outcome` optional; sample `docs/examples/pilot-dataset-sample.csv`)

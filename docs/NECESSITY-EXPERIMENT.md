@@ -4,7 +4,7 @@
 status: current
 commit: e1f20ea
 timestamp: 2026-12-27
-reproduction: npm run experiment:necessity
+reproduction: node -e "import('./src/obligation.mjs').then(m=>console.log(JSON.stringify(m.runNecessityExperiment(),null,2)))"
 result: identical synthetic workload; baseline exact-replay blocked, cross-channel duplicates accepted; praesidium zero duplicate obligations; pilot 0
 validation: operator-run
 -->

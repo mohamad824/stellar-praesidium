@@ -74,7 +74,7 @@ const metrics = {
       differentialVectors: 100000,
     },
     simulation: {
-      marketFitDemo: '500 marketplace sellers / 5,000 USDC, SIMULATED, npm run demo:market-fit',
+      marketFitDemo: '500 marketplace sellers / 5,000 USDC, SIMULATED, node scripts/demo-marketplace-1000.mjs',
       adversarialSuites: `${shippedSuites}/${shippedSuites} suites, ${advChecks} checks (independent-validation/)`,
       blindCases: `${blindMatch[1]}/${blindMatch[2]} per seed (RIVF_SEED of reviewer's choice)`,
     },

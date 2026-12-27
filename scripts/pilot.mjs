@@ -8,7 +8,7 @@
 // own signer signs, with the ledger tx hash recorded by that operator.
 //
 // Usage:
-//   npm run pilot -- --operator "Acme Payouts" --network testnet \
+//   node scripts/pilot.mjs -- --operator "Acme Payouts" --network testnet \
 //     --destination G... --amount 25 --asset XLM --memo pay-1 \
 //     --key <stable-idempotency-key> [--sender G...] [--issuer G...] \
 //     [--started-at 2026-12-25T09:00:00+07:00] \
@@ -27,7 +27,7 @@ import { runSimulator } from '../src/internal/simulator12.mjs';
 const t0 = performance.now();
 const argv = process.argv.slice(2);
 if (argv.includes('--help') || argv.includes('-h')) {
-  console.log('Usage: npm run pilot -- --operator <name> --network testnet|public ' +
+  console.log('Usage: node scripts/pilot.mjs -- --operator <name> --network testnet|public ' +
     '--destination G... --amount 25 --asset XLM --memo pay-1 --key <stable-key>\n' +
     'Optional: --sender G... --issuer G... (non-XLM) --started-at <ISO> ' +
     '--minutes-install N --minutes-dry-run N --minutes-wiring N ' +

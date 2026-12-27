@@ -379,7 +379,7 @@ function environment() {
   return { commit, node: process.version,
     stellarSdk: sdkVersion,
     timestamp: new Date().toISOString(),
-    reproductionCommand: 'npm run verify:differential -- --json' };
+    reproductionCommand: 'node scripts/differential-verification.mjs -- --json' };
 }
 
 export async function runDifferential({ testnet = false } = {}) {

@@ -1,7 +1,7 @@
 // Operator pilot SIMULATION — marketplace payout batch, measured.
 // Label: SIMULATION (operator-run). No external operator, no customer
 // feedback, no mainnet/testnet submission in this script. Real testnet
-// counterpart: npm run operator:100. Pilot operator count remains 0
+// counterpart: node scripts/operator-100-testnet.mjs. Pilot operator count remains 0
 // until a real operator runs the pilot kit and reports back.
 import { createHash } from 'node:crypto';
 import * as S from '@stellar/stellar-sdk';

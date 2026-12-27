@@ -4,8 +4,8 @@
 // hash-sealed report (JSON + Markdown) you can check later.
 //
 // Usage:
-//   npm run pilot:dataset -- --csv docs/examples/pilot-dataset-sample.csv
-//   npm run pilot:dataset -- --csv your-attempts.csv --out pilot-report [--force]
+//   node scripts/pilot-dataset.mjs -- --csv docs/examples/pilot-dataset-sample.csv
+//   node scripts/pilot-dataset.mjs -- --csv your-attempts.csv --out pilot-report [--force]
 //
 // CSV columns: obligation_id,payer,beneficiary,amount required;
 // channel (api|worker-retry|manual-retry|scheduled-retry|recovery|other),
@@ -23,7 +23,7 @@ const arg = (name) => {
   return i >= 0 ? argv[i + 1] : null;
 };
 if (argv.includes('--help') || argv.includes('-h') || !arg('csv')) {
-  console.log('Usage: npm run pilot:dataset -- --csv <file> '
+  console.log('Usage: node scripts/pilot-dataset.mjs -- --csv <file> '
     + '[--out <prefix>] [--force]\n'
     + 'CSV: obligation_id,payer,beneficiary,amount required; '
     + 'channel,asset,outcome optional. Writes <out>.json + <out>.md. '

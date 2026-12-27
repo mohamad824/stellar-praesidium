@@ -4,7 +4,7 @@
 status: current
 commit: e1f20ea
 timestamp: 2026-12-27
-reproduction: node --test test/obligation-sdk.test.mjs && npm run demo:ecosystem-90
+reproduction: node --test test/obligation-sdk.test.mjs && node scripts/demo-ecosystem-90.mjs
 result: canonical obligation identity, lifecycle, amendment and SDK facade tested; pilot 0, no independent reviewer
 validation: operator-run
 -->
