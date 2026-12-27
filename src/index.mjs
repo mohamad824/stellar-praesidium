@@ -133,3 +133,4 @@ export { OBLIGATION_SCHEMA, PASSPORT_FORMAT, EVENT_FORMAT,
 export { MemoryObligationStore, FileObligationStore,
   PostgresObligationStore, POSTGRES_OBLIGATION_SCHEMA_SQL }
   from './obligation-store.mjs';
+export { PRICING_TIERS, PRICING_STATUS, calculateRoi, commercialAnalytics, prioritizedRecoveryQueue, auditReportCsv, auditReportJson, pilotMetrics, unitEconomics } from './commercial.mjs';

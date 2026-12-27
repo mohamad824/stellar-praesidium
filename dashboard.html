@@ -227,6 +227,18 @@ UNKNOWN is investigated by transaction hash — never resent blind.
 Exposure analytics are arithmetic over the attempts supplied; no market
 data is used and no savings are claimed.</p>
 </section>
+<section aria-labelledby="commercial-h" id="commercial"><h2 id="commercial-h">Commercial value — ROI calculator <span class="env">ASSUMPTION</span></h2>
+<p class="lede">Prevent payout losses. Reduce reconciliation costs. Resolve payment uncertainty. Prove every settlement.</p>
+<p class="hint">Every number below is your estimate, not observed savings. Blocked duplicate exposure is not confirmed savings. Pilot 0, willingness-to-pay unmeasured; pricing tiers are hypotheses (Starter $99, Growth $499, Enterprise $2,499 per month).</p>
+<label class="f" for="roi-payouts">Monthly payouts</label><input type="number" id="roi-payouts" value="20000" min="0">
+<label class="f" for="roi-avg">Average payout (USD)</label><input type="number" id="roi-avg" value="75" min="0">
+<label class="f" for="roi-dup">Duplicate rate (%)</label><input type="number" id="roi-dup" value="0.1" min="0" step="0.1">
+<label class="f" for="roi-unknown">UNKNOWN rate (%)</label><input type="number" id="roi-unknown" value="0.5" min="0" step="0.1">
+<label class="f" for="roi-sub">Subscription (USD/month)</label><input type="number" id="roi-sub" value="499" min="0">
+<button class="btn" type="button" id="roi-calc">Calculate estimated exposure</button>
+<div id="roi-result" aria-live="polite"></div>
+<p class="hint">Formula: benefit = payouts × duplicate rate × average payout + (duplicate + UNKNOWN incidents) × 0.5h × $35 staff cost; net = benefit − subscription. Zero incident rates give exactly $0 benefit. Same model as <code>calculateRoi()</code> in <code>src/commercial.mjs</code>.</p>
+</section>
 <section aria-labelledby="ov" id="overview"><h2 id="ov">Overview</h2>
 <div class="grid kpis" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))" aria-label="The four operator questions">
 <div class="card"><h3>Is this payment safe?</h3><p>VALIDATE checks the address checksum, amount, and intent before anything is signed. Unsafe means blocked, with the reason shown.</p></div>
@@ -522,4 +534,7 @@ function toggleTheme() {
 }
 $('theme').addEventListener('click', toggleTheme);
 $('theme-2').addEventListener('click', toggleTheme);
-</script></body></html>
+</script><script>
+document.getElementById('roi-calc')?.addEventListener('click',()=>{const v=id=>Math.max(0,Number(document.getElementById(id).value)||0);const payouts=v('roi-payouts'),avg=v('roi-avg'),dup=payouts*v('roi-dup')/100,unk=payouts*v('roi-unknown')/100,benefit=dup*avg+(dup+unk)*0.5*35,net=benefit-v('roi-sub');document.getElementById('roi-result').textContent='Estimated duplicate exposure $'+(dup*avg).toFixed(2)+'/mo · potential benefit $'+benefit.toFixed(2)+'/mo · net $'+net.toFixed(2)+'/mo (ASSUMPTION, not observed savings).';});
+</script>
+</body></html>
