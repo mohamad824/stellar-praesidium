@@ -8,7 +8,7 @@ test('three primary actions lead every judge surface', () => {
     const s = read(f);
     for (const a of ['Protect a payout', 'Recover a payment', 'Verify settlement'])
       assert.ok(s.includes(a), `${f} leads with "${a}"`);
-    assert.ok(s.includes('Advanced details'), `${f} hides optional detail`);
+    assert.ok(s.includes('Advanced details') || s.includes('Technical Details'), `${f} hides optional detail`);
   }
 });
 

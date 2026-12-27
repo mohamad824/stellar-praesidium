@@ -250,36 +250,49 @@ export function renderBackendPaymentsHtml(data) {
 }
 
 
-// Guided judge demo in the exact business order requested for the
-// UI/UX transformation. Decisions are computed with the same demo
-// classifier above; the unguarded-risk step is an explicitly labelled
-// model, and recorded testnet evidence is referenced separately in
-// the dashboard rather than impersonated by this simulation.
+// Canonical simulated business payment. Every judge surface uses this
+// identity; recorded testnet evidence is a separate 1 XLM execution and
+// is never relabelled as this 250 USDC scenario.
+export const CANONICAL_PAYMENT = Object.freeze({
+  id: 'seller-1048-june', recipientName: 'Seller 1048', recipient: DEMO_RECIPIENT,
+  asset: 'USDC', amount: '250.00', changedAmount: '500.00',
+  environment: 'SIMULATION',
+});
 export const JUDGE_DEMO_STATUSES = {
-  ALLOW: 'This is the one attempt that may proceed to the operator wallet.',
-  DUPLICATE: 'The same payout was already claimed, so this attempt stops before signing.',
-  CONFLICT: 'The payout reference is the same but the amount changed, so a person must review it.',
-  UNKNOWN: 'We do not yet know whether it settled. Retry stays blocked until ledger evidence answers.',
-  SETTLED: 'Ledger evidence confirms the payout settled exactly once.',
+  ALLOW: 'One execution attempt is permitted.',
+  DUPLICATE: 'The same business payment has already been claimed; this attempt is blocked.',
+  DUPLICATE_RISK: 'Multiple equivalent payment attempts could execute without protection.',
+  CONFLICT: 'The same payment identity has different material payment details.',
+  UNKNOWN: 'Submission may have occurred, but settlement is not yet confirmed.',
+  SETTLED: 'Ledger evidence confirms settlement.',
+};
+export const JUDGE_DEMO_STATUS_LABELS = {
+  ALLOW: 'ALLOW', DUPLICATE: 'DUPLICATE', DUPLICATE_RISK: 'DUPLICATE RISK',
+  CONFLICT: 'CONFLICT', UNKNOWN: 'UNKNOWN', SETTLED: 'SETTLED',
 };
 export function runJudgeDemo() {
   const refs = DEMO_PAYMENTS.map((x) => x.ref);
-  const input = { recipient: DEMO_RECIPIENT, asset: 'USDC', amount: '250.00', reference: 'seller-1048-june', memo: '' };
+  const payment = CANONICAL_PAYMENT;
+  const input = { recipient: payment.recipient, asset: payment.asset, amount: payment.amount,
+    reference: payment.id, memo: '' };
   const first = classifyDemoPayment(input, refs);
   const duplicate = classifyDemoPayment(input, [...refs, input.reference]);
-  const conflict = classifyDemoPayment({ ...input, amount: '500.00' }, [...refs, input.reference]);
-  return [
-    { title: 'The original payment', env: 'SIMULATION', status: first.status === 'ready' ? 'ALLOW' : 'CONFLICT',
-      channel: 'API', text: `Marketplace payout ${input.reference}: ${input.amount} ${input.asset} to the seller. VALIDATE checks it and PROTECT gives this attempt the one execution claim.` },
-    { title: 'Duplicate risk without protection', env: 'SIMULATION — MODEL', status: 'UNKNOWN',
-      channel: 'Worker retry + manual retry', text: 'Without a shared payment-intent claim, each retry can become a separate valid Stellar transaction. A valid transaction does not prove the business payout was not already paid.' },
-    { title: 'One ALLOW, two duplicates stopped', env: 'SIMULATION', status: duplicate.status === 'blocked' ? 'DUPLICATE' : 'ALLOW',
-      channel: 'API · Worker Retry · Manual Retry', text: 'API: ALLOW. Worker Retry: DUPLICATE. Manual Retry: DUPLICATE. Only the first claim may reach the external wallet; both retries stop before signing.' },
-    { title: 'Changed amount needs review', env: 'SIMULATION', status: conflict.status === 'blocked' ? 'CONFLICT' : 'ALLOW',
-      channel: 'Manual Retry', text: 'The same payout reference returns as 500.00 USDC instead of 250.00 USDC. That is CONFLICT, not a new payment and not a harmless duplicate.' },
-    { title: 'Uncertain outcome held safely', env: 'SIMULATION', status: 'UNKNOWN',
-      channel: 'Recovery', text: 'The response is lost after submission. UNKNOWN does not mean failed and does not mean settled. Retry remains blocked while RECOVER looks for ledger evidence.' },
-    { title: 'Settlement verified', env: 'SIMULATION', status: 'SETTLED',
-      channel: 'Ledger evidence', text: 'VERIFY matches the settlement evidence to this exact payout. It settled exactly once; the safe action now is to do nothing. Recorded real testnet evidence is shown separately below.' },
+  const conflict = classifyDemoPayment({ ...input, amount: payment.changedAmount }, [...refs, input.reference]);
+  const steps = [
+    { title: 'Original marketplace payout', env: 'SIMULATION', status: first.status === 'ready' ? 'ALLOW' : 'CONFLICT',
+      channel: 'API', text: `${payment.id}: ${payment.amount} ${payment.asset} to ${payment.recipientName}. VALIDATE checks it and PROTECT gives this attempt the one execution claim.` },
+    { title: 'Duplicate execution risk without protection', env: 'SIMULATION — MODEL', status: 'DUPLICATE_RISK',
+      channel: 'Worker Retry + Manual Retry', text: `Without a shared claim, retries of ${payment.id} can become separate valid Stellar transactions and could pay ${payment.amount} ${payment.asset} more than once. This is duplicate risk, not an uncertain settlement outcome.` },
+    { title: 'One ALLOW and two DUPLICATE decisions', env: 'SIMULATION', status: duplicate.status === 'blocked' ? 'DUPLICATE' : 'ALLOW',
+      channel: 'API · Worker Retry · Manual Retry', text: `For ${payment.id}, API receives ALLOW. Worker Retry and Manual Retry receive DUPLICATE and stop before signing.` },
+    { title: 'Changed payment details produce CONFLICT', env: 'SIMULATION', status: conflict.status === 'blocked' ? 'CONFLICT' : 'ALLOW',
+      channel: 'Manual Retry', text: `${payment.id} returns as ${payment.changedAmount} ${payment.asset} instead of ${payment.amount} ${payment.asset}. The identity is the same but material details changed, so a person must review it.` },
+    { title: 'Response loss after submission produces UNKNOWN', env: 'SIMULATION', status: 'UNKNOWN',
+      channel: 'Recovery', text: `The response for ${payment.id} is lost after submission. UNKNOWN means neither failed nor settled; retry remains blocked while RECOVER looks for ledger evidence.` },
+    { title: 'Ledger evidence resolves the payment to SETTLED', env: 'SIMULATION', status: 'SETTLED',
+      channel: 'Ledger evidence', text: `VERIFY matches settlement evidence to ${payment.id}: ${payment.amount} ${payment.asset} to ${payment.recipientName}, exactly once. Recorded testnet evidence below is separate.` },
   ];
+  return steps.map((step) => ({ ...step, paymentId: payment.id, recipient: payment.recipientName,
+    asset: payment.asset, amount: payment.amount, changedAmount: payment.changedAmount,
+    statusLabel: JUDGE_DEMO_STATUS_LABELS[step.status] }));
 }

@@ -9,10 +9,12 @@
 <a class="brand" href="index.html"><span class="mark" aria-hidden="true">P</span>Stellar Praesidium</a>
 <nav aria-label="Primary">
 <a href="#overview" aria-current="page">Overview</a>
+<a href="#guided-demo">Guided Demo</a>
+<a href="#payment-evidence">Payment Evidence</a>
+<details class="nav-advanced"><summary>Technical Details</summary>
 <a href="#protect">Protect</a>
 <a href="#recovery">Recover</a>
 <a href="#verify">Verify</a>
-<details class="nav-advanced"><summary>Advanced details</summary>
 <a href="#integrations">Integrations</a>
 <a href="#security">Security</a>
 <a href="evidence.html">Settlement evidence</a>
@@ -33,7 +35,7 @@ payment going twice, investigates unclear outcomes instead of resending, and
 proves settlement from Stellar ledger evidence. <b>It never holds keys, never
 signs, and never submits</b> — you approve every payment in your own wallet.</p>
 <p><b>Three primary actions:</b> <a href="#protect">Protect a payout</a> · <a href="#recovery">Recover a payment</a> · <a href="#verify">Verify settlement</a></p>
-<p><a class="btn" href="#scenario">▶ 60-second demo: duplicate blocked → UNKNOWN held → settlement verified</a>
+<p><a class="btn" href="#guided-demo">▶ Start the guided demo</a>
 <a class="btn alt" href="compare.html">See the difference vs SDP/Horizon</a></p>
 
 
@@ -60,12 +62,12 @@ resent, then ledger evidence verified settlement.</p>
 <div class="stage done"><div class="n">3</div><h3>RECOVER</h3><p>Handle uncertain outcomes safely.</p></div>
 <div class="stage done"><div class="n">4</div><h3>VERIFY</h3><p>Confirm settlement using Stellar ledger evidence.</p></div>
 </div>
-<h3>What each channel tried</h3>
+<h3>What each channel tried</h3><p class="hint"><b>DUPLICATE RISK</b> is the unprotected model: equivalent attempts could execute. It is not UNKNOWN; UNKNOWN is reserved for a submitted payment whose settlement is unconfirmed.</p>
 <div class="channel-flow">
 <article class="channel"><h4>API</h4><p class="decision allow">✓ ALLOW</p><p>This is the one attempt that may proceed to the operator wallet.</p></article>
 <article class="channel"><h4>Worker Retry</h4><p class="decision duplicate">■ DUPLICATE</p><p>The same payout was already claimed, so this attempt stops before signing.</p></article>
 <article class="channel"><h4>Manual Retry</h4><p class="decision duplicate">■ DUPLICATE</p><p>Changing the channel does not create a second right to pay the same obligation.</p></article>
-<article class="channel"><h4>Changed amount</h4><p class="decision conflict">▲ CONFLICT</p><p>Same payout, amount changed from 250 to 500 USDC. A person must review it.</p></article>
+<article class="channel"><h4>Changed amount</h4><p class="decision conflict">▲ CONFLICT</p><p>Same payout, amount changed from 250.00 to 500.00 USDC. A person must review it.</p></article>
 <article class="channel"><h4>Response lost</h4><p class="decision unknown">? UNKNOWN</p><p>UNKNOWN is neither failed nor settled. Retry is blocked until ledger evidence answers.</p></article>
 <article class="channel"><h4>Ledger check</h4><p class="decision settled">✓ SETTLED</p><p>Evidence matches this payout and confirms it settled exactly once.</p></article>
 </div>
@@ -83,11 +85,14 @@ operations, recorded testnet evidence, and simulations are labelled separately.<
 <button class="btn alt" type="button" id="guided-restart" disabled>Restart</button></p>
 </section>
 
-<section aria-labelledby="recorded-h">
+<section aria-labelledby="recorded-h" id="payment-evidence">
 <p><span class="env testnet">RECORDED TESTNET EVIDENCE</span></p>
 <h2 id="recorded-h">The same story, already executed on Stellar testnet</h2>
-<p class="lede">This is recorded operator-run testnet evidence, not a live
-operation happening now and not production. Three channels prepared distinct
+<p class="lede"><b>Separate payment, separate evidence:</b> this recorded
+execution paid <b>1 XLM on Stellar testnet</b>; it is not the simulated
+<b>seller-1048-june · 250.00 USDC</b> payout above. It is recorded
+operator-run evidence, not a live operation happening now and not production.
+Three channels prepared distinct
 valid SDK transactions; one was allowed, two duplicates were refused before
 signing, and exactly one payment settled.</p>
 <div class="evidence-compact">
@@ -281,7 +286,7 @@ Pilot 0 · independent reviewer 0 · no security audit yet.</footer>
 </main>
 <script type="module">
 import { DEMO_PAYMENTS, DEMO_RECIPIENT, STATUS_META, summarize, classifyDemoPayment,
-  filterPayments, escapeHtml as esc, investigateHorizonTransaction, runDemoScenario, runJudgeDemo, JUDGE_DEMO_STATUSES, validateBackendUrl, renderBackendPaymentsHtml }
+  filterPayments, escapeHtml as esc, investigateHorizonTransaction, runDemoScenario, runJudgeDemo, JUDGE_DEMO_STATUSES, JUDGE_DEMO_STATUS_LABELS, CANONICAL_PAYMENT, validateBackendUrl, renderBackendPaymentsHtml }
   from './assets/payment-demo.mjs';
 const $ = (id) => document.getElementById(id);
 const statusHtml = (st) => `<span class="status ${STATUS_META[st].tone}">${STATUS_META[st].label}</span>`;
@@ -467,9 +472,10 @@ function renderGuided() {
     return;
   }
   const r = guidedSteps[guidedIndex];
-  $('guided-result').innerHTML = `<article class="card"><p><span class="env">${esc(r.env)}</span> <b>${esc(r.channel)}</b></p>
-    <h3>${done}. ${esc(r.title)}</h3><p class="decision ${esc(r.status.toLowerCase())}">${esc(r.status)}</p>
-    <p>${esc(r.text)}</p><p class="hint">${esc(JUDGE_DEMO_STATUSES[r.status])}</p></article>`;
+  $('guided-result').innerHTML = `<article class="card guided-step"><p><span class="env">${esc(r.env)}</span> <b>${esc(r.channel)}</b></p>
+    <p class="guided-identity"><b>${esc(r.paymentId)}</b> · ${esc(r.amount)} ${esc(r.asset)} → ${esc(r.recipient)}</p>
+    <h3>${done}. ${esc(r.title)}</h3><p class="decision ${esc(r.status.toLowerCase().replace('_','-'))}">${esc(JUDGE_DEMO_STATUS_LABELS[r.status])}</p>
+    <p>${esc(r.text)}</p><p class="hint"><b>Meaning:</b> ${esc(JUDGE_DEMO_STATUSES[r.status])}</p></article>`;
 }
 $('guided-next').addEventListener('click', () => { if (guidedIndex < guidedSteps.length - 1) guidedIndex++; renderGuided(); });
 $('guided-restart').addEventListener('click', () => { guidedIndex = -1; renderGuided(); $('guided-next').focus(); });
