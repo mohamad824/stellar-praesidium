@@ -2,7 +2,7 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: b1bf07b
+commit: 3bfcf75
 timestamp: 2026-12-27
 reproduction: read this file; interview a real operator
 result: interview instrument; 0 completed, NOT VALIDATED; pilot 0, independent reviewer 0

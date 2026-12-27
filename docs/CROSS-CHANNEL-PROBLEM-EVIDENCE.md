@@ -2,7 +2,7 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: b1bf07b
+commit: 3bfcf75
 timestamp: 2026-12-27
 reproduction: npm run demo:operator-need -- --json
 result: A-F three-arm comparison, SIMULATION; pilot 0, independent reviewer 0

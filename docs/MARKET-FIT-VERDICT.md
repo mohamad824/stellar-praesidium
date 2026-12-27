@@ -2,7 +2,7 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: b1bf07b
+commit: 3bfcf75
 timestamp: 2026-12-27
 reproduction: npm run demo:operator-need
 result: verdict from sources plus A-F test; pilot 0; pilot 0, independent reviewer 0
