@@ -2,15 +2,15 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 0c0237c
+commit: 823b47e
 timestamp: 2026-12-25T20:40:00Z
 reproduction: git clone https://github.com/mohamad824/stellar-praesidium && npm ci && npm run judge:path && npm run judge && npm test && cargo test --manifest-path rust/Cargo.toml
-result: synchronized to anchor 0c0237c (operator key rotation/revocation registry, append-only hash-chained, pinned registry admin, proof of possession; operator-run ceremony drill 19/19 + multi-host strengthening verdict 16/16 + live dual-Horizon); JS 665 pass / 0 fail / 32 skipped; Rust 65 pass / 0 fail; judge:path 4/4 PASS; judge 8 PASS / 1 UNVERIFIED / 0 FAIL; pilot 0, independent reviewer 0
+result: synchronized to anchor 823b47e (operator key rotation/revocation registry, append-only hash-chained, pinned registry admin, proof of possession; operator-run ceremony drill 19/19 + multi-host strengthening verdict 16/16 + live dual-Horizon); JS 675 pass / 0 fail / 32 skipped; Rust 65 pass / 0 fail; judge:path 4/4 PASS; judge 8 PASS / 1 UNVERIFIED / 0 FAIL; pilot 0, independent reviewer 0
 validation: operator-run
 -->
 
-**The one current count (27 Dec 2026, anchor `0c0237c`, re-run
-`npm test`): JS 665 pass / 0 fail / 32 skipped; Rust 65 pass / 0 fail.**
+**The one current count (27 Dec 2026, anchor `823b47e`, re-run
+`npm test`): JS 675 pass / 0 fail / 32 skipped; Rust 65 pass / 0 fail.**
 `validation-report.json` records exactly this count at exactly this
 anchor (reviewer UNSET, independent false — operator-run). No other
 number in this file is a current result.
@@ -23,7 +23,9 @@ at `ec2a7c2`**, lower because the 27 Dec script cleanup removed 18
 old validation/benchmark/demo scripts and their 26 tests, then
 **JS 665 at `0c0237c`** (marketplace risk operations: policy
 profiles, exposure analytics, recovery center, 1,000-payout demo;
-+6 tests). A falling count in this lineage means deleted tooling,
++6 tests) → **JS 675 at `823b47e`** (ecosystem expansion: obligation
+standard, SDK facade, evidence passport, interoperability, SDP
+reference adapter, necessity experiment; +10 tests). A falling count in this lineage means deleted tooling,
 not lost product coverage. (An unrelated earlier checkpoint also
 happened to total JS 659 at `3bfcf75`; same number, different suite
 composition — the anchor above is the one that counts.)
@@ -34,7 +36,7 @@ Machine-readable companion:
 [docs/INDEPENDENT-VALIDATION.json](docs/INDEPENDENT-VALIDATION.json).
 Reviewer package: [docs/INDEPENDENT-VALIDATION.md](docs/INDEPENDENT-VALIDATION.md).
 One-command reproduction: `npm run validate` (expected judge:path
-4/4 PASS, JS suite: 665 pass / 0 fail / 32 skipped, Rust 65 pass /
+4/4 PASS, JS suite: 675 pass / 0 fail / 32 skipped, Rust 65 pass /
 0 fail, exit 0, `validation-report.json` written; see
 [docs/REVIEWER-RESULT-TEMPLATE.md](docs/REVIEWER-RESULT-TEMPLATE.md)
 and its publication checklist).
