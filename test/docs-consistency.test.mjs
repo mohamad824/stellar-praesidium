@@ -357,7 +357,8 @@ test('commit that is not an ancestor of HEAD is rejected', (t) => {
   // containing the anchor, reviewer UNSET, independent false
   // (27 Dec 2026: report sat at JS 605 / 7bc9f5d vs headline 618).
   const report = (over = {}) => JSON.stringify({
-    commit: 'b'.repeat(40), reviewer: 'UNSET — set AEGIS_REVIEWER',
+    kind: 'stellar-praesidium/validation-run',
+    commit: 'b'.repeat(40), reviewer: 'UNSET — set PRAESIDIUM_REVIEWER',
     independent: false,
     results: [
       { cmd: 'npm test', ok: true, actual: { pass: 618, fail: 0, skipped: 31 } },
@@ -381,6 +382,9 @@ test('commit that is not an ancestor of HEAD is rejected', (t) => {
     .some((e) => /independent must be false/.test(e)));
   assert.ok(checkValidationReport(report({ reviewer: 'someone' }), reportOpts)
     .some((e) => /reviewer must stay UNSET/.test(e)));
+  assert.ok(checkValidationReport(report({ kind: 'stellar-aegis/validation-run' }), reportOpts)
+    .some((e) => /kind must be stellar-praesidium/.test(e)),
+    'legacy Aegis validation identity must fail');
   const { summary, results } = gate(t, {
     'BOGUS-REPORT.md': header({ commit: 'deadbee' }),
   });

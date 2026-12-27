@@ -28,11 +28,11 @@ From a clean machine, one command (clone + lockfile-exact install
 + full validation):
 
 ```bash
-git clone https://github.com/mohamad824/stellar-praesidium && cd stellar-praesidium && npm ci && AEGIS_REVIEWER="<your name/handle>" npm run validate
+git clone https://github.com/mohamad824/stellar-praesidium && cd stellar-praesidium && npm ci && PRAESIDIUM_REVIEWER="<your name/handle>" npm run validate
 ```
 
 Already cloned and installed? The validation itself is the single
-command `AEGIS_REVIEWER="<your name/handle>" npm run validate`.
+command `PRAESIDIUM_REVIEWER="<your name/handle>" npm run validate`.
 
 ## Expected output
 
@@ -46,7 +46,7 @@ and report lines:
 | Rust kernel | `PASS Rust kernel (expect 65 pass / 0 fail)` |
 | Evidence verifier | `PASS Evidence verifier on sample bundle` |
 | Demo | `PASS Demo (simulated, nothing signed/submitted)` |
-| Report | `Commit <full HEAD sha>` and `Wrote validation-report.json — publish it (pass or fail) using docs/REVIEWER-RESULT-TEMPLATE.md`; `validation-report.json` carries the exact commit, your `AEGIS_REVIEWER` name, per-step results, and `independent: false` (it becomes independent evidence only when you, not the author, publish it) |
+| Report | `Commit <full HEAD sha>` and `Wrote validation-report.json — publish it (pass or fail) using docs/REVIEWER-RESULT-TEMPLATE.md`; `validation-report.json` carries the exact commit, your `PRAESIDIUM_REVIEWER` name, per-step results, and `independent: false` (it becomes independent evidence only when you, not the author, publish it) |
 
 Any `FAIL` line, a different count, or a non-zero exit is a
 finding: publish it exactly as observed, do not silently fix and

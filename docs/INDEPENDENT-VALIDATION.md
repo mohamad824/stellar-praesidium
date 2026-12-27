@@ -3,7 +3,7 @@
 <!-- docs-consistency: v1
 status: current
 commit: baf0600
-timestamp: 2026-12-25T20:40:00Z
+timestamp: 2026-12-27T22:47:00Z
 reproduction: npm ci && npm run judge:path && npm test (full: npm run validate)
 result: JS 713 pass / 0 fail / 34 skipped locally; judge:path 4/4 PASS; no independent reproduction published yet
 validation: operator-run
@@ -16,7 +16,7 @@ attack, and judge Stellar Praesidium without help from its author. It is
 written *for* independent validation; it is not itself independent
 validation.
 
-Status, stated plainly (25 Dec 2026):
+Status, stated plainly (28 Dec 2026):
 
 - **Customer pilot: 0.** No operator has run Praesidium on a real payout.
 - **No independent reviewer, no independent validation, no security
@@ -40,6 +40,30 @@ independent validation this project does not yet have. A failed
 reproduction is as valuable as a passing one; do not silently fix
 things and report a pass.
 
+## The largest weakness, and how each evidence gap closes
+
+The largest weakness is not code quality; it is missing external
+evidence. Customer, pilot, independent reviewer, security audit, and
+willingness-to-pay are all **0 / unmeasured** as of 28 Dec 2026.
+Nothing in this repository upgrades those zeros: simulations,
+operator-run tests, synthetic datasets, and self-service pilot
+tooling are preparation, not evidence. Each gap closes only through
+the pathway below, and the artifact must be published before any
+status in this document changes.
+
+| Gap | Current | What counts as closing evidence | What does **not** count | Artifact to publish |
+|---|---|---|---|---|
+| Customer / operator | 0 | A named payout operator (or a verifiably real organization, anonymized only with its consent) running Praesidium against its own payout workflow | Synthetic datasets, author-run demos, outreach emails, expressions of interest | Operator statement or case note naming scope, dates, and workflow |
+| Pilot | 0 | A time-boxed shadow-mode or live pilot on operator data with before/after duplicate, UNKNOWN, and manual-intervention counts | `pilot:dataset` self-tests, sample CSVs, internal simulations | Hash-sealed pilot report plus operator confirmation |
+| Independent reviewer | 0 | A person other than the author running this package from a clean clone and publishing pass **or** fail with commit, commands, and unedited output | Author-run validation, CI green badges, AI reviews | Published report using [REVIEWER-RESULT-TEMPLATE.md](REVIEWER-RESULT-TEMPLATE.md) with `validation-report.json` |
+| Security audit | none | A scoped review by an independent security practitioner/firm, findings and remediation published | CodeQL, dependency audit, internal adversarial tests, this document | Audit report with scope, commit, findings, and fix status |
+| Willingness-to-pay | unmeasured | A paid pilot, signed order/LOI with price, or documented price acceptance from a budget holder | Pricing tiers, ROI calculator outputs, survey intent without commitment | Redacted commercial artifact stating price and counterparty type |
+
+Until one of those artifacts exists, every surface must keep saying
+pilot 0, reviewer 0, audit none, WTP unmeasured. The self-service
+pilot kit and this reviewer package exist to make producing that
+evidence cheap for an outsider; they are not substitutes for it.
+
 ## Reviewer package — start here (one command)
 
 Independent reviewer remains **0**: this package is ready for an
@@ -53,7 +77,7 @@ cases, run from a clean clone with
 clean clone, the one command for the full package is:
 
 ```bash
-git clone https://github.com/mohamad824/stellar-praesidium && cd stellar-praesidium && npm ci && AEGIS_REVIEWER="<your name/handle>" npm run validate
+git clone https://github.com/mohamad824/stellar-praesidium && cd stellar-praesidium && npm ci && PRAESIDIUM_REVIEWER="<your name/handle>" npm run validate
 ```
 
 Expected output: `PASS` for judge:path (4/4 PASS), JS suite

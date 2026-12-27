@@ -79,7 +79,7 @@
     "testResults": "TEST-RESULTS.md",
     "threatModel": "THREAT-MODEL.md"
   },
-  "generatedAt": "2026-12-25T08:50:13Z",
+  "generatedAt": "2026-12-27T22:47:00Z",
   "generatedBy": "project operator (NOT an independent reviewer)",
   "honestStatus": {
     "customerPilot": 0,
@@ -90,7 +90,7 @@
     "securityAudit": false,
     "traction": {
       "forks": 0,
-      "note": "at time of writing, 25 Dec 2026",
+      "note": "at time of writing, 28 Dec 2026",
       "stars": 0
     }
   },
@@ -150,7 +150,7 @@
     "uncertainNeverFailed": true
   },
   "reproduce": [
-    "git clone https://github.com/mohamad824/stellar-praesidium && cd stellar-praesidium && npm ci && AEGIS_REVIEWER=\"<your name/handle>\" npm run validate",
+    "git clone https://github.com/mohamad824/stellar-praesidium && cd stellar-praesidium && npm ci && PRAESIDIUM_REVIEWER=\"<your name/handle>\" npm run validate",
     "npm run judge:path",
     "npm test",
     "npm run docs:check"
@@ -166,7 +166,7 @@
       "exit 0; validation-report.json written with exact commit"
     ],
     "independentReviewerCount": 0,
-    "oneCommand": "git clone https://github.com/mohamad824/stellar-praesidium && cd stellar-praesidium && npm ci && AEGIS_REVIEWER=\"<your name/handle>\" npm run validate",
+    "oneCommand": "git clone https://github.com/mohamad824/stellar-praesidium && cd stellar-praesidium && npm ci && PRAESIDIUM_REVIEWER=\"<your name/handle>\" npm run validate",
     "publicationChecklist": "docs/REVIEWER-RESULT-TEMPLATE.md publication checklist: name/date/relationship disclosed, exact commit + environment, exact commands + unedited outputs incl. failures/skips, validation-report.json attached, checklist observed/not observed, attacks tried, verdict in reviewer's own words, link sent to repository",
     "status": "ready for an independent party; independent reviewer 0, no independent reviewer has published a reproduction yet",
     "template": "docs/REVIEWER-RESULT-TEMPLATE.md"

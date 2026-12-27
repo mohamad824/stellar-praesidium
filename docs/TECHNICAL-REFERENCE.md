@@ -545,7 +545,7 @@ Operator-run only: pilot 0, independent reviewer 0, not production-ready.
   suites (JS 16/16 + Rust 15/15) run in CI against a real server
   (TEST-RESULTS.md). Reviewer package ready for an independent
   party — one command after clone + `npm ci`:
-  `AEGIS_REVIEWER="<your name/handle>" npm run validate` (expected:
+  `PRAESIDIUM_REVIEWER="<your name/handle>" npm run validate` (expected:
   judge:path 4/4 PASS, JS suite: 713 pass / 0 fail / 34 skipped,
   Rust 65 pass / 0 fail, exit 0, `validation-report.json` written);
   fill in docs/REVIEWER-RESULT-TEMPLATE.md and follow its

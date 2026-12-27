@@ -65,10 +65,11 @@ const results = [
     + ' --expected-count 10'),
   run('Demo (simulated, nothing signed/submitted)', 'node bin/praesidium.mjs demo'),
 ];
-const report = { kind: 'stellar-aegis/validation-run', commit,
+const report = { kind: 'stellar-praesidium/validation-run', commit,
   commitMeaning: 'commit is the exact HEAD this run executed on (the code anchor when run at the anchor). Documentation HEAD may later be a docs-only sync commit citing this anchor; the counts in this report belong to commit, not to any later docs commit.',
   at: new Date().toISOString(),
-  reviewer: process.env.AEGIS_REVIEWER || 'UNSET — set AEGIS_REVIEWER to your name/handle before publishing',
+  reviewer: process.env.PRAESIDIUM_REVIEWER || process.env.AEGIS_REVIEWER
+    || 'UNSET — set PRAESIDIUM_REVIEWER to your name/handle before publishing (legacy AEGIS_REVIEWER still accepted)',
   independent: false, note: 'Independent only if run and published by someone other than the author. Publish pass or fail with this file.',
   results };
 writeFileSync('validation-report.json', JSON.stringify(report, null, 2) + '\n');

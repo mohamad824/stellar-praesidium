@@ -906,6 +906,8 @@ export function checkValidationReport(text, { anchor, canonical, canonicalSkippe
     errors.push(`${VALIDATION_REPORT}: missing commit; regenerate with npm run validate`);
   else if (containsAnchor && !containsAnchor(doc.commit))
     errors.push(`${VALIDATION_REPORT}: stale commit ${doc.commit.slice(0, 7)} does not contain anchor ${anchor.sha.slice(0, 7)}; regenerate with npm run validate at or after the anchor`);
+  if (doc.kind !== 'stellar-praesidium/validation-run')
+    errors.push(`${VALIDATION_REPORT}: kind must be stellar-praesidium/validation-run, got ${JSON.stringify(doc.kind ?? null)}; regenerate with npm run validate`);
   if (!String(doc.reviewer ?? '').startsWith('UNSET'))
     errors.push(`${VALIDATION_REPORT}: reviewer must stay UNSET until an outside reviewer publishes, got ${JSON.stringify(doc.reviewer ?? null)}`);
   if (doc.independent !== false)

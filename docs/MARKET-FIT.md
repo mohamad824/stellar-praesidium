@@ -64,5 +64,9 @@ version.
 
 One external operator completing docs/PILOT-EVALUATION-PLAN.md with
 published measurements moves pilot 0 → 1 and replaces the
-assumption rows it measures. Until then: pilot 0, reviewer 0,
-demand unproven, stated on every surface.
+assumption rows it measures. The full evidence pathway — what
+counts, what does not, and which artifact must be published for
+customer, pilot, reviewer, audit, and willingness-to-pay — is in
+[INDEPENDENT-VALIDATION.md](INDEPENDENT-VALIDATION.md#the-largest-weakness-and-how-each-evidence-gap-closes).
+Until then: pilot 0, reviewer 0, audit none, willingness-to-pay
+unmeasured, demand unproven, stated on every surface.
