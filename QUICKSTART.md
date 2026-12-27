@@ -39,7 +39,6 @@ the same digest-pinned PostgreSQL CI uses — no manual install:
 
 ```bash
 npm run test:postgres:docker   # compose up --wait, PG suite (fail, never skip), teardown
-npm run setup:guided           # probe x402/SDP testnet prerequisites, exact next command
 ```
 
 Horizon investigation falls back to a second operator source when the

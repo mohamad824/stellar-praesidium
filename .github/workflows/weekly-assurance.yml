@@ -69,7 +69,7 @@ jobs:
       - run: npm ci
       - run: npm run validate
       - run: node --test test/independent-verifier.test.mjs test/verifier.test.mjs test/testnet-evidence-10.test.mjs
-      - run: npm run verify:testnet-anchor
+      - run: bash scripts/verify-testnet-anchor.sh
   performance:
     runs-on: ubuntu-latest
     timeout-minutes: 30

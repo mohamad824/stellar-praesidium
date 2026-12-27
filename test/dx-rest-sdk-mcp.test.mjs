@@ -5,7 +5,9 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import * as S from '@stellar/stellar-sdk';
 import * as sdk from '../src/index.mjs';
-import { runDemo } from '../src/demo.mjs';
+import { runDemo, DEMO_FIXTURE } from '../src/demo.mjs';
+import { buildUnsigned, assetFromLabel } from '../src/engines/planner.mjs';
+import { sealReceipt } from '../src/evidence-receipt.mjs';
 import { createAegisServer, createRestHandler, REST_ROUTES } from '../src/rest.mjs';
 import { handleMcpRequest, MCP_TOOLS } from '../src/integrations.mjs';
 import { runBenchmarks, formatBenchmarkMarkdown } from '../src/internal/benchmark.mjs';
@@ -37,19 +39,17 @@ test('demo: validate→reserve→uncertain/failure→recovery→human auth→evi
 });
 
 test('SDK surface: core exports exist; deprecated surfaces absent', () => {
-  const expected = ['TAGLINE', 'POSITIONING', 'MODULES', 'STAGES', 'preflight',
+  const expected = ['TAGLINE', 'POSITIONING', 'STAGES', 'preflight',
     'gatePlan', 'recover', 'receipt', 'closedLoop', 'validateDestination',
     'validateIssuer', 'validateNetworkPassphrase', 'validatePaymentInput',
-    'createAegisServer', 'createRestHandler', 'REST_ROUTES', 'runDemo',
-    'handleMcpRequest', 'MCP_TOOLS',
-    'DuplicateGuard', 'reservePlan', 'verifyBeforeSigning', 'recoveryPlan',
-    'reconcile', 'sealReceipt', 'verifyReceipt', 'verifySettlement',
-    'RecoveryCase', 'assertNoSecret'];
+    'DuplicateGuard', 'reservePlan', 'verifyBeforeSigning',
+    'sealReceipt', 'verifyReceipt', 'verifySettlement',
+    'CrossChannelIntentGuard', 'PraesidiumClient'];
   for (const name of expected) assert.ok(name in sdk, `missing export ${name}`);
-  for (const gone of ['runBenchmarks','calculateRoi','commercialAnalytics','POLICY_PROFILES','x402RequirementToPreflight','mppChallengeToPreflight','sorobanInvocation','RecoveryAutopilot','AutomatedFailoverController'])
+  for (const gone of ['runBenchmarks','calculateRoi','commercialAnalytics','POLICY_PROFILES','x402RequirementToPreflight','mppChallengeToPreflight','sorobanInvocation','RecoveryAutopilot','AutomatedFailoverController','MODULES','createAegisServer','createRestHandler','REST_ROUTES','runDemo','DEMO_FIXTURE','handleMcpRequest','MCP_TOOLS','recoveryPlan','reconcile','RecoveryCase','assertNoSecret','checkClaimConsistency','validateApiKey','runNecessityExperiment','createSdpReferenceAdapter','diagnoseTx','simulatePlan','analyzeBatch','aggregateRisk'])
     assert.ok(!(gone in sdk), `deprecated export still public: ${gone}`);
   assert.equal(typeof sdk.preflight, 'function');
-  assert.ok(Array.isArray(sdk.REST_ROUTES));
+  assert.ok(Array.isArray(REST_ROUTES));
 });
 
 test('REST handler: health, validate shape, reserve→gate, recover, reconcile, receipt, no sign route', async () => {
@@ -62,18 +62,18 @@ test('REST handler: health, validate shape, reserve→gate, recover, reconcile, 
     body: { destination: 'bad', amount: '1', shapeOnly: true } });
   assert.equal(bad.status, 400);
   const goodShape = await handle({ method: 'POST', path: '/v1/validate',
-    body: { destination: sdk.DEMO_FIXTURE.destination, amount: '1',
+    body: { destination: DEMO_FIXTURE.destination, amount: '1',
       assetCode: 'XLM', shapeOnly: true } });
   assert.equal(goodShape.status, 200);
 
   // Reserve then gate the demo-shaped plan through REST only.
-  const f = sdk.DEMO_FIXTURE;
+  const f = DEMO_FIXTURE;
   const asset = `${f.assetCode}:${f.issuer}`;
   const plan = { memo: f.memo, idempotencyKey: 'rest-1', steps: [{ step: 1,
     action: 'sender_reissues_payments', signer: f.source, sequenceUsed: '100',
-    xdr: sdk.buildUnsigned({ source: f.source, sequence: '100', memo: f.memo,
+    xdr: buildUnsigned({ source: f.source, sequence: '100', memo: f.memo,
       operations: [S.Operation.payment({ destination: f.destination,
-        asset: sdk.assetFromLabel(asset), amount: f.amount })] }),
+        asset: assetFromLabel(asset), amount: f.amount })] }),
     payments: [{ destination: f.destination, asset, amount: f.amount,
       memo: f.memo, sender: f.source, idempotencyKey: 'rest-1' }] }] };
   const reserved = await handle({ method: 'POST', path: '/v1/reserve',
@@ -103,7 +103,7 @@ test('REST handler: health, validate shape, reserve→gate, recover, reconcile, 
       onchain: [] } });
   assert.equal(rec.body.rows[0].status, 'missing');
 
-  const sealed = sdk.sealReceipt({ paymentId: 'p1', sender: f.source,
+  const sealed = sealReceipt({ paymentId: 'p1', sender: f.source,
     destination: f.destination, asset, amount: '25', memo: 'salary',
     idempotencyKey: 'p1', preflightVerdict: 'GO',
     finalGateResult: 'READY FOR HUMAN SIGNING', status: 'UNKNOWN',
@@ -203,7 +203,7 @@ test('MCP: initialize/list/call new tools, ping, notification, secret + unknown 
   assert.equal(handleMcpRequest({ jsonrpc: '2.0', method: 'notifications/initialized' }), null);
   const call = (name, args) => handleMcpRequest({ jsonrpc: '2.0', id: 4,
     method: 'tools/call', params: { name, arguments: args } });
-  const f = sdk.DEMO_FIXTURE;
+  const f = DEMO_FIXTURE;
   assert.equal(call('aegis_validate_payment',
     { destination: f.destination, amount: '1', assetCode: 'XLM' })
     .result.structuredContent.ok, true);

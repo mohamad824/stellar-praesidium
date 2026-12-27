@@ -24,7 +24,7 @@ test('compose pins the same PostgreSQL digest as CI, loopback only', () => {
   assert.match(compose, /healthcheck/);
   const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
   assert.equal(pkg.scripts['test:postgres:docker'], 'node scripts/pg-docker.mjs');
-  assert.equal(pkg.scripts['setup:guided'], 'node scripts/guided-setup.mjs');
+  assert.equal(pkg.scripts['setup:guided'], undefined); // pruned alias, script archived
 });
 
 test('fallback: primary down, second operator answers, labelled', async () => {

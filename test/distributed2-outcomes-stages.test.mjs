@@ -304,7 +304,9 @@ test('public API no longer exports internal V2 surfaces', () => {
     'verifyPublicVerificationPackageStagedAsync', 'runDistributed2Sweep',
     'measureRecoveryMetrics', 'verifyIndependentBundle', 'PROOF_STAGES'])
     assert.equal(api[name], undefined, name);
-  // Core-adjacent gates stay public.
-  assert.equal(typeof api.checkClaimConsistency, 'function');
-  assert.equal(typeof api.validateApiKey, 'function');
+  // Non-core gates are internal too; core pillars stay public.
+  assert.equal(api.checkClaimConsistency, undefined);
+  assert.equal(api.validateApiKey, undefined);
+  assert.equal(typeof api.CrossChannelIntentGuard, 'function');
+  assert.equal(typeof api.PraesidiumClient, 'function');
 });

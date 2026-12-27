@@ -34,12 +34,13 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-  preflight, validatePaymentInput, DuplicateGuard, reservePlan,
-  verifyBeforeSigning, buildUnsigned, assetFromLabel, diagnoseTx,
-  recoveryPlan, SubmissionTracker, classifySubmission, walletAdapter,
+import { preflight, validatePaymentInput, DuplicateGuard, reservePlan,
+  verifyBeforeSigning, SubmissionTracker, classifySubmission,
   fetchDualLedgerEvidence, settleWithDualLedgerProof, LIVE_HORIZON_SOURCES,
 } from '../src/index.mjs';
+import { buildUnsigned, assetFromLabel, recoveryPlan } from '../src/engines/planner.mjs';
+import { diagnoseTx } from '../src/engines/root-cause.mjs';
+import { walletAdapter } from '../src/integrations.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HORIZON = 'https://horizon-testnet.stellar.org';

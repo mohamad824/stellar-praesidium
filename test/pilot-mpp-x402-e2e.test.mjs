@@ -11,8 +11,9 @@ import { mkdtempSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DuplicateGuard, MemoryGuardStore, reservePlan, reconcile,
+import { DuplicateGuard, MemoryGuardStore, reservePlan,
   validatePaymentInput, verifySettlement } from '../src/index.mjs';
+import { reconcile } from '../src/engines/reconciler.mjs';
 // x402/MPP deprecated from public API; archived module tested directly.
 import { x402RequirementToPreflight, x402SettleToRecovery,
   mppChallengeToPreflight, mppReceiptToRecovery } from '../src/integrations.mjs';

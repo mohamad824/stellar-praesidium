@@ -115,33 +115,17 @@ similarity keys only — hard identity is the exact `(sender, key)` pair.
 
 ## 4. JavaScript SDK interface (`src/index.mjs`, package `stellar-praesidium` 0.2.0)
 
-ES modules, Node ≥ 22.13.0. The entry re-exports 149 names grouped as:
-core loop (`preflight`, `gatePlan`, `recover`, `receipt`, `closedLoop`,
-`TAGLINE`, `POSITIONING`, `MODULES`, `STAGES`); Horizon reads
-(`fetchTx`, `fetchAccount`, `sequencesFor`, `fetchAccountStates`,
-`fetchAccountEvidence`, `HORIZON`, `NETWORK`); engines (detector,
-root-cause/diagnosis, planner incl. `verifyBeforeSigning`/`buildUnsigned`/
-`recoveryPlan`, guard incl. `DuplicateGuard`/`MemoryGuardStore`/
-`FileGuardStore`/`reservePlan`/`releasePlanReservations`, reconciler,
-simulator, settlement incl. `verifySettlement`/`fetchLedgerEvidence`/
-`settleWithLedgerProof`, settlement-evidence, submission-state,
-recovery-verification); signing security (`inspectUnsignedXdr`,
-`bindPlanXdr`, `issueSigningAuthorization`,
-`consumeSigningAuthorization`, `isLiveSigningAuthorization`); assurance
-(`validateAssurance`, `aggregateRisk`, `assetIntelligence`, `Lifecycle`,
-`Monitor`); chain (`appendEntry`, `verifyChain`, `exportChain`,
-`importAndVerifyChain`, `canonicalJson`, `GENESIS_HASH`); recovery
-machine; ledger settlement; simulator12; verifier (`verifyEvidence`,
-`buildEvidenceBundle`, `VERIFIER_STATUSES`); top5 signature layer
-(`inspectTransaction`, `transactionFingerprint`, `preSigningDecision`,
-`evaluateFirewall`, `detectThreats`, `RecoveryAutopilot`,
-`issueCertificate`, `verifyCertificate`, `multiNodeSimulation`,
-`redTeamScenarios`, `DECISIONS`); validation (`validatePaymentInput`,
-destination/issuer/asset/passphrase validators); integrations
-(`assertNoSecret`, `walletAdapter`, `sorobanInvocation`,
-x402/PSP mappers, `handleMcpRequest`, `MCP_TOOLS`); REST
-(`REST_ROUTES`, `createRestHandler`, `createAegisServer`); demo and
-benchmarks.
+ES modules, Node ≥ 22.13.0. The entry re-exports 136 core names only
+(Protect / Recover / Verify): core loop (`preflight`, `gatePlan`,
+`recover`, `receipt`, `closedLoop`); cross-channel intent and the
+obligation registry with memory/file/PostgreSQL stores; duplicate
+guard and signing-authorization gate; UNKNOWN recovery state;
+ledger settlement verification (single, dual, and fallback Horizon
+evidence); tamper-evident receipts and hash chain; input validation;
+deployment-mode and store-capability scope. Everything else in
+`src/` (REST, MCP, demo, diagnosis, reconciliation, integrations,
+commercial/analytics, experiments) is internal tooling or archived
+evidence, imported by path in-repo and not public API.
 
 **Not in the browser-safe entry** (import by path): transactional stores
 `src/stores/sqlite-store.mjs` (`SqliteGuardStore`),
@@ -158,17 +142,17 @@ devDependency, not a runtime dependency — the operator supplies the
 driver and credentials.
 
 **Packaging:** `package.json` declares `main`, `types`, and an
-`exports` map for `.` and `./top5` (both with type declarations);
+`exports` map for `.` only (with type declarations);
 `bin` exposes only `praesidium`. The `files` whitelist ships runtime
 only (`src`, `bin`, `types`, `examples`) — tests, screenshots and
 parity vectors stay in the repo, not the tarball. External-consumer
-import of both entry points is regression-tested
+import of the entry point is regression-tested
 (`test/package-scorecard.test.mjs`).
 
 ### TypeScript declarations (`types/praesidium.d.ts`, `ts/example.ts`)
 
 Hand-written declarations for `stellar-praesidium` only (legacy `./top5` subpath removed in final cleanup)
-(164 declared exports at last count), checked by `npm run typecheck`
+(136 declared exports, matching runtime), checked by `npm run typecheck`
 (`tsc --noEmit`, strict). Declarations type the JS transport surface
 only and must never override Rust verdicts. Open record shapes use index
 signatures deliberately. **Proposed:** generate or CI-diff declarations

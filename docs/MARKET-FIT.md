@@ -1,10 +1,10 @@
-# Market Fit — validation status (honest) and labelled ROI assumptions
+# Market Fit — validation status (honest); ROI inputs are assumptions
 
 <!-- docs-consistency: v1
 status: current
 commit: 269fdfd
 timestamp: 2026-12-25T20:36:00Z
-reproduction: npm run demo:operator-need
+reproduction: npm run demo:channels
 result: market-fit status with ROI sensitivity over labelled assumptions only; pilot 0, no independent reviewer, willingness-to-pay unmeasured
 validation: operator-run
 -->
@@ -66,29 +66,3 @@ One external operator completing docs/PILOT-EVALUATION-PLAN.md with
 published measurements moves pilot 0 → 1 and replaces the
 assumption rows it measures. Until then: pilot 0, reviewer 0,
 demand unproven, stated on every surface.
-
-## Marketplace risk operations (27 Dec 2026, simulation-labelled)
-
-For the primary segment, the operator surface is four views —
-**Overview · Protect · Recover · Evidence** — over one cross-channel
-obligation identity (API, worker retry, and manual retry are the
-same payout, not three payments):
-
-- **Risk dashboard + exposure analytics** (`src/internal/marketplace-risk.mjs`):
-  permitted exposure, duplicate attempts blocked, at-risk amount
-  (UNKNOWN + CONFLICT) with share in basis points, per-channel and
-  per-decision breakdowns. Arithmetic over supplied attempts only;
-  no market data, no savings claim.
-- **Policy profiles**: Conservative / Balanced / High volume —
-  explicit single-payout and batch caps, UNKNOWN/CONFLICT limits,
-  and the operator action when a limit is exceeded. Guardrails the
-  operator sets and audits, not a risk model.
-- **Recovery center**: every UNKNOWN/CONFLICT in one queue, largest
-  first, retry blocked, with the exact evidence needed (ledger
-  result by hash for UNKNOWN; operator confirmation for CONFLICT).
-- **Demo**: `npm run demo:marketplace-1000` runs 1,000 simulated
-  seller payouts (1,155 attempts) through the real cross-channel
-  guard: 1,000 ALLOW, 140 DUPLICATE blocked, 10 CONFLICT, 5 UNKNOWN
-  held; permitted 54,100 USDC, at-risk 1,305 USDC in the simulation.
-  SIMULATION only — no payment signed, submitted, or settled, and
-  none of it is customer evidence. Pilot 0, independent reviewer 0.

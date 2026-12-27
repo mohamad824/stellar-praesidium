@@ -24,10 +24,10 @@ one group, so this map cannot silently drift.
 - `npm run judge` — `node scripts/judge-60.mjs`
 - `npm run judge:scorecard` — `node scripts/judge-scorecard.mjs` (one command: each rubric dimension mapped to a check that runs offline; honest limits printed, no scores assigned)
 - `npm run demo` — `node bin/praesidium.mjs demo`
-- `npm run why:praesidium` — `node scripts/why-praesidium.mjs`
+- archived, no npm alias — `node scripts/why-praesidium.mjs`
 - `npm run proof` — `node scripts/proof.mjs`
 - `npm run demo:channels` — `node scripts/demo-three-channels.mjs`
-- `npm run demo:operator-need` — `node scripts/operator-need-comparison.mjs`
+- archived, no npm alias — `node scripts/operator-need-comparison.mjs`
 - archived, no npm alias — `node scripts/demo-ecosystem.mjs` (real SDK unsigned preparation, external signer boundary, nothing signed/submitted)
 - archived, no npm alias — `node scripts/demo-ecosystem-90.mjs` (SIMULATION: 1,000 obligations, three channels, evidence passport, before/after)
 - `npm run experiment:necessity` — fair-baseline necessity experiment, four approaches A–D (SIMULATION, machine-readable JSON)
@@ -63,8 +63,8 @@ one group, so this map cannot silently drift.
 - `npm run validate:independent` — `node scripts/independent-validation.mjs`
 - `node scripts/verify-receipt-standalone.mjs` — optional, no npm alias
 - `npm run verify:registry` — `node scripts/verify-evidence-registry.mjs`
-- `npm run ceremony:key` — `node scripts/key-rotation-ceremony.mjs`
-- `npm run ceremony:verify` — `node scripts/key-rotation-ceremony.mjs --verify docs/key-ceremony-evidence-20261225.json`
+- archived, no npm alias — `node scripts/key-rotation-ceremony.mjs`
+- archived, no npm alias — `node scripts/key-rotation-ceremony.mjs --verify docs/key-ceremony-evidence-20261225.json`
 
 ## Operations — PostgreSQL, chaos, testnet, deployment
 
@@ -72,19 +72,19 @@ one group, so this map cannot silently drift.
 - archived, no npm alias — `node scripts/netns-multihost-chaos.mjs`
 - archived, no npm alias — `node scripts/distributed-reliability.mjs`
 - `node scripts/benchmark.mjs postgres` — optional, no npm alias
-- `npm run deploy:testnet` — `bash scripts/deploy-testnet.sh`
-- `npm run verify:testnet-anchor` — `bash scripts/verify-testnet-anchor.sh`
+- archived, no npm alias — `bash scripts/deploy-testnet.sh`
+- archived, no npm alias — `bash scripts/verify-testnet-anchor.sh` (weekly workflow calls it directly)
 - `npm run pilot` — `node scripts/pilot.mjs`
 - `npm run pilot:self-service` — `node scripts/self-service-pilot.mjs`
 - `node scripts/pilot-dataset.mjs` — internal tooling only (operator dataset before/after replay, hash-sealed report); not a product surface
-- `npm run pilot:testnet` — `node scripts/testnet-pilot.mjs`
-- `npm run verify:pilot` — `node scripts/verify-pilot-evidence.mjs`
+- archived, no npm alias — `node scripts/testnet-pilot.mjs`
+- archived, no npm alias — `node scripts/verify-pilot-evidence.mjs`
 - `node scripts/operator-pilot-sim.mjs` — optional, no npm alias
-- `npm run operator:100` — `node scripts/operator-100-testnet.mjs`
+- archived, no npm alias — `node scripts/operator-100-testnet.mjs`
 - `npm run operator` — `node scripts/operator-batch.mjs`
-- `npm run dual:live` — `node scripts/dual-horizon-live.mjs`
-- `npm run demo:e2e-testnet` — `node scripts/judge-testnet-e2e.mjs`
-- `npm run sdp:smoke` — `node scripts/sdp-live-smoke.mjs`
+- archived, no npm alias — `node scripts/dual-horizon-live.mjs`
+- archived, no npm alias — `node scripts/judge-testnet-e2e.mjs`
+- archived, no npm alias — `node scripts/sdp-live-smoke.mjs`
 - `npm run test:postgres:docker` — `node scripts/pg-docker.mjs`
-- `npm run setup:guided` — `node scripts/guided-setup.mjs`
+- archived, no npm alias — `node scripts/guided-setup.mjs`
 - archived, no npm alias — `node scripts/x402-live-testnet.mjs --write`

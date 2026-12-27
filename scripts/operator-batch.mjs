@@ -10,7 +10,9 @@ import { join } from 'node:path';
 import * as S from '@stellar/stellar-sdk';
 import { parsePayoutCsv, classifyOperatorBatch } from '../src/operator.mjs';
 import { DuplicateGuard, FileGuardStore, reservePlan, releasePlanReservations,
-  buildUnsigned, verifyBeforeSigning, fetchAccountStates } from '../src/index.mjs';
+  verifyBeforeSigning } from '../src/index.mjs';
+import { buildUnsigned } from '../src/engines/planner.mjs';
+import { fetchAccountStates } from '../src/horizon.mjs';
 
 const args = process.argv.slice(2);
 const arg = (k, d = null) => { const i = args.indexOf('--' + k); return i > -1 ? args[i + 1] : d; };

@@ -1,121 +1,46 @@
-// Stellar Praesidium — Payment Assurance Infrastructure for Stellar
-// applications. Protect one payout obligation from duplicate execution,
-// recover UNKNOWN outcomes safely, verify settlement from ledger
-// evidence. Complements SDK/Horizon/RPC/SDP/wallets/signers; replaces
-// none of them. Non-custodial: no keys, never signs, never submits.
-export { HORIZON, NETWORK, HORIZON_TIMEOUT_MS, HORIZON_UNAVAILABLE_LABEL, fetchWithTimeout, probeHorizon, fetchTx, fetchAccount, sequencesFor, fetchAccountStates, fetchAccountEvidence } from './horizon.mjs';
-export { classifyTxStatus, detectTx, detectRetryStorms } from './engines/detector.mjs';
-export { classify, failureFamily, isPayoutRelevantRaw, payoutBreakdown, PAYOUT_FAMILIES, PAYOUT_CLASSES, PAYOUT_DEFINITION, EXPLAIN, decodeResultCodes, diagnoseTx, scanRecent } from './engines/root-cause.mjs';
-export { recoveryPlan, reportMarkdown, buildUnsigned, assetFromLabel, validatePlanSequences, verifyBeforeSigning, verifyBeforeSigningAsync } from './engines/planner.mjs';
-export { payoutDigest, payoutKey, DuplicateGuard, MemoryGuardStore, FileGuardStore, guardPlan, reservePlan, reservePlanAsync, releasePlanReservations, planPayouts, planDigest, envelopeDigest, validateBinding, DEFAULT_RESERVATION_TTL_MS, reservationExpired } from './engines/guard.mjs';
-export { validateLedgerEvidence, settlementEvidenceDigest, evidenceIdentity, networkFromPassphrase, SETTLEMENT_NETWORKS } from './engines/settlement-evidence.mjs';
-// Shared transactional stores live outside this browser-safe entry:
-//   src/stores/sqlite-store.mjs   (SqliteGuardStore, reference backend)
-//   src/stores/postgres-store.mjs (PostgresGuardStore + AsyncDuplicateGuard)
-//   src/stores/postgres-recovery.mjs (PostgresRecoveryRepository)
-export { parseCsv, reconcile, classifyClaimable } from './engines/reconciler.mjs';
-export { simulatePlan, simulateBatch } from './engines/simulator.mjs';
-export { runFlow, feeBumpQuote, buildFeeBumpXdr } from './flow.mjs';
-export { analyzeBatch } from './batch.mjs';
-export { assertNoSecret, walletAdapter, pspBatchToPayouts, pspWebhookToEvent, handleMcpRequest, MCP_TOOLS } from './integrations.mjs'; // x402/MPP/Soroban mapping deprecated: archived in src/integrations.mjs, not public API
-export { RecoveryCase, RECOVERY_STATES, REISSUE_ALLOWLIST, collectPreconditionEvidence } from './engines/recovery-verification.mjs';
-export { verifySettlement, fetchSettlementProof, fetchLedgerEvidence, settleWithLedgerProof } from './engines/settlement.mjs';
-export { RECEIPT_STATUSES, canonicalReceiptBytes, receiptDigest, sealReceipt, verifyReceipt, signReceipt, verifySignedReceipt, ReceiptReplayRegistry } from './evidence-receipt.mjs';
-// Aegis core surface (Validate / Execute-handoff / Recover / Verify).
-export { TAGLINE, POSITIONING, MODULES, STAGES, preflight, gatePlan, recover, receipt, closedLoop } from './praesidium.mjs';
-// Fail-closed input validation (passphrase / issuer / destination).
+// Stellar Praesidium — core public API only (Protect / Recover / Verify).
+// One payout obligation, one execution claim across channels; UNKNOWN
+// outcomes investigated from ledger evidence, never blindly resent;
+// settlement verified from Stellar records. Non-custodial: no keys,
+// never signs, never submits. Everything else in src/ is internal
+// tooling or archived evidence, not public API.
+export { TAGLINE, POSITIONING, STAGES, preflight, gatePlan, recover, receipt, closedLoop } from './praesidium.mjs';
 export { KNOWN_NETWORK_PASSPHRASES, addressKind, validateDestination, validateIssuer, validateAsset, validateAssetLabel, validateNetworkPassphrase, validatePaymentInput } from './validate.mjs';
-// Minimal REST API (decision/read only; no sign/submit endpoint).
-export { REST_ROUTES, createRestHandler, createAegisServer } from './rest.mjs';
-// Offline end-to-end demo (simulated fixtures). Benchmarks archived, not public API.
-export { runDemo, DEMO_FIXTURE } from './demo.mjs';
-// Signing security: XDR-to-plan binding + one-time signing authorization
-// (nonce + expiry + tx fingerprint; signed durable authorizations are
-// registered/consumed via src/shared-registry.mjs, outside this entry).
-export { inspectUnsignedXdr, bindPlanXdr, issueSigningAuthorization, consumeSigningAuthorization, consumeSigningAuthorizationAsync, isLiveSigningAuthorization, verifySigningAuthorization, registerSigningAuthorization, registerSigningAuthorizationAsync, signingAuthorizationRecord, signingTxFingerprint, SIGNING_AUTHORIZATION_DOMAIN, DEFAULT_SIGNING_AUTHORIZATION_TTL_MS, MAX_SIGNING_AUTHORIZATION_TTL_MS } from './signing-gate.mjs';
-// Explicit submission/recovery outcome states (uncertain != confirmed).
-export { SUBMISSION_STATES, TERMINAL_STATES, classifySubmission, SubmissionTracker } from './engines/submission-state.mjs';
-// TOP5 assurance engine + Monitor + hash chain + P0-A/B/C.
-export { validateAssurance, assetIntelligence, Lifecycle, LIFECYCLE_STATES, lifecycleTransition, Monitor, MONITOR_EVENTS, RISK_VERDICTS } from './assurance.mjs';
-export { appendEntry, verifyChain, exportChain, importAndVerifyChain, canonicalJson, GENESIS_HASH } from './chain.mjs';
-export { RecoveryMachine, RECOVERY_MACHINE_STATES } from './recovery-machine.mjs';
-export { fetchHorizonSettlement, settleReservationFromLedger, explorerTxUrl, HORIZON_URLS } from './ledger-settlement.mjs';
-export { verifyEvidence, buildEvidenceBundle, VERIFIER_STATUSES } from './verifier.mjs';
-export { aggregateRisk } from './assurance.mjs';
-export { sha256Hex } from './sha256.mjs';
-// P0 authenticated surfaces: Ed25519-signed certificates, approvals,
-// policies (keys held outside the repo; verification pins public keys).
-export { generateOperatorKeyPair, ed25519PublicKeyHex, operatorPrivateKeyFromEnv, signOperatorPayload, verifyOperatorPayload, issueSignedCertificate, verifySignedCertificate, issueApproval, verifyApproval, verifyApprovalAsync, operatorKeyIdOf, ApprovalReplayRegistry, signPolicy, verifySignedPolicy, policyDigestOf } from './operator-auth.mjs';
-// Operator key rotation/revocation registry (certificate issuer +
-// evidence authorizer lifecycle; file-backed variant lives in
-// src/operator-key-registry.mjs alongside these).
-export { KEY_ROLES, KEY_REGISTRY_DOMAIN, KEY_POSSESSION_DOMAIN, operatorKeyId, keyPossessionPayload, proveKeyPossession, createOperatorKeyRegistry, registerOperatorKey, rotateOperatorKey, revokeOperatorKey, verifyOperatorKeyRegistry, operatorKeyStatusAt, verifyCertificateWithKeyRegistry, verifySignedPolicyWithKeyRegistry, verifyAuthorizerAnchor, signingAuthorizerStatusCheck } from './operator-key-registry.mjs';
-// Persistent recovery + file replay registry live outside
-// this entry (Node fs): src/persistent-recovery.mjs
-//   (PersistentRecoveryAutopilot, FileApprovalReplayRegistry).
-// V2 surfaces (previously module-only, now part of the public API):
-// Sentinel 2.0 + labelled outcomes, Proof Network public packages +
-// sweep, independent verifier, claim-consistency gate.
-export { checkClaimConsistency, CLAIM_DOCS } from './claim-consistency.mjs';
-export { validateApiKey, assertRestExposure, validateTenants } from './rest.mjs';
-// P1 dual-Horizon corroboration (two independent ledger sources,
-// disagreement = UNKNOWN/UNVERIFIED, never pick the favourable one).
-export { fetchDualLedgerEvidence, settleWithDualLedgerProof, validateDualSources, DUAL_HORIZON_LABELS, LIVE_HORIZON_SOURCES } from './dual-horizon.mjs';
-export { fetchLedgerEvidenceWithFallback, createEvidenceCache, STALE_CACHE_LABEL } from './horizon-fallback.mjs';
-// P1 shared signing-burn registry + Fase 4 durable signing
-// authorization registry live outside this browser-safe entry
-// (Node fs + cross-process lock): src/shared-registry.mjs
-//   (FileSigningBurnRegistry, MemorySigningBurnRegistry,
-//    FileSigningAuthorizationRegistry,
-//    MemorySigningAuthorizationRegistry).
-export { createStructuredLogger, formatLogLine, attachPoolErrorHandler } from './observability.mjs';
-export { OPERATOR_RISK_CLASSES, parsePayoutCsv, classifyOperatorBatch, signWebhookPayload, verifyWebhookSignature, deliverWebhook, samplePayoutCsv } from './operator.mjs';
-
-// Ecosystem-native assurance layer: policy-as-code, cross-system
-// idempotency, independent reconciliation, verifiable receipts,
-// execution authorization gate, SDP-shaped adapter (mapping-and-local
-// engine; not tested against an actual SDP deployment).
-export { ECOSYSTEM_POSITIONING, normalizePaymentInstruction, instructionWellFormed, evaluatePolicy, evaluatePolicyAsync, CrossSystemIdempotencyGuard, reconcileIndependent, issueVerifiableReceipt, verifyVerifiableReceipt, ExecutionAuthorizationGate, MAX_EXECUTION_AUTHORIZATION_TTL_MS, createSdpAdapter, runComparativeValidation, stroopsOf } from './ecosystem.mjs';
-// Self-service pilot recovery check: operator brings own tx hash(es),
-// read-only Horizon classification CONFIRMED/FAILED/UNKNOWN/HOLD.
-// Running it is not a pilot (pilot 0); no custody/signing/submission.
-export { SELF_SERVICE_PILOT_NETWORKS, SELF_SERVICE_HORIZON_BASES, SELF_SERVICE_PILOT_LABEL, assertExplicitPilotNetwork, validatePilotHash, amountToStroops, normalizePilotInput, parsePilotCsv, runSelfServicePilot, formatSelfServicePilotMarkdown } from './self-service-pilot.mjs';
-// Generic external payment-system adapter (SDP/operator backend keeps
-// disbursement + signing; Praesidium assures recovery/reconcile).
-export { EXTERNAL_SUCCESS_STATUSES, EXTERNAL_FAILURE_STATUSES, classifyExternalStatus, mapExternalPaymentRecord, mapExternalPaymentRecords } from './external-payment-adapter.mjs';
-
-export { DEPLOYMENT_MODES, resolveDeploymentMode, permissiveWarnings, assertProductionDeployment, parseEnvBoolean, isProductionEnv }
-  from './deployment-mode.mjs';
-// Capability branding: honest registry/store scope (memory is not
-// shared/durable; only branded persistent registries satisfy gates).
-export { capabilityOf, isBrandedPersistent, isBrandedAsync, isPostgresShared, CAPABILITY_SCOPES }
-  from './capability.mjs';
-// Cross-Channel Payment Intent Protection: one business obligation,
-// one execution claim across channels; explicit ALLOW/DUPLICATE/
-// CONFLICT/HOLD/UNKNOWN decisions with proof-carrying receipts.
-// PostgreSQL-shared variant: src/stores/postgres-intent.mjs.
+// PROTECT: cross-channel obligation identity + atomic execution claim.
 export { INTENT_DECISIONS, INTENT_STATES, RECOVERY_OUTCOMES,
   canonicalPaymentIntent, intentConflictFields, decideIntent,
   assessRecovery, transitionIntent, sealDecisionReceipt,
   verifyDecisionReceipt, verifyDecisionChain, MemoryIntentStore,
   FileIntentStore, CrossChannelIntentGuard, amountStroops }
   from './cross-channel-intent.mjs';
-// Marketplace analytics/policy profiles deprecated from public API (archived module).
-// Payment Obligation Standard + assurance SDK facade + evidence
-// passport + interoperability events + SDP reference adapter
-// (reference only; no partnership or native-integration claim).
+export { DuplicateGuard, MemoryGuardStore, FileGuardStore, guardPlan, reservePlan, reservePlanAsync, releasePlanReservations, validateBinding } from './engines/guard.mjs';
+export { verifyBeforeSigning, verifyBeforeSigningAsync } from './engines/planner.mjs';
+export { inspectUnsignedXdr, bindPlanXdr, issueSigningAuthorization, consumeSigningAuthorization, consumeSigningAuthorizationAsync, isLiveSigningAuthorization, verifySigningAuthorization, registerSigningAuthorization, registerSigningAuthorizationAsync, signingAuthorizationRecord, signingTxFingerprint, SIGNING_AUTHORIZATION_DOMAIN, DEFAULT_SIGNING_AUTHORIZATION_TTL_MS, MAX_SIGNING_AUTHORIZATION_TTL_MS } from './signing-gate.mjs';
+// Obligation registry + unified persistence (memory / file / PostgreSQL).
 export { OBLIGATION_SCHEMA, PASSPORT_FORMAT, EVENT_FORMAT,
   SETTLEMENT_ASSURANCE, AUTHENTICITY_UNVERIFIED,
   OBLIGATION_LIFECYCLE, RECOVERY_DECISIONS, SDK_ERROR_CODES,
   createObligation, validateObligation, amendObligation,
   recoveryDecision, createAssuranceEvent, AssuranceEventLog,
   exportEvidencePassport, verifyEvidencePassport,
-  verifyEvidencePassportOnLedger, PraesidiumClient,
-  createSdpReferenceAdapter, runNecessityExperiment }
+  verifyEvidencePassportOnLedger, PraesidiumClient }
   from './obligation.mjs';
-// Unified obligation persistence: registry + claim + receipts in one
-// atomic store (memory / single-host file / PostgreSQL-shared).
 export { MemoryObligationStore, FileObligationStore,
   PostgresObligationStore, POSTGRES_OBLIGATION_SCHEMA_SQL }
   from './obligation-store.mjs';
-// Commercial/ROI deprecated from public API (archived module, secondary docs).
+// RECOVER: UNKNOWN handling, fail-closed, no blind retry.
+export { RecoveryMachine, RECOVERY_MACHINE_STATES } from './recovery-machine.mjs';
+export { SUBMISSION_STATES, TERMINAL_STATES, classifySubmission, SubmissionTracker } from './engines/submission-state.mjs';
+// VERIFY: ledger settlement evidence + tamper-evident receipts.
+export { HORIZON, NETWORK, fetchTx, fetchAccount } from './horizon.mjs';
+export { validateLedgerEvidence, settlementEvidenceDigest, evidenceIdentity, networkFromPassphrase, SETTLEMENT_NETWORKS } from './engines/settlement-evidence.mjs';
+export { verifySettlement, fetchSettlementProof, fetchLedgerEvidence, settleWithLedgerProof } from './engines/settlement.mjs';
+export { fetchHorizonSettlement, settleReservationFromLedger, explorerTxUrl, HORIZON_URLS } from './ledger-settlement.mjs';
+export { fetchDualLedgerEvidence, settleWithDualLedgerProof, validateDualSources, DUAL_HORIZON_LABELS, LIVE_HORIZON_SOURCES } from './dual-horizon.mjs';
+export { fetchLedgerEvidenceWithFallback, createEvidenceCache, STALE_CACHE_LABEL } from './horizon-fallback.mjs';
+export { RECEIPT_STATUSES, canonicalReceiptBytes, receiptDigest, sealReceipt, verifyReceipt, signReceipt, verifySignedReceipt, ReceiptReplayRegistry } from './evidence-receipt.mjs';
+export { appendEntry, verifyChain, exportChain, importAndVerifyChain, canonicalJson, GENESIS_HASH } from './chain.mjs';
+export { verifyEvidence, buildEvidenceBundle, VERIFIER_STATUSES } from './verifier.mjs';
+// Safety scope: deployment mode + store capability branding.
+export { DEPLOYMENT_MODES, resolveDeploymentMode, permissiveWarnings, assertProductionDeployment, parseEnvBoolean, isProductionEnv } from './deployment-mode.mjs';
+export { capabilityOf, isBrandedPersistent, isBrandedAsync, isPostgresShared, CAPABILITY_SCOPES } from './capability.mjs';
