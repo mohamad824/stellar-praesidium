@@ -1,0 +1,30 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+
+test('three primary actions lead every judge surface', () => {
+  for (const f of ['index.html', 'judge.html', 'dashboard.html']) {
+    const s = read(f);
+    for (const a of ['Protect a payout', 'Recover a payment', 'Verify settlement'])
+      assert.ok(s.includes(a), `${f} leads with "${a}"`);
+    assert.ok(s.includes('Advanced details'), `${f} hides optional detail`);
+  }
+});
+
+test('one workflow, four plain-language functions on the judge page', () => {
+  const j = read('judge.html');
+  assert.ok(j.includes('VALIDATE → PROTECT → RECOVER → VERIFY'));
+  for (const q of ['valid and safe to process', 'block duplicate',
+    'never blindly resend', 'checkable Stellar ledger evidence'])
+    assert.ok(j.includes(q), `judge.html defines: ${q}`);
+});
+
+test('feature classification authoritative and honest', () => {
+  const d = read('docs/STRATEGIC-SIMPLIFICATION.md');
+  for (const c of ['CORE', 'SUPPORTING', 'OPTIONAL', 'REDUNDANT', 'EXPERIMENTAL'])
+    assert.ok(d.includes(c), `classification carries ${c}`);
+  assert.ok(d.includes('pilot\noperators 0') || d.includes('pilot operators 0'));
+  assert.ok(d.includes('not network-wide exactly-once'));
+  assert.ok(read('docs/INDEX.md').includes('STRATEGIC-SIMPLIFICATION.md'));
+});

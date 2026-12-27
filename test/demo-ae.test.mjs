@@ -20,6 +20,6 @@ test('competition final: honest scorecard, market hierarchy, judge A-E', () => {
   assert.match(doc, /Willingness-to-pay evidence.*NONE/);
   const judge = readFileSync(new URL('../judge.html', import.meta.url), 'utf8');
   assert.match(judge, /Demo A–E/);
-  assert.match(judge, /Check a payment/);
+  assert.match(judge, /Protect a payout/); assert.match(judge, /Recover a payment/); assert.match(judge, /Verify settlement/);
   assert.match(judge, /90–180 seconds/);
 });

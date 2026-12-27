@@ -60,6 +60,15 @@ wallets, signers) and replaces none of it: it
 <div class="stage"><b>3 · VERIFY</b><p>Every payment decision has verifiable evidence — proof-carrying receipts, ledger-backed settlement.</p></div>
 </div>
 <p><b>Workflow (four steps, three pillars): VALIDATE → PROTECT → RECOVER → VERIFY</b> — VALIDATE is step 1 inside the PROTECT pillar, not a fourth pillar.</p>
+<div class="stages" aria-label="One workflow, four functions">
+<div class="stage"><b>VALIDATE</b><p>Is this payment request valid and safe to process?</p></div>
+<div class="stage"><b>PROTECT</b><p>Reserve the payment intent once; block duplicate execution across channels.</p></div>
+<div class="stage"><b>RECOVER</b><p>Investigate an uncertain outcome; never blindly resend.</p></div>
+<div class="stage"><b>VERIFY</b><p>Prove the final outcome with checkable Stellar ledger evidence.</p></div>
+</div>
+<p><b>Three primary actions:</b> <a href="dashboard.html#protect">Protect a payout</a> ·
+<a href="dashboard.html#recovery">Recover a payment</a> ·
+<a href="dashboard.html#verify">Verify settlement</a>. Everything else is advanced detail, secondary by design.</p>
 <section><h2>One seller, one timeout — the whole product in 30 seconds</h2>
 <p><span class="warn">SIMULATION</span> A marketplace owes a seller
 <b>250 USDC</b>. The payout is sent — and the network times out. Nobody
@@ -114,9 +123,6 @@ protects payout operators from duplicate and uncertain payments across
 multiple channels. It makes every payment decision traceable and every
 recovery decision evidence-based."</p></section>
 <p><b>Evidence classes:</b> SIMULATION = labelled local fixtures, proves no real payment · CI = automated suites incl. PostgreSQL, not production readiness · REAL TESTNET = operator-run hashes checkable on Horizon, not mainnet/customers · PRODUCTION = none yet, pilot 0, no production HA claimed. Market need and financial impact with sources and non-claims: <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/MARKET-NEED-EVIDENCE.md">docs/MARKET-NEED-EVIDENCE.md</a>.</p>
-<p><b>Three primary actions:</b> <a href="dashboard.html#protect">Check a payment</a> ·
-<a href="dashboard.html#recovery">Protect and recover a payout</a> ·
-<a href="dashboard.html#verify">Verify settlement evidence</a>.</p>
 <p><b>Judge journey:</b> 0–30 seconds — this screen (problem + who).
 30–90 seconds — PROTECT, RECOVER, VERIFY above. 90–180 seconds — run
 the live demonstration (<code>npm run demo:ae</code>, SIMULATION,
