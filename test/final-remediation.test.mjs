@@ -13,7 +13,7 @@ test('homepage hero: one headline, one explanation, two CTAs, benefits stated on
  const html=read('index.html'), hs=html.indexOf('<header class="hero">'), hero=html.slice(hs,html.indexOf('</header>',hs));
  const buttons=[...hero.matchAll(/<button/g)].length;
  assert.equal(buttons,2);
- assert.match(hero,/Try Interactive Demo/); assert.match(hero,/How It Works/);
+ assert.match(hero,/Try the Demo/); assert.match(hero,/How It Works/);
  // One headline and exactly one explanation paragraph; the three
  // benefits appear once, inside that paragraph — no tagline, no
  // repeated lede, no benefit cards restating them in the hero.

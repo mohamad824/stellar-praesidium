@@ -104,20 +104,23 @@ footer{margin-top:40px;color:var(--mut);font-size:13.5px;line-height:1.7;border-
  <path d="M24 44l10 10 18-20" fill="none" stroke="url(#g)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
 <div>
-<h1>Never Lose Track of a <span class="grad">Stellar Payout.</span></h1>
-<p class="lede">When a network timeout leaves a marketplace unsure whether a seller was paid, Praesidium prevents the duplicate payout, recovers the uncertain outcome without a blind retry, and proves the settlement on Stellar.</p>
-<p><button onclick="location.href='dashboard.html'">Try Interactive Demo</button><button class="alt" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">How It Works</button></p>
+<h1>Protect Every Stellar Payout <span class="grad">Across Every Channel.</span></h1>
+<p class="lede">Praesidium prevents duplicate payout execution, safely handles uncertain outcomes, and verifies settlement — without holding funds or signing transactions.</p>
+<p><button onclick="location.href='dashboard.html'">Try the Demo</button><button class="alt" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">How It Works</button></p>
 <div class="chips">
 <span class="chip">JS suite: <b>662 pass / 0 fail / 32 skipped</b> (PostgreSQL suites run in CI)</span>
 <span class="chip">Pilot <b>0</b> · independent reviewer <b>0</b> · not production-ready</span>
 <span class="chip"><a href="https://github.com/mohamad824/stellar-praesidium">GitHub repo</a></span>
 </div>
 </div></header>
+<section aria-label="Three primary benefits"><h2>Three primary benefits</h2><ul class="benefits" aria-label="Three primary benefits"><li><b>Prevent duplicate payouts.</b></li><li><b>Recover uncertain payments safely.</b></li><li><b>Verify settlement with ledger evidence.</b></li></ul>
+</section>
 
 <section class="card" aria-label="Core innovation"><span class="k">The core innovation</span><h2 style="margin-top:4px">Cross-Channel Payment Intent Protection</h2><p class="sub">The rule: one business obligation, exactly one execution claim, whichever channel asks — API, worker retry, recovery process, second instance, or manual re-send. Everything else in Praesidium serves that single mechanism. Reproduce: <code>npm run demo:channels</code>.</p></section>
 
 <p class="flow-note">More ways in, when you want them: <a href="start.html">plain-language guide</a> · <a href="live.html">live testnet demo</a> · <a href="compare.html">difference vs SDP/Horizon</a> · <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/TECHNICAL-REFERENCE.md">technical reference</a>.</p>
 <h2>The problem</h2>
+<p class="sub">When a network timeout leaves a marketplace unsure whether a seller was paid, three things can go wrong.</p>
 <div class="grid" aria-label="Three payout problems">
 <div class="card"><span class="k">Problem 1</span><h3>Duplicate payouts</h3><p>The same seller gets paid twice because a retry looked safe.</p></div>
 <div class="card"><span class="k">Problem 2</span><h3>Uncertain outcomes</h3><p>A timeout hides whether the seller was paid. Resending can pay twice; waiting strands the seller.</p></div>

@@ -44,6 +44,7 @@ signs, and never submits</b> — you approve every payment in your own wallet.</
 </div>
 <div class="grid kpis" id="kpis" aria-live="polite"></div>
 <p class="hint">Counts are computed from the labelled demo dataset below — not production metrics. Pilot 0, independent reviewer 0.</p>
+<p class="hint"><b>Decision labels:</b> <b>ALLOWED</b> (safe to proceed) · <b>DUPLICATE BLOCKED</b> (same obligation already claimed) · <b>CONFLICT DETECTED</b> (same obligation, changed details) · <b>NEEDS INVESTIGATION</b> (outcome uncertain — do not resend) · <b>VERIFIED</b> (settlement proven from ledger evidence) · <b>UNVERIFIED</b> (not proven yet). Receipt verification is shown with each payment; raw hashes and internal detail stay under Advanced details.</p>
 <p class="hint">Plain language: <b>Duplicate payment prevented</b> · <b>Payment outcome uncertain</b> · <b>Safe to reconcile</b> · <b>Settlement verified</b> · <b>Operator action required</b>. Simple statuses: <b>PROTECTED</b> (ready, duplicate-blocked) · <b>PROCESSING</b> · <b>NEEDS REVIEW</b> (attention or UNKNOWN) · <b>RECOVERED</b> · <b>VERIFIED</b> (settled with evidence) · <b>FAILED</b> (blocked/failed, reason shown). Internal safety states are unchanged; these are display labels only.</p>
 </section>
 
@@ -83,6 +84,7 @@ signs, and never submits</b> — you approve every payment in your own wallet.</
 <section aria-labelledby="scenario-h" id="scenario"><h2 id="scenario-h">Guided scenario: one payout, start to evidence <span class="env">SIMULATION</span></h2>
 <p class="lede">One transaction, end to end: payout <code>seller-1048-june</code> (250.00 USDC) through VALIDATE → PROTECT → RECOVER → VERIFY, including a typo'd-address attempt and an UNKNOWN outcome, ending in checkable settlement evidence. Every step is simulated and
 labelled; the address checksum check inside it is real.</p>
+<ol class="lede"><li>A payout request arrives.</li><li>The same business payment is retried through another channel.</li><li>Praesidium detects the duplicate — <b>DUPLICATE BLOCKED</b>.</li><li>A changed payment amount triggers <b>CONFLICT DETECTED</b>.</li><li>An uncertain outcome is held — <b>NEEDS INVESTIGATION</b>, never resent blindly.</li><li>Ledger evidence confirms settlement — <b>VERIFIED</b>.</li></ol>
 <button class="btn" type="button" id="run-scenario">Run guided demo scenario</button>
 <div id="scenario-result" aria-live="polite"></div>
 </section>

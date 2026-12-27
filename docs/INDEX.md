@@ -16,19 +16,21 @@ Workflow everywhere: **VALIDATE → PROTECT → RECOVER → VERIFY**
 fourth pillar). Plain language first; internal detail stays in
 Layer 2 and 3. Nothing is deleted — dated reports remain as evidence.
 
-### Layer 1 — Judge (5 minutes, plain language)
+### Layer 1 — Essential: judge and new user (5 minutes, plain language)
+
+Essential five: [../README.md](../README.md) · [QUICKSTART.md](QUICKSTART.md) · [JUDGE-GUIDE.md](JUDGE-GUIDE.md) · [PROOF-MATRIX.md](PROOF-MATRIX.md) · [MARKET-FIT.md](MARKET-FIT.md). Everything below in this layer is optional depth.
 
 1. [JUDGE-GUIDE.md](JUDGE-GUIDE.md) — the whole product in 60 seconds.
    [TOP5-JUDGE-PACKAGE.md](TOP5-JUDGE-PACKAGE.md) — differentiation, labelled ROI, evidence, odds.
    [FINAL-TOP5-READINESS.md](FINAL-TOP5-READINESS.md) — submission package: gap closure, honest status, 60-second verify.
    [FINAL-COMPETITION-READINESS.md](FINAL-COMPETITION-READINESS.md) — canonical validation, E2E proof, differentiation, quality gate.
-   [PROOF-MATRIX.md](PROOF-MATRIX.md) — every claim, test, environment, limitation. [MARKET-FIT-SCORECARD.md](MARKET-FIT-SCORECARD.md) — honest zeros. [OPERATOR-DISCOVERY.md](OPERATOR-DISCOVERY.md) — interview package, 0 done. [COMPETITION-GRADE-FINAL.md](COMPETITION-GRADE-FINAL.md) — honest 8.4/10 scorecard, demo A–E, market hierarchy A–F. [INNOVATION-DIFFERENTIATION.md](INNOVATION-DIFFERENTIATION.md) — cross-channel payment intent protection, three-channel demo, scoped coordination. [INNOVATION-HARDENING.md](INNOVATION-HARDENING.md) — PostgreSQL cross-instance proof, Rust–JS differential fixtures, capability matrix, trust boundary. [STRATEGIC-SIMPLIFICATION.md](STRATEGIC-SIMPLIFICATION.md) — one workflow, three primary actions, feature classification. [OPERATOR-NEED-VALIDATION.md](OPERATOR-NEED-VALIDATION.md) — sourced problem evidence, demand NOT VALIDATED. [CROSS-CHANNEL-PROBLEM-EVIDENCE.md](CROSS-CHANNEL-PROBLEM-EVIDENCE.md) — A-F three-arm test. [OPERATOR-INTERVIEW-KIT.md](OPERATOR-INTERVIEW-KIT.md) — 0 interviews. [ROI-VALIDATION.md](ROI-VALIDATION.md) — assumption-labelled ROI. [MARKET-FIT-VERDICT.md](MARKET-FIT-VERDICT.md) — PARTIALLY VALIDATED problem, NOT VALIDATED demand. [SHADOW-PILOT-PACKAGE.md](SHADOW-PILOT-PACKAGE.md) — send-ready shadow pilot ask, not sent, pilot 0.
+   [PROOF-MATRIX.md](PROOF-MATRIX.md) — every claim, test, environment, limitation. [MARKET-FIT-SCORECARD.md](MARKET-FIT-SCORECARD.md) — honest zeros. [OPERATOR-DISCOVERY.md](OPERATOR-DISCOVERY.md) — interview package, 0 done. [COMPETITION-GRADE-FINAL.md](COMPETITION-GRADE-FINAL.md) — honest 8.4/10 scorecard, demo A–E, market hierarchy A–F. [INNOVATION-DIFFERENTIATION.md](INNOVATION-DIFFERENTIATION.md) — cross-channel payment intent protection, three-channel demo, scoped coordination. [INNOVATION-HARDENING.md](INNOVATION-HARDENING.md) — PostgreSQL cross-instance proof, Rust–JS differential fixtures, capability matrix, trust boundary. [STRATEGIC-SIMPLIFICATION.md](STRATEGIC-SIMPLIFICATION.md) — one workflow, three primary actions, feature classification. [OPERATOR-NEED-VALIDATION.md](OPERATOR-NEED-VALIDATION.md) — sourced problem evidence, demand NOT VALIDATED. [CROSS-CHANNEL-PROBLEM-EVIDENCE.md](CROSS-CHANNEL-PROBLEM-EVIDENCE.md) — A-F three-arm test. [OPERATOR-INTERVIEW-KIT.md](OPERATOR-INTERVIEW-KIT.md) — 0 interviews. [ROI-VALIDATION.md](ROI-VALIDATION.md) — assumption-labelled ROI. [MARKET-FIT-VERDICT.md](MARKET-FIT-VERDICT.md) — PARTIALLY VALIDATED problem, NOT VALIDATED demand. [SHADOW-PILOT-PACKAGE.md](SHADOW-PILOT-PACKAGE.md) — send-ready shadow pilot ask, not sent, pilot 0. [JUDGE-READY-SIMPLIFICATION.md](JUDGE-READY-SIMPLIFICATION.md) — before/after simplification report.
 2. [../compare.html](../compare.html) — interactive Praesidium vs SDP vs Horizon demo (SIMULATION).
 3. [../start.html](../start.html) — plain-language onboarding.
 4. [../SECURITY.md](../SECURITY.md) — security model and non-claims.
 5. [../CLAIMS.md](../CLAIMS.md) — every claim with evidence and limits.
 
-### Layer 2 — Developer / operator (build, run, integrate)
+### Layer 2 — Technical: developer / operator (build, run, integrate)
 
 [../QUICKSTART.md](../QUICKSTART.md) · [../ARCHITECTURE.md](../ARCHITECTURE.md) ·
 [../DEMO.md](../DEMO.md) · [../INTEGRATION.md](../INTEGRATION.md) ·
@@ -36,7 +38,7 @@ Layer 2 and 3. Nothing is deleted — dated reports remain as evidence.
 [MODULE-MAP.md](MODULE-MAP.md) · [CORE-WORKFLOW.md](CORE-WORKFLOW.md) ·
 [SCRIPTS.md](SCRIPTS.md) · [MARKET-NEED-EVIDENCE.md](MARKET-NEED-EVIDENCE.md)
 
-### Layer 3 — Archive / reference (evidence, not required reading)
+### Layer 3 — Evidence (Archive / reference; examination, not required reading)
 
 Everything below is dated reports, audits, benchmarks, and market notes
 kept as evidence records — not current claims and not required to judge
