@@ -81,7 +81,7 @@ JavaScript runs what judges touch; Rust is the same decision rules written indep
 ## Read only these five
 
 1. [Judge guide](docs/JUDGE-GUIDE.md) — the whole product in 60 seconds.
-2. [Quickstart](docs/QUICKSTART.md) — run it yourself.
+2. [Quickstart](QUICKSTART.md) — run it yourself.
 3. [Proof matrix](docs/PROOF-MATRIX.md) — every claim, its evidence, its limits.
 4. [Market fit](docs/MARKET-FIT.md) — who needs it, honest status.
 5. [Documentation index](docs/INDEX.md) — technical reference and archive.

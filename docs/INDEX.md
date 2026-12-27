@@ -22,7 +22,7 @@ Read only these five:
 
 1. [../README.md](../README.md) — what it is, the problem, the demo.
 2. [JUDGE-GUIDE.md](JUDGE-GUIDE.md) — the whole product in 60 seconds.
-3. [QUICKSTART.md](QUICKSTART.md) — run it yourself.
+3. [../QUICKSTART.md](../QUICKSTART.md) — run it yourself.
 4. [PROOF-MATRIX.md](PROOF-MATRIX.md) — every claim, test, limitation.
 5. [MARKET-FIT.md](MARKET-FIT.md) — who needs it, honest status (pilot 0).
 
@@ -35,15 +35,21 @@ Optional, still plain language: [../compare.html](../compare.html)
 - Architecture: [../ARCHITECTURE.md](../ARCHITECTURE.md) · full record [TECHNICAL-REFERENCE.md](TECHNICAL-REFERENCE.md)
 - Security: [../SECURITY.md](../SECURITY.md) · [../THREAT-MODEL.md](../THREAT-MODEL.md) · [../LIMITATIONS.md](../LIMITATIONS.md)
 - Integration: [../INTEGRATION.md](../INTEGRATION.md) · [INTERFACES.md](INTERFACES.md) · [SDP-INTEGRATION.md](SDP-INTEGRATION.md) · [SOROBAN-ANCHOR.md](SOROBAN-ANCHOR.md)
-- Operate: [OPERATOR.md](OPERATOR.md) · [../DEPLOYMENT.md](../DEPLOYMENT.md) · [TESTNET-DEPLOYMENT.md](TESTNET-DEPLOYMENT.md) · [SCRIPTS.md](SCRIPTS.md) · [TOOLS.md](TOOLS.md)
+- Operate: [OPERATOR.md](OPERATOR.md) · [TESTNET-DEPLOYMENT.md](TESTNET-DEPLOYMENT.md) · [SCRIPTS.md](SCRIPTS.md) · [TOOLS.md](TOOLS.md)
 - Ecosystem layer: [PAYMENT-OBLIGATION-STANDARD.md](PAYMENT-OBLIGATION-STANDARD.md) · [INTEROPERABILITY.md](INTEROPERABILITY.md) · [EVIDENCE-PASSPORT.md](EVIDENCE-PASSPORT.md) · [ECOSYSTEM-GAP.md](ECOSYSTEM-GAP.md) · [NECESSITY-EXPERIMENT.md](NECESSITY-EXPERIMENT.md) · [DEVELOPER-ADOPTION.md](DEVELOPER-ADOPTION.md)
 - Innovation: [INNOVATION-DIFFERENTIATION.md](INNOVATION-DIFFERENTIATION.md) · [INNOVATION-HARDENING.md](INNOVATION-HARDENING.md) · [WHY-PRAESIDIUM-SCENARIO.md](WHY-PRAESIDIUM-SCENARIO.md)
-- Feature classification: CORE (cross-channel intent, UNKNOWN recovery,
-  settlement verification, receipts) · SUPPORTING (Rust parity,
-  PostgreSQL atomic claim, signed policy, Horizon fallback, Soroban
-  anchor) · OPTIONAL (SDP/x402, ROI, pilot kit, benchmarks) ·
-  REDUNDANT (duplicate explanations — removed) · EXPERIMENTAL
-  (MPP mapping, autopilot/firewall/failover — not headline).
+- Feature classification (pruning audit 27 Dec 2026, authoritative):
+  CORE = cross-channel intent, UNKNOWN recovery, settlement verification, receipts (PROTECT/RECOVER/VERIFY).
+  SUPPORTING = Rust–JS parity, PostgreSQL atomic coordination, signed
+  policy/authorization gates, Horizon fallback, Evidence Passport, SDP
+  reference adapter. OPTIONAL (outside judge flow, retained working
+  integrations) = x402, Soroban anchor, marketplace analytics, ROI
+  calculator, benchmarks, pilot kit. EXPERIMENTAL (not headline, not
+  in primary UI) = MPP mapping, autopilot, auto-failover demos.
+  REDUNDANT = removed in pruning: duplicate quickstart pointer
+  (`docs/QUICKSTART.md`, root QUICKSTART.md is the one source), stub
+  `DEPLOYMENT.md` (content lives in OPERATOR/TESTNET-DEPLOYMENT), and
+  duplicate npm aliases (`validate:judge`, `bench:v2`, `outcomes`).
   Local reservation is not network-wide exactly-once. Pilot
   operators 0.
   OPTIONAL and EXPERIMENTAL items sit outside the judge flow:

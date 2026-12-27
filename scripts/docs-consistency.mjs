@@ -1074,7 +1074,7 @@ export const TRUTH_JSON = [
   'docs/EVIDENCE-METRICS.json',
 ];
 export const LIVING_NO_HEADER = [
-  'ARCHITECTURE.md', 'DEPLOYMENT.md', 'LIMITATIONS.md',
+  'ARCHITECTURE.md', 'LIMITATIONS.md',
   'THREAT-MODEL.md',
   'independent-validation/README.md',
   'independent-validation/RIVF.md',

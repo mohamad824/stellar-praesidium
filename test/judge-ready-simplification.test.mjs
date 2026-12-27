@@ -28,7 +28,7 @@ test('dashboard: decision labels and six-step guided demo', () => {
 });
 
 test('docs: Essential five exist, Technical and Evidence layers named', () => {
-  for (const f of ['README.md', 'docs/QUICKSTART.md', 'docs/JUDGE-GUIDE.md',
+  for (const f of ['README.md', 'QUICKSTART.md', 'docs/JUDGE-GUIDE.md',
     'docs/PROOF-MATRIX.md', 'docs/MARKET-FIT.md'])
     assert.ok(existsSync(new URL(`../${f}`, import.meta.url)), f);
   const idx = read('docs/INDEX.md');

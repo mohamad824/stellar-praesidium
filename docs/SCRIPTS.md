@@ -42,12 +42,11 @@ one group, so this map cannot silently drift.
 - `npm run typecheck` — `tsc --noEmit -p tsconfig.json`
 - `npm run docs:check` — `node scripts/docs-consistency.mjs`
 - `npm run validate` — `node scripts/validate.mjs`
-- `npm run validate:judge` — `node scripts/judge-60.mjs`
 - `npm run reproduce:one` — `bash verify.sh`
 - `npm run demo:judge` — `node demo/judge-demo.mjs`
 - `npm run bench` — `node bin/praesidium.mjs benchmark`
 - `npm run bench:check` — `node bin/praesidium.mjs benchmark --quick --check`
-- `npm run bench:v2` — `node demo/bench-v2.mjs`
+- `node demo/bench-v2.mjs` — benchmark evidence generator (optional, no npm alias)
 - `npm run bench:cpu` — `node scripts/benchmark.mjs cpu`
 - `npm run bench:network` — `node scripts/benchmark.mjs network`
 - `npm run evidence:metrics` — `node scripts/evidence-metrics.mjs`
@@ -55,7 +54,7 @@ one group, so this map cannot silently drift.
 - `npm run evidence:verify` — `node scripts/evidence-manifest.mjs --verify`
 - `npm run wtp:analyze` — `node scripts/wtp-analyze.mjs`
 - `npm run report:e2e` — `node scripts/stellar-e2e-report.mjs --write`
-- `npm run outcomes` — `node demo/distributed2-outcomes.mjs`
+- `node demo/distributed2-outcomes.mjs` — distributed outcomes sweep (optional, no npm alias)
 
 ## Security — fuzz, mutation, adversarial, parity
 
