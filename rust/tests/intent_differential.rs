@@ -12,7 +12,15 @@ use aegis_kernel::intent::{
 };
 use std::collections::BTreeMap;
 
-const FIXTURE: &str = include_str!("../../test-vectors/intent-differential.json");
+// Runtime read (not include_str!) so crate-only copies such as
+// cargo-mutants still compile; same pattern as parity_vectors.rs.
+fn fixture_text() -> String {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../test-vectors/intent-differential.json"
+    );
+    std::fs::read_to_string(path).expect("intent differential fixture")
+}
 
 struct Parser<'a> {
     bytes: &'a [u8],
@@ -151,8 +159,9 @@ impl<'a> Parser<'a> {
 }
 
 fn fixture() -> Json {
+    let text = fixture_text();
     Parser {
-        bytes: FIXTURE.as_bytes(),
+        bytes: text.as_bytes(),
         pos: 0,
     }
     .value()
