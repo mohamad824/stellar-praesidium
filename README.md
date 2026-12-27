@@ -4,10 +4,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 3bfcf75
+commit: 8e58093
 timestamp: 2026-12-25T20:40:00Z
 reproduction: npm ci && npm run judge:path && npm test && node scripts/docs-consistency.mjs
-result: synchronized to anchor 3bfcf75; JS 662 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
+result: synchronized to anchor 8e58093; JS 662 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
@@ -177,7 +177,7 @@ claim-by-claim record. Primary docs: [QUICKSTART.md](QUICKSTART.md) ·
 [ARCHITECTURE.md](ARCHITECTURE.md) · [DEMO.md](DEMO.md) ·
 [INTEGRATION.md](INTEGRATION.md).
 
-> **Canonical test count (26 Dec 2026, anchor `3bfcf75`, `npm test` re-run): JS 662 pass / 0 fail / 32 skipped; Rust 65 pass / 0 fail.** Any other count anywhere in this repo is a dated historical checkpoint, labelled historical — not the current result.
+> **Canonical test count (26 Dec 2026, anchor `8e58093`, `npm test` re-run): JS 662 pass / 0 fail / 32 skipped; Rust 65 pass / 0 fail.** Any other count anywhere in this repo is a dated historical checkpoint, labelled historical — not the current result.
 
 **Signing authorization, in short:** A. In-memory unsigned authorization
 is single-process only. B. File-backed signed authorization and file

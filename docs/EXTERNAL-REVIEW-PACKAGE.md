@@ -1,6 +1,6 @@
 <!-- docs-consistency: v1
 status: current
-commit: 3bfcf75
+commit: 8e58093
 timestamp: 2026-12-26
 reproduction: git clone https://github.com/mohamad824/stellar-praesidium && cd stellar-praesidium && ./verify.sh
 result: review package index; JS 662 pass / 0 fail / 32 skipped operator-run; independent reviewer 0, no audit claimed
