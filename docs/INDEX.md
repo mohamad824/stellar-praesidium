@@ -31,13 +31,12 @@ Optional, still plain language: [../compare.html](../compare.html)
 [../SECURITY.md](../SECURITY.md) · [../CLAIMS.md](../CLAIMS.md).
 Everything else is Layer 2 or 3 — not required reading.
 
-### Layer 2 — Technical: developer / operator (build, run, integrate)
+### Layer 2 — Technical reference: developer / operator (one source per topic)
 
-[../QUICKSTART.md](../QUICKSTART.md) · [../ARCHITECTURE.md](../ARCHITECTURE.md) ·
-[../DEMO.md](../DEMO.md) · [../INTEGRATION.md](../INTEGRATION.md) ·
-[TECHNICAL-REFERENCE.md](TECHNICAL-REFERENCE.md) ·
-[MODULE-MAP.md](MODULE-MAP.md) · [CORE-WORKFLOW.md](CORE-WORKFLOW.md) ·
-[SCRIPTS.md](SCRIPTS.md) · [MARKET-NEED-EVIDENCE.md](MARKET-NEED-EVIDENCE.md)
+- Architecture and system design: [../ARCHITECTURE.md](../ARCHITECTURE.md) (full record: [TECHNICAL-REFERENCE.md](TECHNICAL-REFERENCE.md))
+- Security and threat model: [../SECURITY.md](../SECURITY.md)
+- Integration and developer guide: [../INTEGRATION.md](../INTEGRATION.md) · [../DEMO.md](../DEMO.md) · [SCRIPTS.md](SCRIPTS.md)
+- Testing and reproducibility: [PROOF-MATRIX.md](PROOF-MATRIX.md) · [../TEST-RESULTS.md](../TEST-RESULTS.md)
 
 ### Layer 3 — Evidence (Archive / reference; examination, not required reading)
 
@@ -55,15 +54,19 @@ reports: [FINAL-SIMPLIFICATION.md](FINAL-SIMPLIFICATION.md) ·
 
 | Topic | Authoritative source | Everything else |
 |---|---|---|
-| Product story, workflow | README.md + JUDGE-GUIDE.md | Summaries link here, never restate differently |
-| Claims and limits | CLAIMS.md | Reports cite it |
-| Test counts / anchor | TEST-RESULTS.md (canonical count) | Dated reports are historical checkpoints |
-| Security model | SECURITY.md | Audits are dated evidence |
-| Market need | MARKET-NEED-EVIDENCE.md | Market notes are archive |
-| Demo steps | DEMO.md | Scripts print the same flow |
+| Product positioning | ../README.md | Summaries link here, never restate differently |
+| Judge explanation | JUDGE-GUIDE.md | Other pages link, not repeat |
+| Technical architecture | ../ARCHITECTURE.md + TECHNICAL-REFERENCE.md | Reports cite it |
+| Security | ../SECURITY.md | Audits are dated evidence |
+| Test evidence / counts | PROOF-MATRIX.md + ../TEST-RESULTS.md | Dated reports are historical checkpoints |
+| Market fit | MARKET-FIT.md (+ MARKET-NEED-EVIDENCE.md sources) | Market notes are archive |
+| Claims and limits | ../CLAIMS.md | Reports cite it |
 
 If two documents disagree, the authoritative source wins and the
 docs-consistency gate fails until they agree.
+
+<details>
+<summary>Evidence archive — full dated-report listing (examination only, not required reading)</summary>
 
 ## Product, architecture, integration (24)
 
@@ -225,3 +228,5 @@ docs-consistency gate fails until they agree.
 - [FINAL-REPRODUCIBILITY-REPORT.md](FINAL-REPRODUCIBILITY-REPORT.md)
 
 - [Judge reproduction](JUDGE-REPRODUCTION.md) · [End-to-end validation](END-TO-END-VALIDATION.md) · [Differentiation and innovation](DIFFERENTIATION-AND-INNOVATION.md) · [Engineering audit](../PRAESIDIUM-ENGINEERING-AUDIT.md)
+
+</details>
