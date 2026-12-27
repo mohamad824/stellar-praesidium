@@ -2,7 +2,7 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 02d88aa
+commit: 0388e26
 timestamp: 2026-12-27T00:00:00Z
 reproduction: npm run demo:ae && npm run proof && npm run validate
 result: competition-grade final; JS 670 pass / 0 fail / 32 skipped operator-run; pilot 0, independent reviewer 0
