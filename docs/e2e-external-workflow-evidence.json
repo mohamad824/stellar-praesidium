@@ -1,0 +1,70 @@
+{
+  "scenario": "One payout, three channels, external SDK workflow",
+  "label": "REAL TESTNET (operator-run; disposable friendbot accounts, no real funds; response-discard is a labelled timeout model; pilot 0, not independent validation)",
+  "at": "2026-12-27T05:19:07.126Z",
+  "obligation": {
+    "tenantId": "marketplace-1",
+    "obligationId": "seller-1048-e2e-my5eeq5q",
+    "sender": "GABBMBP2UHZHZLPX4UKE2LHCGTYJ5LZYTLYYUBKOOCKU3O2VS7BZ4KV3",
+    "destination": "GAWYLANBY3X32KEO6YAASMBQ5IZ6NE5TRYUW53CF6LLV4BUD6OWFV7HD",
+    "asset": "XLM",
+    "amount": "1",
+    "memo": "seller-1048-my5eeq5q"
+  },
+  "decisions": [
+    {
+      "channel": "api",
+      "decision": "ALLOW",
+      "preparedHash": "89004a0780259aece520865322569078f66d0d942dfab3f405f7f9991d4065b1"
+    },
+    {
+      "channel": "worker-retry",
+      "decision": "DUPLICATE",
+      "preparedHash": "786c583466f82443a85e9b395b7d65d1d81853ed189d82035e5d443f3a36f1db"
+    },
+    {
+      "channel": "manual-retry",
+      "decision": "DUPLICATE",
+      "preparedHash": "42ef4f79cf007a21807052abbd6e5bb507f088781c39bdb280b89570b09bcefc"
+    }
+  ],
+  "conflictDecision": "CONFLICT",
+  "unknownHeld": true,
+  "blindRetryRefused": true,
+  "settledTxHash": "89004a0780259aece520865322569078f66d0d942dfab3f405f7f9991d4065b1",
+  "ledger": 6465017,
+  "horizon": "https://horizon-testnet.stellar.org/transactions/89004a0780259aece520865322569078f66d0d942dfab3f405f7f9991d4065b1",
+  "explorer": "https://stellar.expert/explorer/testnet/tx/89004a0780259aece520865322569078f66d0d942dfab3f405f7f9991d4065b1",
+  "successfulPaymentsForObligation": 1,
+  "receipts": 9,
+  "receiptChainVerified": true,
+  "boundary": {
+    "praesidiumHoldsKeys": false,
+    "signedByPraesidium": 0,
+    "submittedByPraesidium": 0,
+    "signerProcess": "scripts/external-operator-workflow.mjs (separate OS process; disposable testnet keys in its memory only, never exported)"
+  },
+  "steps": [
+    {
+      "moment": "three channels, one obligation",
+      "result": "ONE_ALLOW_TWO_DUPLICATE_BEFORE_SIGNING",
+      "detail": "Each channel prepared a real unsigned SDK transaction in the external process; Praesidium allowed one claim and refused two duplicates before signing."
+    },
+    {
+      "moment": "retry with changed amount",
+      "result": "CONFLICT",
+      "detail": "2 XLM under the same obligation is CONFLICT against the reserved 1 XLM; it never reaches the signer."
+    },
+    {
+      "moment": "external sign + submit, response lost",
+      "result": "UNKNOWN_HELD_NO_BLIND_RETRY",
+      "detail": "The external workflow signed and submitted to Horizon testnet; the outcome was withheld (labelled timeout model), Praesidium held UNKNOWN and refused retry."
+    },
+    {
+      "moment": "settlement proven from Horizon ledger",
+      "result": "SETTLED_EXACTLY_ONCE_REAL_TESTNET",
+      "detail": "Horizon testnet ledger 6465017 proves the single 1 XLM payment; duplicates and conflict never settled."
+    }
+  ],
+  "verdict": "SDK prepares, external wallet signs and submits, Horizon records — Praesidium reserved the obligation once across channels, held UNKNOWN, and proved settlement from ledger evidence, holding no keys."
+}

@@ -59,6 +59,14 @@ existing wallet/SDP, signer and Horizon/RPC workflow proceeds unchanged. Prove i
 prepares three valid unsigned transactions, one ALLOW reaches the external signer
 boundary, duplicates and a changed amount are refused before signing, nothing is
 signed or submitted.</p>
+<p>Or run it end-to-end for real: <code>npm run demo:e2e-external</code>
+<span class="badge">REAL TESTNET</span> — a separate external operator process
+holds disposable testnet keys and does the SDK preparation, signing and Horizon
+submission; Praesidium holds no keys and never signs or submits, yet one payout
+across three channels settles exactly once (duplicates blocked before signing,
+changed amount CONFLICT, lost response held UNKNOWN, settlement proven from
+Horizon ledger evidence). Recorded run:
+<a href="docs/e2e-external-workflow-evidence.json">e2e-external-workflow-evidence.json</a>.</p>
 </section>
 
 <section aria-labelledby="why"><h2 id="why">Why Praesidium, if you already use the Stellar SDK, Horizon, and SDP?</h2>

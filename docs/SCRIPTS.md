@@ -29,6 +29,7 @@ one group, so this map cannot silently drift.
 - `npm run demo:channels` — `node scripts/demo-three-channels.mjs`
 - `npm run demo:operator-need` — `node scripts/operator-need-comparison.mjs`
 - `npm run demo:ecosystem` — `node scripts/demo-ecosystem.mjs` (real SDK unsigned preparation, external signer boundary, nothing signed/submitted)
+- `npm run demo:e2e-external` — `node scripts/demo-e2e-external.mjs` (REAL TESTNET: separate external operator process holds disposable keys, SDK-prepares/signs/submits; Praesidium holds no keys, never signs/submits; duplicates blocked, UNKNOWN held, settlement proven from Horizon; evidence `docs/e2e-external-workflow-evidence.json`)
 - `npm run demo:postgres:channels` — `node scripts/demo-postgres-cross-instance.mjs` (real PostgreSQL required; exits 2 NOT RUN without one, never a substituted simulation)
 
 ## Developer — build, test, typecheck, docs
