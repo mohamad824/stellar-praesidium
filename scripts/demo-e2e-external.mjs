@@ -38,6 +38,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CrossChannelIntentGuard, MemoryIntentStore,
   verifyDecisionChain } from '../src/cross-channel-intent.mjs';
+import { stroopsExact } from '../src/engines/guard.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HORIZON = 'https://horizon-testnet.stellar.org';
@@ -55,14 +56,33 @@ export function verifyLedgerEvidence(tx, operations, obligation) {
     errors.push('memo does not match obligation');
   const pays = (operations ?? []).filter(o => o.type === 'payment');
   if (pays.length !== 1) errors.push(`expected 1 payment op, got ${pays.length}`);
+  if (!Number.isSafeInteger(tx?.ledger) || tx.ledger <= 0)
+    errors.push('ledger missing or malformed');
+  if (tx?.hash != null && !/^[0-9a-f]{64}$/i.test(String(tx.hash)))
+    errors.push('tx hash malformed');
   const p = pays[0];
   if (p) {
     if (p.to !== obligation.destination)
       errors.push('destination does not match obligation');
-    if (p.asset_type !== 'native' || obligation.asset !== 'XLM')
-      errors.push('asset does not match obligation (native XLM)');
-    if (Number(p.amount) !== Number(obligation.amount))
-      errors.push('amount does not match obligation');
+    if (p.from != null && p.from !== obligation.sender)
+      errors.push('operation source does not match obligation sender');
+    // Asset identity exact: native only for XLM; issued assets must
+    // match code AND issuer (obligation.asset = 'CODE:ISSUER').
+    const [code, issuer] = String(obligation.asset ?? '').split(':');
+    const assetOk = obligation.asset === 'XLM'
+      ? p.asset_type === 'native'
+      : p.asset_type !== 'native' && p.asset_code === code
+        && !!issuer && p.asset_issuer === issuer;
+    if (!assetOk) errors.push('asset/issuer does not match obligation');
+    // Exact stroops (BigInt): Number() collapses 1-stroop differences
+    // near the int64 ceiling and accepts malformed amounts.
+    const got = stroopsExact(p.amount), want = stroopsExact(obligation.amount);
+    const MAX = 9223372036854775807n;
+    if (got === null || want === null || got <= 0n || want <= 0n
+        || got > MAX || want > MAX)
+      errors.push('amount malformed or outside int64 stroop range');
+    else if (got !== want)
+      errors.push('amount does not match obligation (exact stroops)');
   }
   return { ok: errors.length === 0, errors,
     operationMatches: errors.length === 0 };

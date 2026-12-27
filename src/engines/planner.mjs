@@ -5,7 +5,7 @@
 import * as S from '@stellar/stellar-sdk';
 import { NETWORK } from '../horizon.mjs';
 import { simulatePlan } from './simulator.mjs';
-import { guardPlan, planPayouts, normalizeAssetLabel, planDigest, envelopeDigest } from './guard.mjs';
+import { guardPlan, planPayouts, normalizeAssetLabel, planDigest, envelopeDigest, stroopsExact } from './guard.mjs';
 import { resolveNetworkName } from './settlement-evidence.mjs';
 import { validateAssetLabel } from '../validate.mjs';
 import { bindPlanXdr, issueSigningAuthorization } from '../signing-gate.mjs';
@@ -51,7 +51,7 @@ export function recoveryPlan(diag, { sequences = {}, networkPassphrase = NETWORK
   };
   const failed = diag.operations.filter(o => o.class !== 'success');
   const eligiblePayment = o => o.type === 'payment' && o.destination && o.asset &&
-    /^\d+(\.\d{1,7})?$/.test(String(o.amount ?? '')) && Number(o.amount) > 0;
+    (stroopsExact(o.amount) ?? 0n) > 0n;
   const healthyPays = diag.operations.filter(o => o.class === 'success' && eligiblePayment(o));
   const seen = new Set();
   // Aggregate claimable parking per destination+asset: two failed payments
@@ -61,7 +61,8 @@ export function recoveryPlan(diag, { sequences = {}, networkPassphrase = NETWORK
   for (const o of failed) if (o.class === 'op_no_destination' && o.destination && o.asset) {
     const k = `${o.destination}:${o.asset}`;
     const cur = claimableTotals.get(k) || { stroops: 0n, count: 0 };
-    cur.stroops += BigInt(Math.round(Number(o.amount) * 1e7)); cur.count++;
+    const st = stroopsExact(o.amount); if (st === null) continue;
+    cur.stroops += st; cur.count++;
     claimableTotals.set(k, cur);
   }
   const fmt = st => `${st / 10000000n}.${String(st % 10000000n).padStart(7, '0')}`;
@@ -214,7 +215,8 @@ export function verifyBeforeSigning(plan, { currentSequences = {}, states = {}, 
   const matches = (rec, { payout, stepRef, paymentIndex }) => rec && rec.status === 'reserved' && rec.payout &&
     rec.payout.destination === payout.destination &&
     normalizeAssetLabel(rec.payout.asset) === normalizeAssetLabel(payout.asset) &&
-    Number(rec.payout.amount).toFixed(7) === Number(payout.amount).toFixed(7) &&
+    stroopsExact(rec.payout.amount) !== null &&
+    stroopsExact(rec.payout.amount) === stroopsExact(payout.amount) &&
     (rec.payout.memo ?? '') === (payout.memo ?? '') &&
     // Sender and idempotency key bind exactly, both ways: a reservation
     // recorded without a sender/key must not authorize a payout that

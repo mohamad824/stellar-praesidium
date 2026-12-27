@@ -17,6 +17,7 @@
 // keys (secret keys in rows are refused), nothing signed/submitted.
 import { PraesidiumClient } from './obligation.mjs';
 import { sha256Hex } from './sha256.mjs';
+import { stroopsExact } from './engines/guard.mjs';
 
 export const PILOT_DATASET_LABEL =
   'OPERATOR-SUPPLIED DATA replay (before vs after Praesidium guard); '
@@ -52,7 +53,7 @@ export function normalizeDatasetRow(row = {}, where = 'row') {
     throw new Error(`${where}: payer and beneficiary Stellar addresses `
       + 'are required (no address is fabricated for you)');
   const amount = String(row.amount ?? '').trim();
-  if (!/^\d+(\.\d{1,7})?$/.test(amount) || Number(amount) <= 0)
+  if ((stroopsExact(amount) ?? 0n) <= 0n)
     throw new Error(`${where}: amount must be a positive decimal with `
       + 'at most 7 decimal places');
   const asset = String(row.asset ?? 'XLM').trim() || 'XLM';
@@ -110,7 +111,11 @@ export function parsePilotDatasetCsv(text) {
 
 const r2 = (n) => Math.round(n * 100) / 100;
 const termsKey = (r) => [r.payer, r.beneficiary, r.asset,
-  Number(r.amount)].join('|');
+  stroopsExact(r.amount)?.toString() ?? 'invalid'].join('|');
+// Monetary sums accumulate in exact stroops (BigInt); converted to a
+// decimal number only for the report fields at the end.
+const stroopsToNumber = st => Number(
+  `${st / 10000000n}.${String(st % 10000000n).padStart(7, '0')}`);
 
 /** Replay operator rows before/after. Deterministic; same rows in,
  *  same report out (generatedAt aside, excluded from the hash). */
@@ -129,24 +134,24 @@ export function runPilotDataset(rows, { tenantId = 'operator-pilot',
   // BEFORE: no protection — every attempt executes.
   const seenTerms = new Map();
   const before = { attempts: normalized.length, executed: 0,
-    duplicateExecutions: 0, duplicateExposure: 0,
-    conflictingExecutions: 0, unknownOutcomes: 0, executedValue: 0 };
+    duplicateExecutions: 0, duplicateExposure: 0n,
+    conflictingExecutions: 0, unknownOutcomes: 0, executedValue: 0n };
   for (const r of normalized) {
     before.executed++;
-    before.executedValue += Number(r.amount);
+    before.executedValue += stroopsExact(r.amount) ?? 0n;
     if (r.outcome === 'unknown') before.unknownOutcomes++;
     const prior = seenTerms.get(r.obligationId);
     if (prior === undefined) seenTerms.set(r.obligationId, termsKey(r));
     else if (prior === termsKey(r)) {
       before.duplicateExecutions++;
-      before.duplicateExposure += Number(r.amount);
+      before.duplicateExposure += stroopsExact(r.amount) ?? 0n;
     } else before.conflictingExecutions++;
   }
 
   // AFTER: the real obligation guard decides every attempt.
   const client = new PraesidiumClient();
   const after = { attempts: normalized.length, allowed: 0,
-    duplicatesBlocked: 0, blockedDuplicateExposure: 0, conflicts: 0,
+    duplicatesBlocked: 0, blockedDuplicateExposure: 0n, conflicts: 0,
     unknownHeld: 0, unknownRetriesBlocked: 0, decisions: [] };
   for (const r of normalized) {
     const made = client.createObligation({ tenantId, applicationId,
@@ -176,18 +181,20 @@ export function runPilotDataset(rows, { tenantId = 'operator-pilot',
       }
     } else if (auth.decision === 'DUPLICATE') {
       after.duplicatesBlocked++;
-      after.blockedDuplicateExposure += Number(r.amount);
+      after.blockedDuplicateExposure += stroopsExact(r.amount) ?? 0n;
     } else if (auth.decision === 'CONFLICT') after.conflicts++;
     else if (auth.decision === 'UNKNOWN' || auth.decision === 'HOLD') {
       // Retry while the original outcome is uncertain: blocked and
       // held for ledger evidence, never blind-resent.
       after.unknownRetriesBlocked++;
-      after.blockedDuplicateExposure += Number(r.amount);
+      after.blockedDuplicateExposure += stroopsExact(r.amount) ?? 0n;
     }
   }
   for (const o of [before, after])
-    for (const k of Object.keys(o))
-      if (typeof o[k] === 'number') o[k] = r2(o[k]);
+    for (const k of Object.keys(o)) {
+      if (typeof o[k] === 'bigint') o[k] = r2(stroopsToNumber(o[k]));
+      else if (typeof o[k] === 'number') o[k] = r2(o[k]);
+    }
 
   const report = {
     kind: 'stellar-praesidium-self-service-pilot-dataset-report',

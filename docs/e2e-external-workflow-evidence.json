@@ -1,53 +1,53 @@
 {
   "scenario": "One payout, three channels, external SDK workflow",
   "label": "REAL TESTNET (operator-run; disposable friendbot accounts, no real funds; withheld outcome is a response-loss-after-submission model, not a network-failure test; pilot 0, not independent validation)",
-  "at": "2026-12-27T05:53:11.231Z",
+  "at": "2026-12-27T13:54:42.310Z",
   "obligation": {
     "tenantId": "marketplace-1",
-    "obligationId": "seller-1048-e2e-my5fmal7",
-    "sender": "GAAFLNWMWGH2TY7DQ3WE7S4QSOJJXZSSOEROP5B3Y5HSMR7ZM4K4DNTE",
-    "destination": "GB6HUDS6ECBMFWAVM4GFJG6BDAFENWXX56QTKSJVOWAOEO4VHTKC47MZ",
+    "obligationId": "seller-1048-e2e-my5wtkcv",
+    "sender": "GBF7HNNKUONAPL35HOGEJIKM7KERONDQKWFMHLHW63LX2GFYAR3RBDBA",
+    "destination": "GBTGBIVHDNADM2GFCGME2EOV6OED5TRC43EJEODJA5ICF2DS3ZRZXGAQ",
     "asset": "XLM",
     "amount": "1",
-    "memo": "seller-1048-my5fmal7"
+    "memo": "seller-1048-my5wtkcv"
   },
   "decisions": [
     {
       "channel": "api",
       "decision": "ALLOW",
-      "preparedHash": "3e5699386c43abc68599686b96c2cc105d6a22b526ac31f0826e952b13a46aed",
-      "sequence": "27768776044838913"
+      "preparedHash": "d63d90734714150c884f6a49ec4ddfb9430e242226668f00ef0aa7fa24af569b",
+      "sequence": "27793596660842497"
     },
     {
       "channel": "worker-retry",
       "decision": "DUPLICATE",
-      "preparedHash": "c165dcbcc1fcdec86b41dc402c650cf728edb2653972e1def9914500e7ce393c",
-      "sequence": "27768776044838914"
+      "preparedHash": "65852869bec7ec1bfbf4af0b7359dfe5972b12c8d1f38c32fb0073af0e0dd7cb",
+      "sequence": "27793596660842498"
     },
     {
       "channel": "manual-retry",
       "decision": "DUPLICATE",
-      "preparedHash": "877bf93a06740e3cc7408a76aec223089136c8c4af5bae196af88a919663bf97",
-      "sequence": "27768776044838915"
+      "preparedHash": "d216b46a0c4f3e81ecae7e75c2f4bb263ddb6943ba357a31db35958ada843a9d",
+      "sequence": "27793596660842499"
     }
   ],
   "sequenceProof": "Three channel transactions carry distinct consecutive valid sequences with identical payment details and timebounds; the control arm proves such alternatives execute as separate payments unguarded.",
   "controlArm": {
     "guardApplied": false,
-    "sender": "GDW5GCO6WTSPPD3POHFZPFH563OBTTYGJKOX6LB4VRXZA6EAMQYZ3536",
-    "memo": "seller-1048-my5fmal7-ctl",
+    "sender": "GD5XHHU56ML33V4FCX56RI5O5VGOG65TTUPT5OEL7HJIBLXWTLFUH7VC",
+    "memo": "seller-1048-my5wtkcv-ctl",
     "submitted": [
       {
         "channel": "api",
-        "hash": "b0884f2aa001fb0cc9a8218553363482019aed66ca89f5ddb5246ed032664826",
-        "sequence": "27768776044838913",
-        "ledger": 6465425
+        "hash": "4991da03d1dc2e7db30e6ddd7067d2033f5c69cc144ac31f6257802c5a34ef8d",
+        "sequence": "27793596660842497",
+        "ledger": 6471203
       },
       {
         "channel": "worker-retry",
-        "hash": "7327a7193efd6c711242823e1850e5a625b7619beb2b6cef37b0bf70b39b4b67",
-        "sequence": "27768776044838914",
-        "ledger": 6465426
+        "hash": "49f4f4c0f811b39d9dddabc2033226f851ae707bfd82ff99e7f5ba310065fa5d",
+        "sequence": "27793596660842498",
+        "ledger": 6471204
       }
     ],
     "successfulPaymentsForObligation": 2,
@@ -57,10 +57,10 @@
   "conflictDecision": "CONFLICT",
   "unknownHeld": true,
   "blindRetryRefused": true,
-  "settledTxHash": "3e5699386c43abc68599686b96c2cc105d6a22b526ac31f0826e952b13a46aed",
-  "ledger": 6465424,
-  "horizon": "https://horizon-testnet.stellar.org/transactions/3e5699386c43abc68599686b96c2cc105d6a22b526ac31f0826e952b13a46aed",
-  "explorer": "https://stellar.expert/explorer/testnet/tx/3e5699386c43abc68599686b96c2cc105d6a22b526ac31f0826e952b13a46aed",
+  "settledTxHash": "d63d90734714150c884f6a49ec4ddfb9430e242226668f00ef0aa7fa24af569b",
+  "ledger": 6471202,
+  "horizon": "https://horizon-testnet.stellar.org/transactions/d63d90734714150c884f6a49ec4ddfb9430e242226668f00ef0aa7fa24af569b",
+  "explorer": "https://stellar.expert/explorer/testnet/tx/d63d90734714150c884f6a49ec4ddfb9430e242226668f00ef0aa7fa24af569b",
   "successfulPaymentsForObligation": 1,
   "receipts": 9,
   "receiptChainVerified": true,
@@ -74,7 +74,7 @@
     {
       "moment": "three channels, one obligation",
       "result": "ONE_ALLOW_TWO_DUPLICATE_BEFORE_SIGNING",
-      "detail": "Each channel prepared a real unsigned SDK transaction in the external process with a distinct consecutive valid sequence (27768776044838913, 27768776044838914, 27768776044838915), identical payment details and timebounds; Praesidium allowed one claim and refused two duplicates before signing."
+      "detail": "Each channel prepared a real unsigned SDK transaction in the external process with a distinct consecutive valid sequence (27793596660842497, 27793596660842498, 27793596660842499), identical payment details and timebounds; Praesidium allowed one claim and refused two duplicates before signing."
     },
     {
       "moment": "retry with changed amount",
@@ -89,12 +89,12 @@
     {
       "moment": "settlement proven from Horizon ledger",
       "result": "SETTLED_EXACTLY_ONCE_REAL_TESTNET",
-      "detail": "Horizon testnet ledger 6465424 proves the single 1 XLM payment; duplicates and conflict never settled."
+      "detail": "Horizon testnet ledger 6471202 proves the single 1 XLM payment; duplicates and conflict never settled."
     },
     {
       "moment": "control arm: same obligation, no guard",
       "result": "TWO_ALTERNATIVES_BOTH_EXECUTED_WITHOUT_PRAESIDIUM",
-      "detail": "On a second operator account, two alternative transactions with distinct consecutive valid sequences (27768776044838913, 27768776044838914) were signed and submitted with no Praesidium evaluation: both settled on Horizon testnet as two separate 1 XLM payments for the same obligation. With Praesidium, the equivalents were refused DUPLICATE before signing."
+      "detail": "On a second operator account, two alternative transactions with distinct consecutive valid sequences (27793596660842497, 27793596660842498) were signed and submitted with no Praesidium evaluation: both settled on Horizon testnet as two separate 1 XLM payments for the same obligation. With Praesidium, the equivalents were refused DUPLICATE before signing."
     }
   ],
   "verdict": "SDK prepares, external wallet signs and submits, Horizon records — Praesidium reserved the obligation once across channels, held UNKNOWN, and proved settlement from ledger evidence, holding no keys."

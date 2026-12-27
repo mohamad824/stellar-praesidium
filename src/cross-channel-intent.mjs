@@ -259,6 +259,24 @@ export function assessRecovery(record, evidence = {}) {
   if (!record) return out('UNKNOWN', 'NO_INTENT_RECORD');
   if (ev.contradictory === true || ev.sourcesAgree === false)
     return out('UNKNOWN', 'CONTRADICTORY_EVIDENCE');
+  // Mismatched evidence never settles this intent: evidence naming a
+  // different intent, or a different tx hash than the one recorded at
+  // submission, is held UNKNOWN (fail-closed) for reconciliation.
+  if (ev.intentId != null && record.intentId != null
+      && ev.intentId !== record.intentId)
+    return out('UNKNOWN', 'EVIDENCE_INTENT_MISMATCH');
+  if (ev.hash != null && record.txHash != null
+      && String(ev.hash).toLowerCase() !== String(record.txHash).toLowerCase())
+    return out('UNKNOWN', 'EVIDENCE_HASH_MISMATCH');
+  if (ev.ledger != null && record.ledger != null
+      && ev.ledger !== record.ledger)
+    return out('UNKNOWN', 'EVIDENCE_LEDGER_MISMATCH');
+  // Stale evidence (observed before the record last advanced, e.g. a
+  // pre-submission scan replayed after UNKNOWN) proves nothing now.
+  if (Number.isFinite(ev.observedAtMs)
+      && Number.isFinite(record.updatedAtMs)
+      && ev.observedAtMs < record.updatedAtMs)
+    return out('UNKNOWN', 'STALE_EVIDENCE');
   if (ev.found === true) {
     if (ev.complete !== true || ev.operationMatches !== true)
       return out('PENDING_RECONCILIATION', 'INCOMPLETE_LEDGER_EVIDENCE');
@@ -341,9 +359,16 @@ export function transitionIntent(existing, event, { claimId = null,
           ? 'RETRY_AUTHORIZED_AFTER_PROVEN_FAILURE' : a.reasonCode,
         recoveryOutcome: a.outcome, evidenceRefs: a.evidenceRefs,
         ledgerRef: a.ledgerRef,
+        // Only confirmed outcomes may bind a ledger ref: UNKNOWN /
+        // PENDING evidence (incl. mismatched hashes) must never
+        // overwrite the recorded submission hash/ledger.
         record: { ...existing, state,
-          txHash: a.ledgerRef?.hash ?? existing.txHash,
-          ledger: a.ledgerRef?.ledger ?? existing.ledger,
+          txHash: (a.outcome === 'CONFIRMED_SUCCESS'
+            || a.outcome === 'CONFIRMED_FAILURE')
+            ? (a.ledgerRef?.hash ?? existing.txHash) : existing.txHash,
+          ledger: (a.outcome === 'CONFIRMED_SUCCESS'
+            || a.outcome === 'CONFIRMED_FAILURE')
+            ? (a.ledgerRef?.ledger ?? existing.ledger) : existing.ledger,
           updatedAtMs: nowMs } };
     }
     default: return refuse('UNKNOWN_EVENT');

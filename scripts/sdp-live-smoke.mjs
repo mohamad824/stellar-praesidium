@@ -53,9 +53,12 @@ let mapped = 0, unknownStatus = 0;
 const outcomes = {};
 const ledgerChecks = [];
 const amountOk = a => /^\d+(\.\d{1,7})?$/.test(String(a ?? ''))
-  && Number(a) > 0;
+  && /[1-9]/.test(String(a));
 const destOk = d => /^G[A-Z2-7]{55}$/.test(String(d ?? ''));
-const normAmount = a => Number(a).toFixed(7);
+// Exact 7-dp normalization by string padding — Number().toFixed(7)
+ // collapses 1-stroop differences near the int64 ceiling.
+const normAmount = a => { const [w, f = ''] = String(a ?? '').split('.');
+  return `${w.replace(/^0+(?=\d)/, '')}.${f.padEnd(7, '0').slice(0, 7)}`; };
 
 for (const p of payments) {
   const out = adapter.receiveInstruction(p, {
