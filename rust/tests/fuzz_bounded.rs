@@ -7,12 +7,12 @@
 //! verifies; the marker line records seed/executions/duration:
 //!   RUST FUZZ BOUNDED EXECUTED: seed=N executions=N durationMs=M
 
-use aegis_kernel::evidence::{
+use praesidium_kernel::evidence::{
     build_evidence_bundle, verify_evidence, VerifyOptions, MAINNET_PASSPHRASE,
 };
-use aegis_kernel::guard::Payout;
-use aegis_kernel::parse_stroops;
-use aegis_kernel::receipt::{PaymentReceipt, ReceiptStatus};
+use praesidium_kernel::guard::Payout;
+use praesidium_kernel::parse_stroops;
+use praesidium_kernel::receipt::{PaymentReceipt, ReceiptStatus};
 use std::time::Instant;
 
 const SEED: u64 = 0xAE615;

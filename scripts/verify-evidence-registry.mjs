@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Standalone public verification of the Stellar Praesidium Continuous
-// Evidence Registry (aegis-anchor v2) on Stellar TESTNET.
+// Evidence Registry (praesidium-anchor v2) on Stellar TESTNET.
 //
 // Read-only by construction: this script holds no secret, signs
 // nothing, and submits nothing. It reads Horizon (transaction status)
@@ -25,10 +25,10 @@
 //                  the network is reachable before citing anything
 //
 // Environment (optional; defaults are the public testnet endpoints):
-//   AEGIS_RPC_URL      default https://soroban-testnet.stellar.org
-//   AEGIS_HORIZON_URL  default https://horizon-testnet.stellar.org
-//   AEGIS_TIMEOUT_MS   per-request timeout, default 15000
-//   AEGIS_REGISTRY_RECORD  path to an alternate deployment record JSON
+//   PRAESIDIUM_RPC_URL      default https://soroban-testnet.stellar.org
+//   PRAESIDIUM_HORIZON_URL  default https://horizon-testnet.stellar.org
+//   PRAESIDIUM_TIMEOUT_MS   per-request timeout, default 15000
+//   PRAESIDIUM_REGISTRY_RECORD  path to an alternate deployment record JSON
 //                          (same schema), for verifying a future
 //                          operational registry instance
 //
@@ -56,12 +56,12 @@ for (const a of args) {
 }
 const json = args.has('--json');
 const offline = args.has('--offline');
-const rpcUrl = process.env.AEGIS_RPC_URL || 'https://soroban-testnet.stellar.org';
-const horizonUrl = (process.env.AEGIS_HORIZON_URL
+const rpcUrl = process.env.PRAESIDIUM_RPC_URL || 'https://soroban-testnet.stellar.org';
+const horizonUrl = (process.env.PRAESIDIUM_HORIZON_URL
   || 'https://horizon-testnet.stellar.org').replace(/\/$/, '');
-const timeoutMs = Number(process.env.AEGIS_TIMEOUT_MS || 15000);
-const recordPath = process.env.AEGIS_REGISTRY_RECORD
-  ? resolve(process.env.AEGIS_REGISTRY_RECORD)
+const timeoutMs = Number(process.env.PRAESIDIUM_TIMEOUT_MS || 15000);
+const recordPath = process.env.PRAESIDIUM_REGISTRY_RECORD
+  ? resolve(process.env.PRAESIDIUM_REGISTRY_RECORD)
   : join(ROOT, 'docs', 'evidence-registry-testnet.json');
 
 const checks = [];

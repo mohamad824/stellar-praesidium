@@ -107,9 +107,9 @@ jobs:
       # data: the two --ignore IDs are the known host/test-only
       # findings (RUSTSEC-2026-0387, RUSTSEC-2026-0620; absent from
       # the deployed wasm32v1-none graph, see
-      # contracts/aegis-anchor/deny.toml and docs/TOOLS.md). The
+      # contracts/praesidium-anchor/deny.toml and docs/TOOLS.md). The
       # cargo-deny run re-proves that absence on the shipped graph.
       - run: >-
-          cargo audit --file contracts/aegis-anchor/Cargo.lock
+          cargo audit --file contracts/praesidium-anchor/Cargo.lock
           --ignore RUSTSEC-2026-0387 --ignore RUSTSEC-2026-0620
-      - run: cargo deny --manifest-path contracts/aegis-anchor/Cargo.toml check
+      - run: cargo deny --manifest-path contracts/praesidium-anchor/Cargo.toml check

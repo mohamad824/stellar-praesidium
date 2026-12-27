@@ -177,11 +177,11 @@ test('file store: two processes race verifySettlement, one '
 test('postgres store: disconnect mid-transition rolls back status '
   + 'and receipt; restart UNKNOWN, retry CONFIRMED (CI-gated)',
   async (t) => {
-    const url = process.env.AEGIS_PG_URL;
+    const url = process.env.PRAESIDIUM_PG_URL;
     if (!url) {
-      if (process.env.AEGIS_PG_REQUIRE === '1')
-        throw new Error('AEGIS_PG_REQUIRE=1 but AEGIS_PG_URL unset');
-      t.skip('AEGIS_PG_URL unset (CI runs it against postgres:17)');
+      if (process.env.PRAESIDIUM_PG_REQUIRE === '1')
+        throw new Error('PRAESIDIUM_PG_REQUIRE=1 but PRAESIDIUM_PG_URL unset');
+      t.skip('PRAESIDIUM_PG_URL unset (CI runs it against postgres:17)');
       return;
     }
     const pg = (await import('pg')).default;

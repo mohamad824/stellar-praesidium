@@ -1,4 +1,4 @@
-# aegis-anchor — Continuous Evidence Registry (v2)
+# praesidium-anchor — Continuous Evidence Registry (v2)
 
 Soroban append-only evidence-hash registry for Stellar Praesidium:
 first-write-wins records of 32-byte evidence hashes with a
@@ -46,6 +46,6 @@ verification are documented in
 [`../../docs/EVIDENCE-PROVENANCE.md`](../../docs/EVIDENCE-PROVENANCE.md)
 with machine-readable record
 [`../../docs/evidence-registry-testnet.json`](../../docs/evidence-registry-testnet.json).
-Reproduce with `node scripts/deploy-aegis-anchor.mjs --write-evidence`
+Reproduce with `node scripts/deploy-praesidium-anchor.mjs --write-evidence`
 (testnet only, ephemeral Friendbot-funded keys by default); verify
 read-only with `scripts/verify-testnet-anchor.sh --registry`.

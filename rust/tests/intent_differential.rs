@@ -5,8 +5,8 @@
 //! parser (objects/arrays/strings/ints/bools/null — all the fixture
 //! uses) instead of pulling serde into the crate for a test.
 
-use aegis_kernel::assurance::Json;
-use aegis_kernel::intent::{
+use praesidium_kernel::assurance::Json;
+use praesidium_kernel::intent::{
     assess_recovery, canonical_payment_intent, decide_intent, seal_decision_receipt,
     verify_decision_receipt, DecisionReceiptFields, ExistingIntent, IntentInput, RecoveryEvidence,
 };

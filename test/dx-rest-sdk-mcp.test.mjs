@@ -8,7 +8,7 @@ import * as sdk from '../src/index.mjs';
 import { runDemo, DEMO_FIXTURE } from '../src/demo.mjs';
 import { buildUnsigned, assetFromLabel } from '../src/engines/planner.mjs';
 import { sealReceipt } from '../src/evidence-receipt.mjs';
-import { createAegisServer, createRestHandler, REST_ROUTES } from '../src/rest.mjs';
+import { createPraesidiumServer, createRestHandler, REST_ROUTES } from '../src/rest.mjs';
 import { handleMcpRequest, MCP_TOOLS } from '../src/integrations.mjs';
 import { runBenchmarks, formatBenchmarkMarkdown } from '../src/internal/benchmark.mjs';
 
@@ -46,7 +46,7 @@ test('SDK surface: core exports exist; deprecated surfaces absent', () => {
     'sealReceipt', 'verifyReceipt', 'verifySettlement',
     'CrossChannelIntentGuard', 'PraesidiumClient'];
   for (const name of expected) assert.ok(name in sdk, `missing export ${name}`);
-  for (const gone of ['runBenchmarks','calculateRoi','commercialAnalytics','POLICY_PROFILES','x402RequirementToPreflight','mppChallengeToPreflight','sorobanInvocation','RecoveryAutopilot','AutomatedFailoverController','MODULES','createAegisServer','createRestHandler','REST_ROUTES','runDemo','DEMO_FIXTURE','handleMcpRequest','MCP_TOOLS','recoveryPlan','reconcile','RecoveryCase','assertNoSecret','checkClaimConsistency','validateApiKey','runNecessityExperiment','createSdpReferenceAdapter','diagnoseTx','simulatePlan','analyzeBatch','aggregateRisk'])
+  for (const gone of ['runBenchmarks','calculateRoi','commercialAnalytics','POLICY_PROFILES','x402RequirementToPreflight','mppChallengeToPreflight','sorobanInvocation','RecoveryAutopilot','AutomatedFailoverController','MODULES','createPraesidiumServer','createRestHandler','REST_ROUTES','runDemo','DEMO_FIXTURE','handleMcpRequest','MCP_TOOLS','recoveryPlan','reconcile','RecoveryCase','assertNoSecret','checkClaimConsistency','validateApiKey','runNecessityExperiment','createSdpReferenceAdapter','diagnoseTx','simulatePlan','analyzeBatch','aggregateRisk'])
     assert.ok(!(gone in sdk), `deprecated export still public: ${gone}`);
   assert.equal(typeof sdk.preflight, 'function');
   assert.ok(Array.isArray(REST_ROUTES));
@@ -126,7 +126,7 @@ test('REST handler: health, validate shape, reserve→gate, recover, reconcile, 
 });
 
 test('REST server: real HTTP round-trip, auth, body cap, secret refusal', async () => {
-  const server = createAegisServer({ apiKey: 'test-key', maxBodyBytes: 2048 });
+  const server = createPraesidiumServer({ apiKey: 'test-key', maxBodyBytes: 2048 });
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}`;
   try {

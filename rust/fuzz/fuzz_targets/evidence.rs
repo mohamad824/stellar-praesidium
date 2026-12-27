@@ -8,9 +8,9 @@
 //!                 -max_total_time=60 -seed=714261
 #![no_main]
 
-use aegis_kernel::evidence::{verify_evidence, VerifyOptions};
-use aegis_kernel::guard::Payout;
-use aegis_kernel::parse_stroops;
+use praesidium_kernel::evidence::{verify_evidence, VerifyOptions};
+use praesidium_kernel::guard::Payout;
+use praesidium_kernel::parse_stroops;
 use libfuzzer_sys::fuzz_target;
 
 fuzz_target!(|data: &[u8]| {

@@ -4,17 +4,17 @@
 //! property cases with reproducible seeds. Operator-run evidence,
 //! not independent validation.
 
-use aegis_kernel::diagnosis::{recovery_decision, FailedOp, RecoveryAction};
-use aegis_kernel::gate::{verify_before_signing, Plan, PlanStep};
-use aegis_kernel::guard::{DuplicateGuard, Payout, SettleOutcome};
-use aegis_kernel::receipt::{
+use praesidium_kernel::diagnosis::{recovery_decision, FailedOp, RecoveryAction};
+use praesidium_kernel::gate::{verify_before_signing, Plan, PlanStep};
+use praesidium_kernel::guard::{DuplicateGuard, Payout, SettleOutcome};
+use praesidium_kernel::receipt::{
     sha256_hex, verify_receipt, PaymentReceipt, ReceiptStatus, ReplayRegistry,
 };
-use aegis_kernel::recovery::{
+use praesidium_kernel::recovery::{
     AccountEvidence, BalanceEvidence, PreconditionEvidence, RecoveryCase, RecoveryState,
     RepairExecutionEvidence,
 };
-use aegis_kernel::settlement::{
+use praesidium_kernel::settlement::{
     verify_settlement, verify_settlement_at, LedgerOperation, LedgerTransaction, SettlementProof,
 };
 use std::collections::HashMap;
@@ -562,7 +562,7 @@ fn property_1000_deterministic_cases_fail_closed_invariants() {
                 _ => 0,
             })
             .sum();
-        if !aegis_kernel::diagnosis::REISSUE_ALLOWLIST.contains(&class) {
+        if !praesidium_kernel::diagnosis::REISSUE_ALLOWLIST.contains(&class) {
             assert_eq!(
                 reissued, 0,
                 "seed case {case_no}: {class} must never reissue"
@@ -572,7 +572,7 @@ fn property_1000_deterministic_cases_fail_closed_invariants() {
         // allowlist never reaches eligibility without verified evidence.
         let mut recovery = RecoveryCase::new(payout(), class, 0);
         let state = recovery.classify_repair(1).unwrap();
-        if !aegis_kernel::diagnosis::REISSUE_ALLOWLIST.contains(&class) {
+        if !praesidium_kernel::diagnosis::REISSUE_ALLOWLIST.contains(&class) {
             assert_eq!(state, RecoveryState::Escalated, "seed case {case_no}");
         } else {
             assert_ne!(state, RecoveryState::ReissueEligible, "seed case {case_no}");

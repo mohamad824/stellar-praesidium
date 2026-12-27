@@ -138,7 +138,7 @@ export function inspectUnsignedXdr(xdr, networkPassphrase = NETWORK) {
   }
   const memoType = tx.memo?.type ?? 'none';
   if (!['none', 'text'].includes(memoType)) {
-    return fail(`memo type ${memoType} is not bound by Aegis plans; refusing`);
+    return fail(`memo type ${memoType} is not bound by Praesidium plans; refusing`);
   }
   const memo = memoType === 'text'
     ? Buffer.from(tx.memo.value ?? '').toString('utf8') : '';
@@ -245,7 +245,7 @@ function bindStep(step, plan, ctx) {
         return;
       }
       if (!['payment', 'createClaimableBalance'].includes(op.type)) {
-        err(`operation ${i} type ${op.type} is not a bound Aegis payment operation; refusing`);
+        err(`operation ${i} type ${op.type} is not a bound Praesidium payment operation; refusing`);
         return;
       }
       if (normalizeAssetLabel(assetLabel(op.asset) ?? '') !== normalizeAssetLabel(p.asset ?? '')) {

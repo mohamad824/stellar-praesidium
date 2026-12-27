@@ -17,37 +17,37 @@
 # and write unavailability when the standby is down.
 set -euo pipefail
 IMG=postgres:17@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57
-docker network create aegis-sim-net 2>/dev/null || true
-docker rm -f aegis-primary aegis-standby 2>/dev/null || true
-docker run -d --name aegis-primary --network aegis-sim-net \
-  -e POSTGRES_PASSWORD=aegis -e POSTGRES_DB=aegis -p 55432:5432 "$IMG" \
+docker network create praesidium-sim-net 2>/dev/null || true
+docker rm -f praesidium-primary praesidium-standby 2>/dev/null || true
+docker run -d --name praesidium-primary --network praesidium-sim-net \
+  -e POSTGRES_PASSWORD=praesidium -e POSTGRES_DB=praesidium -p 55432:5432 "$IMG" \
   -c wal_level=replica -c max_wal_senders=5 -c hot_standby=on
-for i in $(seq 1 30); do docker exec aegis-primary pg_isready -U postgres -d aegis && break; sleep 2; done
-docker exec aegis-primary psql -U postgres -d aegis -v ON_ERROR_STOP=1 -c \
-  "CREATE ROLE replicator WITH REPLICATION LOGIN PASSWORD 'aegis';"
-docker exec aegis-primary bash -c "printf 'host replication replicator all trust\nhost all all all trust\n' | cat - \$PGDATA/pg_hba.conf > /tmp/hba && mv /tmp/hba \$PGDATA/pg_hba.conf"
-docker exec aegis-primary psql -U postgres -d aegis -v ON_ERROR_STOP=1 -c "ALTER SYSTEM SET synchronous_standby_names = '*';" -c 'SELECT pg_reload_conf();'
-docker run -d --name aegis-standby --network aegis-sim-net \
-  -e POSTGRES_PASSWORD=aegis -p 55433:5432 "$IMG" sleep infinity
-docker exec aegis-standby bash -c 'rm -rf $PGDATA/* && PGPASSWORD=aegis pg_basebackup -h aegis-primary -U replicator -D $PGDATA -Fp -Xs -P -R && chown -R postgres:postgres $PGDATA && chmod 700 $PGDATA'
-docker exec -d -u postgres aegis-standby bash -c 'postgres -D $PGDATA > /tmp/standby.log 2>&1'
-for i in $(seq 1 30); do docker exec aegis-standby pg_isready -U postgres -d aegis && break; sleep 2; done
+for i in $(seq 1 30); do docker exec praesidium-primary pg_isready -U postgres -d praesidium && break; sleep 2; done
+docker exec praesidium-primary psql -U postgres -d praesidium -v ON_ERROR_STOP=1 -c \
+  "CREATE ROLE replicator WITH REPLICATION LOGIN PASSWORD 'praesidium';"
+docker exec praesidium-primary bash -c "printf 'host replication replicator all trust\nhost all all all trust\n' | cat - \$PGDATA/pg_hba.conf > /tmp/hba && mv /tmp/hba \$PGDATA/pg_hba.conf"
+docker exec praesidium-primary psql -U postgres -d praesidium -v ON_ERROR_STOP=1 -c "ALTER SYSTEM SET synchronous_standby_names = '*';" -c 'SELECT pg_reload_conf();'
+docker run -d --name praesidium-standby --network praesidium-sim-net \
+  -e POSTGRES_PASSWORD=praesidium -p 55433:5432 "$IMG" sleep infinity
+docker exec praesidium-standby bash -c 'rm -rf $PGDATA/* && PGPASSWORD=praesidium pg_basebackup -h praesidium-primary -U replicator -D $PGDATA -Fp -Xs -P -R && chown -R postgres:postgres $PGDATA && chmod 700 $PGDATA'
+docker exec -d -u postgres praesidium-standby bash -c 'postgres -D $PGDATA > /tmp/standby.log 2>&1'
+for i in $(seq 1 30); do docker exec praesidium-standby pg_isready -U postgres -d praesidium && break; sleep 2; done
 # Standby must actually be streaming before a remote_apply write,
 # otherwise the commit waits forever. Fail fast with diagnostics.
 for i in $(seq 1 30); do
-  n=$(docker exec aegis-primary psql -U postgres -d aegis -tAc \
+  n=$(docker exec praesidium-primary psql -U postgres -d praesidium -tAc \
     "SELECT count(*) FROM pg_stat_replication WHERE state='streaming';")
   [ "$n" = "1" ] && break; sleep 2
 done
-docker exec aegis-primary psql -U postgres -d aegis -c \
+docker exec praesidium-primary psql -U postgres -d praesidium -c \
   "SELECT application_name, state, sync_state FROM pg_stat_replication;"
-[ "$n" = "1" ] || { docker exec aegis-standby bash -c "cat /tmp/standby.log; ls -la \$PGDATA | head; cat \$PGDATA/postgresql.auto.conf"; exit 1; }
-# Reserve on primary through the real Aegis store, sync-commit so the
+[ "$n" = "1" ] || { docker exec praesidium-standby bash -c "cat /tmp/standby.log; ls -la \$PGDATA | head; cat \$PGDATA/postgresql.auto.conf"; exit 1; }
+# Reserve on primary through the real Praesidium store, sync-commit so the
 # write is applied on standby before returning.
-timeout 90 env AEGIS_PG_URL=postgres://postgres:aegis@localhost:55432/aegis node -e "
+timeout 90 env PRAESIDIUM_PG_URL=postgres://postgres:praesidium@localhost:55432/praesidium node -e "
 import('pg').then(async ({default: pg}) => {
   const { PostgresGuardStore, AsyncDuplicateGuard } = await import('./src/stores/postgres-store.mjs');
-  const c = new pg.Pool({ connectionString: process.env.AEGIS_PG_URL,
+  const c = new pg.Pool({ connectionString: process.env.PRAESIDIUM_PG_URL,
     options: '-c synchronous_commit=remote_apply -c statement_timeout=60000' });
   const store = new PostgresGuardStore(c); await store.init();
   const guard = new AsyncDuplicateGuard(store);
@@ -60,14 +60,14 @@ import('pg').then(async ({default: pg}) => {
   await c.end();
 });"
 # Kill primary, promote standby, duplicate must still be refused.
-echo 'SIM STAGE: killing primary'; docker kill aegis-primary; echo 'SIM STAGE: promoting standby'
-docker exec -u postgres aegis-standby pg_ctl -D /var/lib/postgresql/data promote || \
-  docker exec aegis-standby psql -U postgres -d aegis -c 'SELECT pg_promote();'
+echo 'SIM STAGE: killing primary'; docker kill praesidium-primary; echo 'SIM STAGE: promoting standby'
+docker exec -u postgres praesidium-standby pg_ctl -D /var/lib/postgresql/data promote || \
+  docker exec praesidium-standby psql -U postgres -d praesidium -c 'SELECT pg_promote();'
 sleep 3; echo 'SIM STAGE: duplicate check on promoted standby'
-timeout 90 env AEGIS_PG_URL=postgres://postgres:aegis@localhost:55433/aegis node -e "
+timeout 90 env PRAESIDIUM_PG_URL=postgres://postgres:praesidium@localhost:55433/praesidium node -e "
 import('pg').then(async ({default: pg}) => {
   const { PostgresGuardStore, AsyncDuplicateGuard } = await import('./src/stores/postgres-store.mjs');
-  const c = new pg.Pool({ connectionString: process.env.AEGIS_PG_URL, options: '-c synchronous_commit=local -c statement_timeout=30000' });
+  const c = new pg.Pool({ connectionString: process.env.PRAESIDIUM_PG_URL, options: '-c synchronous_commit=local -c statement_timeout=30000' });
   const store = new PostgresGuardStore(c); await store.init();
   const guard = new AsyncDuplicateGuard(store);
   const payout = { sender: 'GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF',
@@ -78,4 +78,4 @@ import('pg').then(async ({default: pg}) => {
   console.log('MULTISERVER SIM EXECUTED: reservation survived primary kill + standby promotion; duplicate refused');
   await c.end();
 });"
-docker rm -f aegis-primary aegis-standby >/dev/null
+docker rm -f praesidium-primary praesidium-standby >/dev/null

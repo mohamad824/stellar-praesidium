@@ -98,7 +98,7 @@ const pay = (destination, asset, amount) =>
 let s1;
 {
   const payout = { sender: sender.publicKey(), destination: dest.publicKey(),
-    asset: 'XLM', amount: '5.0000000', memo: 'aegis10-s1', idempotencyKey: 't10-s1' };
+    asset: 'XLM', amount: '5.0000000', memo: 'praesidium10-s1', idempotencyKey: 't10-s1' };
   const ev = { fetchedAtMs: Date.now(),
     senderAccount: await accountEvidence(sender.publicKey()),
     destAccount: await accountEvidence(dest.publicKey()) };
@@ -123,10 +123,10 @@ let s1;
 {
   const asset = new S.Asset('AEGT', issuer.publicKey());
   const trust = await operatorSignSubmit(await buildUnsigned(dest.publicKey(),
-    [S.Operation.changeTrust({ asset, limit: '1000' })], 'aegis10-trust'), dest);
+    [S.Operation.changeTrust({ asset, limit: '1000' })], 'praesidium10-trust'), dest);
   const payout = { sender: issuer.publicKey(), destination: dest.publicKey(),
     asset: `AEGT:${issuer.publicKey()}`, amount: '25.0000000',
-    memo: 'aegis10-s2', idempotencyKey: 't10-s2' };
+    memo: 'praesidium10-s2', idempotencyKey: 't10-s2' };
   const r = guard.reserve(payout, 'operator', { binding: { network: 'testnet', operationIndex: 0 } });
   const submitted = await operatorSignSubmit(await buildUnsigned(
     issuer.publicKey(), [pay(dest.publicKey(), asset, '25')], payout.memo), issuer);
@@ -148,14 +148,14 @@ let s1;
   const acct = await server.loadAccount(issuer.publicKey());
   const v = validateAssurance({ sender: issuer.publicKey(),
     destination: noTrust.publicKey(), asset: assetLabel, amount: '1',
-    memo: 'aegis10-s3', networkPassphrase: S.Networks.TESTNET,
+    memo: 'praesidium10-s3', networkPassphrase: S.Networks.TESTNET,
     expectedNetwork: 'testnet', feeStroops: 100,
     timebounds: { minTime: 0, maxTime: Math.floor(Date.now()/1000)+300 },
     sequence: String(BigInt(acct.sequence) + 1n), idempotencyKey: 't10-s3' }, ev);
   const submitted = await operatorSignSubmit(await buildUnsigned(
     issuer.publicKey(),
     [pay(noTrust.publicKey(), new S.Asset('AEGT', issuer.publicKey()), '1')],
-    'aegis10-s3'), issuer);
+    'praesidium10-s3'), issuer);
   const m = new RecoveryMachine({ id: 't10-s3', payout: { asset: assetLabel } });
   m.transition('SUBMITTED');
   m.transition(submitted.successful ? 'CONFIRMED' : 'FAILED',
@@ -185,7 +185,7 @@ let s1;
   const tx = new S.TransactionBuilder(acct,
     { fee: '100', networkPassphrase: S.Networks.TESTNET })
     .addOperation(pay(dest.publicKey(), S.Asset.native(), '1'))
-    .addMemo(S.Memo.text('aegis10-s5'))
+    .addMemo(S.Memo.text('praesidium10-s5'))
     .setTimebounds(Math.floor(Date.now()/1000) - 600,
       Math.floor(Date.now()/1000) - 300).build();
   const submitted = await operatorSignSubmit(tx.toXDR(), sender);
@@ -201,7 +201,7 @@ let s1;
 // (simulated), reissue refused, ledger proof settles reservation
 {
   const payout = { sender: sender.publicKey(), destination: dest.publicKey(),
-    asset: 'XLM', amount: '2.0000000', memo: 'aegis10-s6', idempotencyKey: 't10-s6' };
+    asset: 'XLM', amount: '2.0000000', memo: 'praesidium10-s6', idempotencyKey: 't10-s6' };
   const r = guard.reserve(payout, 'operator', { binding: { network: 'testnet', operationIndex: 0 } });
   const submitted = await operatorSignSubmit(await buildUnsigned(
     sender.publicKey(), [pay(dest.publicKey(), S.Asset.native(), '2')],
@@ -227,9 +227,9 @@ let s1;
 // (new instance from disk), then ledger proof resolves it
 {
   const payout = { sender: sender.publicKey(), destination: dest.publicKey(),
-    asset: 'XLM', amount: '3.0000000', memo: 'aegis10-s7', idempotencyKey: 't10-s7' };
+    asset: 'XLM', amount: '3.0000000', memo: 'praesidium10-s7', idempotencyKey: 't10-s7' };
   const r = guard.reserve(payout, 'operator', { binding: { network: 'testnet', operationIndex: 0 } });
-  const file = join(mkdtempSync(join(tmpdir(), 'aegis10-')), 'recovery.json');
+  const file = join(mkdtempSync(join(tmpdir(), 'praesidium10-')), 'recovery.json');
   const m1 = new RecoveryMachine({ id: 't10-s7', payout, file });
   m1.transition('SUBMITTED');
   const submitted = await operatorSignSubmit(await buildUnsigned(
@@ -257,7 +257,7 @@ let s1;
 // payments in one tx; unbound evidence is ambiguous, index 1 proves
 {
   const payout = { sender: sender.publicKey(), destination: dest.publicKey(),
-    asset: 'XLM', amount: '1.5000000', memo: 'aegis10-s8', idempotencyKey: 't10-s8' };
+    asset: 'XLM', amount: '1.5000000', memo: 'praesidium10-s8', idempotencyKey: 't10-s8' };
   const r = guard.reserve(payout, 'operator', { binding: { network: 'testnet', operationIndex: 1 } });
   const submitted = await operatorSignSubmit(await buildUnsigned(
     sender.publicKey(),
@@ -278,11 +278,11 @@ let s1;
 // untouched; verifier classifies tampered bundle INVALID
 {
   const payout = { sender: sender.publicKey(), destination: dest.publicKey(),
-    asset: 'XLM', amount: '4.0000000', memo: 'aegis10-s9', idempotencyKey: 't10-s9' };
+    asset: 'XLM', amount: '4.0000000', memo: 'praesidium10-s9', idempotencyKey: 't10-s9' };
   const r = guard.reserve(payout, 'operator', { binding: { network: 'testnet', operationIndex: 0 } });
   const real = await fetchLedgerEvidence(s1.submitted.hash, { network: 'testnet' });
   const forged = structuredClone(real.evidence);
-  forged.operations[0].amount = '4.0000000'; forged.memo = 'aegis10-s9';
+  forged.operations[0].amount = '4.0000000'; forged.memo = 'praesidium10-s9';
   const attempt = guard.markSettledVerified(r.reservationId, forged);
   const stillReserved = guard.getReservation(r.reservationId)?.status === 'reserved';
   guard.release(r.reservationId);
@@ -300,7 +300,7 @@ let s1;
 // winner; winner submits real tx and settles verified
 {
   const payout = { sender: sender.publicKey(), destination: dest.publicKey(),
-    asset: 'XLM', amount: '1.0000000', memo: 'aegis10-s10', idempotencyKey: 't10-s10' };
+    asset: 'XLM', amount: '1.0000000', memo: 'praesidium10-s10', idempotencyKey: 't10-s10' };
   const attempts = await Promise.all(Array.from({ length: 20 }, async (_, i) =>
     guard.reserve(payout, `worker-${i}`, { binding: { network: 'testnet', operationIndex: 0 } })));
   const winners = attempts.filter(a => a.reserved);

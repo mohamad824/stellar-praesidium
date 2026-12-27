@@ -10,7 +10,7 @@ import { EventEmitter } from 'node:events';
 import { validateAssurance } from '../src/assurance.mjs';
 import { DuplicateGuard, MemoryGuardStore, reservePlan } from '../src/engines/guard.mjs';
 import { PostgresChainStore } from '../src/hashchain-store.mjs';
-import { createAegisServer } from '../src/rest.mjs';
+import { createPraesidiumServer } from '../src/rest.mjs';
 import { createStructuredLogger, formatLogLine, attachPoolErrorHandler }
   from '../src/observability.mjs';
 
@@ -129,7 +129,7 @@ test('chaos: pool idle error is logged, never an unhandled crash', () => {
 
 test('observability: REST emits structured log + x-request-id, no secrets', async () => {
   const events = [];
-  const server = createAegisServer({ apiKey: 'test-key-123',
+  const server = createPraesidiumServer({ apiKey: 'test-key-123',
     logger: fields => events.push(fields) });
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const port = server.address().port;

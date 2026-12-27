@@ -1,9 +1,9 @@
 //! P0 regression tests written against the pre-fix public API, so the
 //! same file fails on the vulnerable kernel (58f5356) and passes after
 //! the security-hardening fixes. Acceptance evidence, 24 Dec 2026.
-use aegis_kernel::diagnosis::{recovery_decision, FailedOp, RecoveryAction};
-use aegis_kernel::gate::{verify_before_signing, Plan, PlanStep};
-use aegis_kernel::guard::{DuplicateGuard, Payout, DEFAULT_TTL_MS};
+use praesidium_kernel::diagnosis::{recovery_decision, FailedOp, RecoveryAction};
+use praesidium_kernel::gate::{verify_before_signing, Plan, PlanStep};
+use praesidium_kernel::guard::{DuplicateGuard, Payout, DEFAULT_TTL_MS};
 use std::collections::HashMap;
 
 const SRC: &str = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF";

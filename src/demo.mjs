@@ -138,7 +138,7 @@ export async function runDemo({ log = () => {} } = {}) {
 
   // 5. Human auth: unauthorized attempts are rejected; only explicit
   //    operator authorization advances the case. Signing itself stays
-  //    outside Aegis — the demo never signs.
+  //    outside Praesidium — the demo never signs.
   const rc = new RecoveryCase(payout, 'op_no_trust');
   rc.classifyRepair();
   const unauthorized = rc.proposeRepair({ operatorAuthorized: false });
@@ -160,7 +160,7 @@ export async function runDemo({ log = () => {} } = {}) {
   const eligible = rc.verifyPreconditions(evidence);
   const proposed = rc.proposeReissue(evidence);
   step('human_auth',
-    `unauthorized proposal rejected (${unauthorized.ok === false}); authorized → ${authorized.state} → ${executed.state} → ${eligible.state} → ${proposed.state}; signing remains with the human signer outside Aegis`,
+    `unauthorized proposal rejected (${unauthorized.ok === false}); authorized → ${authorized.state} → ${executed.state} → ${eligible.state} → ${proposed.state}; signing remains with the human signer outside Praesidium`,
     { unauthorizedRejected: unauthorized.ok === false, state: rc.state });
 
   // 6. Evidence: reconciliation against NO on-chain payments (honest
@@ -202,7 +202,7 @@ export async function runDemo({ log = () => {} } = {}) {
   const result = {
     demo: 'stellar-praesidium end-to-end (simulated fixture)',
     simulated: true, live: false, signed: false, submitted: false,
-    settled: false, custody: 'none', keys: 'never enter Aegis',
+    settled: false, custody: 'none', keys: 'never enter Praesidium',
     steps, receipt: sealed,
     finalState: rc.state,
     honestLimit: 'Offline simulated fixture: proves the workflow and its fail-closed gates, not a live payment. No pilot, no independent validation.',

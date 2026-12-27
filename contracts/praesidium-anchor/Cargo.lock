@@ -3,13 +3,6 @@
 version = 4
 
 [[package]]
-name = "aegis-anchor"
-version = "0.2.0"
-dependencies = [
- "soroban-sdk",
-]
-
-[[package]]
 name = "ahash"
 version = "0.8.17"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1326,6 +1319,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "85eae3c4ed2f50dcfe72643da4befc30deadb458a9b590d720cde2f2b1e97da9"
 dependencies = [
  "zerocopy",
+]
+
+[[package]]
+name = "praesidium-anchor"
+version = "0.2.0"
+dependencies = [
+ "soroban-sdk",
 ]
 
 [[package]]

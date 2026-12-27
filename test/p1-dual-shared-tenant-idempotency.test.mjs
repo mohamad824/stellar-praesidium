@@ -17,7 +17,7 @@ import { FileSigningBurnRegistry, MemorySigningBurnRegistry }
   from '../src/shared-registry.mjs';
 import { consumeSigningAuthorization } from '../src/signing-gate.mjs';
 import { FileApprovalReplayRegistry } from '../src/persistent-recovery.mjs';
-import { createRestHandler, createAegisServer, validateTenants,
+import { createRestHandler, createPraesidiumServer, validateTenants,
   assertRestExposure } from '../src/rest.mjs';
 
 const acct = n => S.StrKey.encodeEd25519PublicKey(Buffer.alloc(32, n));
@@ -348,7 +348,7 @@ test('P1-4 idempotency: missing key refused; replay same result; different paylo
 });
 
 test('P1-4 idempotency scope is per tenant; server enforces tenant auth + key header', async () => {
-  const server = createAegisServer({ logger: false, tenants: {
+  const server = createPraesidiumServer({ logger: false, tenants: {
     alpha: { apiKey: 'alpha-key-1' }, beta: { apiKey: 'beta-key-1' } } });
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   try {

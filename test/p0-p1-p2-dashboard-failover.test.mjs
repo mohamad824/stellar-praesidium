@@ -6,7 +6,7 @@ import {
   DEMO_PAYMENTS, DEMO_RECIPIENT, validatePaymentInput, classifyDemoPayment,
   isValidStellarAddress, escapeHtml, investigateHorizonTransaction, runDemoScenario,
 } from '../assets/payment-demo.mjs';
-import { createRestHandler, createAegisServer } from '../src/rest.mjs';
+import { createRestHandler, createPraesidiumServer } from '../src/rest.mjs';
 import { DuplicateGuard, MemoryGuardStore } from '../src/engines/guard.mjs';
 import { FencingAuthority } from '../src/recovery-intelligence.mjs';
 import { AutomatedFailoverController } from '../src/internal/auto-failover.mjs';
@@ -123,9 +123,9 @@ test('p2: dashboard backend — authenticated real payments, tenant isolation, C
     headers: { authorization: 'Bearer key-b' } });
   assert.equal(asB.body.count, 0);
   // CORS: exact allowlist only, wildcard/reflection refused by construction
-  assert.throws(() => createAegisServer({ apiKey: 'k', corsOrigins: ['*'], logger: false }),
+  assert.throws(() => createPraesidiumServer({ apiKey: 'k', corsOrigins: ['*'], logger: false }),
     /corsOrigins/);
-  const server = createAegisServer({ apiKey: 'test-key-123', guard,
+  const server = createPraesidiumServer({ apiKey: 'test-key-123', guard,
     corsOrigins: ['https://example.github.io'], logger: false });
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   try {

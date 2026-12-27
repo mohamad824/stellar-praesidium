@@ -81,7 +81,7 @@ test('evaluatePolicy carries the same warnings + fail-safe', () => {
 test('production startup fails closed without mandatory strict mode', async () => {
   const { assertProductionDeployment } =
     await import('../src/deployment-mode.mjs');
-  const { createAegisServer } = await import('../src/rest.mjs');
+  const { createPraesidiumServer } = await import('../src/rest.mjs');
   // Production declared, mode omitted -> refuse (never permissive).
   assert.throws(() => assertProductionDeployment(
     { env: { PRAESIDIUM_PRODUCTION: '1' } }),
@@ -111,9 +111,9 @@ test('production startup fails closed without mandatory strict mode', async () =
     assert.equal(r.production, true); assert.equal(r.mode, mode);
   }
   // REST server construction enforces it; local stays a no-op.
-  assert.throws(() => createAegisServer(
+  assert.throws(() => createPraesidiumServer(
     { env: { PRAESIDIUM_PRODUCTION: '1' } }),
     /refusing production startup/);
-  const server = createAegisServer({ env: {} });
+  const server = createPraesidiumServer({ env: {} });
   server.close();
 });

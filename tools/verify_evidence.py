@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent evidence verifier for Stellar Aegis (Python, stdlib only).
+"""Independent evidence verifier for Stellar Praesidium (Python, stdlib only).
 
 Re-derives, from the exported JSON alone and with no trust in the
 exporter, the same digests the JS/Rust implementations compute:
@@ -12,7 +12,7 @@ exporter, the same digests the JS/Rust implementations compute:
   (src/chain.mjs `chainEntryHash`)
 
 This is read-only audit tooling. It is NOT in the payment decision
-path, never signs, and — like every Aegis verifier — proves internal
+path, never signs, and — like every Praesidium verifier — proves internal
 consistency/tamper-evidence only. An internal receipt is NOT proof of
 payment; verify each ledger hash independently on Horizon/explorer.
 A fully rewritten bundle is only caught against an externally anchored

@@ -1,4 +1,4 @@
-// Aegis Verify payment receipts — JS transport mirror of the Rust
+// Praesidium Verify payment receipts — JS transport mirror of the Rust
 // kernel receipt (rust/src/receipt.rs): identical canonical
 // serialization (fixed field order, length-prefixed fields) and
 // SHA-256 integrity, so a receipt sealed here verifies in Rust and

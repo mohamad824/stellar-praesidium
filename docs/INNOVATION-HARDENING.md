@@ -30,7 +30,7 @@ advisory transaction locks intent-then-chain, `UNIQUE
 transaction). No in-memory lock is presented as cross-instance
 proof.
 
-Without a configured PostgreSQL (`AEGIS_PG_URL` /
+Without a configured PostgreSQL (`PRAESIDIUM_PG_URL` /
 `PRAESIDIUM_PG_URL` / `DATABASE_URL`) the script exits **2 NOT RUN**
 with the exact prerequisite (`docker compose up -d --wait
 postgres`, digest-pinned postgres:17) and never substitutes an

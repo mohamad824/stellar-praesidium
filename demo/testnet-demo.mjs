@@ -52,7 +52,7 @@ async function operatorSignSubmit(xdr, kp) {
 for (const kp of [sender, dest, issuer, noTrust]) out.accounts[kp.publicKey()] = { friendbotHash: await fund(kp) };
 const now = Date.now();
 const baseInput = { sender: sender.publicKey(), destination: dest.publicKey(), asset: 'XLM', amount: '5',
-  memo: 'aegis-s1', networkPassphrase: S.Networks.TESTNET, expectedNetwork: 'testnet', feeStroops: 100,
+  memo: 'praesidium-s1', networkPassphrase: S.Networks.TESTNET, expectedNetwork: 'testnet', feeStroops: 100,
   timebounds: { minTime: 0, maxTime: Math.floor(now / 1000) + 300 }, idempotencyKey: 'testnet-s1' };
 
 // S1 happy path
@@ -62,10 +62,10 @@ const baseInput = { sender: sender.publicKey(), destination: dest.publicKey(), a
   const acct = await server.loadAccount(sender.publicKey());
   const v = validateAssurance({ ...baseInput, sequence: String(BigInt(acct.sequence) + 1n) }, ev);
   const guard = new DuplicateGuard(new MemoryGuardStore());
-  const payout = { sender: sender.publicKey(), destination: dest.publicKey(), asset: 'XLM', amount: '5.0000000', memo: 'aegis-s1', idempotencyKey: 'testnet-s1' };
+  const payout = { sender: sender.publicKey(), destination: dest.publicKey(), asset: 'XLM', amount: '5.0000000', memo: 'praesidium-s1', idempotencyKey: 'testnet-s1' };
   const reservation = reservePlan({ steps: [{ step: 1, signer: payout.sender, payments: [payout] }] }, guard, 'operator');
   const xdr = await buildUnsigned(sender.publicKey(),
-    S.Operation.payment({ destination: dest.publicKey(), asset: S.Asset.native(), amount: '5' }), 'aegis-s1');
+    S.Operation.payment({ destination: dest.publicKey(), asset: S.Asset.native(), amount: '5' }), 'praesidium-s1');
   const submitted = await operatorSignSubmit(xdr, sender);
   const proof = await fetchHorizonSettlement({ reservationId: reservation.reservationIds?.[0], payout },
     submitted.hash, { network: 'testnet' });
@@ -81,13 +81,13 @@ const baseInput = { sender: sender.publicKey(), destination: dest.publicKey(), a
 {
   const asset = new S.Asset('AEGT', issuer.publicKey());
   const trustXdr = await buildUnsigned(dest.publicKey(),
-    S.Operation.changeTrust({ asset, limit: '1000' }), 'aegis-trust');
+    S.Operation.changeTrust({ asset, limit: '1000' }), 'praesidium-trust');
   const trust = await operatorSignSubmit(trustXdr, dest);
   const payXdr = await buildUnsigned(issuer.publicKey(),
-    S.Operation.payment({ destination: dest.publicKey(), asset, amount: '25' }), 'aegis-s2');
+    S.Operation.payment({ destination: dest.publicKey(), asset, amount: '25' }), 'praesidium-s2');
   const pay = await operatorSignSubmit(payXdr, issuer);
   const payout = { sender: issuer.publicKey(), destination: dest.publicKey(),
-    asset: `AEGT:${issuer.publicKey()}`, amount: '25.0000000', memo: 'aegis-s2' };
+    asset: `AEGT:${issuer.publicKey()}`, amount: '25.0000000', memo: 'praesidium-s2' };
   const proof = await fetchHorizonSettlement({ payout }, pay.hash, { network: 'testnet' });
   record('S2 issued-asset trustline + payment', 'real testnet txs', { trustlineHash: trust.hash,
     trustlineExplorer: explorerTxUrl(trust.hash), ...pay, settlementProven: proof.settled,
@@ -100,11 +100,11 @@ const baseInput = { sender: sender.publicKey(), destination: dest.publicKey(), a
     destAccount: await accountEvidence(noTrust.publicKey()) };
   const acct = await server.loadAccount(issuer.publicKey());
   const v = validateAssurance({ sender: issuer.publicKey(), destination: noTrust.publicKey(), asset: assetLabel,
-    amount: '1', memo: 'aegis-s3', networkPassphrase: S.Networks.TESTNET, expectedNetwork: 'testnet',
+    amount: '1', memo: 'praesidium-s3', networkPassphrase: S.Networks.TESTNET, expectedNetwork: 'testnet',
     feeStroops: 100, timebounds: { minTime: 0, maxTime: Math.floor(Date.now() / 1000) + 300 },
     sequence: String(BigInt(acct.sequence) + 1n), idempotencyKey: 'testnet-s3' }, ev);
   const xdr = await buildUnsigned(issuer.publicKey(), S.Operation.payment(
-    { destination: noTrust.publicKey(), asset: new S.Asset('AEGT', issuer.publicKey()), amount: '1' }), 'aegis-s3');
+    { destination: noTrust.publicKey(), asset: new S.Asset('AEGT', issuer.publicKey()), amount: '1' }), 'praesidium-s3');
   const submitted = await operatorSignSubmit(xdr, issuer);
   const m = new RecoveryMachine({ id: 'testnet-s3', payout: { asset: assetLabel } });
   m.transition('SUBMITTED'); m.transition(submitted.successful ? 'CONFIRMED' : 'FAILED',
@@ -117,12 +117,12 @@ const baseInput = { sender: sender.publicKey(), destination: dest.publicKey(), a
 // S5 uncertain outcome: real tx, response "lost" (labelled), UNKNOWN -> ledger proof
 {
   const xdr = await buildUnsigned(sender.publicKey(),
-    S.Operation.payment({ destination: dest.publicKey(), asset: S.Asset.native(), amount: '2' }), 'aegis-s5');
+    S.Operation.payment({ destination: dest.publicKey(), asset: S.Asset.native(), amount: '2' }), 'praesidium-s5');
   const submitted = await operatorSignSubmit(xdr, sender); // response then treated as lost
   const m = new RecoveryMachine({ id: 'testnet-s5', payout: { amount: '2' } });
   m.transition('SUBMITTED'); m.transition('UNKNOWN');
   const reissueRefused = !m.transition('REISSUE_PROPOSED').ok;
-  const payout = { sender: sender.publicKey(), destination: dest.publicKey(), asset: 'XLM', amount: '2.0000000', memo: 'aegis-s5' };
+  const payout = { sender: sender.publicKey(), destination: dest.publicKey(), asset: 'XLM', amount: '2.0000000', memo: 'praesidium-s5' };
   const proof = await fetchHorizonSettlement({ payout }, submitted.hash, { network: 'testnet' });
   if (proof.settled) { m.transition('CONFIRMED', { ledgerProven: true });
     m.transition('SETTLEMENT_VERIFIED', { hash: submitted.hash, operationIndex: proof.binding.operationIndex }); }

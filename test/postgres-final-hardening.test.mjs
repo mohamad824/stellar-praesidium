@@ -1,6 +1,6 @@
 // Fase 4/5: real-PostgreSQL integration. Runs only with
-// AEGIS_PG_URL set (CI service / local server); with
-// AEGIS_PG_REQUIRE=1 a missing URL is a hard failure, never a skip.
+// PRAESIDIUM_PG_URL set (CI service / local server); with
+// PRAESIDIUM_PG_REQUIRE=1 a missing URL is a hard failure, never a skip.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -15,9 +15,9 @@ import { sealReceipt } from '../src/evidence-receipt.mjs';
 import { generateOperatorKeyPair } from '../src/operator-auth.mjs';
 import { createOperatorKeyRegistry } from '../src/operator-key-registry.mjs';
 
-const url = process.env.AEGIS_PG_URL;
-if (!url && process.env.AEGIS_PG_REQUIRE)
-  throw new Error('AEGIS_PG_URL unset while PostgreSQL tests are required; must not skip');
+const url = process.env.PRAESIDIUM_PG_URL;
+if (!url && process.env.PRAESIDIUM_PG_REQUIRE)
+  throw new Error('PRAESIDIUM_PG_URL unset while PostgreSQL tests are required; must not skip');
 const maybe = url ? test : test.skip;
 const tag = `fh-${Date.now()}-${Math.floor(Math.random() * 1e9)}`;
 const SRC = 'G' + 'A'.repeat(55), DST = 'G' + 'B'.repeat(55);
@@ -72,7 +72,7 @@ maybe('multi-process reserve race: exactly one winner', async () => {
   const run = () => new Promise((resolve, reject) => {
     const child = spawn(process.execPath,
       ['scripts/pg-reserve-child.mjs', SRC, key],
-      { env: { ...process.env, AEGIS_PG_URL: url } });
+      { env: { ...process.env, PRAESIDIUM_PG_URL: url } });
     let out = '', err = '';
     child.stdout.on('data', d => { out += d; });
     child.stderr.on('data', d => { err += d; });
@@ -254,13 +254,13 @@ maybe('recovery: audit tamper detected; crash mid-transaction rolls back', async
   await repo.createCase({ caseId: crashId, payout: payout(crashId) });
   const child = spawn(process.execPath, ['--input-type=module', '-e', `
     import pg from 'pg';
-    const c = new pg.Client(process.env.AEGIS_PG_URL);
+    const c = new pg.Client(process.env.PRAESIDIUM_PG_URL);
     await c.connect();
     await c.query('BEGIN');
     await c.query("UPDATE aegis_recovery_cases SET state='SUBMITTED', version=1 WHERE case_id=$1", ['${crashId}']);
     console.log('READY');
     setInterval(() => {}, 1 << 30);
-  `], { env: { ...process.env, AEGIS_PG_URL: url } });
+  `], { env: { ...process.env, PRAESIDIUM_PG_URL: url } });
   await new Promise((resolve, reject) => {
     child.stdout.on('data', d => { if (String(d).includes('READY')) resolve(); });
     child.on('error', reject);
@@ -361,7 +361,7 @@ maybe('security registries: multi-process exactly-one-winner + receipt + key CAS
   const run = () => new Promise((resolve, reject) => {
     const child = spawn(process.execPath,
       ['scripts/pg-registry-child.mjs', tag, nonce, fp],
-      { env: { ...process.env, AEGIS_PG_URL: url } });
+      { env: { ...process.env, PRAESIDIUM_PG_URL: url } });
     let out = '', err = '';
     child.stdout.on('data', d => { out += d; });
     child.stderr.on('data', d => { err += d; });
@@ -394,7 +394,7 @@ maybe('security registries: multi-process exactly-one-winner + receipt + key CAS
   const runReceipt = variant => new Promise((resolve, reject) => {
     const child = spawn(process.execPath,
       ['scripts/pg-receipt-child.mjs', tag, String(variant)],
-      { env: { ...process.env, AEGIS_PG_URL: url } });
+      { env: { ...process.env, PRAESIDIUM_PG_URL: url } });
     let out = '', err = '';
     child.stdout.on('data', d => { out += d; });
     child.stderr.on('data', d => { err += d; });
@@ -563,7 +563,7 @@ const runReceiptChild = (variant, mode, barrierFile = null) =>
     const args = ['scripts/pg-receipt-child.mjs', tag, String(variant), mode];
     if (barrierFile) args.push(barrierFile);
     const child = spawn(process.execPath, args,
-      { env: { ...process.env, AEGIS_PG_URL: url } });
+      { env: { ...process.env, PRAESIDIUM_PG_URL: url } });
     let out = '', err = '';
     child.stdout.on('data', d => { out += d; });
     child.stderr.on('data', d => { err += d; });
@@ -643,7 +643,7 @@ maybe('D disconnect mid-registerReceipt: rollback, no partial rows, retry wins',
   const ready = join(dir, 'ready');
   const child = spawn(process.execPath,
     ['scripts/pg-receipt-child.mjs', tag, '0', 'crash-mid', ready],
-    { env: { ...process.env, AEGIS_PG_URL: url } });
+    { env: { ...process.env, PRAESIDIUM_PG_URL: url } });
   const deadline = Date.now() + 15000;
   while (!existsSync(ready)) {
     if (Date.now() > deadline) throw new Error('crash child never ready');

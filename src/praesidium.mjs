@@ -9,7 +9,7 @@
 //   Verify — cryptographic evidence receipt
 // Execution truth: this JS layer runs the production engines and the
 // Horizon/XDR transport; it does NOT invoke the Rust kernel at runtime.
-// The Rust kernel (rust/, aegis-kernel) is the authoritative decision
+// The Rust kernel (rust/, praesidium-kernel) is the authoritative decision
 // specification/reference implementation, bound to this JS by parity +
 // differential tests (identical inputs, identical decisions).
 import { gatecheckOne, HorizonProvider } from 'stellar-gatecheck';
@@ -82,7 +82,7 @@ export function receipt({ preflight: pf = null, gate = null, recovery = null, ex
       return total > 0 && identities.size >= total ? 'proven'
         : identities.size > 0 ? 'partially_proven' : 'planned_not_proven';
     })(),
-    custody:'none', keys:'never enter Aegis', execution:'none — unsigned XDR, human signer outside Aegis' };
+    custody:'none', keys:'never enter Praesidium', execution:'none — unsigned XDR, human signer outside Praesidium' };
 }
 // Full closed loop for a failed transaction: diagnose -> plan -> reserve ->
 // final gate -> reconcile -> receipt. Preflight runs before sending via

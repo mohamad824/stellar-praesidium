@@ -6,10 +6,10 @@
 //   POST /v1/gate                final gate (verifyBeforeSigning)
 //   POST /v1/recover             diagnosis → unsigned recovery plan
 //   POST /v1/reconcile           expected vs on-chain, one-to-one
-//   POST /v1/receipt/verify      Aegis Verify receipt integrity check
+//   POST /v1/receipt/verify      Praesidium Verify receipt integrity check
 //   POST /v1/settlement/verify   ledger-proof settlement check
 //
-// There is deliberately NO sign/submit endpoint: Aegis never holds
+// There is deliberately NO sign/submit endpoint: Praesidium never holds
 // keys, never signs, never submits. Secret-shaped values anywhere in
 // a request body are refused. Bodies are size-capped; an optional
 // bearer token (opts.apiKey) gates every route except /health — that
@@ -175,7 +175,7 @@ export function assertRestExposure(host, apiKey, tenants = null) {
   if (!loopback && !key && !tenantMap)
     throw new TypeError(
       `refusing to bind REST to non-loopback host "${host}" without `
-      + 'an API key (set PRAESIDIUM_API_KEY (legacy AEGIS_API_KEY accepted)); unauthenticated exposure of '
+      + 'an API key (set PRAESIDIUM_API_KEY); unauthenticated exposure of '
       + 'state-changing routes is never a silent default');
   return { host: h, loopback,
     authenticated: key !== null || tenantMap !== null,
@@ -312,10 +312,10 @@ export function createRestHandler(opts = {}) {
       if (route === 'GET /health') {
         return reply(200, { ok: true, product: 'Stellar Praesidium', tagline: TAGLINE,
           modules: MODULES, routes: REST_ROUTES,
-          custody: 'none', keys: 'never enter Aegis',
+          custody: 'none', keys: 'never enter Praesidium',
           guardCapability: tenantMap ? 'per-tenant'
             : (capabilityOf(sharedGuard)?.scope ?? 'unbranded'),
-          execution: 'none — unsigned XDR, human signer outside Aegis; no sign/submit endpoint exists' });
+          execution: 'none — unsigned XDR, human signer outside Praesidium; no sign/submit endpoint exists' });
       }
       // --- authentication + tenant resolution (fail-closed) ---
       let identity = 'open'; // loopback/no-auth documented mode
@@ -524,8 +524,8 @@ export function createRestHandler(opts = {}) {
   };
 }
 
-export function createAegisServer(opts = {}) {
-  assertKnownOptions(opts, SERVER_OPTIONS, 'createAegisServer');
+export function createPraesidiumServer(opts = {}) {
+  assertKnownOptions(opts, SERVER_OPTIONS, 'createPraesidiumServer');
   // Production deployments fail closed at startup: mandatory
   // multi-operator/strict mode (assertProductionDeployment) plus
   // auth + durable guard + idempotency + rate limiting, enforced

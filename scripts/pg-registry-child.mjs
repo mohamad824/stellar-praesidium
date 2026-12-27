@@ -6,7 +6,7 @@ import { PostgresSecurityRegistries }
   from '../src/stores/postgres-registries.mjs';
 
 const [tag, nonce, fingerprint] = process.argv.slice(2);
-const pool = new pg.Pool({ connectionString: process.env.AEGIS_PG_URL, max: 2 });
+const pool = new pg.Pool({ connectionString: process.env.PRAESIDIUM_PG_URL, max: 2 });
 const reg = await new PostgresSecurityRegistries(pool).init();
 const approval = { approverId: 'alice', nonce: `${tag}-approval` };
 const out = {

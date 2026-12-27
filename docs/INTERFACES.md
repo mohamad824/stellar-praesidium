@@ -24,7 +24,7 @@ recommends; they are not yet enforced by code or CI.
 ## 1. Principles
 
 1. **Rust-first decisions.** The Rust kernel (`rust/`, crate
-   `aegis-kernel`, version `0.2.0`, zero mandatory dependencies) owns
+   `praesidium-kernel`, version `0.2.0`, zero mandatory dependencies) owns
    safety decisions: verdict aggregation, duplicate reservation, final
    gate, diagnosis/recovery decision, staged repair verification,
    settlement verification, receipts/evidence, submission states,
@@ -86,11 +86,11 @@ protocol `2024-11-05`, server version `0.2.0`; file/digest formats at
   each backend's schema as its own interface; do not point two backends
   at one database expecting shared state.
 
-## 3. Rust kernel interface (`rust/`, `aegis-kernel` 0.2.0)
+## 3. Rust kernel interface (`rust/`, `praesidium-kernel` 0.2.0)
 
 Library crate, edition 2021, MIT. Optional feature `postgres`
 (`postgres` 0.19, default-features off) enables `pg_store`. Binary
-`aegis-kernel` (`demo`, `--version`, `verify-evidence <path|->`) and a
+`praesidium-kernel` (`demo`, `--version`, `verify-evidence <path|->`) and a
 bench binary. Public modules:
 
 | Module | Interface (key types/functions) | Owns |
@@ -177,7 +177,7 @@ generic 500s (no exception text to client).
 | `POST /v1/receipt/verify` | Receipt integrity check | 200 / 422 |
 | `POST /v1/settlement/verify` | Ledger-proof settlement check | 200 with `ok: proven` |
 
-Auth: optional shared bearer credential (`AEGIS_API_KEY`), or per-tenant
+Auth: optional shared bearer credential (`PRAESIDIUM_API_KEY`), or per-tenant
 keys via `createRestHandler({tenants: {id: {apiKey, guard?, rateLimit?}}})`
 — each tenant gets isolated guard state and its own rate-limit bucket
 (labelled 429 `scope:'tenant'`; per-IP limiting remains as an outer
@@ -212,7 +212,7 @@ echo exception text (audit P2-4).
   INCOMPLETE/EXPIRED/UNVERIFIED, `2` usage. VERIFIED means internal
   integrity/binding/freshness only, **not** proof of payment.
 - `aegis-mcp` — MCP stdio server above.
-- Rust `aegis-kernel` — `demo`, `--version`, `verify-evidence <path|->`.
+- Rust `praesidium-kernel` — `demo`, `--version`, `verify-evidence <path|->`.
 - Python `tools/verify_evidence.py` — stdlib-only read-only verifier for
   bundles/chain exports (tooling only, never in the decision path;
   canonical-JSON float caveat for non-integer chain payloads).
@@ -309,7 +309,7 @@ schema creation is idempotent and advisory-lock serialized.
 - **Stellar SDK** (`@stellar/stellar-sdk` 17.4.0): XDR parse/build,
   StrKey, network passphrases, Soroban RPC in deploy script only.
   `axios` pinned via npm override — review on SDK upgrades.
-- **Soroban anchor contract** (`contracts/aegis-anchor/`, soroban-sdk
+- **Soroban anchor contract** (`contracts/praesidium-anchor/`, soroban-sdk
   26, **testnet only**): `__constructor(submitter)`,
   `anchor(submitter, evidence_hash: BytesN<32>, network: Symbol) ->
   AnchorRecord` (first-write-wins, duplicate/zero-hash/unauthorized
@@ -320,11 +320,11 @@ schema creation is idempotent and advisory-lock serialized.
   TESTNET-EVIDENCE-10 chain head; deployer key was ephemeral and
   discarded, so that instance is frozen at one anchor. An anchor proves
   commitment, not correctness; the network label is submitter-asserted.
-  Deploy via `scripts/deploy-aegis-anchor.mjs` (testnet passphrase
-  pinned; optional env `AEGIS_ANCHOR_SECRET`, `AEGIS_ANCHOR_WASM`,
-  `AEGIS_EVIDENCE_HASH`, `AEGIS_NETWORK_CONTEXT`, `AEGIS_RPC_URL`).
-- **Environment interface:** `AEGIS_API_KEY` (REST token), `PORT`,
-  `AEGIS_PG_URL` + `AEGIS_PG_REQUIRE` (tests/CI; require = missing URL is
+  Deploy via `scripts/deploy-praesidium-anchor.mjs` (testnet passphrase
+  pinned; optional env `PRAESIDIUM_ANCHOR_SECRET`, `PRAESIDIUM_ANCHOR_WASM`,
+  `PRAESIDIUM_EVIDENCE_HASH`, `PRAESIDIUM_NETWORK_CONTEXT`, `PRAESIDIUM_RPC_URL`).
+- **Environment interface:** `PRAESIDIUM_API_KEY` (REST token), `PORT`,
+  `PRAESIDIUM_PG_URL` + `PRAESIDIUM_PG_REQUIRE` (tests/CI; require = missing URL is
   a hard failure, never a silent skip), `PRAESIDIUM_REVIEWER` (validation report reviewer name; legacy
   anchor vars above. No other env configuration; no config
   files.

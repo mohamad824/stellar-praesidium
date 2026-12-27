@@ -18,7 +18,7 @@
 //      anchor (earlier anchors flagged-valid, later refused).
 //
 // With --anchor-testnet the ceremony also deploys a fresh
-// aegis-anchor instance on Stellar TESTNET (ephemeral admin +
+// praesidium-anchor instance on Stellar TESTNET (ephemeral admin +
 // authorizers, Friendbot-funded), rotates the on-chain authorizer
 // admin -> authorizer 1 -> authorizer 2 in step with the off-chain
 // registry, and anchors the registry head hash after the register,
@@ -74,12 +74,12 @@ const certFields = (atMs, label) => ({
 });
 
 // ---------- testnet anchor (optional, ephemeral keys) ----------
-const RPC_URL = process.env.AEGIS_RPC_URL
+const RPC_URL = process.env.PRAESIDIUM_RPC_URL
   || 'https://soroban-testnet.stellar.org';
-const HORIZON_URL = (process.env.AEGIS_HORIZON_URL
+const HORIZON_URL = (process.env.PRAESIDIUM_HORIZON_URL
   || 'https://horizon-testnet.stellar.org').replace(/\/$/, '');
-const WASM_PATH = process.env.AEGIS_ANCHOR_WASM || join(root,
-  'contracts/aegis-anchor/target/wasm32v1-none/release/aegis_anchor.wasm');
+const WASM_PATH = process.env.PRAESIDIUM_ANCHOR_WASM || join(root,
+  'contracts/praesidium-anchor/target/wasm32v1-none/release/praesidium_anchor.wasm');
 
 async function createAnchorSession({ adminKp, auth1Kp, auth2Kp }) {
   const server = new S.rpc.Server(RPC_URL);

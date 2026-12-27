@@ -415,7 +415,7 @@ Praesidium in production today.
 
 ## Rust decision kernel (main engine)
 
-Rust is the main engine of Praesidium (`rust/`, crate `aegis-kernel`): verdict
+Rust is the main engine of Praesidium (`rust/`, crate `praesidium-kernel`): verdict
 aggregation, anti-duplicate reservation, final gate, diagnosis
 classification, staged recovery repair verification, Praesidium Verify
 receipts, fee-bump replace-by-fee pricing and explicit submission
@@ -443,7 +443,7 @@ Remaining `aegis-*` strings are protocol/evidence identifiers
 (domain separators, format names, table names, MCP tool names)
 retained so evidence recorded before the rename still verifies —
 not an active product identity. Environment variables keep
-`PRAESIDIUM_*` primary with legacy `AEGIS_*` accepted as fallback.
+`PRAESIDIUM_*` only; the pre-rename `AEGIS_*` names are no longer read.
 
 ## Authenticated P0 surfaces (25 Dec 2026)
 

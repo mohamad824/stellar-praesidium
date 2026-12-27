@@ -8,7 +8,7 @@ import {
   buildProofBatch, getProof, verifyProof,
   exportPublicVerificationPackage, verifyPublicVerificationPackage,
   verifyPublicVerificationPackageAsync, publicVerificationSigningMessage,
-  AEGIS_SOROBAN_TESTNET_ANCHOR, PUBLIC_VERIFICATION_PACKAGE_FORMAT,
+  PRAESIDIUM_SOROBAN_TESTNET_ANCHOR, PUBLIC_VERIFICATION_PACKAGE_FORMAT,
 } from '../src/internal/proof-network.mjs';
 
 const receipts = [
@@ -105,8 +105,8 @@ test('proof2 export refuses receipts outside the batch and duplicate receipts', 
   assert.equal(verifyPublicVerificationPackage(noAnchor.json).ok, true);
   const badAnchor = pkg({ anchor: { network: 'testnet', contractId: 'nope' } });
   assert.equal(badAnchor.ok, false);
-  assert.equal(AEGIS_SOROBAN_TESTNET_ANCHOR.anchorLedger, 6427279);
-  assert.match(AEGIS_SOROBAN_TESTNET_ANCHOR.limits, /testnet only/);
+  assert.equal(PRAESIDIUM_SOROBAN_TESTNET_ANCHOR.anchorLedger, 6427279);
+  assert.match(PRAESIDIUM_SOROBAN_TESTNET_ANCHOR.limits, /testnet only/);
 });
 
 test('proof2 signatures: real Ed25519 verified async; sync fails closed; forgery INVALID', async () => {

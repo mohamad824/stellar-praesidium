@@ -1,6 +1,6 @@
 // P3 ecosystem adapters — Stellar Praesidium
 // Secure Every Payment. Recover Every Failure.
-// Every adapter is an UNSIGNED handoff: Aegis never holds keys, never
+// Every adapter is an UNSIGNED handoff: Praesidium never holds keys, never
 // signs, never submits. Signing/submission stay in the wallet/PSP/
 // facilitator the operator already trusts.
 import { recoveryPlan, validatePlanSequences } from './engines/planner.mjs';
@@ -20,7 +20,7 @@ export function assertNoSecret(value, where = 'input') {
 }
 
 // Stellar wallets (Freighter-style signTransaction(xdr, opts) interface).
-// The wallet signs; Aegis only hands over unsigned XDR that passed the gate.
+// The wallet signs; Praesidium only hands over unsigned XDR that passed the gate.
 // Signing requires the LIVE one-time authorization issued by
 // verifyBeforeSigning in this process, for this exact envelope, under
 // the wallet's pinned network (default PUBLIC) — or, Fase 4, a signed
@@ -59,7 +59,7 @@ export function walletAdapter({ signTransaction, networkPassphrase = NETWORK,
           authorizationDigest: consumed.digest, step: consumed.step.step,
           nonce: consumed.nonce, txFingerprint: consumed.txFingerprint,
           burnScope: consumed.burnScope,
-          note: 'signed by wallet; submission is the operator/wallet step, not Aegis' };
+          note: 'signed by wallet; submission is the operator/wallet step, not Praesidium' };
       } catch (e) {
         return { signed: false, label: 'DRAFT — DO NOT SIGN', authorizationBurned: true,
           reason: `wallet signing failed (${e.message}); envelope authorization is burned ` +
@@ -70,16 +70,16 @@ export function walletAdapter({ signTransaction, networkPassphrase = NETWORK,
 }
 
 // Soroban applications: describe an unsigned contract invocation for the
-// operator signer. Aegis validates shape only; it does not build/sign/submit.
+// operator signer. Praesidium validates shape only; it does not build/sign/submit.
 export function sorobanInvocation({ contractId, method, args = [], source }) {
   if (!/^C[A-Z2-7]{55}$/.test(contractId || '')) throw new Error('sorobanInvocation: contractId must be a C... contract address');
   if (!method || typeof method !== 'string') throw new Error('sorobanInvocation: method required');
   args.forEach((a, i) => assertNoSecret(typeof a === 'string' ? a : '', `args[${i}]`));
   return { kind: 'soroban-invocation', contractId, method, args, source: source ?? null,
-    unsigned: true, custody: 'none', note: 'descriptor for operator signer; Aegis does not sign or submit' };
+    unsigned: true, custody: 'none', note: 'descriptor for operator signer; Praesidium does not sign or submit' };
 }
 
-// x402 facilitators: map a payment requirement to an Aegis preflight input,
+// x402 facilitators: map a payment requirement to an Praesidium preflight input,
 // and a facilitator settle result to a recovery lookup. No facilitator keys.
 export function x402RequirementToPreflight(req = {}) {
   const payTo = req.payTo || req.destination;

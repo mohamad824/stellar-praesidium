@@ -1,9 +1,9 @@
-use aegis_kernel::diagnosis::*;
-use aegis_kernel::fee_bump::fee_bump_quote;
-use aegis_kernel::gate::*;
-use aegis_kernel::guard::*;
-use aegis_kernel::verdict::*;
-use aegis_kernel::{format_stroops, parse_stroops, TAGLINE};
+use praesidium_kernel::diagnosis::*;
+use praesidium_kernel::fee_bump::fee_bump_quote;
+use praesidium_kernel::gate::*;
+use praesidium_kernel::guard::*;
+use praesidium_kernel::verdict::*;
+use praesidium_kernel::{format_stroops, parse_stroops, TAGLINE};
 use std::collections::HashMap;
 
 const SRC: &str = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF";
@@ -366,7 +366,7 @@ fn recovery_reissue_allowlist_unknown_never_reissued() {
 
 #[test]
 fn settlement_proof_requires_successful_ledger_match() {
-    use aegis_kernel::settlement::*;
+    use praesidium_kernel::settlement::*;
     let payout = pay(SRC, Some("k"));
     let tx = |successful: bool, amount: &str| LedgerTransaction {
         hash: "abc".into(),
@@ -568,7 +568,7 @@ fn reissue_every_class_matrix() {
 
 #[test]
 fn evidence_receipt_binds_hash_and_operation_plan_alone_not_proven() {
-    use aegis_kernel::settlement::*;
+    use praesidium_kernel::settlement::*;
     let payout = pay(SRC, Some("k"));
     let tx = LedgerTransaction {
         hash: "deadbeef".into(),
@@ -746,7 +746,7 @@ fn acceptance_incomplete_metadata_and_duplicate_evidence_fail_closed() {
     );
     assert!(!v.ok && v.unverified_steps == vec![1]);
     // Same operation cited twice / omitted payout cannot prove recovery.
-    use aegis_kernel::settlement::*;
+    use praesidium_kernel::settlement::*;
     let entry = EvidenceEntry {
         destination: DST.into(),
         asset: "XLM".into(),

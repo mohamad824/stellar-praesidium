@@ -1,4 +1,4 @@
-// Hash-chained evidence log (Aegis Verify): canonical JSON, SHA-256 chain.
+// Hash-chained evidence log (Praesidium Verify): canonical JSON, SHA-256 chain.
 // Tamper / reorder / truncate / replay / missing-entry all detectable by a
 // standalone verifier with no trust in the app. Genesis prev = 64 zeros.
 import { sha256Hex as pureSha256Hex } from './sha256.mjs';

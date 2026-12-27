@@ -58,7 +58,7 @@ const receipt = sealReceipt({ sender: SRC, destination: DST,
   reconciliationResult: 'SETTLED', issuedAtMs: NOW,
   evidenceFetchedAtMs: NOW, evidenceFreshnessMs: 60000, ...fields });
 
-const pool = new pg.Pool({ connectionString: process.env.AEGIS_PG_URL, max: 1 });
+const pool = new pg.Pool({ connectionString: process.env.PRAESIDIUM_PG_URL, max: 1 });
 if (mode === 'crash-mid') {
   const client = await pool.connect();
   await client.query('BEGIN');

@@ -42,7 +42,7 @@ and report lines:
 | Step | Expected |
 |---|---|
 | Judge path | `PASS Judge path (expect 4/4 PASS: success, duplicate rejected, UNKNOWN investigated, recovery repaired)` |
-| JS suite | `PASS JS suite (expect 713 pass / 0 fail / 34 skipped without AEGIS_PG_URL; PostgreSQL suites run in CI)` — JS suite: 713 pass / 0 fail / 34 skipped locally; the 18 PostgreSQL suites skip without a server and run in CI, a local skip is not a pass |
+| JS suite | `PASS JS suite (expect 713 pass / 0 fail / 34 skipped without PRAESIDIUM_PG_URL; PostgreSQL suites run in CI)` — JS suite: 713 pass / 0 fail / 34 skipped locally; the 18 PostgreSQL suites skip without a server and run in CI, a local skip is not a pass |
 | Rust kernel | `PASS Rust kernel (expect 65 pass / 0 fail)` |
 | Evidence verifier | `PASS Evidence verifier on sample bundle` |
 | Demo | `PASS Demo (simulated, nothing signed/submitted)` |

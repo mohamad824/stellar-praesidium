@@ -4,28 +4,28 @@
 //! fuzz regression (seeded, reproducible; no panics, never accepts
 //! tampered evidence).
 
-use aegis_kernel::diagnosis::{
+use praesidium_kernel::diagnosis::{
     classify, recovery_decision, recovery_decision_indexed, FailedOp, RecoveryAction,
 };
-use aegis_kernel::evidence::{
+use praesidium_kernel::evidence::{
     build_evidence_bundle, build_evidence_jsonl, network_passphrase, verify_evidence,
     VerifyOptions, MAINNET_PASSPHRASE, TESTNET_PASSPHRASE,
 };
-use aegis_kernel::fee_bump::{
+use praesidium_kernel::fee_bump::{
     fee_bump_quote, fee_bump_quote_checked, fee_bump_recovery, FeeBumpEvidence, FeeBumpRecovery,
 };
-use aegis_kernel::gate::{verify_before_signing, Plan, PlanStep};
-use aegis_kernel::guard::{Check, DuplicateGuard, Payout, SettleOutcome, DEFAULT_TTL_MS};
-use aegis_kernel::receipt::{PaymentReceipt, ReceiptStatus};
-use aegis_kernel::recovery::{
+use praesidium_kernel::gate::{verify_before_signing, Plan, PlanStep};
+use praesidium_kernel::guard::{Check, DuplicateGuard, Payout, SettleOutcome, DEFAULT_TTL_MS};
+use praesidium_kernel::receipt::{PaymentReceipt, ReceiptStatus};
+use praesidium_kernel::recovery::{
     verify_audit_chain, AccountEvidence, BalanceEvidence, PreconditionEvidence, RecoveryCase,
     RecoveryState, RepairExecutionEvidence,
 };
-use aegis_kernel::settlement::{
+use praesidium_kernel::settlement::{
     verify_fee_bump_settlement, FeeBumpLedgerEvidence, LedgerOperation, LedgerTransaction,
     SettlementProof,
 };
-use aegis_kernel::{format_stroops, parse_stroops};
+use praesidium_kernel::{format_stroops, parse_stroops};
 use std::collections::HashMap;
 
 const SRC: &str = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF";

@@ -1,12 +1,12 @@
-//! aegis-kernel CLI — the Rust decision kernel, runnable standalone.
+//! praesidium-kernel CLI — the Rust decision kernel, runnable standalone.
 //! Secure Every Payment. Recover Every Failure.
-use aegis_kernel::diagnosis::{classify, is_payout_relevant_raw, recovery_decision, FailedOp};
-use aegis_kernel::evidence::{network_passphrase, verify_evidence, VerifyOptions};
-use aegis_kernel::fee_bump::fee_bump_quote;
-use aegis_kernel::gate::{verify_before_signing, Plan, PlanStep};
-use aegis_kernel::guard::{DuplicateGuard, Payout, DEFAULT_TTL_MS};
-use aegis_kernel::verdict::{aggregate, Finding, Severity};
-use aegis_kernel::TAGLINE;
+use praesidium_kernel::diagnosis::{classify, is_payout_relevant_raw, recovery_decision, FailedOp};
+use praesidium_kernel::evidence::{network_passphrase, verify_evidence, VerifyOptions};
+use praesidium_kernel::fee_bump::fee_bump_quote;
+use praesidium_kernel::gate::{verify_before_signing, Plan, PlanStep};
+use praesidium_kernel::guard::{DuplicateGuard, Payout, DEFAULT_TTL_MS};
+use praesidium_kernel::verdict::{aggregate, Finding, Severity};
+use praesidium_kernel::TAGLINE;
 use std::collections::HashMap;
 
 fn payout(key: &str) -> Payout {
@@ -21,7 +21,7 @@ fn payout(key: &str) -> Payout {
 }
 
 fn demo() {
-    println!("Stellar Aegis kernel (Rust) — {TAGLINE}");
+    println!("Stellar Praesidium kernel (Rust) — {TAGLINE}");
     let findings = vec![Finding::new(
         "lookalike_issuer",
         Severity::WillFail,
@@ -110,7 +110,7 @@ fn demo() {
     println!("custody: none · keys: never enter Praesidium · execution: none — unsigned XDR, human signer outside Praesidium");
 }
 
-const USAGE: &str = "usage: aegis-kernel [demo|--version|verify-evidence <path|-> \
+const USAGE: &str = "usage: praesidium-kernel [demo|--version|verify-evidence <path|-> \
                       [--network mainnet|testnet|<passphrase>] [--expect-head <hex>] \
                       [--expect-count <n>]]";
 
@@ -190,7 +190,7 @@ fn main() {
     // CLI subcommand dispatch only; argv never authorizes anything.
     let args: Vec<String> = std::env::args().skip(1).collect(); // nosemgrep: rust.lang.security.args.args
     match args.first().map(String::as_str) {
-        Some("--version") => println!("aegis-kernel {}", env!("CARGO_PKG_VERSION")),
+        Some("--version") => println!("praesidium-kernel {}", env!("CARGO_PKG_VERSION")),
         Some("demo") | None => demo(),
         Some("verify-evidence") => std::process::exit(verify_evidence_cmd(&args[1..])),
         Some(other) => {

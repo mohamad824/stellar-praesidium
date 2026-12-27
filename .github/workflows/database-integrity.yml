@@ -8,7 +8,7 @@ concurrency:
 permissions: { contents: read }
 jobs:
   run:
-    # Real PostgreSQL 17 with AEGIS_PG_REQUIRE=1 (hardening 9/10):
+    # Real PostgreSQL 17 with PRAESIDIUM_PG_REQUIRE=1 (hardening 9/10):
     # previously this workflow ran the PG suites with no database,
     # so they skipped while the workflow name claimed database
     # integrity. Now a missing/unreachable database is a hard
@@ -24,19 +24,19 @@ jobs:
         with: { toolchain: stable, components: 'rustfmt, clippy' }
       - name: Start PostgreSQL 17 (max_connections=300)
         run: |
-          docker run -d --name aegis-postgres \
-            -e POSTGRES_PASSWORD=aegis -e POSTGRES_DB=aegis \
+          docker run -d --name praesidium-postgres \
+            -e POSTGRES_PASSWORD=praesidium -e POSTGRES_DB=praesidium \
             -p 5432:5432 postgres:17@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57 -c max_connections=300
           for i in $(seq 1 30); do
-            docker exec aegis-postgres pg_isready -U postgres -d aegis && break
+            docker exec praesidium-postgres pg_isready -U postgres -d praesidium && break
             sleep 2
           done
-          docker exec aegis-postgres pg_isready -U postgres -d aegis
+          docker exec praesidium-postgres pg_isready -U postgres -d praesidium
       - run: npm ci
       - name: PostgreSQL suites (REQUIRE + EXECUTED markers, no silent skip)
         env:
-          AEGIS_PG_URL: postgres://postgres:aegis@localhost:5432/aegis
-          AEGIS_PG_REQUIRE: '1'
+          PRAESIDIUM_PG_URL: postgres://postgres:praesidium@localhost:5432/praesidium
+          PRAESIDIUM_PG_REQUIRE: '1'
         run: |
           set -o pipefail
           node --test test/postgres-final-hardening.test.mjs test/multi-instance-failure.test.mjs test/chaos-observability.test.mjs 2>&1 | tee /tmp/database-integrity.log

@@ -1,5 +1,5 @@
 //! Benchmark: chain-entry hashing, identical inputs to demo/bench.mjs.
-use aegis_kernel::assurance::*;
+use praesidium_kernel::assurance::*;
 use std::collections::BTreeMap;
 use std::time::Instant;
 fn stats(name: &str, mut samples: Vec<f64>) {

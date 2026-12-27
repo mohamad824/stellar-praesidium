@@ -1,4 +1,4 @@
-# cargo-deny policy for the aegis-kernel crate.
+# cargo-deny policy for the praesidium-kernel crate.
 # Run: cargo deny --manifest-path rust/Cargo.toml check
 # The kernel itself is zero-dependency; the only optional tree is
 # the `postgres` feature. Policy: no known vulnerabilities, no

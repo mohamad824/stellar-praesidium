@@ -1,6 +1,6 @@
 //! PostgreSQL transactional store integration tests (final hardening,
 //! Zul 24 Dec 2026). Runs only with `--features postgres` and
-//! AEGIS_PG_URL set (CI service against real PostgreSQL).
+//! PRAESIDIUM_PG_URL set (CI service against real PostgreSQL).
 //!
 //! Covered: verified settlement acceptance matrix, barrier-synchronized
 //! 8/32/100-client races (one winner), separate-process multi-instance
@@ -16,27 +16,27 @@
 //! markers below, so a silently skipped suite fails the job.
 #![cfg(feature = "postgres")]
 
-use aegis_kernel::guard::*;
-use aegis_kernel::pg_store::{PgGuardStore, ReservationBinding};
-use aegis_kernel::settlement::{
+use praesidium_kernel::guard::*;
+use praesidium_kernel::pg_store::{PgGuardStore, ReservationBinding};
+use praesidium_kernel::settlement::{
     LedgerEvidence, LedgerOperation, LedgerTransaction, SettlementProof,
 };
 
 const SRC: &str = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF";
 const DST: &str = "GBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBQ";
 
-/// In CI a missing AEGIS_PG_URL is a hard failure, never a silent skip.
+/// In CI a missing PRAESIDIUM_PG_URL is a hard failure, never a silent skip.
 fn pg_url() -> String {
-    match std::env::var("AEGIS_PG_URL") {
+    match std::env::var("PRAESIDIUM_PG_URL") {
         Ok(url) => url,
         Err(_)
             if std::env::var_os("CI").is_some()
-                || std::env::var_os("AEGIS_PG_REQUIRE").is_some() =>
+                || std::env::var_os("PRAESIDIUM_PG_REQUIRE").is_some() =>
         {
-            panic!("AEGIS_PG_URL unset while PostgreSQL tests are required; must not skip")
+            panic!("PRAESIDIUM_PG_URL unset while PostgreSQL tests are required; must not skip")
         }
         Err(_) => {
-            eprintln!("AEGIS_PG_URL unset; skipping PostgreSQL integration tests locally");
+            eprintln!("PRAESIDIUM_PG_URL unset; skipping PostgreSQL integration tests locally");
             std::process::exit(0);
         }
     }
@@ -439,7 +439,7 @@ fn postgres_partition_fail_closed_then_heal_blocked() {
             .unwrap()
             .reserved
     );
-    let partitioned = PgGuardStore::connect("postgres://postgres:aegis@127.0.0.1:1/aegis");
+    let partitioned = PgGuardStore::connect("postgres://postgres:praesidium@127.0.0.1:1/aegis");
     assert!(partitioned.is_err(), "partitioned host must fail closed");
     let mut host_b = PgGuardStore::connect(&url).unwrap();
     assert!(
@@ -805,17 +805,17 @@ fn postgres_malformed_input_fail_closed_parity() {
 
 /// Child-process entry point for the multi-process race and crash
 /// tests: re-executes this test binary as a separate client process
-/// (a simulated instance). Without AEGIS_PG_CHILD_MODE it is inert;
+/// (a simulated instance). Without PRAESIDIUM_PG_CHILD_MODE it is inert;
 /// the parent tests assert the EXECUTED markers, so an inert child
 /// can never masquerade as executed coverage in CI.
 #[test]
 fn postgres_child_process_helper() {
-    let Ok(mode) = std::env::var("AEGIS_PG_CHILD_MODE") else {
+    let Ok(mode) = std::env::var("PRAESIDIUM_PG_CHILD_MODE") else {
         return;
     };
     let url = pg_url();
-    let key = std::env::var("AEGIS_PG_CHILD_KEY").unwrap_or_default();
-    let ready = std::env::var("AEGIS_PG_CHILD_READY").unwrap_or_default();
+    let key = std::env::var("PRAESIDIUM_PG_CHILD_KEY").unwrap_or_default();
+    let ready = std::env::var("PRAESIDIUM_PG_CHILD_READY").unwrap_or_default();
     let write_ready = |content: &str| {
         std::fs::write(&ready, content).unwrap();
     };
@@ -843,7 +843,7 @@ fn postgres_child_process_helper() {
                 .unwrap();
         }
         "uncommitted-settlement" => {
-            let id = std::env::var("AEGIS_PG_CHILD_ID").unwrap();
+            let id = std::env::var("PRAESIDIUM_PG_CHILD_ID").unwrap();
             store
                 .crash_probe_hold_uncommitted_settlement(&id, "h-crash", 60_000, || {
                     write_ready("held")
@@ -851,7 +851,7 @@ fn postgres_child_process_helper() {
                 .unwrap();
         }
         "uncommitted-release" => {
-            let id = std::env::var("AEGIS_PG_CHILD_ID").unwrap();
+            let id = std::env::var("PRAESIDIUM_PG_CHILD_ID").unwrap();
             store
                 .crash_probe_hold_uncommitted_release(&id, 60_000, || write_ready("held"))
                 .unwrap();
@@ -872,7 +872,7 @@ fn postgres_child_process_helper() {
             std::thread::sleep(std::time::Duration::from_millis(60_000));
         }
         "committed-settlement" => {
-            let id = std::env::var("AEGIS_PG_CHILD_ID").unwrap();
+            let id = std::env::var("PRAESIDIUM_PG_CHILD_ID").unwrap();
             assert_eq!(
                 store
                     .mark_settled_verified(&id, &id.clone(), &ledger_tx(true, &id.clone()), None)
@@ -899,11 +899,11 @@ fn spawn_child(mode: &str, key: &str, id: Option<&str>) -> (std::process::Child,
         "--nocapture",
         "--test-threads=1",
     ])
-    .env("AEGIS_PG_CHILD_MODE", mode)
-    .env("AEGIS_PG_CHILD_KEY", key)
-    .env("AEGIS_PG_CHILD_READY", &ready);
+    .env("PRAESIDIUM_PG_CHILD_MODE", mode)
+    .env("PRAESIDIUM_PG_CHILD_KEY", key)
+    .env("PRAESIDIUM_PG_CHILD_READY", &ready);
     if let Some(id) = id {
-        cmd.env("AEGIS_PG_CHILD_ID", id);
+        cmd.env("PRAESIDIUM_PG_CHILD_ID", id);
     }
     (cmd.spawn().unwrap(), ready)
 }

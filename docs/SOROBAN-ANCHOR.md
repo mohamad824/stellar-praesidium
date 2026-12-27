@@ -11,9 +11,9 @@ validation: operator-run
 
 A small Soroban contract that anchors an Praesidium evidence hash on-chain:
 first-write-wins, one authorized submitter, duplicate hashes rejected.
-Source: [`contracts/aegis-anchor/`](../contracts/aegis-anchor/) (Rust,
+Source: [`contracts/praesidium-anchor/`](../contracts/praesidium-anchor/) (Rust,
 soroban-sdk 30.1.0). Deploy/anchor script:
-[`scripts/deploy-aegis-anchor.mjs`](../scripts/deploy-aegis-anchor.mjs).
+[`scripts/deploy-praesidium-anchor.mjs`](../scripts/deploy-praesidium-anchor.mjs).
 This supersedes the earlier no-deploy decision in
 [`SOROBAN-ANCHOR.md`](SOROBAN-ANCHOR.md).
 
@@ -61,7 +61,7 @@ on write and on `get`.
 ## Tests and build
 
 ```sh
-cd contracts/aegis-anchor
+cd contracts/praesidium-anchor
 PATH=$HOME/.cargo/bin:$PATH cargo test            # 8 unit tests
 stellar contract build   # stellar-cli 30.1.0, required for soroban-sdk 30
 ```
@@ -76,7 +76,7 @@ record. Result at deployment: **8 passed, 0 failed**.
 
 ```sh
 # from repo root, after building the wasm above
-node scripts/deploy-aegis-anchor.mjs
+node scripts/deploy-praesidium-anchor.mjs
 ```
 
 With no environment set, the script generates an ephemeral keypair,
@@ -85,9 +85,9 @@ instance, anchors `chain.head` from `docs/TESTNET-EVIDENCE-10.json`,
 then verifies `get`/`count` over RPC simulation and checks that a
 duplicate anchor is rejected in simulation. It prints a JSON summary of
 public data only and exits non-zero if verification fails. Optional env:
-`AEGIS_ANCHOR_SECRET` (use your own funded testnet account as
-deployer/submitter), `AEGIS_ANCHOR_WASM`, `AEGIS_EVIDENCE_HASH`,
-`AEGIS_NETWORK_CONTEXT`, `AEGIS_RPC_URL`. The network passphrase is
+`PRAESIDIUM_ANCHOR_SECRET` (use your own funded testnet account as
+deployer/submitter), `PRAESIDIUM_ANCHOR_WASM`, `PRAESIDIUM_EVIDENCE_HASH`,
+`PRAESIDIUM_NETWORK_CONTEXT`, `PRAESIDIUM_RPC_URL`. The network passphrase is
 pinned to testnet in code; the script cannot target mainnet.
 
 ## Verify independently (no trust in this repo)
@@ -133,7 +133,7 @@ pinned to testnet in code; the script cannot target mainnet.
   secret was ephemeral and discarded, so nobody can anchor further
   hashes or rotate the submitter on this contract ID. That is deliberate
   for a one-shot evidence commitment; a live registry would use a
-  retained operator key via `AEGIS_ANCHOR_SECRET` and get a new
+  retained operator key via `PRAESIDIUM_ANCHOR_SECRET` and get a new
   contract ID from the same script.
 - **An anchor proves commitment, not correctness.** It shows this exact
   hash was committed by the authorized submitter no later than ledger

@@ -33,7 +33,7 @@ rustup toolchain install nightly --profile minimal  # for cargo-fuzz
 |---|---|---|---|
 | cargo-nextest | 0.9.154 | `cargo nextest run --manifest-path rust/Cargo.toml` | 62 run, 62 passed, 0 skipped, 22.4s |
 | cargo-audit | 0.23.0 | `cargo audit --no-yanked --file rust/Cargo.lock` | 1,691 advisories, 85 deps, 0 vulnerabilities |
-| cargo-audit (contracts) | 0.23.0 | `cargo audit --no-yanked --file contracts/aegis-anchor/Cargo.lock` | 215 deps, **2 vulnerabilities** (below), 11 warnings |
+| cargo-audit (contracts) | 0.23.0 | `cargo audit --no-yanked --file contracts/praesidium-anchor/Cargo.lock` | 215 deps, **2 vulnerabilities** (below), 11 warnings |
 | cargo-deny | 0.22.3 | `cargo deny --manifest-path rust/Cargo.toml check` (`rust/deny.toml`) | advisories/bans/licenses/sources ok |
 | cargo-llvm-cov | 0.9.4 | `cargo llvm-cov --manifest-path rust/Cargo.toml --summary-only` | lines 81.59%, regions 79.11%, functions 87.45% (bin/main at 0% included; library-only lines ≈86.7%) |
 | cargo-mutants | 27.1.0 | bounded slice, below | verdict.rs: 8 mutants |
@@ -93,9 +93,9 @@ in 54s. JS mutation (23 anchored mutations, script archived/deleted in the
   ed25519-dalek 2.2. Both crates are `cfg(not(target_family =
   "wasm"))` host/test-only dependencies — the deployed
   wasm32v1-none artifact does not link them, proven by
-  `cargo deny --manifest-path contracts/aegis-anchor/Cargo.toml
+  `cargo deny --manifest-path contracts/praesidium-anchor/Cargo.toml
   check` (graph restricted to wasm32v1-none in
-  `contracts/aegis-anchor/deny.toml`; full advisories/licenses/
+  `contracts/praesidium-anchor/deny.toml`; full advisories/licenses/
   bans/sources check, gated in CI rust-tools) and by
   `cargo tree --locked --target wasm32v1-none` listing neither
   crate (nor soroban-env-host/ed25519-dalek/elliptic-curve).
@@ -103,7 +103,7 @@ in 54s. JS mutation (23 anchored mutations, script archived/deleted in the
   without AVX-512 cfg (the curve25519-dalek advisory workaround).
   **Monitoring (canonical record for this finding; other docs
   point here):** Dependabot proposes weekly (Monday) cargo
-  updates for `/contracts/aegis-anchor` (`.github/dependabot.yml`;
+  updates for `/contracts/praesidium-anchor` (`.github/dependabot.yml`;
   PRs only, nothing auto-merges). CI `dependency-audit` runs
   `cargo audit` on the contract lockfile ignoring exactly
   RUSTSEC-2026-0387 and RUSTSEC-2026-0620, so any *new* advisory
@@ -116,7 +116,7 @@ in 54s. JS mutation (23 anchored mutations, script archived/deleted in the
   soroban-sdk release whose env-host drops both pins.
   **Exit criteria:** on every soroban-sdk bump (Dependabot PR or
   manual), run plain `cargo audit --file
-  contracts/aegis-anchor/Cargo.lock` with no ignores; when it
+  contracts/praesidium-anchor/Cargo.lock` with no ignores; when it
   passes, delete both `--ignore` flags from `ci.yml` and
   `rust-security.yml` in the same change and close this finding.
   Never add a third `--ignore` without the same wasm-absence

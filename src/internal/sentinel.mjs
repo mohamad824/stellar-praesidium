@@ -1,7 +1,7 @@
 // Feature A — Sentinel: deterministic anomaly / duplicate / conflict /
 // replay detection over payment-like events, before signing or payout.
 //
-// Design contract (same fail-closed stance as the rest of Aegis):
+// Design contract (same fail-closed stance as the rest of Praesidium):
 //   * Pure and deterministic: no network, no platform imports, no
 //     Date.now() — the caller supplies `nowMs`, and identical input +
 //     policy always produce a byte-identical verdict and evidence

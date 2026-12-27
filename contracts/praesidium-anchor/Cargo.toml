@@ -1,5 +1,5 @@
 [package]
-name = "aegis-anchor"
+name = "praesidium-anchor"
 version = "0.2.0"
 edition = "2021"
 description = "Stellar Praesidium Continuous Evidence Registry (Soroban, testnet)"

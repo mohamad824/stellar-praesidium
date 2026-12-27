@@ -100,7 +100,7 @@ jobs:
       # elliptic-curve/ed25519-dalek and plain cargo audit passes.
       - name: cargo audit (Soroban contract lockfile, 2 known host-only advisories ignored)
         run: >-
-          cargo audit --file contracts/aegis-anchor/Cargo.lock
+          cargo audit --file contracts/praesidium-anchor/Cargo.lock
           --ignore RUSTSEC-2026-0387 --ignore RUSTSEC-2026-0620
   fuzz-regression:
     # Deterministic property/adversarial regression, NOT
@@ -168,19 +168,19 @@ jobs:
       - name: Start PostgreSQL 17 (max_connections=300)
         run: |
           # Image pinned by manifest digest (postgres:17 as of 2026-12-22).
-          docker run -d --name aegis-postgres \
-            -e POSTGRES_PASSWORD=aegis -e POSTGRES_DB=aegis \
+          docker run -d --name praesidium-postgres \
+            -e POSTGRES_PASSWORD=praesidium -e POSTGRES_DB=praesidium \
             -p 5432:5432 postgres:17@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57 -c max_connections=300
           for i in $(seq 1 30); do
-            docker exec aegis-postgres pg_isready -U postgres -d aegis && break
+            docker exec praesidium-postgres pg_isready -U postgres -d praesidium && break
             sleep 2
           done
-          docker exec aegis-postgres pg_isready -U postgres -d aegis
-          docker exec aegis-postgres psql -U postgres -d aegis -tc 'SHOW max_connections;'
+          docker exec praesidium-postgres pg_isready -U postgres -d praesidium
+          docker exec praesidium-postgres psql -U postgres -d praesidium -tc 'SHOW max_connections;'
       - name: PostgreSQL integration (EXECUTED markers required, no silent skip)
         env:
-          AEGIS_PG_URL: postgres://postgres:aegis@localhost:5432/aegis
-          AEGIS_PG_REQUIRE: '1'
+          PRAESIDIUM_PG_URL: postgres://postgres:praesidium@localhost:5432/praesidium
+          PRAESIDIUM_PG_REQUIRE: '1'
         run: |
           set -o pipefail
           cargo test --manifest-path rust/Cargo.toml --features postgres -- --nocapture 2>&1 | tee /tmp/postgres-tests.log
@@ -227,8 +227,8 @@ jobs:
           cache-dependency-path: package-lock.json
       - name: JS PostgreSQL integration (EXECUTED markers required, no silent skip)
         env:
-          AEGIS_PG_URL: postgres://postgres:aegis@localhost:5432/aegis
-          AEGIS_PG_REQUIRE: '1'
+          PRAESIDIUM_PG_URL: postgres://postgres:praesidium@localhost:5432/praesidium
+          PRAESIDIUM_PG_REQUIRE: '1'
         run: |
           npm ci
           set -o pipefail
@@ -346,7 +346,7 @@ jobs:
       - run: python3 -m unittest discover -s tools -p 'test_*.py' -v
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with: { toolchain: stable }
-      - run: cargo test --manifest-path contracts/aegis-anchor/Cargo.toml
+      - run: cargo test --manifest-path contracts/praesidium-anchor/Cargo.toml
   rust-tools:
     # Ultimate-testing tooling (25 Dec 2026): nextest, cargo-deny,
     # cargo-llvm-cov and a bounded cargo-mutants slice, installed
@@ -355,7 +355,7 @@ jobs:
     # exact bounded commands: docs/TOOLS.md. cargo-audit already
     # gates rust/Cargo.lock in dependency-audit. The Soroban
     # contract (soroban-sdk 30.1.0) is gated below on its shipped
-    # wasm32v1-none graph (contracts/aegis-anchor/deny.toml): the
+    # wasm32v1-none graph (contracts/praesidium-anchor/deny.toml): the
     # two remaining lockfile findings (RUSTSEC-2026-0387,
     # RUSTSEC-2026-0620) are cfg(not(wasm)) soroban-env-host
     # host/test-only crates that never enter the deployed wasm,
@@ -378,7 +378,7 @@ jobs:
       # graph to wasm32v1-none, so licenses/bans/sources also gate
       # exactly the shipped artifact's dependency set.
       - name: cargo deny (Soroban contract, shipped wasm graph)
-        run: cargo deny --manifest-path contracts/aegis-anchor/Cargo.toml check
+        run: cargo deny --manifest-path contracts/praesidium-anchor/Cargo.toml check
       - name: cargo llvm-cov (summary)
         run: cargo llvm-cov --manifest-path rust/Cargo.toml --summary-only
       # Bounded mutation slice: the full kernel lists 1,229

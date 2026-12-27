@@ -39,7 +39,7 @@ import {
 } from '../src/ecosystem.mjs';
 import { evaluateFirewall, evaluateFirewallAsync, inspectTransaction }
   from '../src/internal/top5.mjs';
-import { createRestHandler, createAegisServer } from '../src/rest.mjs';
+import { createRestHandler, createPraesidiumServer } from '../src/rest.mjs';
 import {
   parseEnvBoolean, isProductionEnv, resolveDeploymentMode,
   assertProductionDeployment,
@@ -541,18 +541,18 @@ test('P1 production REST gate: auth, PostgreSQL-shared guard, idempotency, rate 
       { env, apiKey: 'k', guard, idempotency: false }), /idempotency/);
     assert.throws(() => createRestHandler(
       { env, apiKey: 'k', guard, tenantRateLimit: false }), /rate limit/);
-    assert.throws(() => createAegisServer(
+    assert.throws(() => createPraesidiumServer(
       { env, apiKey: 'k', guard, rateLimit: false, logger: false }),
       /rate limit/);
     // Full production config starts.
     const handler = createRestHandler({ env, apiKey: 'k', guard });
     assert.equal(typeof handler, 'function');
-    const server = createAegisServer(
+    const server = createPraesidiumServer(
       { env, apiKey: 'k', guard, logger: false });
     server.close();
     // Unknown options rejected everywhere (misspelled security opts).
     assert.throws(() => createRestHandler({ apiKye: 'k' }), /unknown/);
-    assert.throws(() => createAegisServer({ rateLimt: false }), /unknown/);
+    assert.throws(() => createPraesidiumServer({ rateLimt: false }), /unknown/);
     assert.throws(() => createRestHandler(
       { tenants: { a: { apiKey: 'k', gaurd: null } } }), /unknown/);
     assert.throws(() => createRestHandler(

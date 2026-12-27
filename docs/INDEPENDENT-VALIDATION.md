@@ -244,7 +244,7 @@ modules. GateCheck + SettleBack = Stellar Praesidium.
 | Praesidium Verify | Receipt binding verdict, gate, recovery, reconciliation; SHA-256 integrity, replay registry. Settlement proven from the ledger, never from a bare hash. | `rust/src/receipt.rs`, `rust/src/settlement.rs`; JS `src/evidence-receipt.mjs`, `src/engines/settlement.mjs` |
 
 Architecture rule a reviewer should test, not trust: the Rust kernel
-(`rust/`, crate `aegis-kernel`) is the authoritative decision engine;
+(`rust/`, crate `praesidium-kernel`) is the authoritative decision engine;
 the JavaScript layer is Horizon/XDR transport (live reads, unsigned
 XDR via the official Stellar JS SDK) and must not re-decide what the
 kernel decides. The Rust core has zero mandatory external
@@ -388,15 +388,15 @@ server — using your server, not ours, is the point:
 ```bash
 # disposable database; the tests create/drop their own tables
 createdb aegis_review   # or use a container: postgres:17
-AEGIS_PG_URL=postgres://postgres:<password>@localhost:5432/aegis_review \
+PRAESIDIUM_PG_URL=postgres://postgres:<password>@localhost:5432/praesidium_review \
   cargo test --manifest-path rust/Cargo.toml --features postgres -- --nocapture
 ```
 
 Notes for the reviewer:
 
-- In CI, a missing `AEGIS_PG_URL` is a **hard failure**, never a
+- In CI, a missing `PRAESIDIUM_PG_URL` is a **hard failure**, never a
   silent skip. Locally, if you run the `postgres` feature without
-  `AEGIS_PG_URL`, treat any "passed" result as **not executed** and
+  `PRAESIDIUM_PG_URL`, treat any "passed" result as **not executed** and
   say so. Log lines `PG ... EXECUTED` (e.g. `PG RACE EXECUTED`,
   `PG PARTITION EXECUTED`) are the proof the integration tests
   actually ran; their absence means the evidence does not exist.
@@ -419,7 +419,7 @@ shows:
 | `npm run judge:path` | 4/4 PASS, exit 0 (offline, local simulation labelled) |
 | `npm test` | 713 pass, 0 fail, 34 skipped locally (PostgreSQL suites skip without a server; they run in CI) |
 | `cargo test` (no features) | 65 pass, 0 fail (incl. parity marker `PARITY VECTORS EXECUTED: 10000 cases`) |
-| `cargo test --features postgres` with `AEGIS_PG_URL` | above + PostgreSQL integration tests pass (Rust 15/15, JS 28/28 in CI), with `PG ... EXECUTED` lines in `--nocapture` output |
+| `cargo test --features postgres` with `PRAESIDIUM_PG_URL` | above + PostgreSQL integration tests pass (Rust 15/15, JS 28/28 in CI), with `PG ... EXECUTED` lines in `--nocapture` output |
 | `cargo fmt --check`, `clippy -D warnings`, `cargo doc` with `RUSTDOCFLAGS=-D warnings` | clean, no output |
 | MCP `tools/list` | decision/read tools only; no sign/submit tool |
 | Cross-language receipt vector | identical fixture seals to the same SHA-256 digest in Rust (`rust/tests/final_hardening.rs`) and JS (`test/final-hardening.test.mjs`) |
@@ -535,7 +535,7 @@ command, and full output — including deviations you consider minor.
 - Mainnet value transfer end-to-end: **not run.** Praesidium never signs
   or submits, so there is no Praesidium-executed mainnet payment to cite.
 - If you reproduce and any suite is skipped (especially PostgreSQL
-  without `AEGIS_PG_URL`), record it as **skipped**, not passed.
+  without `PRAESIDIUM_PG_URL`), record it as **skipped**, not passed.
 
 ### 8.3 Production risks if deployed anyway
 

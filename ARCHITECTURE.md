@@ -87,7 +87,7 @@ Surfaces: SDK `src/index.mjs`, CLI `bin/praesidium.mjs`, MCP stdio
 |---|---|---|---|
 | Judge demo (`npm run demo:60` / `judge:path`, browser flow) | JavaScript engines in `src/` only, offline | **No** — no cargo, no Rust binary | LOCAL SIMULATION |
 | SDK / CLI / REST / MCP (`src/index.mjs`, `bin/praesidium.mjs`, `src/rest.mjs`) | JavaScript orchestration + Horizon/XDR transport | **No** — JS does not spawn Rust | operator-run / testnet where labelled |
-| Rust kernel (`rust/`, crate `aegis-kernel`) | Standalone Rust library/binary for Rust consumers | It **is** Rust | authoritative decision specification |
+| Rust kernel (`rust/`, crate `praesidium-kernel`) | Standalone Rust library/binary for Rust consumers | It **is** Rust | authoritative decision specification |
 
 "Rust is authoritative" means the kernel is the decision specification:
 parity vectors and differential tests require the JavaScript engines to
@@ -101,7 +101,7 @@ parse XDR.
 
 ## JS / Rust boundary (read this before trusting a verdict)
 
-The Rust kernel (`rust/`, crate `aegis-kernel`, zero mandatory
+The Rust kernel (`rust/`, crate `praesidium-kernel`, zero mandatory
 dependencies; PostgreSQL is the optional `postgres` feature) is the
 authoritative decision engine for verdict aggregation, reservation,
 gate structure/sequence/reservation binding, diagnosis, staged

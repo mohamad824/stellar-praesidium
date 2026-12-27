@@ -384,7 +384,7 @@ test('commit that is not an ancestor of HEAD is rejected', (t) => {
     .some((e) => /reviewer must stay UNSET/.test(e)));
   assert.ok(checkValidationReport(report({ kind: 'stellar-aegis/validation-run' }), reportOpts)
     .some((e) => /kind must be stellar-praesidium/.test(e)),
-    'legacy Aegis validation identity must fail');
+    'legacy Praesidium validation identity must fail');
   const { summary, results } = gate(t, {
     'BOGUS-REPORT.md': header({ commit: 'deadbee' }),
   });

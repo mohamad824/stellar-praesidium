@@ -3,7 +3,7 @@
 // apiKey, with 401 for a bad header, before body parsing on the wire.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createRestHandler, createAegisServer, validateApiKey, assertRestExposure }
+import { createRestHandler, createPraesidiumServer, validateApiKey, assertRestExposure }
   from '../src/rest.mjs';
 
 const KEY = 'test-key-0123456789'; // gitleaks:allow — test fixture, not a credential
@@ -13,7 +13,7 @@ test('apiKey present-but-invalid throws instead of disabling auth', () => {
   for (const bad of ['', '   ', 12345, 0, false, {}, [], ' padded '])
     assert.throws(() => createRestHandler({ apiKey: bad }), /apiKey/,
       JSON.stringify(bad));
-  assert.throws(() => createAegisServer({ apiKey: '' }), /apiKey/);
+  assert.throws(() => createPraesidiumServer({ apiKey: '' }), /apiKey/);
   assert.equal(validateApiKey(null), null);
   assert.equal(validateApiKey(undefined), null);
   assert.equal(validateApiKey(KEY), KEY);
@@ -62,7 +62,7 @@ test('correct bearer passes; scheme case-insensitive, token byte-exact', async (
 });
 
 test('wire: 401 before body parse, www-authenticate, byte-accurate cap', async () => {
-  const server = createAegisServer({ apiKey: KEY, maxBodyBytes: 64 });
+  const server = createPraesidiumServer({ apiKey: KEY, maxBodyBytes: 64 });
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}`;
   try {
@@ -87,13 +87,13 @@ test('wire: 401 before body parse, www-authenticate, byte-accurate cap', async (
   } finally {
     await new Promise(r => server.close(r));
   }
-  assert.throws(() => createAegisServer({ maxBodyBytes: 0 }), /maxBodyBytes/);
-  assert.throws(() => createAegisServer({ maxBodyBytes: 1.5 }), /maxBodyBytes/);
+  assert.throws(() => createPraesidiumServer({ maxBodyBytes: 0 }), /maxBodyBytes/);
+  assert.throws(() => createPraesidiumServer({ maxBodyBytes: 1.5 }), /maxBodyBytes/);
 });
 
 test('exposure guard: non-loopback bind without apiKey refused', () => {
   // Independent adversarial finding 25 Dec 2026: HOST=0.0.0.0 with no
-  // AEGIS_API_KEY started unauthenticated state-changing routes.
+  // PRAESIDIUM_API_KEY started unauthenticated state-changing routes.
   for (const host of ['0.0.0.0', '::', '192.168.1.10', 'example.com', ''])
     assert.throws(() => assertRestExposure(host, null), /non-loopback/, host);
   for (const host of ['127.0.0.1', '127.5.0.9', '::1', '[::1]', 'localhost'])

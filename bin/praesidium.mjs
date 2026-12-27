@@ -15,18 +15,18 @@ else if (cmd === 'demo') {
 }
 else if (cmd === 'rest') {
   // Minimal REST API (decision/read only; no sign/submit endpoint).
-  const { createAegisServer, assertRestExposure } = await import('../src/rest.mjs');
+  const { createPraesidiumServer, assertRestExposure } = await import('../src/rest.mjs');
   const port = Number(args[0] || process.env.PORT || 8787);
   const host = process.env.HOST || '127.0.0.1';
-  try { assertRestExposure(host, (process.env.PRAESIDIUM_API_KEY || process.env.AEGIS_API_KEY) || null); }
+  try { assertRestExposure(host, (process.env.PRAESIDIUM_API_KEY) || null); }
   catch (e) { console.error(`Stellar Praesidium REST refused: ${e.message}`); process.exit(2); }
   // Multi-instance duplicate protection needs a SHARED guard store:
-  // PRAESIDIUM_GUARD_DB=/path/guard.db (legacy AEGIS_GUARD_DB still accepted) points every instance at one SQLite
+  // PRAESIDIUM_GUARD_DB=/path/guard.db points every instance at one SQLite
   // file (WAL + UNIQUE arbitrates). Without it each process has its
   // own in-memory guard and the same payout reserves once PER
   // INSTANCE (chaos probe: 3 instances, 3 reservations) — say so.
   let guard;
-  const guardDb = (process.env.PRAESIDIUM_GUARD_DB || process.env.AEGIS_GUARD_DB);
+  const guardDb = (process.env.PRAESIDIUM_GUARD_DB);
   // Production/multi-operator: PostgreSQL-shared guard mandatory.
   // DATABASE_URL wires AsyncDuplicateGuard over PostgresGuardStore;
   // without it the production REST gate refuses startup (file/
@@ -50,20 +50,20 @@ else if (cmd === 'rest') {
   const guardLabel = process.env.DATABASE_URL
     ? 'PostgreSQL-shared (across hosts using the same database; not proof of production HA)'
     : !guard
-    ? 'IN-MEMORY single-instance only — duplicates across instances are NOT prevented; set PRAESIDIUM_GUARD_DB=/path/guard.db (legacy AEGIS_GUARD_DB still accepted) for multi-instance'
+    ? 'IN-MEMORY single-instance only — duplicates across instances are NOT prevented; set PRAESIDIUM_GUARD_DB=/path/guard.db for multi-instance'
     : guardDb === ':memory:'
-      ? 'SQLite :memory: IN-PROCESS ONLY — not shared, not durable; duplicates across instances/restarts are NOT prevented; set PRAESIDIUM_GUARD_DB=/path/guard.db (legacy AEGIS_GUARD_DB still accepted)'
+      ? 'SQLite :memory: IN-PROCESS ONLY — not shared, not durable; duplicates across instances/restarts are NOT prevented; set PRAESIDIUM_GUARD_DB=/path/guard.db'
       : `shared SQLite file ${guardDb} (single-host)`;
   const corsOrigins = (process.env.PRAESIDIUM_CORS_ORIGINS || '').split(',').map(x => x.trim()).filter(Boolean);
   let server;
   try {
-    server = createAegisServer({ apiKey: (process.env.PRAESIDIUM_API_KEY || process.env.AEGIS_API_KEY) || null, guard, corsOrigins });
+    server = createPraesidiumServer({ apiKey: (process.env.PRAESIDIUM_API_KEY) || null, guard, corsOrigins });
   } catch (e) {
     console.error(`Stellar Praesidium REST refused: ${e.message}`);
     process.exit(2);
   }
   server.listen(port, host, () => console.log(
-    `Stellar Praesidium REST on http://${host}:${port} (GET /health; no sign/submit endpoint; PRAESIDIUM_API_KEY ${(process.env.PRAESIDIUM_API_KEY || process.env.AEGIS_API_KEY) ? 'required' : 'not set — local use only'}; guard ${guardLabel})`));
+    `Stellar Praesidium REST on http://${host}:${port} (GET /health; no sign/submit endpoint; PRAESIDIUM_API_KEY ${(process.env.PRAESIDIUM_API_KEY) ? 'required' : 'not set — local use only'}; guard ${guardLabel})`));
 }
 else if (cmd === 'benchmark') {
   // Critical-path benchmarks (operator-run, synthetic fixtures):

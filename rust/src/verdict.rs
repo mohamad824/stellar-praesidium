@@ -1,4 +1,4 @@
-//! Preflight verdict aggregation (Gatecheck half of Aegis).
+//! Preflight verdict aggregation (Gatecheck half of Praesidium).
 //! GO is not a guarantee; it means no known blocker was found.
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

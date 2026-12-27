@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Deploy a NEW instance of the Aegis Soroban evidence anchor to Stellar
+# Deploy a NEW instance of the Praesidium Soroban evidence anchor to Stellar
 # TESTNET and anchor one evidence hash (deployment + invocation), then
-# read it back (verification). Wraps scripts/deploy-aegis-anchor.mjs.
+# read it back (verification). Wraps scripts/deploy-praesidium-anchor.mjs.
 #
 # The existing, already-deployed instance does NOT need this script:
 #   contract  CACBB7KUJKL4H35I62ZIMQ6UGHADGXKEC7RNZSMH2EQ5RS4BHMQ77UGB
@@ -18,19 +18,19 @@
 #                                             # build wasm first, then deploy
 #
 # Environment (optional, passed through; secrets are never printed):
-#   AEGIS_ANCHOR_SECRET   deployer/submitter secret (S...). If unset, an
+#   PRAESIDIUM_ANCHOR_SECRET   deployer/submitter secret (S...). If unset, an
 #                         ephemeral keypair is generated in memory and
 #                         Friendbot-funded; the secret is discarded, so
 #                         the new instance is frozen after one anchor.
-#   AEGIS_ANCHOR_WASM     wasm path (default: contracts/aegis-anchor/
-#                         target/wasm32v1-none/release/aegis_anchor.wasm)
-#   AEGIS_EVIDENCE_HASH   64-hex hash to anchor (default: chain.head of
+#   PRAESIDIUM_ANCHOR_WASM     wasm path (default: contracts/praesidium-anchor/
+#                         target/wasm32v1-none/release/praesidium_anchor.wasm)
+#   PRAESIDIUM_EVIDENCE_HASH   64-hex hash to anchor (default: chain.head of
 #                         docs/TESTNET-EVIDENCE-10.json)
-#   AEGIS_NETWORK_CONTEXT label stored with the anchor (default "testnet")
-#   AEGIS_RPC_URL         default https://soroban-testnet.stellar.org
+#   PRAESIDIUM_NETWORK_CONTEXT label stored with the anchor (default "testnet")
+#   PRAESIDIUM_RPC_URL         default https://soroban-testnet.stellar.org
 #
 # Testnet only: the network passphrase is pinned to testnet in
-# scripts/deploy-aegis-anchor.mjs; this script cannot target mainnet.
+# scripts/deploy-praesidium-anchor.mjs; this script cannot target mainnet.
 set -eu
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -59,7 +59,7 @@ if [ "$VERIFY_ONLY" = "1" ]; then
   exec scripts/verify-testnet-anchor.sh
 fi
 
-WASM="${AEGIS_ANCHOR_WASM:-contracts/aegis-anchor/target/wasm32v1-none/release/aegis_anchor.wasm}"
+WASM="${PRAESIDIUM_ANCHOR_WASM:-contracts/praesidium-anchor/target/wasm32v1-none/release/praesidium_anchor.wasm}"
 
 if [ "$BUILD" = "1" ]; then
   # soroban-sdk 30 contracts must be built with stellar-cli v30+
@@ -68,8 +68,8 @@ if [ "$BUILD" = "1" ]; then
     echo "deploy-testnet: stellar-cli v30+ is required to build (soroban-sdk 30)" >&2
     exit 2
   fi
-  echo "Building anchor wasm (contracts/aegis-anchor, stellar contract build)..."
-  (cd contracts/aegis-anchor \
+  echo "Building anchor wasm (contracts/praesidium-anchor, stellar contract build)..."
+  (cd contracts/praesidium-anchor \
     && PATH="$HOME/.cargo/bin:$PATH" stellar contract build)
 fi
 
@@ -91,7 +91,7 @@ Existing testnet instance (already deployed; verify it read-only):
   3. verification read get()/count() back over RPC simulation and
                  check a duplicate anchor is rejected in simulation.
 It creates a NEW contract ID; it does not modify the instance above.
-Without AEGIS_ANCHOR_SECRET the deployer key is ephemeral and
+Without PRAESIDIUM_ANCHOR_SECRET the deployer key is ephemeral and
 discarded, freezing the new instance after its first anchor.
 
 Re-run with --execute to deploy a new instance.
@@ -113,6 +113,6 @@ if [ ! -f "$WASM" ]; then
   exit 2
 fi
 
-echo "Deploying a NEW Aegis anchor instance to Stellar TESTNET..." >&2
+echo "Deploying a NEW Praesidium anchor instance to Stellar TESTNET..." >&2
 echo "Existing instance CACBB7KUJKL4H35I62ZIMQ6UGHADGXKEC7RNZSMH2EQ5RS4BHMQ77UGB is not modified." >&2
-exec node scripts/deploy-aegis-anchor.mjs
+exec node scripts/deploy-praesidium-anchor.mjs

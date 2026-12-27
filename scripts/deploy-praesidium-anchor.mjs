@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Deploy the Stellar Praesidium Continuous Evidence Registry (Soroban
-// aegis-anchor v2) to Stellar TESTNET and prove the full lifecycle:
+// praesidium-anchor v2) to Stellar TESTNET and prove the full lifecycle:
 //
 //   1. upload wasm + create contract (constructor arg = admin, who is
 //      also the initial authorizer, exactly as in v1)
@@ -17,32 +17,32 @@
 //   7. Horizon confirmation that every submitted tx succeeded
 //
 // Usage:
-//   node scripts/deploy-aegis-anchor.mjs [--write-evidence [path]]
+//   node scripts/deploy-praesidium-anchor.mjs [--write-evidence [path]]
 //
 //   --write-evidence   also write the JSON summary (public data only) to
 //                      `path` (default docs/evidence-registry-testnet.json)
 //
 // Environment (all optional):
-//   AEGIS_ANCHOR_SECRET   Secret key (S...) of the admin/deployer. If
+//   PRAESIDIUM_ANCHOR_SECRET   Secret key (S...) of the admin/deployer. If
 //                         unset, an ephemeral keypair is generated in
 //                         memory and funded via Friendbot. Either way the
 //                         rotated-to authorizer is a fresh ephemeral
 //                         keypair; its secret is never printed or stored,
 //                         so after this script only the admin can rotate
 //                         authorization to a new operational key.
-//   AEGIS_ANCHOR_WASM     Path to aegis_anchor.wasm
-//                         (default: contracts/aegis-anchor/target/
-//                          wasm32v1-none/release/aegis_anchor.wasm)
-//   AEGIS_EVIDENCE_HASH   64-hex evidence hash for entry 0
+//   PRAESIDIUM_ANCHOR_WASM     Path to praesidium_anchor.wasm
+//                         (default: contracts/praesidium-anchor/target/
+//                          wasm32v1-none/release/praesidium_anchor.wasm)
+//   PRAESIDIUM_EVIDENCE_HASH   64-hex evidence hash for entry 0
 //                         (default: chain.head of docs/TESTNET-EVIDENCE-10.json)
-//   AEGIS_EVIDENCE_HASH_2 64-hex evidence hash for entry 1 (default:
+//   PRAESIDIUM_EVIDENCE_HASH_2 64-hex evidence hash for entry 1 (default:
 //                         sha256 of a labelled derivation from entry 0 —
 //                         a registry-continuity test entry, not new
 //                         evidence; see docs/CONTINUOUS-EVIDENCE-REGISTRY.md)
-//   AEGIS_NETWORK_CONTEXT Network label stored with entries (default "testnet")
-//   AEGIS_RPC_URL         Soroban RPC endpoint
+//   PRAESIDIUM_NETWORK_CONTEXT Network label stored with entries (default "testnet")
+//   PRAESIDIUM_RPC_URL         Soroban RPC endpoint
 //                         (default https://soroban-testnet.stellar.org)
-//   AEGIS_HORIZON_URL     Horizon endpoint
+//   PRAESIDIUM_HORIZON_URL     Horizon endpoint
 //                         (default https://horizon-testnet.stellar.org)
 //
 // Testnet only: the network passphrase is pinned to Networks.TESTNET.
@@ -67,14 +67,14 @@ import {
 } from '@stellar/stellar-sdk';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const RPC_URL = process.env.AEGIS_RPC_URL || 'https://soroban-testnet.stellar.org';
-const HORIZON_URL = (process.env.AEGIS_HORIZON_URL || 'https://horizon-testnet.stellar.org')
+const RPC_URL = process.env.PRAESIDIUM_RPC_URL || 'https://soroban-testnet.stellar.org';
+const HORIZON_URL = (process.env.PRAESIDIUM_HORIZON_URL || 'https://horizon-testnet.stellar.org')
   .replace(/\/$/, '');
 const NETWORK_PASSPHRASE = Networks.TESTNET; // pinned: testnet only
 const WASM_PATH =
-  process.env.AEGIS_ANCHOR_WASM ||
-  join(root, 'contracts/aegis-anchor/target/wasm32v1-none/release/aegis_anchor.wasm');
-const NETWORK_CONTEXT = process.env.AEGIS_NETWORK_CONTEXT || 'testnet';
+  process.env.PRAESIDIUM_ANCHOR_WASM ||
+  join(root, 'contracts/praesidium-anchor/target/wasm32v1-none/release/praesidium_anchor.wasm');
+const NETWORK_CONTEXT = process.env.PRAESIDIUM_NETWORK_CONTEXT || 'testnet';
 
 let writeEvidencePath = null;
 const argv = process.argv.slice(2);
@@ -85,16 +85,16 @@ for (let i = 0; i < argv.length; i += 1) {
         ? argv[(i += 1)]
         : join(root, 'docs/evidence-registry-testnet.json');
   } else if (argv[i] === '-h' || argv[i] === '--help') {
-    console.log('Usage: node scripts/deploy-aegis-anchor.mjs [--write-evidence [path]]');
+    console.log('Usage: node scripts/deploy-praesidium-anchor.mjs [--write-evidence [path]]');
     process.exit(0);
   } else {
-    console.error(`deploy-aegis-anchor: unknown argument: ${argv[i]}`);
+    console.error(`deploy-praesidium-anchor: unknown argument: ${argv[i]}`);
     process.exit(2);
   }
 }
 
 function evidenceHashHex() {
-  if (process.env.AEGIS_EVIDENCE_HASH) return process.env.AEGIS_EVIDENCE_HASH.trim().toLowerCase();
+  if (process.env.PRAESIDIUM_EVIDENCE_HASH) return process.env.PRAESIDIUM_EVIDENCE_HASH.trim().toLowerCase();
   const doc = JSON.parse(readFileSync(join(root, 'docs/TESTNET-EVIDENCE-10.json'), 'utf8'));
   const head = doc?.chain?.head;
   if (!head) throw new Error('docs/TESTNET-EVIDENCE-10.json has no chain.head');
@@ -108,8 +108,8 @@ function derivedHash(label, baseHex) {
 }
 
 const hash0Hex = evidenceHashHex();
-const hash1Hex = process.env.AEGIS_EVIDENCE_HASH_2
-  ? process.env.AEGIS_EVIDENCE_HASH_2.trim().toLowerCase()
+const hash1Hex = process.env.PRAESIDIUM_EVIDENCE_HASH_2
+  ? process.env.PRAESIDIUM_EVIDENCE_HASH_2.trim().toLowerCase()
   : derivedHash('entry-1', hash0Hex);
 // Fresh, never-anchored hash used only to prove the old authorizer is
 // rejected for authorization (not for duplication).
@@ -206,10 +206,10 @@ async function horizonTx(hash) {
 }
 
 async function main() {
-  const ephemeralAdmin = !process.env.AEGIS_ANCHOR_SECRET;
+  const ephemeralAdmin = !process.env.PRAESIDIUM_ANCHOR_SECRET;
   const adminKeypair = ephemeralAdmin
     ? Keypair.random()
-    : Keypair.fromSecret(process.env.AEGIS_ANCHOR_SECRET.trim());
+    : Keypair.fromSecret(process.env.PRAESIDIUM_ANCHOR_SECRET.trim());
   const admin = adminKeypair.publicKey();
   // Fresh operational authorizer the admin rotates to. Ephemeral by
   // design for this testnet proof: secret stays in memory only and is
@@ -382,8 +382,8 @@ async function main() {
       {
         index: '0',
         evidenceHash: hash0Hex,
-        evidenceSource: process.env.AEGIS_EVIDENCE_HASH
-          ? 'AEGIS_EVIDENCE_HASH env'
+        evidenceSource: process.env.PRAESIDIUM_EVIDENCE_HASH
+          ? 'PRAESIDIUM_EVIDENCE_HASH env'
           : 'docs/TESTNET-EVIDENCE-10.json chain.head',
         networkContext: NETWORK_CONTEXT,
         submitter: admin,
@@ -395,8 +395,8 @@ async function main() {
       {
         index: '1',
         evidenceHash: hash1Hex,
-        evidenceSource: process.env.AEGIS_EVIDENCE_HASH_2
-          ? 'AEGIS_EVIDENCE_HASH_2 env'
+        evidenceSource: process.env.PRAESIDIUM_EVIDENCE_HASH_2
+          ? 'PRAESIDIUM_EVIDENCE_HASH_2 env'
           : 'sha256("stellar-praesidium/continuous-evidence-registry/v2:'
             + '<entry0Hash>:entry-1") — registry-continuity test entry, not new evidence',
         networkContext: NETWORK_CONTEXT,
@@ -425,19 +425,19 @@ async function main() {
     notes:
       'Testnet only. Admin and rotated-to authorizer keys were ephemeral '
       + '(Friendbot-funded, in-memory only, discarded at process exit) '
-      + 'unless AEGIS_ANCHOR_SECRET supplied the admin. Anchoring proves '
+      + 'unless PRAESIDIUM_ANCHOR_SECRET supplied the admin. Anchoring proves '
       + 'commitment of a hash at a ledger, not correctness of evidence.',
   };
 
   console.log(JSON.stringify(summary, null, 2));
   if (writeEvidencePath) {
     writeFileSync(writeEvidencePath, `${JSON.stringify(summary, null, 2)}\n`);
-    console.error(`deploy-aegis-anchor: wrote ${writeEvidencePath} (verified=${verified})`);
+    console.error(`deploy-praesidium-anchor: wrote ${writeEvidencePath} (verified=${verified})`);
   }
   if (!verified) process.exitCode = 1;
 }
 
 main().catch((err) => {
-  console.error(`deploy-aegis-anchor: ${err.message}`);
+  console.error(`deploy-praesidium-anchor: ${err.message}`);
   process.exit(1);
 });

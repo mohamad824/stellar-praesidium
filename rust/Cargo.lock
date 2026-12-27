@@ -3,13 +3,6 @@
 version = 4
 
 [[package]]
-name = "aegis-kernel"
-version = "0.2.0"
-dependencies = [
- "postgres",
-]
-
-[[package]]
 name = "async-trait"
 version = "0.1.92"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -385,6 +378,13 @@ dependencies = [
  "bytes",
  "fallible-iterator",
  "postgres-protocol",
+]
+
+[[package]]
+name = "praesidium-kernel"
+version = "0.2.0"
+dependencies = [
+ "postgres",
 ]
 
 [[package]]

@@ -37,7 +37,7 @@ export { normalizeAssetLabel } from './settlement-evidence.mjs';
 import { readFileSync, writeFileSync, existsSync, openSync, closeSync, unlinkSync, renameSync, statSync } from 'node:fs';
 import { brandCapability, capabilityOf } from '../capability.mjs';
 // SHA-256 here binds public plan/payout data for integrity.
-// Aegis holds no keys and stores no passwords.
+// Praesidium holds no keys and stores no passwords.
 const sha = s => createHash('sha256').update(s).digest('hex');
 // Similarity fingerprint only — never used as a hard identity on its own.
 const lp = v => { const t = String(v ?? ''); return t.length + ':' + t; };

@@ -1,6 +1,6 @@
 //! Rust/JS parity vectors — identical constants asserted in
 //! test/top5-parity.test.mjs. Authorization decisions must never disagree.
-use aegis_kernel::assurance::*;
+use praesidium_kernel::assurance::*;
 use std::collections::BTreeMap;
 
 #[test]

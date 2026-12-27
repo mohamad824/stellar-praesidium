@@ -4,7 +4,7 @@
 // a value that cannot be proven well-formed is rejected with a reason,
 // never coerced to a default. In particular a custom/unknown network
 // passphrase is never silently treated as PUBLIC, and a secret seed
-// (S...) is never accepted where a public address belongs. Aegis
+// (S...) is never accepted where a public address belongs. Praesidium
 // holds no keys. StrKey decoding (RFC4648 base32 + CRC16-XModem
 // checksum) is implemented here and parity-tested against the
 // official Stellar SDK; the SDK remains the XDR transport.

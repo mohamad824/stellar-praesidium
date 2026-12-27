@@ -1,7 +1,7 @@
 // Operator key rotation / revocation registry (25 Dec 2026).
 //
 // Gap closed: Signed Proof Certificate issuers (src/operator-auth.mjs)
-// and Evidence Registry authorizers (Soroban `aegis-anchor`, see
+// and Evidence Registry authorizers (Soroban `praesidium-anchor`, see
 // docs/EVIDENCE-REGISTRY-OPERATIONS.md) each had exactly one pinned
 // key and no lifecycle. Rotating meant silently re-pinning a new key
 // everywhere (old certificates unverifiable, no record of when the

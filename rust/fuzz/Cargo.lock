@@ -3,18 +3,6 @@
 version = 4
 
 [[package]]
-name = "aegis-kernel"
-version = "0.2.0"
-
-[[package]]
-name = "aegis-kernel-fuzz"
-version = "0.0.0"
-dependencies = [
- "aegis-kernel",
- "libfuzzer-sys",
-]
-
-[[package]]
 name = "arbitrary"
 version = "1.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -79,6 +67,18 @@ checksum = "a9fd2f41a1cba099f79a0b6b6c35656cf7c03351a7bae8ff0f28f25270f929d2"
 dependencies = [
  "arbitrary",
  "cc",
+]
+
+[[package]]
+name = "praesidium-kernel"
+version = "0.2.0"
+
+[[package]]
+name = "praesidium-kernel-fuzz"
+version = "0.0.0"
+dependencies = [
+ "libfuzzer-sys",
+ "praesidium-kernel",
 ]
 
 [[package]]

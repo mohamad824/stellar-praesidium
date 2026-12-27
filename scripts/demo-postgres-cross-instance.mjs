@@ -13,9 +13,9 @@
 //
 // Prerequisite (one of):
 //   docker compose up -d --wait postgres   (digest-pinned postgres:17)
-//   AEGIS_PG_URL=postgres://postgres:aegis@localhost:5432/aegis \
+//   PRAESIDIUM_PG_URL=postgres://postgres:praesidium@localhost:5432/praesidium \
 //     npm run demo:postgres:channels
-// Any reachable PostgreSQL works via AEGIS_PG_URL /
+// Any reachable PostgreSQL works via PRAESIDIUM_PG_URL /
 // PRAESIDIUM_PG_URL / DATABASE_URL. Use a disposable database: the
 // demo writes intent + decision-receipt rows (unique tenant per run).
 //
@@ -37,7 +37,7 @@ import * as S from '@stellar/stellar-sdk';
 
 const enc = b => S.StrKey.encodeEd25519PublicKey(Buffer.alloc(32, b));
 const self = fileURLToPath(import.meta.url);
-const pgUrl = () => process.env.AEGIS_PG_URL
+const pgUrl = () => process.env.PRAESIDIUM_PG_URL
   || process.env.PRAESIDIUM_PG_URL || process.env.DATABASE_URL || null;
 
 // --- worker mode: one independent instance process ------------------
@@ -216,7 +216,7 @@ export async function runPostgresCrossInstanceDemo(url) {
       decisions: ['ALLOW', 'DUPLICATE'], result: 'CLAIM_SURVIVED' });
     // 9) Unreachable database: error surfaces, never a false ALLOW.
     const dead = await runWorker({
-      url: 'postgres://postgres:aegis@127.0.0.1:1/aegis',
+      url: 'postgres://postgres:praesidium@127.0.0.1:1/aegis',
       obligation: obligation('seller-1052-june'),
       channel: 'partitioned-instance', startAt: Date.now() });
     tally([dead]);
@@ -249,8 +249,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
         + 'cross-instance demonstration was NOT executed. This is '
         + 'not a pass and no in-memory simulation was substituted.');
       console.log('Prerequisite: docker compose up -d --wait postgres');
-      console.log('Then: AEGIS_PG_URL=postgres://postgres:aegis@'
-        + 'localhost:5432/aegis npm run demo:postgres:channels');
+      console.log('Then: PRAESIDIUM_PG_URL=postgres://postgres:praesidium@'
+        + 'localhost:5432/praesidium npm run demo:postgres:channels');
       process.exit(2);
     }
     try {

@@ -153,10 +153,10 @@ enum DataKey {
 }
 
 #[contract]
-pub struct AegisAnchor;
+pub struct PraesidiumAnchor;
 
 #[contractimpl]
-impl AegisAnchor {
+impl PraesidiumAnchor {
     /// Sets the initial admin AND initial authorizer to `submitter`
     /// (v1-compatible constructor). Split the roles afterwards with
     /// `rotate_authorizer` (authorizer moves, admin stays) and/or
@@ -371,12 +371,12 @@ mod test {
     use soroban_sdk::{IntoVal, TryFromVal};
 
     /// `admin` starts as both admin and authorizer (v1-style setup).
-    fn setup() -> (Env, Address, AegisAnchorClient<'static>) {
+    fn setup() -> (Env, Address, PraesidiumAnchorClient<'static>) {
         let env = Env::default();
         env.mock_all_auths();
         let admin = Address::generate(&env);
-        let contract_id = env.register(AegisAnchor, (admin.clone(),));
-        let client = AegisAnchorClient::new(&env, &contract_id);
+        let contract_id = env.register(PraesidiumAnchor, (admin.clone(),));
+        let client = PraesidiumAnchorClient::new(&env, &contract_id);
         (env, admin, client)
     }
 
@@ -462,8 +462,8 @@ mod test {
         // No mock_all_auths: require_auth must actually gate the call.
         let env = Env::default();
         let submitter = Address::generate(&env);
-        let contract_id = env.register(AegisAnchor, (submitter.clone(),));
-        let client = AegisAnchorClient::new(&env, &contract_id);
+        let contract_id = env.register(PraesidiumAnchor, (submitter.clone(),));
+        let client = PraesidiumAnchorClient::new(&env, &contract_id);
         let err = client.try_anchor(&submitter, &hash(&env, 0x03), &Symbol::new(&env, "testnet"));
         assert!(err.is_err());
         assert_eq!(client.count(), 0);
@@ -656,8 +656,8 @@ mod test {
         // No mock_all_auths at all: every read must still succeed.
         let env = Env::default();
         let admin = Address::generate(&env);
-        let contract_id = env.register(AegisAnchor, (admin.clone(),));
-        let client = AegisAnchorClient::new(&env, &contract_id);
+        let contract_id = env.register(PraesidiumAnchor, (admin.clone(),));
+        let client = PraesidiumAnchorClient::new(&env, &contract_id);
         assert_eq!(client.admin(), admin);
         assert_eq!(client.authorizer(), admin);
         assert_eq!(client.submitter(), admin);

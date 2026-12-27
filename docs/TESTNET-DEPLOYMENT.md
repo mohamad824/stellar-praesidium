@@ -12,7 +12,7 @@ validation: operator-run
 Stellar Praesidium anchors one evidence hash in a small Soroban contract on
 **Stellar testnet only** (not mainnet): first-write-wins, one authorized
 submitter, duplicate hashes rejected. Source:
-[`contracts/aegis-anchor/`](../contracts/aegis-anchor/) (Rust,
+[`contracts/praesidium-anchor/`](../contracts/praesidium-anchor/) (Rust,
 soroban-sdk 30.1.0). Contract/interface detail and honest limits:
 [`SOROBAN-ANCHOR.md`](SOROBAN-ANCHOR.md).
 
@@ -59,7 +59,7 @@ secret was never printed, stored, or committed, and was discarded.
 
 Fees charged (stroops, from Horizon): upload `4,922,065`,
 create `26,803`. The locally built wasm
-(`contracts/aegis-anchor/target/wasm32v1-none/release/aegis_anchor.wasm`)
+(`contracts/praesidium-anchor/target/wasm32v1-none/release/praesidium_anchor.wasm`)
 hashes to the wasm hash in the reference table above
 (`sha256sum` — re-checked 25 Dec 2026); bit-for-bit rebuilds depend on
 the exact toolchain (soroban-sdk 30.1.0, `wasm32v1-none`).
@@ -73,7 +73,7 @@ and unauthenticated callers, zero hash, sequential indexes, rotation,
 and record round-trip:
 
 ```sh
-cd contracts/aegis-anchor
+cd contracts/praesidium-anchor
 PATH=$HOME/.cargo/bin:$PATH cargo test   # 8 passed, 0 failed at deployment
 ```
 
@@ -143,17 +143,17 @@ scripts/deploy-testnet.sh --build --execute
 ```
 
 `--execute` wraps
-[`scripts/deploy-aegis-anchor.mjs`](../scripts/deploy-aegis-anchor.mjs):
+[`scripts/deploy-praesidium-anchor.mjs`](../scripts/deploy-praesidium-anchor.mjs):
 deployment (upload wasm + create contract), invocation (anchor
 `chain.head` of `docs/TESTNET-EVIDENCE-10.json`, or
-`AEGIS_EVIDENCE_HASH`), then verification (`get`/`count` read-back +
+`PRAESIDIUM_EVIDENCE_HASH`), then verification (`get`/`count` read-back +
 duplicate rejected in simulation), printing a JSON summary of public
 data only. It creates a **new contract ID** and does not modify the
 instance in this document. The network passphrase is pinned to testnet
-in code; it cannot target mainnet. Without `AEGIS_ANCHOR_SECRET` the
+in code; it cannot target mainnet. Without `PRAESIDIUM_ANCHOR_SECRET` the
 deployer is ephemeral and Friendbot-funded, and its secret is discarded
 — the new instance is then frozen after one anchor, like this one. Set
-`AEGIS_ANCHOR_SECRET` to your own funded testnet account only if you
+`PRAESIDIUM_ANCHOR_SECRET` to your own funded testnet account only if you
 want a live registry you can keep anchoring to (and protect that key;
 it is the single authorized submitter).
 

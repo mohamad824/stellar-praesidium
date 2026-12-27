@@ -24,7 +24,7 @@
 //! unsigned XDR construction via the official Stellar JS SDK); it must not
 //! re-decide what this kernel decides. No custody, no keys, no signing, no
 //! execution anywhere in this crate: outputs are verdicts, reservations and
-//! unsigned-action decisions for a human signer outside Aegis.
+//! unsigned-action decisions for a human signer outside Praesidium.
 
 pub mod assurance;
 pub mod diagnosis;

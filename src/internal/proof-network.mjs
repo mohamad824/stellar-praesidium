@@ -590,7 +590,7 @@ export class ProofNetworkRegistry {
 //     verifier never reports it as authentication. Anyone can reseal a
 //     fabricated bundle; only a verified signature or an externally
 //     anchored batch root/bundle digest adds trust.
-//   * Signatures are never fabricated here (Aegis holds no keys). A
+//   * Signatures are never fabricated here (Praesidium holds no keys). A
 //     signature entry is accepted only with algorithm, public key,
 //     signature bytes, and the exact digest it claims to sign; the sync
 //     verifier reports present-but-unverified signatures as UNKNOWN
@@ -613,7 +613,7 @@ export const PUBLIC_VERIFICATION_PACKAGE_FORMAT =
 // Testnet only; the ephemeral deployer secret was discarded, so this
 // instance is frozen at its single anchor. It proves commitment of the
 // anchored hash no later than ledger 6427279, not correctness.
-export const AEGIS_SOROBAN_TESTNET_ANCHOR = Object.freeze({
+export const PRAESIDIUM_SOROBAN_TESTNET_ANCHOR = Object.freeze({
   kind: 'soroban-evidence-anchor',
   network: 'testnet',
   contractId: 'CACBB7KUJKL4H35I62ZIMQ6UGHADGXKEC7RNZSMH2EQ5RS4BHMQ77UGB',
@@ -631,7 +631,7 @@ const HEX128 = /^[0-9a-f]{128}$/;
 const CONTRACT_ID = /^C[A-Z2-7]{55}$/;
 
 // The exact bytes an external Ed25519 signer signs. Exported so a signer
-// outside Aegis can produce a signature this verifier will accept.
+// outside Praesidium can produce a signature this verifier will accept.
 export function publicVerificationSigningMessage(bundleDigest) {
   return `${PUBLIC_VERIFICATION_PACKAGE_FORMAT}\n${bundleDigest}`;
 }
@@ -668,8 +668,8 @@ function normalizeAnchorRef(anchor, bundleDigest, batchRoot) {
   if (ref.anchoredEvidenceHash
       && (ref.anchoredEvidenceHash === bundleDigest
         || ref.anchoredEvidenceHash === batchRoot)) {
-    relation = ref.contractId === AEGIS_SOROBAN_TESTNET_ANCHOR.contractId
-        && ref.anchoredEvidenceHash === AEGIS_SOROBAN_TESTNET_ANCHOR.anchoredEvidenceHash
+    relation = ref.contractId === PRAESIDIUM_SOROBAN_TESTNET_ANCHOR.contractId
+        && ref.anchoredEvidenceHash === PRAESIDIUM_SOROBAN_TESTNET_ANCHOR.anchoredEvidenceHash
       ? 'known-anchored-hash-matches'
       : 'claimed-anchored-unverified-offline';
   }
@@ -713,7 +713,7 @@ function normalizeSignatures(signatures) {
  * @param {object} [opts] { receipts: payloads to embed (each must hash to
  *   a leaf in the batch — a receipt that is not in the batch fails the
  *   export closed instead of implying inclusion), includeAllProofs=true,
- *   anchor=AEGIS_SOROBAN_TESTNET_ANCHOR (or null / custom ref),
+ *   anchor=PRAESIDIUM_SOROBAN_TESTNET_ANCHOR (or null / custom ref),
  *   signatures=[] (real external Ed25519 signatures over the bundle
  *   digest; see publicVerificationSigningMessage), exportedAtMs=null,
  *   title=null }
@@ -729,7 +729,7 @@ function normalizeSignatures(signatures) {
  */
 export function exportPublicVerificationPackage(batch, {
   receipts = null, includeAllProofs = true,
-  anchor = AEGIS_SOROBAN_TESTNET_ANCHOR, signatures = [],
+  anchor = PRAESIDIUM_SOROBAN_TESTNET_ANCHOR, signatures = [],
   exportedAtMs = null, title = null,
 } = {}) {
   if (!isObj(batch) || batch.format !== PROOF_BATCH_FORMAT || !Array.isArray(batch.leaves))
@@ -948,13 +948,13 @@ export function verifyPublicVerificationPackage(json, {
       anchorRelation = normalized.anchor.relation;
       if (doc.anchor.relation !== anchorRelation)
         errors.push(`anchor.relation claims ${JSON.stringify(doc.anchor.relation)} but the anchored hash supports only ${JSON.stringify(anchorRelation)}`);
-      if (doc.anchor.contractId === AEGIS_SOROBAN_TESTNET_ANCHOR.contractId
-          && (doc.anchor.network !== AEGIS_SOROBAN_TESTNET_ANCHOR.network
+      if (doc.anchor.contractId === PRAESIDIUM_SOROBAN_TESTNET_ANCHOR.contractId
+          && (doc.anchor.network !== PRAESIDIUM_SOROBAN_TESTNET_ANCHOR.network
             || (doc.anchor.anchoredEvidenceHash
               && doc.anchor.anchoredEvidenceHash
-                !== AEGIS_SOROBAN_TESTNET_ANCHOR.anchoredEvidenceHash
+                !== PRAESIDIUM_SOROBAN_TESTNET_ANCHOR.anchoredEvidenceHash
               && anchorRelation !== 'reference-only-not-this-bundle')))
-        errors.push('anchor claims the known Aegis testnet contract with a different network/anchored hash than the recorded deployment');
+        errors.push('anchor claims the known Praesidium testnet contract with a different network/anchored hash than the recorded deployment');
     }
   }
 

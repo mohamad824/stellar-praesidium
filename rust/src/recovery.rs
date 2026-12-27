@@ -100,7 +100,7 @@ pub struct PreconditionEvidence {
 pub struct RepairExecutionEvidence {
     pub operator_id: String,
     /// Hash of the repair transaction the operator signed/submitted
-    /// outside Aegis. Its existence proves submission, not effect.
+    /// outside Praesidium. Its existence proves submission, not effect.
     pub repair_tx_hash: String,
     pub explicit_authorization: bool,
     pub submitted_at_ms: i64,
@@ -350,7 +350,7 @@ impl RecoveryCase {
         Ok(self.state)
     }
 
-    /// Record that the operator executed the repair outside Aegis. This
+    /// Record that the operator executed the repair outside Praesidium. This
     /// proves submission only; the state does NOT become eligible here.
     pub fn record_repair_executed(
         &mut self,
@@ -572,7 +572,7 @@ impl RecoveryCase {
 
     /// REISSUE_ELIGIBLE -> REISSUE_PROPOSED, revalidating every
     /// precondition against fresh evidence immediately before proposal.
-    /// The proposal is unsigned; Aegis never signs or submits.
+    /// The proposal is unsigned; Praesidium never signs or submits.
     pub fn propose_reissue(&mut self, ev: &PreconditionEvidence) -> Result<RecoveryState, String> {
         let now_ms = ev.now_ms;
         if self.clock_regressed(now_ms) {

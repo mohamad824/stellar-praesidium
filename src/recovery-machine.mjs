@@ -20,7 +20,7 @@ export const RECOVERY_TRANSITIONS = Object.freeze({
   REPAIR_EXECUTED_BY_OPERATOR: ['REPAIR_VERIFIED','ESCALATED'], // submission != verified
   REPAIR_VERIFIED: ['REISSUE_ELIGIBLE'],
   REISSUE_ELIGIBLE: ['REISSUE_PROPOSED','EXPIRED'],
-  REISSUE_PROPOSED: ['SUBMITTED','EXPIRED'], // operator signs/submits outside Aegis
+  REISSUE_PROPOSED: ['SUBMITTED','EXPIRED'], // operator signs/submits outside Praesidium
   CONFIRMED: ['SETTLEMENT_VERIFIED'],
   SETTLEMENT_VERIFIED: [], ESCALATED: ['DIAGNOSED','EXPIRED'], EXPIRED: ['ESCALATED'],
 });
@@ -128,7 +128,7 @@ export class RecoveryMachine {
       REPAIR_REQUIRED: 'propose unsigned repair', REPAIR_PROPOSED: 'operator executes repair',
       REPAIR_EXECUTED_BY_OPERATOR: 'verify repair from fresh ledger evidence',
       REPAIR_VERIFIED: 'mark reissue eligible', REISSUE_ELIGIBLE: 'propose reissue (once)',
-      REISSUE_PROPOSED: 'operator signs/submits outside Aegis', CONFIRMED: 'verify settlement binding',
+      REISSUE_PROPOSED: 'operator signs/submits outside Praesidium', CONFIRMED: 'verify settlement binding',
       SETTLEMENT_VERIFIED: 'done', ESCALATED: 'manual review', EXPIRED: 'escalate; do not auto-reissue' }[this.state];
   }
 }

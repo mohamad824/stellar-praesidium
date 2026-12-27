@@ -4,11 +4,11 @@
 //! against the Rust kernel. JS runs them in
 //! test/parity-vectors.test.mjs — any disagreement fails CI.
 //! The JSON parser here is test-only; the kernel stays zero-dependency.
-use aegis_kernel::assurance::*;
-use aegis_kernel::gate::{verify_before_signing, Plan, PlanStep};
-use aegis_kernel::guard::{Check, DuplicateGuard, Payout};
-use aegis_kernel::receipt::{PaymentReceipt, ReceiptStatus};
-use aegis_kernel::settlement::{
+use praesidium_kernel::assurance::*;
+use praesidium_kernel::gate::{verify_before_signing, Plan, PlanStep};
+use praesidium_kernel::guard::{Check, DuplicateGuard, Payout};
+use praesidium_kernel::receipt::{PaymentReceipt, ReceiptStatus};
+use praesidium_kernel::settlement::{
     verify_settlement, verify_settlement_at, LedgerOperation, LedgerTransaction, SettlementProof,
 };
 use std::collections::{BTreeMap, HashMap};

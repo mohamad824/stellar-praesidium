@@ -294,7 +294,7 @@ export function nextActionFor(state) {
     REPAIR_EXECUTED_BY_OPERATOR: 'verify repair from fresh ledger evidence',
     REPAIR_VERIFIED: 'mark reissue eligible',
     REISSUE_ELIGIBLE: 'propose reissue (once)',
-    REISSUE_PROPOSED: 'operator signs/submits outside Aegis',
+    REISSUE_PROPOSED: 'operator signs/submits outside Praesidium',
     CONFIRMED: 'verify settlement binding', SETTLEMENT_VERIFIED: 'done',
     ESCALATED: 'manual review', EXPIRED: 'escalate; do not auto-reissue',
   }[state] ?? 'manual review';

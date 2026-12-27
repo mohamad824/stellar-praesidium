@@ -1,7 +1,7 @@
 //! Task C: explicit submission/recovery states in the Rust kernel.
 //! Uncertain evidence must never classify or transition to CONFIRMED
 //! (or FAILED): reissuing an uncertain payout that settled pays twice.
-use aegis_kernel::submission::{
+use praesidium_kernel::submission::{
     classify_submission, Lookup, SubmissionEvidence, SubmissionState, SubmissionTracker,
 };
 

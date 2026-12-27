@@ -8,7 +8,7 @@
 #   scripts/verify-testnet-anchor.sh [--json] [--offline] [--registry]
 #
 # Default mode verifies the pinned v1 anchor below. --registry instead
-# verifies the Continuous Evidence Registry (aegis-anchor v2) deployment
+# verifies the Continuous Evidence Registry (praesidium-anchor v2) deployment
 # recorded in docs/evidence-registry-testnet.json: both entries, the
 # admin->authorizer rotation, public reads, and simulation-only
 # rejection proofs (old authorizer / duplicates / non-admin rotation).
@@ -19,9 +19,9 @@
 #   2  UNVERIFIED network unreachable / --offline (never reported as PASS)
 #
 # Environment (optional, testnet endpoints only by default):
-#   AEGIS_RPC_URL      default https://soroban-testnet.stellar.org
-#   AEGIS_HORIZON_URL  default https://horizon-testnet.stellar.org
-#   AEGIS_TIMEOUT_MS   per-request timeout, default 15000
+#   PRAESIDIUM_RPC_URL      default https://soroban-testnet.stellar.org
+#   PRAESIDIUM_HORIZON_URL  default https://horizon-testnet.stellar.org
+#   PRAESIDIUM_TIMEOUT_MS   per-request timeout, default 15000
 set -u
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -55,20 +55,20 @@ if [ ! -d node_modules/@stellar/stellar-sdk ]; then
   exit 2
 fi
 
-AEGIS_JSON="$JSON" AEGIS_OFFLINE="$OFFLINE" AEGIS_REGISTRY="$REGISTRY" node --input-type=module <<'NODE'
+PRAESIDIUM_JSON="$JSON" PRAESIDIUM_OFFLINE="$OFFLINE" PRAESIDIUM_REGISTRY="$REGISTRY" node --input-type=module <<'NODE'
 import { readFileSync } from 'node:fs';
 import * as S from '@stellar/stellar-sdk';
 
 
 // ---- Continuous Evidence Registry (v2) mode: --registry ----
-if (process.env.AEGIS_REGISTRY === '1') {
+if (process.env.PRAESIDIUM_REGISTRY === '1') {
   const { createHash } = await import('node:crypto');
-  const rpcUrl = process.env.AEGIS_RPC_URL || 'https://soroban-testnet.stellar.org';
-  const horizonUrl = (process.env.AEGIS_HORIZON_URL
+  const rpcUrl = process.env.PRAESIDIUM_RPC_URL || 'https://soroban-testnet.stellar.org';
+  const horizonUrl = (process.env.PRAESIDIUM_HORIZON_URL
     || 'https://horizon-testnet.stellar.org').replace(/\/$/, '');
-  const timeoutMs = Number(process.env.AEGIS_TIMEOUT_MS || 15000);
-  const json = process.env.AEGIS_JSON === '1';
-  const offline = process.env.AEGIS_OFFLINE === '1';
+  const timeoutMs = Number(process.env.PRAESIDIUM_TIMEOUT_MS || 15000);
+  const json = process.env.PRAESIDIUM_JSON === '1';
+  const offline = process.env.PRAESIDIUM_OFFLINE === '1';
   const checks = [];
   let reg = null;
   const report = (status, extra = {}) => {
@@ -261,12 +261,12 @@ const REF = {
   index: 0,
   timestamp: 1798160054,
 };
-const rpcUrl = process.env.AEGIS_RPC_URL || 'https://soroban-testnet.stellar.org';
-const horizonUrl = (process.env.AEGIS_HORIZON_URL
+const rpcUrl = process.env.PRAESIDIUM_RPC_URL || 'https://soroban-testnet.stellar.org';
+const horizonUrl = (process.env.PRAESIDIUM_HORIZON_URL
   || 'https://horizon-testnet.stellar.org').replace(/\/$/, '');
-const timeoutMs = Number(process.env.AEGIS_TIMEOUT_MS || 15000);
-const json = process.env.AEGIS_JSON === '1';
-const offline = process.env.AEGIS_OFFLINE === '1';
+const timeoutMs = Number(process.env.PRAESIDIUM_TIMEOUT_MS || 15000);
+const json = process.env.PRAESIDIUM_JSON === '1';
+const offline = process.env.PRAESIDIUM_OFFLINE === '1';
 const explorer = {
   contract: `https://stellar.expert/explorer/testnet/contract/${REF.contractId}`,
   anchorTx: `https://stellar.expert/explorer/testnet/tx/${REF.anchorTx}`,

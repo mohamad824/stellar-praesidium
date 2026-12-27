@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createAegisServer } from '../src/rest.mjs';
+import { createPraesidiumServer } from '../src/rest.mjs';
 
 async function withServer(opts, fn) {
-  const server = createAegisServer({ logger: false, ...opts });
+  const server = createPraesidiumServer({ logger: false, ...opts });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   try { return await fn(`http://127.0.0.1:${server.address().port}`); }
   finally { server.closeAllConnections?.(); await new Promise((r) => server.close(r)); }

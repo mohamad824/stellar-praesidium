@@ -1,5 +1,5 @@
 // Final quality: one product identity (Praesidium); the historical
-// Aegis bin alias/shims were removed 27 Dec 2026 (protocol aegis-*
+// Praesidium bin alias/shims were removed 27 Dec 2026 (protocol aegis-*
 // identifiers remain for evidence compatibility),
 // one judge demo command + one full-validation command.
 import test from 'node:test';
@@ -28,9 +28,9 @@ test('one judge demo command and one full-validation command', () => {
   assert.match(read('README.md'), /npm run validate/);
 });
 
-test('judge surfaces carry no active Aegis branding; timeout story first', () => {
+test('judge surfaces carry no active Praesidium branding; timeout story first', () => {
   for (const f of ['README.md', 'index.html', 'start.html', 'dashboard.html', 'judge.html', 'compare.html']) {
-    assert.doesNotMatch(read(f), /aegis/i, `${f} must not carry active Aegis branding`);
+    assert.doesNotMatch(read(f), /aegis/i, `${f} must not carry active Praesidium branding`);
   }
   const sentence = 'When a network timeout leaves a marketplace unsure whether a seller was paid';
   assert.ok(read('index.html').includes(sentence));
@@ -61,4 +61,20 @@ test('one product identity: CLAIMS headline and feature inventory pillars', () =
     assert.ok(inv.includes(cap), cap);
   }
   assert.match(inv, /three pillars; checking a payment is valid is the first part of PROTECT/);
+});
+
+test('no legacy Aegis product identity in active code, env, or workflows', () => {
+  // Protocol identifiers (aegis-* formats, aegis_* tables/tools) stay
+  // for evidence compatibility; product identity must be Praesidium.
+  const legacy = ['create' + 'AegisServer', 'AEGIS' + '_', 'aegis' + '-anchor',
+    'aegis' + '-kernel', 'deploy-' + 'aegis'];
+  const roots = ['src', 'bin', 'scripts', 'demo', '.github', 'contracts',
+    'rust/src', 'rust/tests', 'docker-compose.yml'];
+  let out = '';
+  try {
+    out = execFileSync('git', ['grep', '-nE', legacy.join('|'), '--', ...roots],
+      { encoding: 'utf8' }).trim();
+  } catch (e) { if (e.status !== 1) throw e; } // git grep: 1 = no matches
+  assert.equal(out, '', `legacy identity remains:\n${out}`);
+  assert.match(read('src/rest.mjs'), /export function createPraesidiumServer/);
 });

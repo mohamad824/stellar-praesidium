@@ -1,7 +1,7 @@
 //! Final gate before signing (SettleBack `verifyBeforeSigning`).
 //!
 //! Safe flow, in order: reserve every payout -> verify with those
-//! reservation ids -> human signs outside Aegis -> mark settled per payout.
+//! reservation ids -> human signs outside Praesidium -> mark settled per payout.
 //! The gate BINDS the reservations: an unreserved plan never passes, because
 //! check-only verdicts let two operators both see ok=true for one payment.
 //! A blocked step or a step without unsigned XDR fails the gate; only a
