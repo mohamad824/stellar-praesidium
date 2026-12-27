@@ -39,9 +39,9 @@ It <b>complements</b> Stellar infrastructure (SDK, Horizon/RPC, SDP,
 wallets, signers) and replaces none of it: it
 <b>never holds keys, never signs, never submits, never custodies</b>.</p>
 <div class="stages" aria-label="Three pillars">
-<div class="stage"><b>1 · PROTECT</b><p>Validate first (recipient, asset, trustline, balance), then prevent duplicate and unauthorized payment execution.</p></div>
-<div class="stage"><b>2 · RECOVER</b><p>Resolve uncertain and failed payments safely — never blind-retry.</p></div>
-<div class="stage"><b>3 · VERIFY</b><p>Prove payment outcomes with verifiable, ledger-backed evidence.</p></div>
+<div class="stage"><b>1 · PROTECT</b><p>One business obligation, one execution claim. Validate first, then prevent duplicate and unauthorized payment execution.</p></div>
+<div class="stage"><b>2 · RECOVER</b><p>Never blindly retry an uncertain payment. Resolve UNKNOWN outcomes from ledger evidence.</p></div>
+<div class="stage"><b>3 · VERIFY</b><p>Every payment decision has verifiable evidence — proof-carrying receipts, ledger-backed settlement.</p></div>
 </div>
 <p><b>Workflow (four steps, three pillars): VALIDATE → PROTECT → RECOVER → VERIFY</b> — VALIDATE is step 1 inside the PROTECT pillar, not a fourth pillar.</p>
 <section><h2>One seller, one timeout — the whole product in 30 seconds</h2>
@@ -67,7 +67,7 @@ SDP and a wallet each cannot solve, and what Praesidium adds:
 <a href="compare.html#gap">compare.html — the concrete gap</a> ·
 <a href="compare.html#tryit">try the timeout, three ways</a>.
 Reproduce it offline: <code>npm run why:praesidium</code>.</p></section>
-<section><h2>The same payout arrives through three channels</h2>
+<section><h2>One seller. One payout. Three channels. One execution.</h2>
 <p><span class="warn">SIMULATION</span> <b>Cross-Channel Payment Intent
 Protection</b> — the innovation in one picture. One business obligation
 ("pay seller-1048 for June") arrives at once from the <b>API</b>, a
@@ -89,7 +89,11 @@ forbidden on every channel, one "not found" proves nothing, and only
 ledger evidence bound to the intent settles it. Every decision
 (ALLOW / DUPLICATE / CONFLICT / HOLD / UNKNOWN) emits a hash-chained
 proof-carrying receipt anyone can verify. Reproduce offline:
-<code>npm run demo:channels</code>. Narrative: "Stellar Praesidium
+<code>npm run demo:channels</code>. Cross-instance proof with
+independent processes sharing one PostgreSQL (2 / 4 / 16 concurrent,
+restart, crash before/after commit):
+<code>npm run demo:postgres:channels</code> — exits NOT RUN without a
+database, never a substituted simulation; executed in CI. Narrative: "Stellar Praesidium
 protects payout operators from duplicate and uncertain payments across
 multiple channels. It makes every payment decision traceable and every
 recovery decision evidence-based."</p></section>

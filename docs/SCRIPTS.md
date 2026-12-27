@@ -27,6 +27,7 @@ one group, so this map cannot silently drift.
 - `npm run proof` — `node scripts/proof.mjs`
 - `npm run demo:ae` — `node scripts/demo-ae.mjs`
 - `npm run demo:channels` — `node scripts/demo-three-channels.mjs`
+- `npm run demo:postgres:channels` — `node scripts/demo-postgres-cross-instance.mjs` (real PostgreSQL required; exits 2 NOT RUN without one, never a substituted simulation)
 
 ## Developer — build, test, typecheck, docs
 

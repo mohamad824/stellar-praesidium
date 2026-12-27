@@ -74,7 +74,29 @@ is not run in the scenario, and its in-tenant tracking is credited, not
 denied.</p>
 </section>
 
-<section aria-labelledby="channels"><h2 id="channels">The same payout arrives through three channels</h2>
+<section aria-labelledby="capability"><h2 id="capability">Capability by capability</h2>
+<p class="lede">Praesidium is a payment-intent assurance and
+reconciliation layer that complements Stellar infrastructure. It
+protects business payment obligations across execution channels
+without replacing Stellar's SDK, Horizon, RPC, SDP, wallets, or
+signers. Existing-infrastructure column states documented behaviour;
+where a capability exists inside one system (for example SDP's
+in-tenant disbursement records, or an idempotency key inside one
+API), it is credited — the gap is end-to-end, across channels.</p>
+<div class="tablewrap"><table>
+<thead><tr><th scope="col">Capability</th><th scope="col">Existing infrastructure</th><th scope="col">Praesidium</th></tr></thead>
+<tbody>
+<tr><th scope="row">Transaction construction</th><td>SDK builds correct transactions (XDR, sequence, fees).</td><td>Not the focus; validates intent before construction is trusted.</td></tr>
+<tr><th scope="row">Signing</th><td>Wallet/signer holds keys and signs.</td><td>Never signs, never holds keys; only the one ALLOW claim may be presented for signing.</td></tr>
+<tr><th scope="row">Submission</th><td>SDK/Horizon submit and report inclusion.</td><td>Never submits; records submission/UNKNOWN state for the claim holder.</td></tr>
+<tr><th scope="row">Business obligation identity</th><td>References live inside each system (SDP record, API idempotency key, memo); no shared cross-channel identity for "seller-1048, June".</td><td>Canonical intent identity = tenant + obligation, payload-bound (sender, destination, asset+issuer, stroops, network, memo); channel/request id excluded by construction.</td></tr>
+<tr><th scope="row">Cross-channel duplicate protection</th><td>Sequence numbers stop replay of the <i>same</i> transaction; per-system idempotency stops repeats inside that system.</td><td>One atomic claim per obligation across API, worker, recovery and instances (PostgreSQL-shared), duplicates refused before signing.</td></tr>
+<tr><th scope="row">Payload conflict detection</th><td>A changed retry is simply a new valid transaction.</td><td>Same obligation, changed amount/recipient/asset/sender/network/memo = CONFLICT with named fields, never a silent duplicate or new payment.</td></tr>
+<tr><th scope="row">UNKNOWN recovery policy</th><td>Horizon/RPC answer by hash; no component forbids the blind resend or decides when retry is safe.</td><td>UNKNOWN held fail-closed; SAFE_TO_RETRY only on proven failure or proven absence past the validity window; one "not found" proves nothing.</td></tr>
+<tr><th scope="row">Proof-carrying decision receipts</th><td>Ledger records settled transactions; off-ledger decisions leave no verifiable trail.</td><td>Every ALLOW/DUPLICATE/CONFLICT/HOLD/UNKNOWN emits a hash-chained receipt verifiable without the UI (head anchored externally against truncation).</td></tr>
+</tbody></table></div></section>
+
+<section aria-labelledby="channels"><h2 id="channels">One seller. One payout. Three channels. One execution.</h2>
 <p class="lede"><span class="badge">SIMULATION</span> Cross-Channel
 Payment Intent Protection: one business obligation presented by the
 API, a worker retry, and a recovery process at the same time gets
@@ -83,7 +105,10 @@ signing. A changed amount is <b>CONFLICT</b>; a timeout is
 <b>UNKNOWN</b> with retry forbidden until bound ledger evidence
 resolves it; every decision carries a verifiable receipt. Run it:
 <code>npm run demo:channels</code> (offline, real engine; baseline
-modelled, SDP not run).</p>
+modelled, SDP not run). Independent instance processes sharing one
+PostgreSQL: <code>npm run demo:postgres:channels</code> (2 / 4 / 16
+concurrent, restart, CONFLICT, UNKNOWN held, crash before/after
+commit; NOT RUN without a database, executed in CI).</p>
 <div class="tablewrap"><table>
 <thead><tr><th scope="col">Channel</th><th scope="col">Without Praesidium</th><th scope="col">With Praesidium</th></tr></thead>
 <tbody>

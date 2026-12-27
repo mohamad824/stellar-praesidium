@@ -142,9 +142,27 @@ export function verifyDecisionReceipt(receipt) {
     ? { ok: true, receiptHash }
     : { ok: false, detail: 'receipt hash mismatch (tampered)' };
 }
-export function verifyDecisionChain(receipts) {
+/**
+ * Verify a decision-receipt chain. Tamper, replay, reorder and
+ * mid-chain removal are detected from the chain itself. Tail
+ * truncation is only detectable against an externally pinned
+ * expectedHead / expectedLength: a hash chain proves the presented
+ * history is internally consistent, it does NOT prove the operator
+ * or database did not rewrite or truncate the whole history — the
+ * head must be anchored outside the operator's control (published,
+ * countersigned, or ledger-anchored) for that. Trust boundary:
+ * whoever controls the store and every copy of the head controls
+ * the history; receipts make silent edits evident, not impossible.
+ */
+export function verifyDecisionChain(receipts,
+  { expectedHead = null, expectedLength = null } = {}) {
   if (!Array.isArray(receipts))
     return { ok: false, detail: 'receipts must be an array' };
+  if (expectedLength != null
+      && (!Number.isSafeInteger(expectedLength) || expectedLength < 0))
+    return { ok: false, detail: 'malformed expectedLength' };
+  if (expectedHead != null && !HASH_RE.test(expectedHead))
+    return { ok: false, detail: 'malformed expectedHead' };
   let prev = GENESIS_HASH;
   for (let i = 0; i < receipts.length; i++) {
     const r = receipts[i];
@@ -155,6 +173,11 @@ export function verifyDecisionChain(receipts) {
     if (!v.ok) return { ok: false, detail: `receipt ${i}: ${v.detail}` };
     prev = r.receiptHash;
   }
+  if (expectedLength != null && receipts.length !== expectedLength)
+    return { ok: false,
+      detail: `length ${receipts.length} != expected ${expectedLength} (truncated/extended)` };
+  if (expectedHead != null && prev !== expectedHead)
+    return { ok: false, detail: 'head hash != expected published head (truncated/rewritten)' };
   return { ok: true, length: receipts.length, head: prev };
 }
 

@@ -1,0 +1,553 @@
+{
+  "base": {
+    "amount": "250",
+    "asset": "USDC:GAVSWKZLFMVSWKZLFMVSWKZLFMVSWKZLFMVSWKZLFMVSWKZLFMVSXANA",
+    "destination": "GAVCUKRKFIVCUKRKFIVCUKRKFIVCUKRKFIVCUKRKFIVCUKRKFIVCUPVC",
+    "memo": "seller-1048-june",
+    "network": "testnet",
+    "obligationId": "seller-1048-june-payout",
+    "sender": "GAUSSKJJFEUSSKJJFEUSSKJJFEUSSKJJFEUSSKJJFEUSSKJJFEUST75F",
+    "tenantId": "marketplace-1"
+  },
+  "canonical": [
+    {
+      "expect": {
+        "amountStroops": "2500000000",
+        "canonicalPayloadHash": "8a01779d03ce70a9312c025a6b64bb01ff7aeb15f621cea56a7d8128fed9c047",
+        "intentId": "8411356eab7c6dff7da127964f8282708d4b007b5763beba9ea4a41038582f9c",
+        "ok": true
+      },
+      "mutate": {},
+      "name": "base obligation"
+    },
+    {
+      "expect": {
+        "amountStroops": "2500000000",
+        "canonicalPayloadHash": "8a01779d03ce70a9312c025a6b64bb01ff7aeb15f621cea56a7d8128fed9c047",
+        "intentId": "8411356eab7c6dff7da127964f8282708d4b007b5763beba9ea4a41038582f9c",
+        "ok": true
+      },
+      "mutate": {
+        "amount": "250.0000000"
+      },
+      "name": "amount spelling 250.0000000 is the same payload"
+    },
+    {
+      "expect": {
+        "amountStroops": "1",
+        "canonicalPayloadHash": "dc67ce80af251c795fb352a2b9488758b972b6fd5b36505320c7a20fbc9e5b40",
+        "intentId": "8411356eab7c6dff7da127964f8282708d4b007b5763beba9ea4a41038582f9c",
+        "ok": true
+      },
+      "mutate": {
+        "amount": "0.0000001",
+        "asset": "XLM"
+      },
+      "name": "one stroop of native XLM"
+    },
+    {
+      "expect": {
+        "amountStroops": "9223372036854775807",
+        "ok": true
+      },
+      "mutate": {
+        "amount": "922337203685.4775807"
+      },
+      "name": "max int64 stroops"
+    },
+    {
+      "expect": {
+        "asset": "usdc:GAVSWKZLFMVSWKZLFMVSWKZLFMVSWKZLFMVSWKZLFMVSWKZLFMVSXANA",
+        "ok": true
+      },
+      "mutate": {
+        "asset": "usdc:GAVSWKZLFMVSWKZLFMVSWKZLFMVSWKZLFMVSWKZLFMVSWKZLFMVSXANA"
+      },
+      "name": "asset code case is significant, label preserved"
+    },
+    {
+      "expect": {
+        "ok": true
+      },
+      "mutate": {
+        "destination": "MAVCUKRKFIVCUKRKFIVCUKRKFIVCUKRKFIVCUKRKFIVCUKRKFIVCUAAAAAAAAAAAA5VNA"
+      },
+      "name": "muxed destination allowed"
+    },
+    {
+      "expect": {
+        "ok": false
+      },
+      "mutate": {
+        "amount": "0"
+      },
+      "name": "zero amount rejected"
+    },
+    {
+      "expect": {
+        "ok": false
+      },
+      "mutate": {
+        "amount": "00.5"
+      },
+      "name": "leading-zero amount rejected"
+    },
+    {
+      "expect": {
+        "ok": false
+      },
+      "mutate": {
+        "amount": "250.00000001"
+      },
+      "name": "sub-stroop amount rejected"
+    },
+    {
+      "expect": {
+        "ok": false
+      },
+      "mutate": {
+        "amount": "-5"
+      },
+      "name": "negative amount rejected"
+    },
+    {
+      "expect": {
+        "ok": false
+      },
+      "mutate": {
+        "amount": "922337203685.4775808"
+      },
+      "name": "amount above int64 stroops rejected"
+    },
+    {
+      "expect": {
+        "ok": false
+      },
+      "mutate": {
+        "asset": "USDC"
+      },
+      "name": "issued asset without issuer rejected"
+    },
+    {
+      "expect": {
+        "ok": false
+      },
+      "mutate": {
+        "asset": "USDC:GAVSWKZLFMVSWKZLFMVSWKZLFMVSWKZLFMVSWKZLFMVSWKZLFMVSXANA:extra"
+      },
+      "name": "asset label with extra separator rejected"
+    },
+    {
+      "expect": {
+        "ok": false
+      },
+      "mutate": {
+        "destination": "GAVCUKRKFIVCUKRKFIVCUKRKFIVCUKRKFIVCUKRKFIVCUKRKFIVCUPVD"
+      },
+      "name": "destination bad checksum rejected"
+    },
+    {
+      "expect": {
+        "ok": false
+      },
+      "mutate": {
+        "destination": "CAEQSCIJBEEQSCIJBEEQSCIJBEEQSCIJBEEQSCIJBEEQSCIJBEEQTD2L"
+      },
+      "name": "contract destination rejected for classic payment"
+    },
+    {
+      "expect": {
+        "ok": false
+      },
+      "mutate": {
+        "sender": "MAVCUKRKFIVCUKRKFIVCUKRKFIVCUKRKFIVCUKRKFIVCUKRKFIVCUAAAAAAAAAAAA5VNA"
+      },
+      "name": "muxed sender rejected"
+    },
+    {
+      "expect": {
+        "ok": false
+      },
+      "mutate": {
+        "network": "futurenet"
+      },
+      "name": "unknown network rejected"
+    },
+    {
+      "expect": {
+        "ok": false
+      },
+      "mutate": {
+        "tenantId": "market place"
+      },
+      "name": "tenant id with whitespace rejected"
+    },
+    {
+      "expect": {
+        "ok": false
+      },
+      "mutate": {
+        "obligationId": ""
+      },
+      "name": "empty obligation id rejected"
+    },
+    {
+      "expect": {
+        "ok": false
+      },
+      "mutate": {
+        "memo": "12345678901234567890123456789"
+      },
+      "name": "memo over 28 chars rejected"
+    }
+  ],
+  "decisions": [
+    {
+      "existingState": null,
+      "expect": {
+        "conflictFields": [],
+        "decision": "ALLOW",
+        "reasonCode": "FIRST_CLAIM"
+      },
+      "mutate": {},
+      "name": "no existing record"
+    },
+    {
+      "existingState": "CLAIMED",
+      "expect": {
+        "conflictFields": [],
+        "decision": "DUPLICATE",
+        "reasonCode": "ALREADY_CLAIMED"
+      },
+      "mutate": {},
+      "name": "claimed, same payload"
+    },
+    {
+      "existingState": "SUBMITTED",
+      "expect": {
+        "conflictFields": [],
+        "decision": "DUPLICATE",
+        "reasonCode": "ALREADY_SUBMITTED"
+      },
+      "mutate": {},
+      "name": "submitted, same payload"
+    },
+    {
+      "existingState": "SETTLED",
+      "expect": {
+        "conflictFields": [],
+        "decision": "DUPLICATE",
+        "reasonCode": "ALREADY_SETTLED"
+      },
+      "mutate": {},
+      "name": "settled, same payload"
+    },
+    {
+      "existingState": "UNKNOWN",
+      "expect": {
+        "conflictFields": [],
+        "decision": "UNKNOWN",
+        "reasonCode": "OUTCOME_UNCERTAIN_RETRY_FORBIDDEN"
+      },
+      "mutate": {},
+      "name": "unknown outcome forbids retry"
+    },
+    {
+      "existingState": "CANCELLED",
+      "expect": {
+        "conflictFields": [],
+        "decision": "CONFLICT",
+        "reasonCode": "CANCELLED_INTENT_RESUBMITTED"
+      },
+      "mutate": {},
+      "name": "cancelled resubmitted"
+    },
+    {
+      "existingState": "FAILED_CONFIRMED",
+      "expect": {
+        "conflictFields": [],
+        "decision": "HOLD",
+        "reasonCode": "RECOVERY_DECISION_REQUIRED"
+      },
+      "mutate": {},
+      "name": "proven failure holds for recovery decision"
+    },
+    {
+      "existingState": "SAFE_TO_RETRY",
+      "expect": {
+        "conflictFields": [],
+        "decision": "ALLOW",
+        "reasonCode": "RETRY_AFTER_PROVEN_FAILURE"
+      },
+      "mutate": {},
+      "name": "safe to retry allows next generation"
+    },
+    {
+      "existingState": "BOGUS",
+      "expect": {
+        "conflictFields": [],
+        "decision": "HOLD",
+        "reasonCode": "UNRECOGNIZED_STATE_FAIL_CLOSED"
+      },
+      "mutate": {},
+      "name": "unrecognized state fails closed"
+    },
+    {
+      "existingState": "CLAIMED",
+      "expect": {
+        "conflictFields": [
+          "amountStroops"
+        ],
+        "decision": "CONFLICT",
+        "reasonCode": "PAYLOAD_CHANGED"
+      },
+      "mutate": {
+        "amount": "500"
+      },
+      "name": "amount changed on claimed intent"
+    },
+    {
+      "existingState": "CLAIMED",
+      "expect": {
+        "conflictFields": [
+          "destination"
+        ],
+        "decision": "CONFLICT",
+        "reasonCode": "PAYLOAD_CHANGED"
+      },
+      "mutate": {
+        "destination": "GAWCYLBMFQWCYLBMFQWCYLBMFQWCYLBMFQWCYLBMFQWCYLBMFQWCZPFN"
+      },
+      "name": "recipient changed on claimed intent"
+    },
+    {
+      "existingState": "UNKNOWN",
+      "expect": {
+        "conflictFields": [
+          "asset"
+        ],
+        "decision": "CONFLICT",
+        "reasonCode": "PAYLOAD_CHANGED"
+      },
+      "mutate": {
+        "asset": "XLM"
+      },
+      "name": "asset changed on unknown intent is conflict, not unknown"
+    },
+    {
+      "existingState": "CLAIMED",
+      "expect": {
+        "conflictFields": [
+          "network"
+        ],
+        "decision": "CONFLICT",
+        "reasonCode": "PAYLOAD_CHANGED"
+      },
+      "mutate": {
+        "network": "public"
+      },
+      "name": "network changed"
+    }
+  ],
+  "format": "praesidium/intent-differential/v1",
+  "note": "Shared deterministic fixtures consumed by BOTH the JavaScript suite (test/intent-differential.test.mjs) and the Rust kernel suite (rust/tests/intent_differential.rs). Expected hashes were produced once by the JS canonicalizer and are asserted byte-identically by Rust; a divergence in canonicalization, amount normalization, asset/issuer handling, destination validation, decision semantics, recovery semantics, or receipt hashing fails one of the two suites. ASCII fixtures only: JS string length is UTF-16 code units and both implementations measure memo/id length that way, but non-ASCII whitespace classification is a documented boundary, not fixture-proven.",
+  "receipt": {
+    "expectReceiptHash": "3e20289d41b8970d0beb19e87eb95dd6f994f9549b13219b7118c65c223a2ff7",
+    "fields": {
+      "canonicalPayloadHash": "8a01779d03ce70a9312c025a6b64bb01ff7aeb15f621cea56a7d8128fed9c047",
+      "channel": "api",
+      "conflictFields": [],
+      "decision": "ALLOW",
+      "evidenceRefs": [],
+      "intentId": "8411356eab7c6dff7da127964f8282708d4b007b5763beba9ea4a41038582f9c",
+      "ledgerRef": null,
+      "reasonCode": "FIRST_CLAIM",
+      "seq": 0,
+      "timestampMs": 1766793600000
+    },
+    "prevReceiptHash": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "recovery": [
+    {
+      "evidence": {
+        "complete": true,
+        "found": true,
+        "hash": "c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7",
+        "ledger": 7001048,
+        "operationMatches": true,
+        "successful": true
+      },
+      "expect": {
+        "outcome": "CONFIRMED_SUCCESS",
+        "reasonCode": "LEDGER_SETTLEMENT_BOUND_TO_INTENT"
+      },
+      "hasRecord": true,
+      "name": "ledger success bound to intent"
+    },
+    {
+      "evidence": {
+        "complete": true,
+        "found": true,
+        "hash": "c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7",
+        "ledger": 7001048,
+        "operationMatches": true,
+        "successful": false
+      },
+      "expect": {
+        "outcome": "CONFIRMED_FAILURE",
+        "reasonCode": "LEDGER_INCLUDED_FAILURE"
+      },
+      "hasRecord": true,
+      "name": "ledger-included failure"
+    },
+    {
+      "evidence": {
+        "complete": true,
+        "found": true,
+        "hash": "c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7",
+        "ledger": 7001048,
+        "operationMatches": false,
+        "successful": true
+      },
+      "expect": {
+        "outcome": "PENDING_RECONCILIATION",
+        "reasonCode": "INCOMPLETE_LEDGER_EVIDENCE"
+      },
+      "hasRecord": true,
+      "name": "operation mismatch (asset/destination differ)"
+    },
+    {
+      "evidence": {
+        "complete": false,
+        "found": true,
+        "hash": "c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7",
+        "ledger": 7001048,
+        "operationMatches": true,
+        "successful": true
+      },
+      "expect": {
+        "outcome": "PENDING_RECONCILIATION",
+        "reasonCode": "INCOMPLETE_LEDGER_EVIDENCE"
+      },
+      "hasRecord": true,
+      "name": "incomplete ledger evidence"
+    },
+    {
+      "evidence": {
+        "complete": true,
+        "found": true,
+        "hash": "not-a-hash",
+        "ledger": 7001048,
+        "operationMatches": true,
+        "successful": true
+      },
+      "expect": {
+        "outcome": "PENDING_RECONCILIATION",
+        "reasonCode": "MALFORMED_LEDGER_EVIDENCE"
+      },
+      "hasRecord": true,
+      "name": "malformed hash in evidence"
+    },
+    {
+      "evidence": {
+        "complete": true,
+        "found": true,
+        "hash": "c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7",
+        "ledger": 7001048,
+        "operationMatches": true
+      },
+      "expect": {
+        "outcome": "PENDING_RECONCILIATION",
+        "reasonCode": "SUCCESS_FLAG_UNPROVEN"
+      },
+      "hasRecord": true,
+      "name": "success flag unproven"
+    },
+    {
+      "evidence": {
+        "complete": true,
+        "found": true,
+        "hash": "c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7",
+        "ledger": 7001048,
+        "operationMatches": true,
+        "sourcesAgree": false,
+        "successful": true
+      },
+      "expect": {
+        "outcome": "UNKNOWN",
+        "reasonCode": "CONTRADICTORY_EVIDENCE"
+      },
+      "hasRecord": true,
+      "name": "contradictory sources"
+    },
+    {
+      "evidence": {
+        "checks": 1,
+        "found": false
+      },
+      "expect": {
+        "outcome": "UNKNOWN",
+        "reasonCode": "NOT_FOUND_ONCE_PROVES_NOTHING"
+      },
+      "hasRecord": true,
+      "name": "one not-found proves nothing"
+    },
+    {
+      "evidence": {
+        "checks": 2,
+        "completeScan": true,
+        "found": false,
+        "scannedThroughLedger": 100,
+        "sourcesAgree": true,
+        "validBeforeLedger": 100
+      },
+      "expect": {
+        "outcome": "SAFE_TO_RETRY",
+        "reasonCode": "ABSENCE_PROVEN_PAST_VALIDITY_WINDOW"
+      },
+      "hasRecord": true,
+      "name": "absence proven past validity window"
+    },
+    {
+      "evidence": {
+        "checks": 3,
+        "completeScan": true,
+        "found": false,
+        "scannedThroughLedger": 150,
+        "sourcesAgree": true,
+        "validBeforeLedger": 200
+      },
+      "expect": {
+        "outcome": "UNKNOWN",
+        "reasonCode": "NOT_FOUND_ONCE_PROVES_NOTHING"
+      },
+      "hasRecord": true,
+      "name": "validity window not yet passed"
+    },
+    {
+      "evidence": {},
+      "expect": {
+        "outcome": "PENDING_RECONCILIATION",
+        "reasonCode": "EVIDENCE_NOT_YET_COLLECTED"
+      },
+      "hasRecord": true,
+      "name": "no evidence collected yet"
+    },
+    {
+      "evidence": {
+        "complete": true,
+        "found": true,
+        "hash": "c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7",
+        "ledger": 7001048,
+        "operationMatches": true,
+        "successful": true
+      },
+      "expect": {
+        "outcome": "UNKNOWN",
+        "reasonCode": "NO_INTENT_RECORD"
+      },
+      "hasRecord": false,
+      "name": "no intent record"
+    }
+  ]
+}

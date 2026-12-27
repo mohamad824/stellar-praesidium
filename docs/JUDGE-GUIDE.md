@@ -41,7 +41,7 @@ evidence anyone can check. It replaces none of them. See
 [compare.html](../compare.html) for Praesidium vs SDP vs Horizon, or run
 `npm run why:praesidium`: one payout, one timeout — without Praesidium a
 second valid payment stays buildable; with it the duplicate is blocked,
-UNKNOWN is held, and settlement is proven from bound ledger evidence. Innovation: `npm run demo:channels` — one business obligation through API, worker retry, and recovery process gets one ALLOW and two DUPLICATE refusals before signing; changed amount is CONFLICT; every decision carries a verifiable receipt ([INNOVATION-DIFFERENTIATION.md](INNOVATION-DIFFERENTIATION.md)).
+UNKNOWN is held, and settlement is proven from bound ledger evidence. Innovation: `npm run demo:channels` — one business obligation through API, worker retry, and recovery process gets one ALLOW and two DUPLICATE refusals before signing; changed amount is CONFLICT; every decision carries a verifiable receipt ([INNOVATION-DIFFERENTIATION.md](INNOVATION-DIFFERENTIATION.md)). Independent instance processes sharing one PostgreSQL: `npm run demo:postgres:channels` (2/4/16 concurrent, restart, crash before/after commit; NOT RUN without a database, executed in CI; Rust–JS differential fixtures in [INNOVATION-HARDENING.md](INNOVATION-HARDENING.md)).
 
 ## How can I verify the demo?
 

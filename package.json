@@ -74,7 +74,8 @@
     "why:praesidium": "node scripts/why-praesidium.mjs",
     "proof": "node scripts/proof.mjs",
     "demo:ae": "node scripts/demo-ae.mjs",
-    "demo:channels": "node scripts/demo-three-channels.mjs"
+    "demo:channels": "node scripts/demo-three-channels.mjs",
+    "demo:postgres:channels": "node scripts/demo-postgres-cross-instance.mjs"
   },
   "engines": {
     "node": ">=22.13.0"

@@ -284,3 +284,94 @@ test('database concurrency: PostgreSQL shared store (CI-gated)', async (t) => {
       'postgres-shared');
   } finally { await pool.end(); }
 });
+
+test('tenant isolation: same obligation id, different tenants, no collision', () => {
+  const g = guard();
+  const a = g.evaluate(base, { channel: 'api', nowMs: NOW });
+  const b = g.evaluate({ ...base, tenantId: 'marketplace-2' },
+    { channel: 'api', nowMs: NOW + 1 });
+  assert.equal(a.decision, 'ALLOW');
+  assert.equal(b.decision, 'ALLOW',
+    'tenant B obligation is a different intent, not blocked by tenant A');
+  assert.notEqual(a.intentId, b.intentId);
+  // Tenant B's claim cannot advance tenant A's intent.
+  assert.equal(g.transition(a.intentId, 'UNKNOWN',
+    { claimId: b.claimId, nowMs: NOW + 2 }).ok, false);
+  assert.equal(g.evaluate(base, { channel: 'worker', nowMs: NOW + 3 })
+    .decision, 'DUPLICATE', 'tenant A claim still held exactly once');
+});
+
+test('receipt chain truncation: detected against pinned head/length', () => {
+  const g = guard();
+  g.evaluate(base, { channel: 'api', nowMs: NOW });
+  g.evaluate(base, { channel: 'worker', nowMs: NOW + 1 });
+  g.evaluate({ ...base, amount: '500' }, { channel: 'api', nowMs: NOW + 2 });
+  const receipts = g.receipts();
+  const { head, length } = g.verifyChain();
+  assert.equal(length, 3);
+  const truncated = receipts.slice(0, 2);
+  // Internally consistent, so unpinned verification passes — that is
+  // exactly why the head must be anchored outside the operator.
+  assert.equal(verifyDecisionChain(truncated).ok, true);
+  assert.equal(verifyDecisionChain(truncated,
+    { expectedHead: head }).ok, false, 'tail truncation vs pinned head');
+  assert.equal(verifyDecisionChain(truncated,
+    { expectedLength: length }).ok, false, 'tail truncation vs length');
+  assert.equal(verifyDecisionChain(receipts,
+    { expectedHead: head, expectedLength: length }).ok, true);
+  assert.equal(verifyDecisionChain(receipts.slice(1)).ok, false,
+    'head removal breaks seq/prev linkage');
+});
+
+test('recovery cannot be skipped; settled never becomes a new payment', () => {
+  const g = guard();
+  const a = g.evaluate(base, { channel: 'api', nowMs: NOW });
+  const settledEvidence = { found: true, complete: true,
+    operationMatches: true, successful: true, hash: HASH, ledger: 7001048 };
+  assert.equal(g.transition(a.intentId, 'RECOVER',
+    { nowMs: NOW + 1, evidence: settledEvidence }).ok, false,
+    'RECOVER from CLAIMED refused: lifecycle steps cannot be skipped');
+  assert.equal(g.transition(a.intentId, 'SUBMITTED',
+    { claimId: 'not-the-holder', txHash: HASH, nowMs: NOW + 1 }).ok, false,
+    'only the claim holder may advance the claim');
+  g.transition(a.intentId, 'UNKNOWN', { claimId: a.claimId, nowMs: NOW + 2 });
+  assert.equal(g.transition(a.intentId, 'RECOVER',
+    { nowMs: NOW + 3, evidence: settledEvidence }).state, 'SETTLED');
+  assert.equal(g.transition(a.intentId, 'RECOVER',
+    { nowMs: NOW + 4, evidence: { found: false, checks: 9,
+      completeScan: true, sourcesAgree: true, validBeforeLedger: 1,
+      scannedThroughLedger: 9999999 } }).ok, false,
+    'settled intent cannot be recovered into a retry');
+  assert.equal(g.evaluate(base, { channel: 'api', nowMs: NOW + 5 })
+    .reasonCode, 'ALREADY_SETTLED');
+});
+
+test('stellar recovery matrix: validity window and mismatch stay UNKNOWN', () => {
+  const rec = { state: 'UNKNOWN' };
+  // Transaction not found, validity window not yet passed.
+  assert.equal(assessRecovery(rec, { found: false, completeScan: true,
+    sourcesAgree: true, checks: 3, validBeforeLedger: 200,
+    scannedThroughLedger: 150 }).outcome, 'UNKNOWN');
+  // Hash found but operation is a different payment (asset/destination
+  // mismatch is represented as operationMatches=false by the binder).
+  assert.equal(assessRecovery(rec, { found: true, complete: true,
+    operationMatches: false, successful: true, hash: HASH,
+    ledger: 7001048 }).outcome, 'PENDING_RECONCILIATION');
+  // Ledger evidence incomplete: no ledger sequence yet.
+  assert.equal(assessRecovery(rec, { found: true, complete: true,
+    operationMatches: true, successful: true, hash: HASH })
+    .outcome, 'PENDING_RECONCILIATION');
+});
+
+test('postgres cross-instance demo without PostgreSQL: NOT RUN, exit 2', async () => {
+  const env = { ...process.env };
+  delete env.AEGIS_PG_URL; delete env.PRAESIDIUM_PG_URL;
+  delete env.DATABASE_URL;
+  const r = await execFileP(process.execPath,
+    ['scripts/demo-postgres-cross-instance.mjs'], { env })
+    .then(() => ({ code: 0, stdout: '' }),
+      e => ({ code: e.code, stdout: e.stdout ?? '' }));
+  assert.equal(r.code, 2);
+  assert.match(r.stdout, /NOT RUN/);
+  assert.match(r.stdout, /no in-memory simulation was substituted/);
+});

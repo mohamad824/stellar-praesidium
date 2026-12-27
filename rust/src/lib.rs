@@ -32,6 +32,7 @@ pub mod evidence;
 pub mod fee_bump;
 pub mod gate;
 pub mod guard;
+pub mod intent;
 #[cfg(feature = "postgres")]
 pub mod pg_store;
 pub mod receipt;
