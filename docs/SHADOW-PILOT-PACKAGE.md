@@ -2,7 +2,7 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 08f7587
+commit: 6a694c7
 timestamp: 2026-12-27
 reproduction: npm run demo:operator-need
 result: send-ready shadow pilot package; not sent to any operator; pilot 0, independent reviewer 0
