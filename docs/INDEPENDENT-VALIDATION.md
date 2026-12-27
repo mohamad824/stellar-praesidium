@@ -4,8 +4,8 @@
 status: current
 commit: 49d8550
 timestamp: 2026-12-27T22:47:00Z
-reproduction: npm ci && npm run judge:path && npm test (full: npm run validate)
-result: JS 714 pass / 0 fail / 34 skipped locally; judge:path 4/4 PASS; no independent reproduction published yet
+reproduction: npm ci && npm run demo:60 && npm test (full: npm run validate)
+result: JS 714 pass / 0 fail / 34 skipped locally; demo:60 4/4 PASS; no independent reproduction published yet
 validation: operator-run
 -->
 
@@ -80,7 +80,7 @@ clean clone, the one command for the full package is:
 git clone https://github.com/mohamad824/stellar-praesidium && cd stellar-praesidium && npm ci && PRAESIDIUM_REVIEWER="<your name/handle>" npm run validate
 ```
 
-Expected output: `PASS` for judge:path (4/4 PASS), JS suite
+Expected output: `PASS` for demo:60 (4/4 PASS), JS suite
 (714 pass / 0 fail / 34 skipped without a PostgreSQL server), Rust
 kernel (65 pass / 0 fail), evidence verifier, and demo; exit 0;
 `validation-report.json` written with the exact commit. Then fill
@@ -185,7 +185,7 @@ pilot, an audit, or production traffic. JS suite grew 308 → 336
   recorded; operator-run synthetic fixtures, not a production SLO)
   and the 60-second judge demo flow (Validate → Execute duplicate
   rejected → Recover UNKNOWN → Verify) on the demo page and in
-  `npm run judge:path`. [BENCHMARKS.md](BENCHMARKS.md).
+  `npm run demo:60`. [BENCHMARKS.md](BENCHMARKS.md).
 - **Physical multi-host chaos:** two separate GitHub Actions runner
   VMs (different boot_id and egress IP), PostgreSQL primary/standby
   over cloudflared tunnels, partition both ways, primary SIGKILL +
@@ -360,8 +360,8 @@ git clone https://github.com/mohamad824/stellar-praesidium
 cd stellar-praesidium
 git rev-parse HEAD            # record this; results are per-commit
 npm ci                        # once, after clone (JS dependencies only)
-npm run judge:path            # 4 stages; exit 0 only if 4/4 PASS
-npm run judge                 # 60-second path; 8 PASS + 1 UNVERIFIED anchor
+npm run demo:60            # 4 stages; exit 0 only if 4/4 PASS
+node scripts/judge-60.mjs                 # 60-second path; 8 PASS + 1 UNVERIFIED anchor
 
 # --- JavaScript suite (714 pass / 0 fail / 34 skipped locally; the PostgreSQL suites among the 34 skipped skip without a server and
 #     run in CI — a local skip is not a pass, see notes below) ---
@@ -416,7 +416,7 @@ shows:
 
 | Check | Expected |
 |---|---|
-| `npm run judge:path` | 4/4 PASS, exit 0 (offline, local simulation labelled) |
+| `npm run demo:60` | 4/4 PASS, exit 0 (offline, local simulation labelled) |
 | `npm test` | 714 pass, 0 fail, 34 skipped locally (PostgreSQL suites skip without a server; they run in CI) |
 | `cargo test` (no features) | 65 pass, 0 fail (incl. parity marker `PARITY VECTORS EXECUTED: 10000 cases`) |
 | `cargo test --features postgres` with `PRAESIDIUM_PG_URL` | above + PostgreSQL integration tests pass (Rust 15/15, JS 28/28 in CI), with `PG ... EXECUTED` lines in `--nocapture` output |
@@ -698,7 +698,7 @@ only, no install, no secret):
 bash verify.sh
 ```
 
-The full package is `npm ci && npm run validate` (judge:path, JS
+The full package is `npm ci && npm run validate` (demo:60, JS
 suite, Rust kernel; expected outputs in the reviewer-package section
 above). Publish your result — **pass or fail** — with the exact
 commit, verbatim commands, and unedited output:

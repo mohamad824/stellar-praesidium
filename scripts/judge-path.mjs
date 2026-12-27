@@ -2,7 +2,7 @@
 // Stellar Praesidium — ONE judge path, four stages, one run:
 //
 //   npm ci               (once, after clone; JS dependencies only)
-//   npm run judge:path   (this script; --json for machine-readable)
+//   npm run demo:60   (this script; --json for machine-readable)
 //
 //   [1/4] payment succeeds   validate GO -> reserve -> final gate ->
 //                            settlement proven from ledger evidence
@@ -30,7 +30,7 @@
 // (S1 success, S4/S10 duplicate, S6/S7 UNKNOWN, S3 trustline repair),
 // anchored on Soroban testnet (docs/TESTNET-DEPLOYMENT.md); verify
 // those read-only with scripts/verify-testnet-anchor.sh or
-// `npm run judge -- --live-anchor`.
+// `node scripts/judge-60.mjs -- --live-anchor`.
 //
 // Exit code: 0 only when all four stages PASS; 1 otherwise.
 import { readFileSync } from 'node:fs';

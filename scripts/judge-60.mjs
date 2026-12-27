@@ -1,7 +1,7 @@
 // Judge 60-second path — ONE lightweight Node-only command:
 //
 //   npm ci        (once, after clone; installs JS deps only)
-//   npm run judge
+//   node scripts/judge-60.mjs
 //
 // No PostgreSQL, no Rust/cargo, no keys, nothing signed/submitted.
 // Runs the 9-scenario judge demo offline (8 PASS + anchor UNVERIFIED,

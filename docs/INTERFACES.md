@@ -201,17 +201,19 @@ echo exception text (audit P2-4).
 
 ### CLI (`bin/`)
 
-- `aegis` — `check <destination> <amount> [CODE:ISSUER]`,
+- `praesidium` — `check <destination> <amount> [CODE:ISSUER]`,
   `recover <txHash>`, `demo [--json]` (offline simulated, labelled),
-  `rest [port]`, `benchmark [--quick] [--out file]`,
-  `verify <evidence-bundle>`, `--version` (`stellar-praesidium 0.2.0`).
-- `aegis-verify` — standalone evidence verifier, no network:
+  `rest [port]`, `verify <evidence-bundle>`, `--version`
+  (`stellar-praesidium 0.2.0`). Benchmarks are archived internal
+  tooling (`node scripts/benchmark.mjs cpu|network|postgres`), not a
+  CLI command.
+- `praesidium-verify` — standalone evidence verifier, no network:
   `<file.json|file.jsonl> [--expected-head h] [--expected-count n]
   [--network testnet|public] [--max-age-ms ms] [--now-ms ms]`.
   Exit codes: `0` VERIFIED, `1` INVALID, `3`
   INCOMPLETE/EXPIRED/UNVERIFIED, `2` usage. VERIFIED means internal
   integrity/binding/freshness only, **not** proof of payment.
-- `aegis-mcp` — MCP stdio server above.
+- `praesidium-mcp` — MCP stdio server above.
 - Rust `praesidium-kernel` — `demo`, `--version`, `verify-evidence <path|->`.
 - Python `tools/verify_evidence.py` — stdlib-only read-only verifier for
   bundles/chain exports (tooling only, never in the decision path;
@@ -245,7 +247,7 @@ length + UTF-8 bytes per field. All digests SHA-256, lowercase hex.
 
 | Format / domain | Producer → consumer | Shape / rules |
 |---|---|---|
-| `stellar-praesidium/evidence-bundle/v1` | `buildEvidenceBundle` (JS) / `build_evidence_bundle` (Rust) → JS/Rust/Python/browser verifiers, `aegis-verify` | `{format, network: <passphrase>, exportedAtMs, receiptCount, headDigest, receipts: [{seq, prevDigest, chainDigest, receipt}]}`; empty bundle = INCOMPLETE, never VERIFIED; exact anchored count; monotonic issue times; future-dated (>60s skew) rejected; 100k receipt cap |
+| `stellar-praesidium/evidence-bundle/v1` | `buildEvidenceBundle` (JS) / `build_evidence_bundle` (Rust) → JS/Rust/Python/browser verifiers, `praesidium-verify` | `{format, network: <passphrase>, exportedAtMs, receiptCount, headDigest, receipts: [{seq, prevDigest, chainDigest, receipt}]}`; empty bundle = INCOMPLETE, never VERIFIED; exact anchored count; monotonic issue times; future-dated (>60s skew) rejected; 100k receipt cap |
 | `stellar-praesidium/evidence-jsonl/v1` | `build_evidence_jsonl` (Rust) → verifiers | Header line with format + same fields, then one entry per line |
 | `stellar-praesidium/evidence-chain/v1/genesis`, `…/entry` | bundle builders/verifiers | `digestParts([domain, network])`; `digestParts([domain, network, seq, prev, receiptDigest])` |
 | `stellar-praesidium/payment-receipt/v1` | `sealReceipt` / Rust `PaymentReceipt` → `verifyReceipt`, replay registry | Length-prefixed fixed field order: paymentId, sender, destination, asset, amount, memo, idempotencyKey, preflightVerdict, finalGateResult, status, transactionHash, operationIndex, ledger, ledgerVerificationResult, recoveryActions (count + items), reconciliationResult, issuedAtMs, evidenceFetchedAtMs, evidenceFreshnessMs. Closed vocabularies; status-specific proof rules (VERIFIED requires hash+index+ledger+proven+passed gate; PROPOSED must not claim tx/settlement) |

@@ -509,7 +509,6 @@ export function formatBenchmarkMarkdown(result) {
     '-->',
     '',
     `Generated: ${result.generatedAt} · \`node scripts/benchmark.mjs cpu --write\``,
-    '(equivalently `node bin/praesidium.mjs benchmark --write`).',
     'Operator-run on the machine below; pilot 0, independent',
     'reviewer 0. Regenerate rather than quoting stale numbers.',
     '',

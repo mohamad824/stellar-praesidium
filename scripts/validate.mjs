@@ -45,7 +45,7 @@ const parseCargo = (out) => {
   return seen ? { pass, fail } : null;
 };
 const results = [
-  run('Judge path (expect 4/4 PASS: success, duplicate rejected, UNKNOWN investigated, recovery repaired)', 'npm run judge:path'),
+  run('Judge path (expect 4/4 PASS: success, duplicate rejected, UNKNOWN investigated, recovery repaired)', 'npm run demo:60'),
   // Without PRAESIDIUM_PG_URL the PostgreSQL suites skip honestly; with
   // it set the counts differ, so only assert in the no-PG case and
   // say so.

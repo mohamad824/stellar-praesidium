@@ -627,7 +627,7 @@ export const SEMANTIC_CLAIMS = {
     canonical: 'reviewer package ready for an independent party: one command (npm run validate), expected output stated, result template + publication checklist; independent reviewer still 0',
     required: [
       [/npm run validate/, 'one command: npm run validate'],
-      [/judge:path[^.]{0,40}4\/4|4\/4 PASS/i, 'expected judge:path 4/4'],
+      [/demo:60[^.]{0,40}4\/4|4\/4 PASS/i, 'expected demo:60 4/4'],
       [/rust[^.]{0,30}65\s*(?:pass|\/)/i, 'expected Rust 65 pass'],
       [/REVIEWER-RESULT-TEMPLATE/, 'reviewer result template linked'],
       [/publication checklist/i, 'publication checklist'],

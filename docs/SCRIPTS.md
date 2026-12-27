@@ -18,31 +18,39 @@ one group, so this map cannot silently drift.
 
 ## Judge — the only commands a judge needs
 
-- `npm run demo:60` — `node scripts/judge-path.mjs`
-- `npm run judge:path` — `node scripts/judge-path.mjs`
-- internal, no npm alias — `node scripts/docs-consistency.mjs && node scripts/validate.mjs`
-- `npm run judge` — `node scripts/judge-60.mjs`
-- `npm run judge:scorecard` — `node scripts/judge-scorecard.mjs` (one command: each rubric dimension mapped to a check that runs offline; honest limits printed, no scores assigned)
-- `npm run demo` — `node bin/praesidium.mjs demo`
-- archived, no npm alias — `node scripts/why-praesidium.mjs`
-- `npm run proof` — `node scripts/proof.mjs`
-- `npm run demo:channels` — `node scripts/demo-three-channels.mjs`
-- archived, no npm alias — `node scripts/operator-need-comparison.mjs`
-- archived, no npm alias — `node scripts/demo-ecosystem.mjs` (real SDK unsigned preparation, external signer boundary, nothing signed/submitted)
-- archived, no npm alias — `node scripts/demo-ecosystem-90.mjs` (SIMULATION: 1,000 obligations, three channels, evidence passport, before/after)
-- `node -e "import('./src/obligation.mjs').then(m=>console.log(JSON.stringify(m.runNecessityExperiment(),null,2)))"` — fair-baseline necessity experiment, four approaches A–D (SIMULATION, machine-readable JSON)
-- internal, no npm alias — `node scripts/demo-stellar-integration.mjs` (SIMULATION + real SDK unsigned preparation; responsibility table SDK/signer/Horizon/SDP/Praesidium; passport verified)
-- `npm run verify:passport` — `node scripts/verify-passport.mjs <passport.json>` (standalone passport verifier, no instance, no network)
-- archived, no npm alias — `node scripts/demo-marketplace-1000.mjs` (SIMULATION: 1,000 seller payouts through the real cross-channel guard; risk dashboard, exposure, recovery queue)
-- internal, no npm alias — `node scripts/demo-e2e-external.mjs` (REAL TESTNET: separate external operator process holds disposable keys, SDK-prepares/signs/submits; Praesidium holds no keys, never signs/submits; distinct consecutive valid sequences per channel, duplicates blocked before signing, unguarded control arm executes both alternatives, response-loss-after-submission held UNKNOWN (not a network-failure test), settlement proven from Horizon; evidence `docs/e2e-external-workflow-evidence.json`)
+- `npm run demo:60` — `node scripts/judge-path.mjs` (the one judge demo: offline, 4/4 PASS or exit 1)
+- `npm run validate` — `node scripts/validate.mjs` (full validation: demo, JS suite, Rust, evidence verifier)
+- `npm run demo:channels` — `node scripts/demo-three-channels.mjs` (one obligation, three channels, one ALLOW)
 - `npm run demo:postgres:channels` — `node scripts/demo-postgres-cross-instance.mjs` (real PostgreSQL required; exits 2 NOT RUN without one, never a substituted simulation)
+- `npm run verify:passport` — `node scripts/verify-passport.mjs <passport.json>` (standalone passport verifier, no instance, no network)
+
+Internal tooling, no npm alias (not judge surface; kept because each
+checks something the demo does not): `node scripts/judge-60.mjs`
+(9-scenario path + Horizon probe / live-anchor check),
+`node scripts/proof.mjs` (why-scenario + judge path aggregate),
+`node scripts/judge-scorecard.mjs` (rubric dimensions mapped to
+offline checks, no scores assigned), `node bin/praesidium.mjs demo`
+(simulated walkthrough), `node scripts/why-praesidium.mjs`,
+`node scripts/demo-stellar-integration.mjs`,
+`node scripts/demo-e2e-external.mjs` (REAL TESTNET: separate external
+operator process holds disposable keys, SDK-prepares/signs/submits;
+Praesidium holds no keys, never signs/submits; duplicates blocked
+before signing, unguarded control arm executes both alternatives,
+response-loss-after-submission held UNKNOWN (not a network-failure
+test), settlement proven from Horizon; evidence
+`docs/e2e-external-workflow-evidence.json`), and the archived demos
+`node scripts/operator-need-comparison.mjs`,
+`node scripts/demo-ecosystem.mjs`,
+`node scripts/demo-ecosystem-90.mjs`,
+`node scripts/demo-marketplace-1000.mjs`.
+Necessity experiment (SIMULATION, machine-readable JSON):
+`node -e "import('./src/obligation.mjs').then(m=>console.log(JSON.stringify(m.runNecessityExperiment(),null,2)))"`.
 
 ## Developer — build, test, typecheck, docs
 
 - `npm run test` — `node --test`
 - `npm run typecheck` — `tsc --noEmit -p tsconfig.json`
 - `npm run docs:check` — `node scripts/docs-consistency.mjs`
-- `npm run validate` — `node scripts/validate.mjs`
 - internal, no npm alias — `bash verify.sh`
 - `node demo/judge-demo.mjs` — optional, no npm alias
 - archived benchmark — `node scripts/benchmark.mjs cpu`

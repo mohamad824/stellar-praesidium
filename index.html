@@ -180,7 +180,7 @@ labelled simulation fixture; real testnet evidence is one button further down.</
   character and verification fails — try it in the portal below.</p>
   <div class="verdict" aria-live="polite">waiting…</div></section>
 </div>
-<p class="flow-note" id="flow-note">Prefer the terminal? <code>npm ci &amp;&amp; npm run judge:path</code>
+<p class="flow-note" id="flow-note">Prefer the terminal? <code>npm ci &amp;&amp; npm run demo:60</code>
 runs the same story offline in 4 stages (payment succeeds → duplicate rejected →
 UNKNOWN resolved without reissue → failure repaired), exit 0 only on 4/4 PASS.
 One-page briefing: <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/JUDGE-GUIDE.md">docs/JUDGE-GUIDE.md</a>.</p>
@@ -286,7 +286,7 @@ async function runFlow() {
       'Flow complete — every verdict above was computed in your browser just now ' +
       'from simulation fixtures. Real testnet counterparts: open the testnet ' +
       'evidence below, then verify it yourself in the portal. Terminal version: ' +
-      '<code>npm ci &amp;&amp; npm run judge:path</code> (4/4 PASS = exit 0).';
+      '<code>npm ci &amp;&amp; npm run demo:60</code> (4/4 PASS = exit 0).';
   } catch (e) {
     document.getElementById('flow-note').textContent =
       `Flow error: ${e.message} — offline/unreachable evidence is UNVERIFIED, never GO.`;

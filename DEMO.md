@@ -4,7 +4,7 @@
 status: current
 commit: 49d8550
 timestamp: 2026-12-25T20:40:00Z
-reproduction: npm run judge:path && npm run demo && node scripts/docs-consistency.mjs
+reproduction: npm run demo:60 && node bin/praesidium.mjs demo && node scripts/docs-consistency.mjs
 result: synchronized to anchor 49d8550; JS 714 pass / 0 fail / 34 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
@@ -60,7 +60,7 @@ never signs or submits; only the external operator workflow does.
 
 ```sh
 npm ci
-npm run judge:path   # exit 0 only if 4/4 PASS; --json available
+npm run demo:60   # exit 0 only if 4/4 PASS; --json available
 ```
 
 One offline, deterministic run (`scripts/judge-path.mjs`, Node only —
@@ -155,7 +155,7 @@ node scripts/dual-horizon-live.mjs  # testnet SDF+Tatum, mainnet SDF+LOBSTR+Tatu
 ## Other demo surfaces
 
 ```sh
-npm run demo        # end-to-end simulated fixture walkthrough
+node bin/praesidium.mjs demo        # end-to-end simulated fixture walkthrough
 npm test            # full test suite (incl. judge-demo tests)
 node bin/praesidium.mjs verify docs/TESTNET-EVIDENCE-10.json
 ```

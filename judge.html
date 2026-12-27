@@ -216,7 +216,7 @@ claimed) in
 pilot kit one command: <code>npm ci &amp;&amp; node scripts/pilot.mjs</code>.</li>
 <li>Live demo: <a href="https://mohamad824.github.io/stellar-praesidium/">mohamad824.github.io/stellar-praesidium</a>
 — 60-second PROTECT (validate, then duplicate rejected) → RECOVER UNKNOWN → VERIFY flow.</li>
-<li>Judge path (offline, Node): <code>npm ci &amp;&amp; npm run judge:path</code> — 4/4 PASS.</li>
+<li>Judge path (offline, Node): <code>npm ci &amp;&amp; npm run demo:60</code> — 4/4 PASS.</li>
 <li>Testnet anchor read-back and judge E2E evidence are linked from
 <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/JUDGE-GUIDE.md">docs/JUDGE-GUIDE.md</a>.</li>
 <li>Signed report check:
@@ -299,4 +299,4 @@ false-block next month's payout or another tenant. A send-ready
 shadow-mode pilot package exists and has <b>not been sent</b> —
 demand stays NOT VALIDATED until an operator runs it:
 <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/SHADOW-PILOT-PACKAGE.md">docs/SHADOW-PILOT-PACKAGE.md</a>.</p></section>
-<section><h2>Proof at a glance</h2><p>Reproduce: <code>npm run proof</code> (offline SIMULATION fixtures, real engines) · <code>node scripts/why-praesidium.mjs</code> · <code>npm run validate</code>. Rust/JS parity and PostgreSQL results: validation-report.json (operator-run). Testnet evidence: recorded hashes/ledgers, Horizon-checkable.</p><p>Validation status, as-is: pilot operators 0 · independent reviewers 0 · external reproductions 0 · security audits 0 · production deployments 0.</p></section></main></body></html>
+<section><h2>Proof at a glance</h2><p>Reproduce: <code>node scripts/proof.mjs</code> (offline SIMULATION fixtures, real engines) · <code>node scripts/why-praesidium.mjs</code> · <code>npm run validate</code>. Rust/JS parity and PostgreSQL results: validation-report.json (operator-run). Testnet evidence: recorded hashes/ledgers, Horizon-checkable.</p><p>Validation status, as-is: pilot operators 0 · independent reviewers 0 · external reproductions 0 · security audits 0 · production deployments 0.</p></section></main></body></html>

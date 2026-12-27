@@ -4,8 +4,8 @@
 status: current
 commit: 49d8550
 timestamp: 2026-12-25T20:40:00Z
-reproduction: git clone https://github.com/mohamad824/stellar-praesidium && npm ci && npm run judge:path && npm run judge && npm test && cargo test --manifest-path rust/Cargo.toml
-result: synchronized to anchor 49d8550 (operator key rotation/revocation registry, append-only hash-chained, pinned registry admin, proof of possession; operator-run ceremony drill 19/19 + multi-host strengthening verdict 16/16 + live dual-Horizon); JS 714 pass / 0 fail / 34 skipped; Rust 65 pass / 0 fail; judge:path 4/4 PASS; judge 8 PASS / 1 UNVERIFIED / 0 FAIL; pilot 0, independent reviewer 0
+reproduction: git clone https://github.com/mohamad824/stellar-praesidium && npm ci && npm run demo:60 && node scripts/judge-60.mjs && npm test && cargo test --manifest-path rust/Cargo.toml
+result: synchronized to anchor 49d8550 (operator key rotation/revocation registry, append-only hash-chained, pinned registry admin, proof of possession; operator-run ceremony drill 19/19 + multi-host strengthening verdict 16/16 + live dual-Horizon); JS 714 pass / 0 fail / 34 skipped; Rust 65 pass / 0 fail; demo:60 4/4 PASS; judge 8 PASS / 1 UNVERIFIED / 0 FAIL; pilot 0, independent reviewer 0
 validation: operator-run
 -->
 
@@ -41,7 +41,7 @@ reviewer, no security audit, customer pilot 0 (25 Dec 2026).
 Machine-readable companion:
 [docs/INDEPENDENT-VALIDATION.json](docs/INDEPENDENT-VALIDATION.json).
 Reviewer package: [docs/INDEPENDENT-VALIDATION.md](docs/INDEPENDENT-VALIDATION.md).
-One-command reproduction: `npm run validate` (expected judge:path
+One-command reproduction: `npm run validate` (expected demo:60
 4/4 PASS, JS suite: 714 pass / 0 fail / 34 skipped, Rust 65 pass /
 0 fail, exit 0, `validation-report.json` written; see
 [docs/REVIEWER-RESULT-TEMPLATE.md](docs/REVIEWER-RESULT-TEMPLATE.md)
@@ -52,7 +52,7 @@ and its publication checklist).
 Operator-run re-verification at baseline `21bc9d7` / anchor
 `ec2a7c2`: `npm test` JS 659 pass / 0 fail / 34 skipped (skipped =
 PostgreSQL/environment-gated, executed in CI, never counted as
-passed), Rust 65 pass / 0 fail, judge:path 4/4 PASS. PostgreSQL
+passed), Rust 65 pass / 0 fail, demo:60 4/4 PASS. PostgreSQL
 regression: CI run 51907077531 all jobs success (required EXECUTED
 markers) + Database Integrity dispatch run 51912239612 success
 (receipt race/storm/barrier-32/identity conflicts/crash-mid-register/
@@ -160,11 +160,11 @@ shared cross-process lock. Reviewer package refreshed:
 INDEPENDENT-VALIDATION.md (key-registry section, publication
 checklist), REVIEWER-RESULT-TEMPLATE.md (current counts +
 publication checklist), `npm run validate` now starts with
-`judge:path` and states current expected counts. README honest-
+`demo:60` and states current expected counts. README honest-
 limits burn-registry line corrected (shared burn registry exists;
 authorization remains in-process). Verified this run, operator-run:
-`npm test` 344/0/18 exit 0, `npm run judge:path` 4/4 PASS,
-`npm run demo` exit 0, `npm run docs:check` 0 failed. Physical
+`npm test` 344/0/18 exit 0, `npm run demo:60` 4/4 PASS,
+`node bin/praesidium.mjs demo` exit 0, `npm run docs:check` 0 failed. Physical
 two-VM chaos strengthened run 51739053477 (verdict 16/16,
 standby 63/63, duplicate=0, lostAcked=0/18, lostSyncAcked=0/10,
 3 partition cycles, fencing epoch 1→2; over run 51722520659
@@ -215,8 +215,8 @@ cargo/rustc 1.100.1 (`~/.cargo/bin`). Exact results:
 |---|---|---|---|
 | Clone | `git clone https://github.com/mohamad824/stellar-praesidium.git` | 0 | HEAD `2c23fd5` |
 | Install | `npm ci` | 0 | 58 packages added, lockfile-exact |
-| Judge path | `npm run judge:path` | 0 | 4/4 PASS (local simulation, offline, nothing signed/submitted/settled) |
-| Judge 60s | `npm run judge` | 0 | 8 PASS / 1 UNVERIFIED / 0 FAIL (scenario 9 anchor read-only, UNVERIFIED offline — not a pass) |
+| Judge path | `npm run demo:60` | 0 | 4/4 PASS (local simulation, offline, nothing signed/submitted/settled) |
+| Judge 60s | `node scripts/judge-60.mjs` | 0 | 8 PASS / 1 UNVERIFIED / 0 FAIL (scenario 9 anchor read-only, UNVERIFIED offline — not a pass) |
 | JS suite | `npm test` | 0 | 354 tests: 336 pass / 0 fail / 18 skipped / 0 cancelled / 0 todo (18 PostgreSQL suites skip without a server; they run in CI) |
 | Rust kernel | `cargo test --manifest-path rust/Cargo.toml` | 0 | 62 pass / 0 fail / 0 ignored |
 

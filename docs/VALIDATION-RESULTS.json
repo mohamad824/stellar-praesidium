@@ -11,7 +11,7 @@
       "evidence": [
         "TEST-RESULTS.md",
         "docs/INDEPENDENT-VALIDATION.json",
-        "npm run proof"
+        "node scripts/proof.mjs"
       ]
     },
     "ci": {

@@ -87,7 +87,7 @@ export async function buildValidationResults({
       author: { status: 'PROVEN_OPERATOR_RUN',
         jsSuiteExpectedPass: jsExpected,
         evidence: ['TEST-RESULTS.md', 'docs/INDEPENDENT-VALIDATION.json',
-          'npm run proof'] },
+          'node scripts/proof.mjs'] },
       ci: { status: 'WORKFLOWS_PRESENT_GREEN_VERIFIED_ON_GITHUB',
         workflows, workflowCount: workflows.length,
         note: 'This aggregator does not assert a green run; check '

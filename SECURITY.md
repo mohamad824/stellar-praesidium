@@ -4,7 +4,7 @@
 status: current
 commit: 49d8550
 timestamp: 2026-12-25T20:40:00Z
-reproduction: npm ci && npm run judge:path && npm test && node scripts/docs-consistency.mjs
+reproduction: npm ci && npm run demo:60 && npm test && node scripts/docs-consistency.mjs
 result: synchronized to anchor 49d8550; JS 714 pass / 0 fail / 34 skipped operator-run; no security audit, pilot 0, independent reviewer 0
 validation: operator-run
 -->
@@ -71,7 +71,7 @@ live testnet facilitator settle (OpenZeppelin Channels, ledger
 6443840, 26 Dec 2026), while MPP remains mapping-only (fixture E2E
 is simulation-only, no wire protocol/facilitator/peer interop
 claimed). Operator-run at the current anchor `49d8550`: JS suite:
-714 pass / 0 fail / 34 skipped, Rust 65/0, judge:path 4/4, judge
+714 pass / 0 fail / 34 skipped, Rust 65/0, demo:60 4/4, judge
 8 PASS / 1 UNVERIFIED / 0 FAIL (TEST-RESULTS.md; the earlier
 clean-clone run at `2c23fd5` was 336/0/18 and is recorded there as
 history). This document describes the security design and its

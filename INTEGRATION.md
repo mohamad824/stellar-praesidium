@@ -4,7 +4,7 @@
 status: current
 commit: aa3185b
 timestamp: 2026-12-26T10:10:00Z
-reproduction: npm run judge:path
+reproduction: npm run demo:60
 result: synchronized to anchor aa3185b; JS 600 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->

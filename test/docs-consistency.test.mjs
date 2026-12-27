@@ -45,7 +45,7 @@ function fixtureRepo(t) {
     + 'Dual-Horizon: two distinct-origin sources must agree exactly, disagreement is UNKNOWN/UNVERIFIED, no single-source fallback, corroborates the indexer view not consensus, mock sources in tests, live dual-source run recorded operator-run. '
     + 'Physical two-VM chaos run 51739053477 PASS 16/16; chassis/AZ anti-affinity not guaranteed; not a production multi-server deployment. '
     + 'Pilot 0, independent reviewer 0, no security audit, not production-ready. '
-    + 'Reviewer package: npm run validate, judge:path 4/4 PASS, Rust 65 pass / 0 fail, docs/REVIEWER-RESULT-TEMPLATE.md publication checklist, validation-report.json.';
+    + 'Reviewer package: npm run validate, demo:60 4/4 PASS, Rust 65 pass / 0 fail, docs/REVIEWER-RESULT-TEMPLATE.md publication checklist, validation-report.json.';
   const syncBody = (extra = '') => header({
     commit: sha, result: 'JS 10 pass / 0 fail / 0 skipped; pilot 0, independent reviewer 0',
   }) + `JS suite: 10 pass / 0 fail / 0 skipped. Pilot 0, no independent reviewer. ${semantic} ${extra}\n`;

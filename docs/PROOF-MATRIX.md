@@ -4,14 +4,14 @@
 status: current
 commit: b1bf07b
 timestamp: 2026-12-27T00:00:00Z
-reproduction: npm run proof -- --json
+reproduction: node scripts/proof.mjs -- --json
 result: proof matrix; canonical proof PASS offline simulation; pilot 0, independent false
 validation: operator-run
 -->
 
 **How to read this page, in plain language.** Each row is one claim,
 the test that checks it, what the test showed, where it ran, and what
-it does *not* prove. Run `npm run proof` to reproduce the core claims
+it does *not* prove. Run `node scripts/proof.mjs` to reproduce the core claims
 offline (add `--json` for machine-readable output; it records the
 exact commit and fails loudly if anything breaks).
 
@@ -23,12 +23,12 @@ test network, no real money) · **INDEPENDENTLY VERIFIED** (none yet) ·
 
 | Claim | Test | Evidence | Environment | Limitation |
 |---|---|---|---|---|
-| Duplicate prevention | `npm run proof`, guard suites | DUPLICATE_BLOCKED before signing | SIMULATION + AUTOMATED TEST | Local reservation guarantee, not network exactly-once |
+| Duplicate prevention | `node scripts/proof.mjs`, guard suites | DUPLICATE_BLOCKED before signing | SIMULATION + AUTOMATED TEST | Local reservation guarantee, not network exactly-once |
 | Cross-channel retry protection | `node scripts/why-praesidium.mjs` | SECOND_PAYMENT_BUILDABLE vs blocked | SIMULATION, baseline modelled | SDP not run in scenario; SDP tracks own tenant disbursements |
 | Cross-channel payment intent protection | `npm run demo:channels`, test/cross-channel-intent.test.mjs | one ALLOW / DUPLICATE / CONFLICT / HOLD / UNKNOWN, proof-carrying receipts | SIMULATION + AUTOMATED TEST | Memory=process, file=host, PostgreSQL=shared DB; not production HA; pilot 0 |
 | PostgreSQL cross-instance coordination | `npm run demo:postgres:channels` (CI postgres job, PASS marker required) | independent processes 2/4/16 concurrent exactly one ALLOW, restart no second ALLOW, CONFLICT, UNKNOWN held, crash before commit rolled back, crash after commit claim survived, unreachable DB error never false ALLOW | REAL POSTGRESQL (CI + operator-run local), fixture obligation, nothing signed/submitted | One database; not production HA; NOT RUN (exit 2) without PostgreSQL, never simulated |
 | Rust–JS intent parity | test-vectors/intent-differential.json consumed by test/intent-differential.test.mjs + rust/tests/intent_differential.rs | canonical identity/payload hashes, amount/asset/destination validation, decisions, recovery outcomes, receipt hash byte-identical | AUTOMATED TEST (operator-run) | Storage/coordination is JS-side; ASCII fixtures; not independent validation |
-| UNKNOWN recovery | judge:path stage 3 | UNKNOWN_HELD, no reissue | SIMULATION; testnet S6/S7 referenced | Fixture hash not a real transaction |
+| UNKNOWN recovery | demo:60 stage 3 | UNKNOWN_HELD, no reissue | SIMULATION; testnet S6/S7 referenced | Fixture hash not a real transaction |
 | Settlement verification | ledger-settlement suites | VERIFIED only on full intent match | AUTOMATED TEST + TESTNET evidence file | Payment operation only |
 | Evidence integrity | receipt suites, tamper rejected | seal/verify + tamper FAIL | AUTOMATED TEST | Author-run verifier |
 | Signing authorization | signing-gate suites | burn single-use, replay rejected | AUTOMATED TEST | Forms A/B/C scoped in SECURITY |

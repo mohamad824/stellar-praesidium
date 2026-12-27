@@ -4,7 +4,7 @@
 status: current
 commit: 49d8550
 timestamp: 2026-12-26T10:10:00Z
-reproduction: npm ci && npm run judge:path && npm test
+reproduction: npm ci && npm run demo:60 && npm test
 result: synchronized to anchor 49d8550; JS 714 pass / 0 fail / 34 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
@@ -19,7 +19,7 @@ never signs, never submits.
 
 ```bash
 npm ci
-npm run judge
+npm run demo:60
 ```
 
 Duplicate blocked → uncertain outcome held → settlement verified.
@@ -29,7 +29,6 @@ Simulation is labelled SIMULATION; nothing here is a live transaction.
 
 ```bash
 npm test
-npm run judge:path
 node scripts/docs-consistency.mjs
 ```
 
@@ -59,7 +58,7 @@ hash-sealed report you can check:
 
 ```bash
 node scripts/pilot-dataset.mjs --csv docs/examples/pilot-dataset-sample.csv  # internal tooling, not product API
-npm run judge:scorecard   # every rubric claim, checked live, offline
+node scripts/judge-scorecard.mjs   # internal tooling: rubric claims checked live, offline
 ```
 
 Follow [docs/PILOT-KIT.md](docs/PILOT-KIT.md) on testnet with your own

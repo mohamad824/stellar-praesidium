@@ -15,6 +15,7 @@ test('only binary is praesidium; no aegis alias or shim remains', () => {
   const help = execFileSync(process.execPath, ['bin/praesidium.mjs'], { encoding: 'utf8' });
   assert.match(help, /Usage: praesidium check/);
   assert.doesNotMatch(help, /aegis (recover|demo|rest|benchmark|verify)/);
+  assert.doesNotMatch(help, /benchmark/, 'benchmark is archived internal tooling, not a CLI command');
   const version = execFileSync(process.execPath, ['bin/praesidium.mjs', '--version'], { encoding: 'utf8' });
   assert.match(version, /stellar-praesidium/);
 });
@@ -23,6 +24,13 @@ test('one judge demo command and one full-validation command', () => {
   const pkg = JSON.parse(read('package.json'));
   assert.equal(pkg.scripts['demo:60'], 'node scripts/judge-path.mjs');
   assert.equal(pkg.scripts['validate:full'], undefined);
+  // CLI simplification 28 Dec 2026: overlapping judge/proof/scorecard
+  // aliases removed; the scripts stay as internal tooling only.
+  for (const gone of ['demo', 'judge', 'judge:path', 'proof', 'judge:scorecard'])
+    assert.equal(pkg.scripts[gone], undefined, `${gone} alias removed`);
+  assert.deepEqual(Object.keys(pkg.scripts).sort(),
+    ['demo:60', 'demo:channels', 'demo:postgres:channels', 'docs:check',
+     'test', 'typecheck', 'validate', 'verify:passport']);
   assert.match(pkg.scripts.validate, /scripts\/validate\.mjs/);
   assert.match(read('README.md'), /npm run demo:60/);
   assert.match(read('README.md'), /npm run validate/);

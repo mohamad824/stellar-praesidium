@@ -4,7 +4,7 @@
 status: current
 commit: 49d8550
 timestamp: 2026-12-27T14:30:00Z
-reproduction: npm run judge:path
+reproduction: npm run demo:60
 result: synchronized to anchor 49d8550; JS 714 pass / 0 fail / 34 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->

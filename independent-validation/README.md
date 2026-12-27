@@ -33,7 +33,7 @@ adversarial `11/11 suites PASS` (88 checks), blind seed cases
 `reports/verification-results.json`, `reports/environment.json`.
 
 `./reproduce.sh --full` additionally runs the main JS suite
-(`npm ci && npm run judge:path && npm test`) when Node is present.
+(`npm ci && npm run demo:60 && npm test`) when Node is present.
 
 ### Run it with your own seed (exact commands)
 

@@ -151,14 +151,14 @@
   },
   "reproduce": [
     "git clone https://github.com/mohamad824/stellar-praesidium && cd stellar-praesidium && npm ci && PRAESIDIUM_REVIEWER=\"<your name/handle>\" npm run validate",
-    "npm run judge:path",
+    "npm run demo:60",
     "npm test",
     "npm run docs:check"
   ],
   "reviewerPackageReady": {
     "customerPilot": 0,
     "expectedOutput": [
-      "judge:path 4/4 PASS",
+      "demo:60 4/4 PASS",
       "JS suite: 714 pass / 0 fail / 34 skipped without PRAESIDIUM_PG_URL",
       "Rust 65 pass / 0 fail",
       "evidence verifier PASS",
@@ -228,7 +228,7 @@
         "skipped": 33
       },
       {
-        "command": "npm run judge:path",
+        "command": "npm run demo:60",
         "failed": 0,
         "name": "judge-path",
         "note": "offline local simulation labelled; exit 0",

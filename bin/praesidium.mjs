@@ -65,39 +65,9 @@ else if (cmd === 'rest') {
   server.listen(port, host, () => console.log(
     `Stellar Praesidium REST on http://${host}:${port} (GET /health; no sign/submit endpoint; PRAESIDIUM_API_KEY ${(process.env.PRAESIDIUM_API_KEY) ? 'required' : 'not set — local use only'}; guard ${guardLabel})`));
 }
-else if (cmd === 'benchmark') {
-  // Critical-path benchmarks (operator-run, synthetic fixtures):
-  //   benchmark [--quick] [--json] [--write] [--out <path>] [--check]
-  // --write regenerates docs/BENCHMARKS.md from this actual run;
-  // --check exits 1 if a loose p95 regression ceiling or a
-  // correctness check (race winner / verified count) fails.
-  const { runBenchmarks, formatBenchmarkMarkdown, checkBenchmarks } =
-    await import('../src/internal/benchmark.mjs');
-  const result = await runBenchmarks({ quick: args.includes('--quick') });
-  const markdown = formatBenchmarkMarkdown(result);
-  const outIdx = args.indexOf('--out');
-  const outPath = args.includes('--write')
-    ? new URL('../docs/BENCHMARKS.md', import.meta.url).pathname
-    : (outIdx >= 0 ? args[outIdx + 1] : null);
-  if (outPath) {
-    const { writeFileSync } = await import('node:fs');
-    writeFileSync(outPath, markdown);
-    console.log(`benchmark written to ${outPath}`);
-  }
-  console.log(args.includes('--json')
-    ? JSON.stringify(result, null, 2) : markdown);
-  if (args.includes('--check')) {
-    const check = checkBenchmarks(result);
-    if (!check.ok) {
-      console.error(`benchmark check FAILED:\n- ${check.failures.join('\n- ')}`);
-      process.exit(1);
-    }
-    console.log('benchmark check: PASS (loose p95 ceilings + correctness checks)');
-  }
-}
 else if (cmd === 'verify') { // praesidium verify <evidence-bundle> — structured result, non-zero on invalid
   const { spawnSync } = await import('node:child_process');
   const r = spawnSync(process.execPath, [new URL('./praesidium-verify.mjs', import.meta.url).pathname, ...args], { stdio: 'inherit' });
   process.exit(r.status ?? 3);
 }
-else console.log(`Stellar Praesidium — ${TAGLINE}\nUsage: praesidium check <destination> <amount> [CODE:ISSUER] | praesidium recover <txHash> | praesidium demo [--json] | praesidium rest [port] | praesidium benchmark [--quick] | praesidium verify <evidence-bundle>`);
+else console.log(`Stellar Praesidium — ${TAGLINE}\nUsage: praesidium check <destination> <amount> [CODE:ISSUER] | praesidium recover <txHash> | praesidium demo [--json] | praesidium rest [port] | praesidium verify <evidence-bundle>`);

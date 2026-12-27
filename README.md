@@ -6,7 +6,7 @@
 status: current
 commit: 49d8550
 timestamp: 2026-12-25T20:40:00Z
-reproduction: npm ci && npm run judge:path && npm test && node scripts/docs-consistency.mjs
+reproduction: npm ci && npm run demo:60 && npm test && node scripts/docs-consistency.mjs
 result: synchronized to anchor 49d8550; JS 714 pass / 0 fail / 34 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
@@ -19,7 +19,7 @@ Payment assurance infrastructure for marketplace payout operators. It prevents d
 
 ## Judge path — 60 seconds
 
-Run `npm ci && npm run demo:60` (aliases: `npm run judge:path`, `npm run judge`). It works offline and is labelled SIMULATION, but it runs the real decision code: a duplicate is blocked, an uncertain outcome is held, and settlement is verified. It passes only at 4/4. No PostgreSQL, no Rust needed for this demo (Rust is the decision specification, not invoked by the demo). If Stellar records cannot be reached, the result is `HORIZON_UNAVAILABLE_STALE` — unverified, never a pass.
+Run `npm ci && npm run demo:60` — the one judge demo command. It works offline and is labelled SIMULATION, but it runs the real decision code: a duplicate is blocked, an uncertain outcome is held, and settlement is verified. It passes only at 4/4. No PostgreSQL, no Rust needed for this demo (Rust is the decision specification, not invoked by the demo). If Stellar records cannot be reached, the result is `HORIZON_UNAVAILABLE_STALE` — unverified, never a pass.
 
 ## The problem
 
@@ -53,7 +53,7 @@ The product is the three pillars — **PROTECT, RECOVER, VERIFY**. All other sur
 2. Clone, then `npm ci`.
 3. `npm run demo:60` — the 60-second judge path.
 4. `npm run demo:channels` — three channels, one execution (`demo:postgres:channels` for cross-instance; NOT RUN without a database, runs in CI).
-5. `npm run proof` — canonical proof. `npm run validate` — full validation.
+5. `npm run validate` — full validation (demo, JS suite, Rust).
 
 ## Architecture in one paragraph
 

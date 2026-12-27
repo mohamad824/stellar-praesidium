@@ -12,7 +12,7 @@
 # no account, no personal configuration is required; without an
 # issuer key the report seal is ephemeral and labelled as such.
 # Optional: ./reproduce.sh --full also runs the main JS suite
-# (npm ci && npm run judge:path && npm test) when node/npm exist.
+# (npm ci && npm run demo:60 && npm test) when node/npm exist.
 # Fresh-seed run (any seed string; recorded verbatim in the reports):
 #   RIVF_SEED=<your-own-seed> ./verify.sh        # from repo root
 # Raw results: reports/test-results.json (adversarial per-suite output
@@ -121,10 +121,10 @@ for test in tests:
 full_result = None
 if full:
     proc = subprocess.run(
-        "npm ci && npm run judge:path && npm test",
+        "npm ci && npm run demo:60 && npm test",
         shell=True, cwd=root.parent, capture_output=True, text=True,
         timeout=1800)
-    full_result = {"command": "npm ci && npm run judge:path && npm test",
+    full_result = {"command": "npm ci && npm run demo:60 && npm test",
                    "exitCode": proc.returncode,
                    "tail": "\n".join(proc.stdout.strip().splitlines()[-5:])}
 

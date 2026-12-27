@@ -8,18 +8,13 @@
   },
   "scripts": {
     "test": "node --test",
-    "demo": "node bin/praesidium.mjs demo",
-    "judge": "node scripts/judge-60.mjs",
-    "judge:path": "node scripts/judge-path.mjs",
     "demo:60": "node scripts/judge-path.mjs",
     "validate": "node scripts/validate.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "docs:check": "node scripts/docs-consistency.mjs",
-    "proof": "node scripts/proof.mjs",
     "demo:channels": "node scripts/demo-three-channels.mjs",
     "demo:postgres:channels": "node scripts/demo-postgres-cross-instance.mjs",
-    "verify:passport": "node scripts/verify-passport.mjs",
-    "judge:scorecard": "node scripts/judge-scorecard.mjs"
+    "verify:passport": "node scripts/verify-passport.mjs"
   },
   "engines": {
     "node": ">=22.13.0"

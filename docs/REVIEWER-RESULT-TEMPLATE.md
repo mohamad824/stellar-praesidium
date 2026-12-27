@@ -57,7 +57,7 @@ keys, no network for the suites, nothing signed or submitted.
 
 - [ ] Clean clone, `npm ci` lockfile-exact, commit recorded
 - [ ] `npm run validate` exit 0, counts match expected above
-- [ ] `npm run judge:path` 4/4 PASS (success / duplicate rejected /
+- [ ] `npm run demo:60` 4/4 PASS (success / duplicate rejected /
       UNKNOWN investigated / recovery repaired)
 - [ ] Tamper test: edit one byte of docs/TESTNET-EVIDENCE-10.json → verifier rejects
 - [ ] Duplicate test: `node scripts/pilot.mjs` → second reservation refused

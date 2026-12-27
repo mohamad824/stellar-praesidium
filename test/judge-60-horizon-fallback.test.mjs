@@ -111,17 +111,18 @@ test('judge-60 CLI --offline exits 0 and prints budget + honest labels', () => {
   assert.match(run.stdout, /UNVERIFIED is not a pass/);
 });
 
-test('README judge path is at the top and package.json exposes npm run judge', () => {
+test('README judge path is at the top; one demo alias, judge-60 internal only', () => {
   const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
   const judgeAt = readme.indexOf('## Judge path — 60 seconds');
   assert.ok(judgeAt > 0 && judgeAt < readme.indexOf('## The problem'),
     'judge path documented before positioning');
-  assert.match(readme.slice(judgeAt, judgeAt + 1200), /npm run judge/);
+  assert.match(readme.slice(judgeAt, judgeAt + 1200), /npm run demo:60/);
   assert.match(readme.slice(judgeAt, judgeAt + 1200), /HORIZON_UNAVAILABLE_STALE/);
   assert.match(readme.slice(judgeAt, judgeAt + 1200), /No PostgreSQL, no Rust/);
   const pkg = JSON.parse(readFileSync(
     new URL('../package.json', import.meta.url), 'utf8'));
-  assert.equal(pkg.scripts.judge, 'node scripts/judge-60.mjs');
+  assert.equal(pkg.scripts.judge, undefined, 'judge alias removed; scripts/judge-60.mjs is internal tooling');
+  assert.equal(pkg.scripts['demo:60'], 'node scripts/judge-path.mjs');
 });
 
 test('judge-60 opening: problem -> financial risk -> solution -> benefit', async () => {

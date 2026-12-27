@@ -128,7 +128,7 @@ jobs:
       - name: Differential verification (SDK, offline)
         run: node scripts/differential-verification.mjs
       - name: Judge path demo
-        run: npm run judge:path
+        run: npm run demo:60
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with: { toolchain: stable }
       - name: Rust property/adversarial regression (1,000 seeded cases)

@@ -4,7 +4,7 @@
 status: current
 commit: 49d8550
 timestamp: 2026-12-26
-reproduction: npm ci && npm run judge:path && npm test && node scripts/docs-consistency.mjs
+reproduction: npm ci && npm run demo:60 && npm test && node scripts/docs-consistency.mjs
 result: technical detail moved from README 26 Dec 2026; JS 714 pass / 0 fail / 34 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
@@ -180,11 +180,11 @@ nothing is signed or submitted.
 
 ```bash
 npm ci            # once, after clone (JS dependencies only)
-npm run judge:path  # ONE run, 4 stages (below); exit 0 only if 4/4 PASS
-npm run judge     # the 60-second path; must finish in <60s
+npm run demo:60  # ONE run, 4 stages (below); exit 0 only if 4/4 PASS
+node scripts/judge-60.mjs     # the 60-second path; must finish in <60s
 ```
 
-`npm run judge:path` (`scripts/judge-path.mjs`) is the single
+`npm run demo:60` (`scripts/judge-path.mjs`) is the single
 four-stage story in one offline, deterministic run — (1) payment
 succeeds (validate GO → reserve → final gate → ledger proof),
 (2) duplicate rejected under the same sender + idempotency key,
@@ -199,14 +199,14 @@ counterparts (S1, S4/S10, S6/S7, S3) are referenced, not contacted:
 to `HORIZON_UNAVAILABLE_STALE`, never to substituted data). Current headline: JS suite: 714 pass / 0 fail / 34 skipped
 (PostgreSQL suites skip locally without a server and run in CI).
 
-`npm run judge` (`scripts/judge-60.mjs`) runs the 9-scenario judge
+`node scripts/judge-60.mjs` (`scripts/judge-60.mjs`) runs the 9-scenario judge
 demo offline — 8 PASS + testnet anchor **UNVERIFIED** (honestly
 labelled, never upgraded to PASS) — plus a Horizon reachability
 probe capped at 3 seconds. A slow or unreachable Horizon degrades
 to the explicit label `HORIZON_UNAVAILABLE_STALE`: no data is
 substituted, the outcome stays UNKNOWN/unavailable, and the run
-still completes inside the budget. Variants: `npm run judge --
---offline` (no network at all), `npm run judge -- --live-anchor`
+still completes inside the budget. Variants: `node scripts/judge-60.mjs --
+--offline` (no network at all), `node scripts/judge-60.mjs -- --live-anchor`
 (read-only live anchor check inside an 8s total network budget;
 UNVERIFIED on any network failure). Full validation is separate and
 heavier (`npm run validate`: JS suite + Rust kernel; PostgreSQL
@@ -267,7 +267,7 @@ keeps disbursement and signing; see
 
 ```bash
 ./verify.sh            # or equivalently: bash verify.sh
-npm run validate       # full package (judge:path, JS suite, Rust)
+npm run validate       # full package (demo:60, JS suite, Rust)
 ```
 
 Independent reviewer remains **0**: nobody outside the author has
@@ -546,7 +546,7 @@ Operator-run only: pilot 0, independent reviewer 0, not production-ready.
   (TEST-RESULTS.md). Reviewer package ready for an independent
   party — one command after clone + `npm ci`:
   `PRAESIDIUM_REVIEWER="<your name/handle>" npm run validate` (expected:
-  judge:path 4/4 PASS, JS suite: 714 pass / 0 fail / 34 skipped,
+  demo:60 4/4 PASS, JS suite: 714 pass / 0 fail / 34 skipped,
   Rust 65 pass / 0 fail, exit 0, `validation-report.json` written);
   fill in docs/REVIEWER-RESULT-TEMPLATE.md and follow its
   publication checklist, pass or fail. Independent reviewer

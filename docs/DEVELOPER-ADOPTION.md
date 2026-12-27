@@ -22,7 +22,7 @@ runnable (`examples/starters/`).
 **Self-service evaluation (no production data, no operator needed):**
 `npm ci && node scripts/demo-ecosystem-90.mjs` (1,000 obligations, three
 channels, passport), `node -e "import('./src/obligation.mjs').then(m=>console.log(JSON.stringify(m.runNecessityExperiment(),null,2)))"`,
-`npm run demo:channels`, `npm run proof`. Sample assurance passport
+`npm run demo:channels`, `node scripts/proof.mjs`. Sample assurance passport
 comes from the demo; security boundary in ../SECURITY.md; pilot
 success criteria in PILOT-EVALUATION-PLAN.md. Self-evaluation is not
 customer validation: pilot 0, independent reviewer 0, feedback 0,

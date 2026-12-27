@@ -4,7 +4,7 @@
 status: current
 commit: 49d8550
 timestamp: 2026-12-26T08:32:00Z
-reproduction: npm run judge:path
+reproduction: npm run demo:60
 result: synchronized to anchor 49d8550; JS 714 pass / 0 fail / 34 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
@@ -50,7 +50,7 @@ Why trust the decisions? JavaScript runs the product; the same rules written ind
 ## How can I verify the demo?
 
 - **Browser, no install:** [live demo](https://mohamad824.github.io/stellar-praesidium/) (60-second flow), then the [dashboard](https://mohamad824.github.io/stellar-praesidium/dashboard.html) (demo data labelled SIMULATION).
-- **Terminal:** `npm ci && npm run demo:60` — offline, exit 0 only on 4/4 PASS. Innovation: `npm run demo:channels` (one obligation, three channels, one ALLOW); independent processes sharing one PostgreSQL: `npm run demo:postgres:channels` (NOT RUN without a database, executed in CI). Claims and evidence: [PROOF-MATRIX.md](PROOF-MATRIX.md). One command checks every rubric claim live, offline: `npm run judge:scorecard`.
+- **Terminal:** `npm ci && npm run demo:60` — offline, exit 0 only on 4/4 PASS. Innovation: `npm run demo:channels` (one obligation, three channels, one ALLOW); independent processes sharing one PostgreSQL: `npm run demo:postgres:channels` (NOT RUN without a database, executed in CI). Claims and evidence: [PROOF-MATRIX.md](PROOF-MATRIX.md). Full validation: `npm run validate`.
 
 ## What is proven, simulated, and not yet validated?
 

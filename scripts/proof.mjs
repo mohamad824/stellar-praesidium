@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Canonical proof path: npm run proof [-- --json]
+// Canonical proof path: node scripts/proof.mjs [-- --json]
 // Offline deterministic: why-scenario + judge path, real src/ engines,
 // LOCAL SIMULATION fixtures. Testnet evidence referenced, not contacted.
 import { execSync } from 'node:child_process';

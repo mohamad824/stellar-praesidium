@@ -85,7 +85,7 @@ Surfaces: SDK `src/index.mjs`, CLI `bin/praesidium.mjs`, MCP stdio
 
 | Path | Runtime | Rust invoked? | Evidence label |
 |---|---|---|---|
-| Judge demo (`npm run demo:60` / `judge:path`, browser flow) | JavaScript engines in `src/` only, offline | **No** — no cargo, no Rust binary | LOCAL SIMULATION |
+| Judge demo (`npm run demo:60` / `demo:60`, browser flow) | JavaScript engines in `src/` only, offline | **No** — no cargo, no Rust binary | LOCAL SIMULATION |
 | SDK / CLI / REST / MCP (`src/index.mjs`, `bin/praesidium.mjs`, `src/rest.mjs`) | JavaScript orchestration + Horizon/XDR transport | **No** — JS does not spawn Rust | operator-run / testnet where labelled |
 | Rust kernel (`rust/`, crate `praesidium-kernel`) | Standalone Rust library/binary for Rust consumers | It **is** Rust | authoritative decision specification |
 
