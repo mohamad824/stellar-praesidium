@@ -11,24 +11,42 @@
 // (JSON lines on stdin/stdout).
 //
 // Protocol (one JSON object per line):
-//   -> (on start) {"type":"ready","sender":"G…","destination":"G…",…}
-//   <- {"cmd":"prepare","amount":"1","memo":"…","validForSeconds":300}
+//   -> (on start) {"type":"ready","sender":"G…","controlSender":"G…",…}
+//   <- {"cmd":"prepare","account":"sender","amount":"1","memo":"…"}
 //   -> {"type":"prepared","unsignedXdr":"…","hash":"…","sequence":"…"}
 //   <- {"cmd":"sign-and-submit","unsignedXdr":"…","discardResponse":true}
 //   -> {"type":"submitted","hash":"…","responseDiscarded":true}
 //   <- {"cmd":"quit"}
 //
-// discardResponse models the real timeout-after-submission failure:
-// the transaction is genuinely submitted to Horizon testnet, but the
-// operator application never learns the outcome from the response —
-// exactly the UNKNOWN state Praesidium must hold without blind retry.
+// Sequence allocation: each prepare reserves the NEXT sequence number
+// for that source account (loaded once from Horizon, then counted up
+// locally — the way a real channel-account / sequence-managed sender
+// behaves). Three channels therefore prepare three genuinely
+// executable transactions (sequences n+1, n+2, n+3), not three copies
+// of one sequence distinguished only by hash/timebounds: without a
+// guard, submitting them in order pays the same obligation repeatedly.
+//
+// discardResponse is a RESPONSE-LOSS-AFTER-SUBMISSION model, not a
+// network-failure test: the transaction is genuinely submitted to
+// Horizon testnet and succeeds there, but the outcome is deliberately
+// withheld from the caller, who therefore faces UNKNOWN. No network
+// fault is injected or claimed.
 import * as S from '@stellar/stellar-sdk';
 import { createInterface } from 'node:readline';
 
 const HORIZON = 'https://horizon-testnet.stellar.org';
 const server = new S.Horizon.Server(HORIZON);
 const senderKp = S.Keypair.random();
+// Control-arm sender: a second operator account used to prove, on
+// real testnet and WITHOUT Praesidium, that alternative transactions
+// with distinct valid sequences both execute as separate payments.
+const controlKp = S.Keypair.random();
 const destinationKp = S.Keypair.random();
+// Per-account next transaction sequence, seeded from Horizon once.
+const accounts = {
+  sender: { kp: senderKp, nextSequence: null },
+  control: { kp: controlKp, nextSequence: null },
+};
 const send = obj => process.stdout.write(JSON.stringify(obj) + '\n');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -51,16 +69,19 @@ async function waitAccount(pub) {
 }
 
 try {
-  const [senderFund, destinationFund] = await Promise.all([
+  const [senderFund, controlFund, destinationFund] = await Promise.all([
     friendbot(senderKp.publicKey()),
+    friendbot(controlKp.publicKey()),
     friendbot(destinationKp.publicKey()),
   ]);
   await Promise.all([waitAccount(senderKp.publicKey()),
+    waitAccount(controlKp.publicKey()),
     waitAccount(destinationKp.publicKey())]);
   send({ type: 'ready', network: 'testnet',
     sender: senderKp.publicKey(),
+    controlSender: controlKp.publicKey(),
     destination: destinationKp.publicKey(),
-    friendbotHashes: [senderFund, destinationFund],
+    friendbotHashes: [senderFund, controlFund, destinationFund],
     keysHeldBy: 'external-operator-workflow process only',
     secretsExported: false });
 } catch (e) {
@@ -77,34 +98,54 @@ for await (const line of rl) {
   try {
     if (req.cmd === 'quit') break;
     if (req.cmd === 'prepare') {
-      // Existing application + Stellar SDK: load the real account
-      // (real sequence) and build an unsigned payment transaction.
-      const account = await server.loadAccount(senderKp.publicKey());
-      const tx = new S.TransactionBuilder(account, {
+      // Existing application + Stellar SDK: build an unsigned payment
+      // transaction with the next valid sequence for this source
+      // account. The on-ledger sequence is loaded once; every later
+      // prepare counts up, so concurrent channels hold distinct,
+      // individually executable transactions (n+1, n+2, n+3, …).
+      const acct = accounts[req.account ?? 'sender'];
+      if (!acct) throw new Error(`unknown account ${req.account}`);
+      if (acct.nextSequence === null) {
+        const loaded = await server.loadAccount(acct.kp.publicKey());
+        acct.nextSequence = BigInt(loaded.sequence) + 1n;
+      }
+      const sequence = acct.nextSequence;
+      acct.nextSequence += 1n;
+      const source = new S.Account(acct.kp.publicKey(),
+        (sequence - 1n).toString());
+      const tx = new S.TransactionBuilder(source, {
         fee: S.BASE_FEE, networkPassphrase: S.Networks.TESTNET,
       }).addOperation(S.Operation.payment({
         destination: destinationKp.publicKey(),
         asset: S.Asset.native(), amount: String(req.amount),
       })).addMemo(S.Memo.text(String(req.memo)))
         .setTimeout(Number(req.validForSeconds) || 300).build();
-      send({ type: 'prepared', unsignedXdr: tx.toXDR(),
+      if (BigInt(tx.sequence) !== sequence)
+        throw new Error('sequence allocation mismatch');
+      send({ type: 'prepared', account: req.account ?? 'sender',
+        unsignedXdr: tx.toXDR(),
         hash: Buffer.from(tx.hash()).toString('hex'),
         sequence: tx.sequence, signatures: tx.signatures.length });
     } else if (req.cmd === 'sign-and-submit') {
       // Wallet/signer + submission stay here, outside Praesidium.
       const tx = S.TransactionBuilder.fromXDR(
         req.unsignedXdr, S.Networks.TESTNET);
-      if (tx.source !== senderKp.publicKey())
+      const acct = Object.values(accounts)
+        .find(a => a.kp.publicKey() === tx.source);
+      if (!acct)
         throw new Error('refusing to sign for a foreign source account');
-      tx.sign(senderKp);
+      tx.sign(acct.kp);
       const hash = Buffer.from(tx.hash()).toString('hex');
       const result = await server.submitTransaction(tx);
       if (req.discardResponse) {
-        // Genuinely submitted; the outcome is deliberately not
-        // reported back, modelling a response lost to a timeout.
+        // Genuinely submitted and successful on Horizon; the outcome
+        // is deliberately withheld from the caller. This models a
+        // response lost AFTER submission — it is not a network
+        // failure test and injects no network fault.
         send({ type: 'submitted', hash, responseDiscarded: true,
           note: 'submitted to Horizon testnet; outcome withheld '
-            + 'from the caller to model timeout-after-submission' });
+            + 'from the caller (response-loss-after-submission '
+            + 'model, not a network-failure test)' });
       } else {
         send({ type: 'submitted', hash, responseDiscarded: false,
           ledger: result.ledger, successful: result.successful });

@@ -9,12 +9,18 @@
 // application prepares a real unsigned transaction with the Stellar
 // SDK inside a SEPARATE external process
 // (scripts/external-operator-workflow.mjs — the operator's app +
-// wallet + signer + submitter). Praesidium (this process) checks the
-// canonical business intent BEFORE signing: one ALLOW, two DUPLICATE
-// refused before they can reach a signer, a changed amount is
-// CONFLICT. Only the ALLOW unsigned XDR is handed to the external
-// workflow, which signs and submits to Horizon testnet while the
-// response is discarded (timeout-after-submission, labelled): the
+// wallet + signer + submitter). The three transactions carry
+// DISTINCT, consecutive, valid sequence numbers (n+1, n+2, n+3) with
+// identical payment details and timebounds — each is genuinely
+// executable, which the unguarded control arm below proves on real
+// testnet by executing two such alternatives as two separate
+// payments. Praesidium (this process) checks the canonical business
+// intent BEFORE signing: one ALLOW, two DUPLICATE refused before
+// they can reach a signer, a changed amount is CONFLICT. Only the
+// ALLOW unsigned XDR is handed to the external workflow, which signs
+// and submits to Horizon testnet while the response is withheld
+// from the caller: that is a response-loss-after-submission model,
+// NOT a network-failure test (no network fault is injected). The
 // outcome is held UNKNOWN, blind retry is refused, and settlement is
 // then proven from real Horizon ledger evidence bound to the intent.
 //
@@ -112,16 +118,21 @@ export async function runE2eExternal({ writeEvidence = true } = {}) {
     // Praesidium decision here, before any signing.
     const channels = ['api', 'worker-retry', 'manual-retry'];
     const decisions = [];
-    for (const [i, channel] of channels.entries()) {
-      const prepared = await ask({ cmd: 'prepare', amount: '1',
-        memo: obligation.memo, validForSeconds: 300 + i });
+    for (const channel of channels) {
+      // Identical amount/memo/timebounds; only the sequence number
+      // differs, allocated consecutively by the external workflow.
+      const prepared = await ask({ cmd: 'prepare', account: 'sender',
+        amount: '1', memo: obligation.memo, validForSeconds: 300 });
       check(prepared.signatures === 0, 'prepared tx must be unsigned');
       const d = guard.evaluate(obligation, { channel });
       decisions.push({ channel, ...d, unsignedXdr: prepared.unsignedXdr,
-        preparedHash: prepared.hash });
+        preparedHash: prepared.hash, sequence: prepared.sequence });
     }
     check(new Set(decisions.map(d => d.preparedHash)).size === 3,
       'three distinct valid SDK transactions');
+    const seqs = decisions.map(d => BigInt(d.sequence));
+    check(seqs[1] === seqs[0] + 1n && seqs[2] === seqs[0] + 2n,
+      'three consecutive valid sequence numbers (n+1, n+2, n+3)');
     const allows = decisions.filter(d => d.decision === 'ALLOW');
     const dups = decisions.filter(d => d.decision === 'DUPLICATE');
     check(allows.length === 1 && dups.length === 2,
@@ -129,12 +140,14 @@ export async function runE2eExternal({ writeEvidence = true } = {}) {
     steps.push({ moment: 'three channels, one obligation',
       result: 'ONE_ALLOW_TWO_DUPLICATE_BEFORE_SIGNING',
       detail: 'Each channel prepared a real unsigned SDK transaction '
-        + 'in the external process; Praesidium allowed one claim and '
-        + 'refused two duplicates before signing.' });
+        + 'in the external process with a distinct consecutive valid '
+        + `sequence (${seqs.join(', ')}), identical payment details `
+        + 'and timebounds; Praesidium allowed one claim and refused '
+        + 'two duplicates before signing.' });
 
     // Changed amount under the same obligation: CONFLICT, never signed.
-    const conflictPrep = await ask({ cmd: 'prepare', amount: '2',
-      memo: obligation.memo, validForSeconds: 310 });
+    const conflictPrep = await ask({ cmd: 'prepare', account: 'sender',
+      amount: '2', memo: obligation.memo, validForSeconds: 300 });
     const conflict = guard.evaluate({ ...obligation, amount: '2' },
       { channel: 'api' });
     check(conflict.decision === 'CONFLICT', 'changed amount is CONFLICT');
@@ -159,11 +172,14 @@ export async function runE2eExternal({ writeEvidence = true } = {}) {
       'discarded response -> UNKNOWN');
     check(guard.evaluate(obligation, { channel: 'manual-retry' })
       .decision === 'UNKNOWN', 'UNKNOWN forbids blind retry');
-    steps.push({ moment: 'external sign + submit, response lost',
+    steps.push({ moment: 'external sign + submit, response withheld',
       result: 'UNKNOWN_HELD_NO_BLIND_RETRY',
       detail: 'The external workflow signed and submitted to Horizon '
-        + 'testnet; the outcome was withheld (labelled timeout '
-        + 'model), Praesidium held UNKNOWN and refused retry.' });
+        + 'testnet and the transaction succeeded there, but the '
+        + 'outcome was deliberately withheld from the caller — a '
+        + 'response-loss-after-submission model, not a '
+        + 'network-failure test. Praesidium held UNKNOWN and '
+        + 'refused retry.' });
 
     // Recovery from real ledger evidence, bound to the intent.
     let tx = null, operations = [];
@@ -203,18 +219,78 @@ export async function runE2eExternal({ writeEvidence = true } = {}) {
       detail: `Horizon testnet ledger ${tx.ledger} proves the single `
         + '1 XLM payment; duplicates and conflict never settled.' });
 
+    // CONTROL ARM — no Praesidium. Two alternative transactions for
+    // the same business obligation, distinct consecutive valid
+    // sequences on a second operator account, are signed and
+    // submitted by the external workflow with no guard evaluation:
+    // both execute on real testnet as two separate payments. This
+    // proves the duplicate alternatives above were genuinely
+    // executable, not same-sequence copies that could never settle.
+    const controlMemo = `${obligation.memo}-ctl`.slice(0, 28);
+    const controlPrepared = [];
+    for (const channel of ['api', 'worker-retry']) {
+      const prepared = await ask({ cmd: 'prepare', account: 'control',
+        amount: '1', memo: controlMemo, validForSeconds: 300 });
+      check(prepared.signatures === 0, 'control tx must be unsigned');
+      controlPrepared.push({ channel, ...prepared });
+    }
+    const controlSeqs = controlPrepared.map(c => BigInt(c.sequence));
+    check(controlSeqs[1] === controlSeqs[0] + 1n,
+      'control alternatives carry consecutive valid sequences');
+    const controlSubmitted = [];
+    for (const c of controlPrepared) {
+      const r = await ask({ cmd: 'sign-and-submit',
+        unsignedXdr: c.unsignedXdr, discardResponse: false });
+      check(r.successful === true && r.hash === c.hash,
+        'unguarded alternative executes successfully');
+      controlSubmitted.push({ channel: c.channel, hash: r.hash,
+        sequence: c.sequence, ledger: r.ledger });
+    }
+    const controlTxs = await horizonJson(
+      `/accounts/${ready.controlSender}/transactions?limit=200&order=desc&include_failed=true`);
+    const controlMemoTxs = (controlTxs.body?._embedded?.records ?? [])
+      .filter(t => (t.memo ?? '') === controlMemo);
+    check(controlMemoTxs.filter(t => t.successful).length === 2,
+      'without Praesidium both alternatives settle as two payments');
+    steps.push({ moment: 'control arm: same obligation, no guard',
+      result: 'TWO_ALTERNATIVES_BOTH_EXECUTED_WITHOUT_PRAESIDIUM',
+      detail: 'On a second operator account, two alternative '
+        + 'transactions with distinct consecutive valid sequences '
+        + `(${controlSeqs.join(', ')}) were signed and submitted `
+        + 'with no Praesidium evaluation: both settled on Horizon '
+        + 'testnet as two separate 1 XLM payments for the same '
+        + 'obligation. With Praesidium, the equivalents were '
+        + 'refused DUPLICATE before signing.' });
+
     const evidence = {
       scenario: 'One payout, three channels, external SDK workflow',
       label: 'REAL TESTNET (operator-run; disposable friendbot '
-        + 'accounts, no real funds; response-discard is a labelled '
-        + 'timeout model; pilot 0, not independent validation)',
+        + 'accounts, no real funds; withheld outcome is a '
+        + 'response-loss-after-submission model, not a '
+        + 'network-failure test; pilot 0, not independent '
+        + 'validation)',
       at: new Date().toISOString(),
       obligation: { tenantId: obligation.tenantId,
         obligationId: obligation.obligationId,
         sender: obligation.sender, destination: obligation.destination,
         asset: 'XLM', amount: '1', memo: obligation.memo },
       decisions: decisions.map(d => ({ channel: d.channel,
-        decision: d.decision, preparedHash: d.preparedHash })),
+        decision: d.decision, preparedHash: d.preparedHash,
+        sequence: d.sequence })),
+      sequenceProof: 'Three channel transactions carry distinct '
+        + 'consecutive valid sequences with identical payment '
+        + 'details and timebounds; the control arm proves such '
+        + 'alternatives execute as separate payments unguarded.',
+      controlArm: { guardApplied: false,
+        sender: ready.controlSender, memo: controlMemo,
+        submitted: controlSubmitted,
+        successfulPaymentsForObligation: 2,
+        note: 'No Praesidium evaluation: both alternative '
+          + 'transactions settled on real testnet.' },
+      timeoutModel: 'response-loss-after-submission: transaction '
+        + 'genuinely submitted and successful on Horizon, outcome '
+        + 'deliberately withheld from the caller; not a '
+        + 'network-failure test, no network fault injected',
       conflictDecision: conflict.decision,
       unknownHeld: true, blindRetryRefused: true,
       settledTxHash: submitted.hash, ledger: tx.ledger,

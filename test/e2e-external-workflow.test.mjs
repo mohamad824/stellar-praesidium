@@ -20,9 +20,17 @@ test('e2e external: Praesidium side never holds keys/signs/submits', () => {
   // Signing lives only in the external operator process.
   const ext = read('scripts/external-operator-workflow.mjs');
   assert.match(ext, /NOT Praesidium code/);
-  assert.match(ext, /tx\.sign\(senderKp\)/);
+  assert.match(ext, /tx\.sign\(acct\.kp\)/);
   assert.match(ext, /submitTransaction/);
   assert.match(ext, /secretsExported: false/);
+  // Sequence allocation: loaded once, then counted up per account —
+  // never reloaded per prepare (which gave every channel the same
+  // sequence, distinguishable only by hash/timebounds).
+  assert.match(ext, /nextSequence/);
+  assert.match(ext, /acct\.nextSequence \+= 1n/);
+  assert.match(ext, /response-loss-after-submission/);
+  assert.match(ext, /not a network-failure test/);
+  assert.doesNotMatch(src, /validForSeconds: 300 \+ i/);
   assert.doesNotMatch(read('src/index.mjs'),
     /external-operator-workflow/);
 });
@@ -64,6 +72,29 @@ test('e2e external: recorded evidence is real testnet, non-custodial', () => {
   assert.equal(ev.conflictDecision, 'CONFLICT');
   assert.deepEqual(ev.decisions.map(d => d.decision),
     ['ALLOW', 'DUPLICATE', 'DUPLICATE']);
+  // Distinct consecutive valid sequences: the duplicates were
+  // genuinely executable alternatives, not same-sequence copies.
+  const seqs = ev.decisions.map(d => BigInt(d.sequence));
+  assert.equal(seqs[1], seqs[0] + 1n);
+  assert.equal(seqs[2], seqs[0] + 2n);
+  assert.equal(new Set(ev.decisions.map(d => d.preparedHash)).size, 3);
+  // Control arm: without Praesidium both alternatives executed.
+  assert.equal(ev.controlArm.guardApplied, false);
+  assert.equal(ev.controlArm.successfulPaymentsForObligation, 2);
+  assert.equal(ev.controlArm.submitted.length, 2);
+  const cseqs = ev.controlArm.submitted.map(c => BigInt(c.sequence));
+  assert.equal(cseqs[1], cseqs[0] + 1n);
+  for (const c of ev.controlArm.submitted) {
+    assert.match(c.hash, /^[0-9a-f]{64}$/);
+    assert.ok(Number.isSafeInteger(c.ledger) && c.ledger > 0);
+  }
+  assert.notEqual(ev.controlArm.submitted[0].hash,
+    ev.controlArm.submitted[1].hash);
+  // Timeout honesty: response loss after submission, not a
+  // network-failure test.
+  assert.match(ev.timeoutModel, /response-loss-after-submission/);
+  assert.match(ev.timeoutModel, /not a network-failure test/);
+  assert.match(ev.label, /not a network-failure test/);
   assert.equal(ev.boundary.praesidiumHoldsKeys, false);
   assert.equal(ev.boundary.signedByPraesidium, 0);
   assert.equal(ev.boundary.submittedByPraesidium, 0);

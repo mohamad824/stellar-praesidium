@@ -63,9 +63,14 @@ signed or submitted.</p>
 <span class="badge">REAL TESTNET</span> — a separate external operator process
 holds disposable testnet keys and does the SDK preparation, signing and Horizon
 submission; Praesidium holds no keys and never signs or submits, yet one payout
-across three channels settles exactly once (duplicates blocked before signing,
-changed amount CONFLICT, lost response held UNKNOWN, settlement proven from
-Horizon ledger evidence). Recorded run:
+across three channels settles exactly once. The three channel transactions
+carry distinct consecutive valid sequence numbers — genuinely executable
+alternatives, proven by an unguarded control arm in the same run where two
+such alternatives both settle as separate payments — but with Praesidium the
+duplicates are blocked before signing, a changed amount is CONFLICT, and a
+response withheld after submission (a response-loss model, not a
+network-failure test) is held UNKNOWN until Horizon ledger evidence proves
+settlement. Recorded run:
 <a href="docs/e2e-external-workflow-evidence.json">e2e-external-workflow-evidence.json</a>.</p>
 </section>
 
