@@ -3,26 +3,22 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
-test('Protect Recover Evidence is the only main flow; analytics/policy live in Advanced', () => {
+test('Protect Recover Evidence is the only main flow; analytics/ROI removed', () => {
   const d = read('dashboard.html');
-  const adv = d.indexOf('<details id="advanced">');
-  assert.ok(adv > 0, 'Advanced details exists');
-  for (const marker of ['id="risk-dashboard"', 'Policy profiles', 'Exposure analytics'])
-    assert.ok(d.indexOf(marker) > adv, `${marker} is inside Advanced`);
   for (const marker of ['id="protect"', 'id="recovery"', 'id="payment-evidence"'])
-    assert.ok(d.indexOf(marker) < adv, `${marker} is in the main flow`);
+    assert.ok(d.includes(marker), `${marker} in main flow`);
+  for (const gone of ['id="risk-dashboard"','Policy profiles','Exposure analytics','ROI calculator','roi-calc','x402 agent payments'])
+    assert.ok(!d.includes(gone), `${gone} removed from dashboard`);
   assert.match(d, /main flow is <b>Protect → Recover → Evidence<\/b>/);
 });
 
-test('experimental features are hidden from homepage and judge demo surfaces', () => {
+test('experimental features removed from homepage and judge demo', () => {
   const h = read('index.html');
-  const adv = h.indexOf('<details id="advanced">');
-  assert.ok(adv > 0);
-  for (const term of ['autopilot', 'Soroban testnet', 'Performance — critical paths'])
-    assert.ok(h.indexOf(term) > adv, `${term} hidden in Advanced on homepage`);
+  for (const term of ['autopilot','Soroban testnet','Performance — critical paths','btn-sim'])
+    assert.ok(!h.includes(term), `${term} removed from homepage`);
   const d = read('dashboard.html');
   const guided = d.slice(d.indexOf('id="guided-demo"'), d.indexOf('id="payment-evidence"'));
-  for (const term of ['x402', 'MPP', 'autopilot', 'Policy profiles', 'analytics'])
+  for (const term of ['x402','MPP','autopilot','Policy profiles','analytics'])
     assert.ok(!guided.toLowerCase().includes(term.toLowerCase()), `guided demo hides ${term}`);
 });
 

@@ -12,9 +12,10 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DuplicateGuard, MemoryGuardStore, reservePlan, reconcile,
-  validatePaymentInput, verifySettlement, x402RequirementToPreflight,
-  x402SettleToRecovery, mppChallengeToPreflight, mppReceiptToRecovery }
-  from '../src/index.mjs';
+  validatePaymentInput, verifySettlement } from '../src/index.mjs';
+// x402/MPP deprecated from public API; archived module tested directly.
+import { x402RequirementToPreflight, x402SettleToRecovery,
+  mppChallengeToPreflight, mppReceiptToRecovery } from '../src/integrations.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = 'GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF';

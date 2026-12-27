@@ -40,7 +40,7 @@ signs, and never submits</b> — you approve every payment in your own wallet.</
 <a class="btn alt" href="compare.html">See the difference vs SDP/Horizon</a></p>
 
 
-<section class="payout-hero" aria-labelledby="payout-h">
+<section class="payout-hero" aria-labelledby="payout-h" id="overview">
 <p><span class="env">SIMULATION</span> <b>One payout, every channel</b></p>
 <h2 id="payout-h">Seller payout seller-1048-june</h2>
 <p class="payout-status">SETTLED — paid exactly once</p>
@@ -114,7 +114,7 @@ workflow held the disposable testnet key, signed, and submitted.</p></details>
 <p class="hint"><b>Workflow (four steps, three pillars): VALIDATE → PROTECT → RECOVER → VERIFY</b> — VALIDATE is step 1 inside the PROTECT pillar, not a fourth pillar. Evidence classes: SIMULATION (labelled demo, no real payment) · CI (automated suites, not production readiness) · REAL TESTNET (operator-run, hash-checkable) · PRODUCTION (none yet, pilot 0).</p>
 <div class="stages" id="stages">
 <div class="stage active" data-stage="protect"><div class="n">1</div><h3>Protect Payments</h3><p>Check the payment is safe, then reserve it once — a duplicate is blocked before signing, with the reason shown.</p></div>
-<div class="stage" data-stage="recover"><div class="n">2</div><h3>Recover Payments</h3><p>Investigate uncertain outcomes from ledger evidence. Never blindly resend an UNKNOWN payment.</p></div>
+<div class="stage" data-stage="recover"><div class="n">2</div><h3>Recover Payments</h3><p>Investigate uncertain outcomes from ledger evidence. An UNKNOWN payment is never blindly resent.</p></div>
 <div class="stage" data-stage="verify"><div class="n">3</div><h3>Verify Settlement</h3><p>Prove settlement with verifiable Stellar ledger evidence and a signed receipt anyone can check.</p></div>
 </div></section>
 
@@ -198,64 +198,8 @@ transaction succeeded on testnet; matching it to a payout still requires checkin
 <div id="horizon-result" aria-live="polite"></div>
 </div></section>
 
-<h2>Optional tools — outside the judge flow</h2>
-<p class="hint">The main flow is <b>Protect → Recover → Evidence</b> above. Analytics, policy profiles, and operator tools live here in Advanced, outside the judge demo.</p>
-<details id="advanced"><summary>Advanced — analytics and policy profiles</summary>
-<section aria-labelledby="risk-h" id="risk-dashboard"><h2 id="risk-h">Risk dashboard — marketplace batch <span class="env">SIMULATION</span></h2>
-<p class="lede">One thousand simulated seller payouts run through the real
-cross-channel guard (<code>npm run demo:marketplace-1000</code>). Numbers below
-are that run's measured decisions — simulation accounting, not customer
-data and not claimed savings. Pilot 0, independent reviewer 0.</p>
-<p class="hint"><b>Marketplace operations, simply:</b> what is safe, what was blocked, and what needs attention today.</p>
-<div class="grid kpis" aria-label="Marketplace demo exposure">
-<div class="card"><h3>Permitted exposure</h3><p class="value">54,100 USDC</p><p class="hint">1,000 ALLOW — one execution per seller obligation.</p></div>
-<div class="card"><h3>Duplicate attempts blocked</h3><p class="value">140 · 7,040 USDC</p><p class="hint">Worker and manual retries stopped before signing.</p></div>
-<div class="card"><h3>At risk (UNKNOWN + CONFLICT)</h3><p class="value">1,305 USDC</p><p class="hint">5 UNKNOWN held, 10 CONFLICT awaiting human review; retry blocked.</p></div>
-<div class="card"><h3>Risk level (Balanced profile)</h3><p class="value">HIGH</p><p class="hint">10 conflicts exceed the Balanced limit of 5 — operator action required.</p></div>
-</div>
-<h3>Policy profiles</h3>
-<div class="tablewrap"><table>
-<thead><tr><th>Profile</th><th>Single-payout cap</th><th>Batch cap</th><th>UNKNOWN / CONFLICT limit</th><th>Action</th></tr></thead>
-<tbody>
-<tr><td>Conservative</td><td>500</td><td>10,000</td><td>0 / 0</td><td>Pause batch, human review</td></tr>
-<tr><td>Balanced</td><td>5,000</td><td>100,000</td><td>5 / 5</td><td>Hold and investigate; human review conflicts</td></tr>
-<tr><td>High volume</td><td>50,000</td><td>1,000,000</td><td>25 / 25</td><td>Recovery-center queue, exposure caps enforced</td></tr>
-</tbody></table></div>
-<p class="hint"><b>Recovery center:</b> every UNKNOWN and CONFLICT enters one
-queue, largest amount first, with the evidence needed to resolve it.
-UNKNOWN is investigated by transaction hash — never resent blind.
-Exposure analytics are arithmetic over the attempts supplied; no market
-data is used and no savings are claimed.</p>
-</section>
-<section aria-labelledby="commercial-h" id="commercial"><h2 id="commercial-h">Commercial value — ROI calculator <span class="env">ASSUMPTION</span></h2>
-<p class="lede">Prevent payout losses. Reduce reconciliation costs. Resolve payment uncertainty. Prove every settlement.</p>
-<p class="hint">Every number below is your estimate, not observed savings. Blocked duplicate exposure is not confirmed savings. Pilot 0, willingness-to-pay unmeasured; pricing tiers are hypotheses (Starter $99, Growth $499, Enterprise $2,499 per month).</p>
-<label class="f" for="roi-payouts">Monthly payouts</label><input type="number" id="roi-payouts" value="20000" min="0">
-<label class="f" for="roi-avg">Average payout (USD)</label><input type="number" id="roi-avg" value="75" min="0">
-<label class="f" for="roi-dup">Duplicate rate (%)</label><input type="number" id="roi-dup" value="0.1" min="0" step="0.1">
-<label class="f" for="roi-unknown">UNKNOWN rate (%)</label><input type="number" id="roi-unknown" value="0.5" min="0" step="0.1">
-<label class="f" for="roi-sub">Subscription (USD/month)</label><input type="number" id="roi-sub" value="499" min="0">
-<label class="f" for="roi-lossprob">Duplicate loss probability (%) — share that would settle and stay unrecovered</label><input type="number" id="roi-lossprob" value="50" min="0" max="100" step="5">
-<label class="f" for="roi-effectiveness">Prevention effectiveness (%)</label><input type="number" id="roi-effectiveness" value="90" min="0" max="100" step="5">
-<label class="f" for="roi-invreduction">Investigation cost reduction (%)</label><input type="number" id="roi-invreduction" value="50" min="0" max="100" step="5">
-<label class="f" for="roi-realized">Your observed realized loss (USD/month, optional — never derived)</label><input type="number" id="roi-realized" value="" min="0" placeholder="not measured">
-<button class="btn" type="button" id="roi-calc">Calculate estimated exposure</button>
-<div id="roi-result" aria-live="polite"></div>
-<p class="hint">Four separate quantities: <b>exposure</b> = payouts × duplicate rate × average payout; <b>expected loss</b> = exposure × loss probability; <b>realized loss</b> is only what you observed (never derived); <b>cost saving</b> = investigation cost × reduction rate. Expected benefit = expected loss × effectiveness + cost saving; net = benefit − subscription. Sensitivity below varies each assumption ×0.5 / ×1 / ×2. Same model as <code>calculateRoi()</code> + <code>roiSensitivity()</code> in <code>src/commercial.mjs</code>. Prove it on your own rows: <code>npm run pilot:dataset -- --csv your-attempts.csv</code> replays your payout attempts before vs after the guard and seals the report.</p>
-</section>
-<section aria-labelledby="ov" id="overview"><h2 id="ov">Overview</h2>
-<div class="grid kpis" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))" aria-label="The four operator questions">
-<div class="card"><h3>Is this payment safe?</h3><p>VALIDATE checks the address checksum, amount, and intent before anything is signed. Unsafe means blocked, with the reason shown.</p></div>
-<div class="card"><h3>Has it already been paid?</h3><p>PROTECT reserves each payout once. A second attempt with the same reference is blocked before signing — duplicate payment prevented.</p></div>
-<div class="card"><h3>What if the result is uncertain?</h3><p>RECOVER holds the payment as UNKNOWN and investigates ledger evidence. It is never blindly resent.</p></div>
-<div class="card"><h3>Can settlement be verified?</h3><p>VERIFY proves settlement from Stellar ledger evidence with a signed receipt anyone can check independently.</p></div>
-</div>
-<div class="grid kpis" id="kpis" aria-live="polite"></div>
-<p class="hint">Counts are computed from the labelled demo dataset below — not production metrics. Pilot 0, independent reviewer 0.</p>
-<p class="hint"><b>Decision labels:</b> <b>ALLOWED</b> (safe to proceed) · <b>DUPLICATE BLOCKED</b> (same obligation already claimed) · <b>CONFLICT DETECTED</b> (same obligation, changed details) · <b>NEEDS INVESTIGATION</b> (outcome uncertain — do not resend) · <b>VERIFIED</b> (settlement proven from ledger evidence) · <b>UNVERIFIED</b> (not proven yet). Receipt verification is shown with each payment; raw hashes and internal detail stay under Advanced details.</p>
-<p class="hint">Plain language: <b>Duplicate payment prevented</b> · <b>Payment outcome uncertain</b> · <b>Safe to reconcile</b> · <b>Settlement verified</b> · <b>Operator action required</b>. Simple statuses: <b>PROTECTED</b> (ready, duplicate-blocked) · <b>PROCESSING</b> · <b>NEEDS REVIEW</b> (attention or UNKNOWN) · <b>RECOVERED</b> · <b>VERIFIED</b> (settled with evidence) · <b>FAILED</b> (blocked/failed, reason shown). Internal safety states are unchanged; these are display labels only.</p>
-</section>
-</details>
+<p class="hint"><b>Decision labels:</b> ALLOWED · DUPLICATE BLOCKED · CONFLICT DETECTED · NEEDS INVESTIGATION · VERIFIED · UNVERIFIED. Plain language: Duplicate payment prevented · Payment outcome uncertain · Safe to reconcile · Settlement verified · Operator action required. Statuses: PROTECTED · NEEDS REVIEW · RECOVERED · VERIFIED · FAILED. Never blindly resend an UNKNOWN payment.</p>
+<p class="hint">The main flow is <b>Protect → Recover → Evidence</b> above. Optional analytics, ROI, and experimental integrations are not part of this product surface; see docs/REMOVAL-REPORT.md.</p>
 
 <p class="hint">Backend connection, integrations, security settings: retained for operators who want them. The product above — Protect, Recover, Evidence — is complete without this section.</p>
 <section aria-labelledby="backend-h" id="backend"><h2 id="backend-h">Connect a real backend <span class="env testnet">REAL BACKEND</span></h2>
@@ -295,10 +239,6 @@ A backend on another origin must allowlist this page via <code>PRAESIDIUM_CORS_O
 protection, UNKNOWN recovery and independently verifiable settlement evidence around them.
 Operator-run local SDP 7.2.0 testnet deployment is documented in the repository — not a
 third-party tenant, not production.</p></details>
-<details><summary>x402 agent payments</summary>
-<p class="lede">Live testnet settle verified on Horizon (ledger 6443840). MPP remains
-mapping-only, stated plainly. Agent wallets decide how much an agent can spend; Praesidium
-ensures every payment is authorized, safely executed, recoverable and independently verifiable.</p></details>
 </section>
 
 <section aria-labelledby="security-h" id="security"><h2 id="security-h">Security</h2>
@@ -539,6 +479,5 @@ function toggleTheme() {
 $('theme').addEventListener('click', toggleTheme);
 $('theme-2').addEventListener('click', toggleTheme);
 </script><script>
-document.getElementById('roi-calc')?.addEventListener('click',()=>{const v=id=>Math.max(0,Number(document.getElementById(id).value)||0);const pct=id=>Math.min(1,v(id)/100);const calc=(dupRate,unkRate,lossProb,eff,invRed,sub)=>{const dup=v('roi-payouts')*dupRate,unk=v('roi-payouts')*unkRate,exposure=dup*v('roi-avg'),expLoss=exposure*lossProb,inv=(dup+unk)*0.5*35,saving=inv*invRed,benefit=expLoss*eff+saving;return{exposure,expLoss,saving,benefit,net:benefit-sub};};const r=calc(v('roi-dup')/100,v('roi-unknown')/100,pct('roi-lossprob'),pct('roi-effectiveness'),pct('roi-invreduction'),v('roi-sub'));const realized=document.getElementById('roi-realized').value.trim();const sens=[['duplicate rate',f=>calc(v('roi-dup')/100*f,v('roi-unknown')/100,pct('roi-lossprob'),pct('roi-effectiveness'),pct('roi-invreduction'),v('roi-sub'))],['loss probability',f=>calc(v('roi-dup')/100,v('roi-unknown')/100,Math.min(1,pct('roi-lossprob')*f),pct('roi-effectiveness'),pct('roi-invreduction'),v('roi-sub'))],['UNKNOWN rate',f=>calc(v('roi-dup')/100,v('roi-unknown')/100*f,pct('roi-lossprob'),pct('roi-effectiveness'),pct('roi-invreduction'),v('roi-sub'))]].map(([n,fn])=>n+': '+[0.5,1,2].map(f=>'×'+f+' net $'+fn(f).net.toFixed(2)).join(' · ')).join(' | ');document.getElementById('roi-result').textContent='Exposure $'+r.exposure.toFixed(2)+'/mo · expected loss $'+r.expLoss.toFixed(2)+'/mo · realized loss '+(realized===''? 'not measured':'$'+Number(realized).toFixed(2)+' (your observed figure, not added to benefit)')+' · cost saving $'+r.saving.toFixed(2)+'/mo · expected benefit $'+r.benefit.toFixed(2)+'/mo · net $'+r.net.toFixed(2)+'/mo (ASSUMPTION, not observed savings). Sensitivity — '+sens;});
 </script>
 </body></html>

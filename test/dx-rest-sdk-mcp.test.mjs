@@ -36,16 +36,18 @@ test('demo: validate→reserve→uncertain/failure→recovery→human auth→evi
   assert.match(lines.join('\n'), /SIMULATED/);
 });
 
-test('SDK surface: core + validate + REST + demo + benchmark exports exist', () => {
+test('SDK surface: core exports exist; deprecated surfaces absent', () => {
   const expected = ['TAGLINE', 'POSITIONING', 'MODULES', 'STAGES', 'preflight',
     'gatePlan', 'recover', 'receipt', 'closedLoop', 'validateDestination',
     'validateIssuer', 'validateNetworkPassphrase', 'validatePaymentInput',
     'createAegisServer', 'createRestHandler', 'REST_ROUTES', 'runDemo',
-    'runBenchmarks', 'formatBenchmarkMarkdown', 'handleMcpRequest', 'MCP_TOOLS',
+    'handleMcpRequest', 'MCP_TOOLS',
     'DuplicateGuard', 'reservePlan', 'verifyBeforeSigning', 'recoveryPlan',
     'reconcile', 'sealReceipt', 'verifyReceipt', 'verifySettlement',
     'RecoveryCase', 'assertNoSecret'];
   for (const name of expected) assert.ok(name in sdk, `missing export ${name}`);
+  for (const gone of ['runBenchmarks','calculateRoi','commercialAnalytics','POLICY_PROFILES','x402RequirementToPreflight','mppChallengeToPreflight','sorobanInvocation','RecoveryAutopilot','AutomatedFailoverController'])
+    assert.ok(!(gone in sdk), `deprecated export still public: ${gone}`);
   assert.equal(typeof sdk.preflight, 'function');
   assert.ok(Array.isArray(sdk.REST_ROUTES));
 });

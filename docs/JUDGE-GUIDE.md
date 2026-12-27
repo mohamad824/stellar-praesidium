@@ -58,4 +58,4 @@ Why trust the decisions? The product runs in JavaScript. The same rules are also
 | Simulated (labelled) | Dashboard demo data, the 500-payment scenario, browser-flow fixtures, fault injection |
 | Not yet validated | Pilot operator 0, independent reviewer 0, security audit 0, willingness-to-pay not measured, not production-ready, shared PostgreSQL is not proof of production HA |
 
-Optional extras (SDP adapter, x402, ROI, pilot kit, benchmarks) sit outside the judge flow; the product is PROTECT, RECOVER, VERIFY. Technical detail: [INDEX.md](INDEX.md) · [../ARCHITECTURE.md](../ARCHITECTURE.md) · [../SECURITY.md](../SECURITY.md) · [../CLAIMS.md](../CLAIMS.md).
+Deprecated extras (x402, ROI, analytics, benchmarks, MPP) are archived outside the product ([REMOVAL-REPORT.md](REMOVAL-REPORT.md)); the product is PROTECT, RECOVER, VERIFY ([RETAINED-CORE.md](RETAINED-CORE.md)). Technical detail: [INDEX.md](INDEX.md) · [../ARCHITECTURE.md](../ARCHITECTURE.md) · [../SECURITY.md](../SECURITY.md) · [../CLAIMS.md](../CLAIMS.md).

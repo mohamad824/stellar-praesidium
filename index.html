@@ -185,71 +185,12 @@ runs the same story offline in 4 stages (payment succeeds → duplicate rejected
 UNKNOWN resolved without reissue → failure repaired), exit 0 only on 4/4 PASS.
 One-page briefing: <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/JUDGE-GUIDE.md">docs/JUDGE-GUIDE.md</a>.</p>
 
-<details id="advanced"><summary><b>Advanced — optional integrations and extras (outside the judge flow)</b></summary>
-<h2>Optional extras — outside the judge flow</h2>
-<p class="sub">The core product is Protect, Recover, Verify above. What follows is retained supporting detail, not needed to judge Praesidium.</p>
-<h2>What landed in P0 + P1 (25 Dec 2026)</h2>
-<p class="sub">Operator-run, test-covered, labelled honestly — none of this is a
-pilot, an audit, or production traffic.</p>
-<div class="grid">
-<div class="card"><span class="k">P0 · Authenticated</span><h3>Signed proof certificates</h3>
-<p>Ed25519-signed certificates verified against a pinned issuer key. An unsigned
-digest-only certificate is refused — anyone can recompute a digest.</p></div>
-<div class="card"><span class="k">P0 · Authenticated</span><h3>Approvals &amp; policy</h3>
-<p>Approvals are signed, bound to one subject + policy digest, expiring, and
-replay-checked. A plain string “approval” counts for nothing.</p></div>
-<div class="card"><span class="k">P0 · Durable</span><h3>Persistent recovery</h3>
-<p>The recovery autopilot survives restarts: UNKNOWN cases persist with a
-hash-chained audit log, tampering fails closed, reissue is never automatic.</p></div>
-<div class="card"><span class="k">P1 · Corroborated</span><h3>Dual Horizon</h3>
-<p>Settlement proof must agree across two independent Horizon origins.
-Disagreement or silence means UNKNOWN — the favourable source is never picked.</p></div>
-<div class="card"><span class="k">P1 · Shared</span><h3>Signing-burn registry</h3>
-<p>One-time signing authorizations burn in a cross-process registry, so a
-second signer instance cannot consume the same envelope twice (one-host/shared-filesystem registry; not multi-host).</p></div>
-<div class="card"><span class="k">P1 · Isolated</span><h3>Tenants + idempotency</h3>
-<p>REST tenants are isolated by API key with per-tenant rate limits, and
-mutating routes require idempotency keys: replays return the first result,
-conflicting reuse is refused.</p></div>
-</div>
-
-<h2>Performance — critical paths, measured</h2>
-<p class="sub">Operator-run 25 Dec 2026 on this project’s VM (Node v24.22.1,
-AMD EPYC, commit <code>c4af1a2</code>), synthetic fixtures, one warmup excluded.
-Full p50/p95/p99 table and scope limits:
-<a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/BENCHMARKS.md">docs/BENCHMARKS.md</a> —
-regenerate with <code>npm run bench -- --write</code>. JS-layer numbers on one
-machine: not production capacity, not an SLO.</p>
-<div class="tablewrap"><table>
-<tr><th scope="col">Critical path</th><th scope="col" class="num">Throughput</th><th scope="col">What was timed</th></tr>
-<tr><td>Validate verdict</td><td class="num">44,163 /s</td><td>1,000 deterministic GO validations, fixture evidence</td></tr>
-<tr><td>Duplicate-guard race</td><td class="num">91,406 /s</td><td>100 concurrent same-key reserves → exactly 1 winner</td></tr>
-<tr><td>Signing gate</td><td class="num">3,341 /s</td><td>Unsigned XDR build + reserve + final gate + one-time consume</td></tr>
-<tr><td>Signed certificate</td><td class="num">3,090 /s</td><td>Ed25519 issue + pinned-issuer verify</td></tr>
-<tr><td>Dual-Horizon corroboration</td><td class="num">31,723 /s</td><td>Two-source agreement logic, injected fake fetch (network excluded)</td></tr>
-<tr><td>REST reserve (tenant + idempotency)</td><td class="num">19,701 /s</td><td>Handler in-process; HTTP transport excluded</td></tr>
-<tr><td>Persistent recovery</td><td class="num">2,714 /s</td><td>Track + reconcile UNKNOWN cases, fsync per mutation</td></tr>
-<tr><td>Evidence bundle verify</td><td class="num">6,193 /s</td><td>Standalone verifier, receipt verifications</td></tr>
-</table></div>
-
-<h2>Go deeper</h2>
-<p class="sub">The 12-scenario failure simulator, the real testnet evidence
-(10 scenarios, hash-chained, anchored on Soroban testnet), the independent
-verification portal, and a live Horizon read.</p>
-<button id="btn-sim">▶ Run 12-scenario Failure Simulator (live engine)</button>
-<button class="alt" id="btn-testnet">Real testnet evidence (10 scenarios)</button>
-<button class="alt" onclick="location.href='verify.html'">Independent Verification Portal</button>
-<button class="alt" id="btn-live">Live Horizon check</button>
-<div id="out" aria-live="polite"><pre>Judge path: `npm run judge:path` (4 stages, one offline run: payment succeeds → duplicate rejected → UNKNOWN resolved without reissue → failure repaired; local simulation labelled, testnet evidence referenced not contacted) — or in the browser: run the 60-second flow above → run the simulator → open testnet evidence → verify in the portal → tamper one character and watch it fail.</pre></div>
-
-</details>
 <h2>Trust &amp; limitations</h2>
 <div class="honest"><b>Non-custodial: no private keys held, nothing signed or submitted for you. Pilot 0 · independent reviewer 0 · not production-ready · not audited.</b> Testnet only; no mainnet deployment and no
 live funds move in any demo. Simulations are labelled where they run; anything
 not labelled real did not touch a network. PostgreSQL multi-host behaviour is
 proven on two separate GitHub-hosted VMs (anti-affinity chassis/AZ not guaranteed; not production HA). An internal receipt is not proof of payment, and an anchor
-proves commitment, not evidence correctness. Benchmarks are operator-run on one
-machine with synthetic fixtures.</div>
+proves commitment, not evidence correctness.</div>
 
 <p class="flow-note">Payment assurance infrastructure for marketplace payout operators. It prevents duplicate payouts, safely recovers uncertain payment outcomes, and provides verifiable settlement evidence on Stellar.</p>
 <footer>Stellar Praesidium 0.2.0 ·
@@ -257,7 +198,6 @@ machine with synthetic fixtures.</div>
 <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/JUDGE-GUIDE.md">Judge briefing</a> ·
 <a href="verify.html">Verification portal</a> ·
 <a href="evidence.html">Testnet evidence</a> ·
-<a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/BENCHMARKS.md">Benchmarks</a><br>
 Secure Every Payment. Recover Every Failure. — no custody, no keys, never signs, never submits.</footer>
 </main>
 <script type="module">
@@ -446,9 +386,4 @@ async function liveHorizon() {
   }
 }
 document.getElementById('btn-flow').onclick = runFlow;
-document.getElementById('btn-sim').onclick = () =>
-  runSim().catch(e => out.innerHTML = `<pre>Simulator error: ${esc(e.message)}</pre>`);
-document.getElementById('btn-testnet').onclick = () =>
-  loadTestnet().catch(e => out.innerHTML = `<pre>Evidence load error: ${esc(e.message)}</pre>`);
-document.getElementById('btn-live').onclick = liveHorizon;
 </script></body></html>

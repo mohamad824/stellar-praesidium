@@ -17,7 +17,7 @@ export { parseCsv, reconcile, classifyClaimable } from './engines/reconciler.mjs
 export { simulatePlan, simulateBatch } from './engines/simulator.mjs';
 export { runFlow, feeBumpQuote, buildFeeBumpXdr } from './flow.mjs';
 export { analyzeBatch } from './batch.mjs';
-export { assertNoSecret, walletAdapter, sorobanInvocation, x402RequirementToPreflight, x402SettleToRecovery, pspBatchToPayouts, pspWebhookToEvent, mppChallengeToPreflight, mppReceiptToRecovery, handleMcpRequest, MCP_TOOLS } from './integrations.mjs';
+export { assertNoSecret, walletAdapter, pspBatchToPayouts, pspWebhookToEvent, handleMcpRequest, MCP_TOOLS } from './integrations.mjs'; // x402/MPP/Soroban mapping deprecated: archived in src/integrations.mjs, not public API
 export { RecoveryCase, RECOVERY_STATES, REISSUE_ALLOWLIST, collectPreconditionEvidence } from './engines/recovery-verification.mjs';
 export { verifySettlement, fetchSettlementProof, fetchLedgerEvidence, settleWithLedgerProof } from './engines/settlement.mjs';
 export { RECEIPT_STATUSES, canonicalReceiptBytes, receiptDigest, sealReceipt, verifyReceipt, signReceipt, verifySignedReceipt, ReceiptReplayRegistry } from './evidence-receipt.mjs';
@@ -27,9 +27,8 @@ export { TAGLINE, POSITIONING, MODULES, STAGES, preflight, gatePlan, recover, re
 export { KNOWN_NETWORK_PASSPHRASES, addressKind, validateDestination, validateIssuer, validateAsset, validateAssetLabel, validateNetworkPassphrase, validatePaymentInput } from './validate.mjs';
 // Minimal REST API (decision/read only; no sign/submit endpoint).
 export { REST_ROUTES, createRestHandler, createAegisServer } from './rest.mjs';
-// Offline end-to-end demo + local benchmarks (simulated fixtures).
+// Offline end-to-end demo (simulated fixtures). Benchmarks archived, not public API.
 export { runDemo, DEMO_FIXTURE } from './demo.mjs';
-export { runBenchmarks, formatBenchmarkMarkdown, summarize, checkBenchmarks, BENCH_P95_CEILINGS_MS } from './benchmark.mjs';
 // Signing security: XDR-to-plan binding + one-time signing authorization
 // (nonce + expiry + tx fingerprint; signed durable authorizations are
 // registered/consumed via src/shared-registry.mjs, outside this entry).
@@ -45,7 +44,7 @@ export { runSimulator } from './simulator12.mjs';
 export { verifyEvidence, buildEvidenceBundle, VERIFIER_STATUSES } from './verifier.mjs';
 export { aggregateRisk } from './assurance.mjs';
 export { sha256Hex } from './sha256.mjs';
-export { inspectTransaction, transactionFingerprint, preSigningDecision, evaluateFirewall, evaluateFirewallAsync, detectThreats, RecoveryAutopilot, issueCertificate, verifyCertificate, multiNodeSimulation, redTeamScenarios, DECISIONS } from './top5.mjs';
+export { inspectTransaction, transactionFingerprint, preSigningDecision, evaluateFirewall, evaluateFirewallAsync, detectThreats, issueCertificate, verifyCertificate, multiNodeSimulation, redTeamScenarios, DECISIONS } from './top5.mjs';
 // P0 authenticated surfaces: Ed25519-signed certificates, approvals,
 // policies (keys held outside the repo; verification pins public keys).
 export { generateOperatorKeyPair, ed25519PublicKeyHex, operatorPrivateKeyFromEnv, signOperatorPayload, verifyOperatorPayload, issueSignedCertificate, verifySignedCertificate, issueApproval, verifyApproval, verifyApprovalAsync, operatorKeyIdOf, ApprovalReplayRegistry, signPolicy, verifySignedPolicy, policyDigestOf } from './operator-auth.mjs';
@@ -53,14 +52,12 @@ export { generateOperatorKeyPair, ed25519PublicKeyHex, operatorPrivateKeyFromEnv
 // evidence authorizer lifecycle; file-backed variant lives in
 // src/operator-key-registry.mjs alongside these).
 export { KEY_ROLES, KEY_REGISTRY_DOMAIN, KEY_POSSESSION_DOMAIN, operatorKeyId, keyPossessionPayload, proveKeyPossession, createOperatorKeyRegistry, registerOperatorKey, rotateOperatorKey, revokeOperatorKey, verifyOperatorKeyRegistry, operatorKeyStatusAt, verifyCertificateWithKeyRegistry, verifySignedPolicyWithKeyRegistry, verifyAuthorizerAnchor, signingAuthorizerStatusCheck } from './operator-key-registry.mjs';
-// Persistent Recovery Autopilot + file replay registry live outside
+// Persistent recovery + file replay registry live outside
 // this entry (Node fs): src/persistent-recovery.mjs
 //   (PersistentRecoveryAutopilot, FileApprovalReplayRegistry).
 // Elite engineering: Sentinel, Proof Network (Merkle), Recovery Intelligence, fault injection.
 export { Sentinel, evaluateSentinel, explainSentinel, SENTINEL_DECISIONS, SENTINEL_RULES } from './sentinel.mjs';
 export { buildProofBatch, getProof, verifyProof, exportProofBatch, importAndVerifyProof, ProofNetworkRegistry, PROOF_STATUSES } from './proof-network.mjs';
-export { AutomatedFailoverController } from './auto-failover.mjs';
-export { assessFailoverSafety, planFailover, FencingAuthority, analyzeStaleReservations, reconcileAfterFailover, buildRecoveryEvidence, verifyRecoveryEvidence, FAILOVER_VERDICTS } from './recovery-intelligence.mjs';
 export { runFaultSuite, FAULT_SCENARIOS } from './fault-injection.mjs';
 // V2 surfaces (previously module-only, now part of the public API):
 // Sentinel 2.0 + labelled outcomes, Proof Network public packages +
@@ -69,7 +66,7 @@ export { runFaultSuite, FAULT_SCENARIOS } from './fault-injection.mjs';
 export { evaluateSentinel2, explainSentinel2, SentinelDetectionHistory, verifySentinelDetectionHistory, SENTINEL2_RULES, DEFAULT_SENTINEL2_POLICY } from './sentinel.mjs';
 export { runSentinelOutcomes, formatSentinelOutcomesMarkdown, SENTINEL_OUTCOME_CLASSES } from './sentinel-outcomes.mjs';
 export { exportPublicVerificationPackage, verifyPublicVerificationPackage, verifyPublicVerificationPackageAsync, verifyPublicVerificationPackageStaged, verifyPublicVerificationPackageStagedAsync, publicVerificationSigningMessage, PROOF_STAGES, AEGIS_SOROBAN_TESTNET_ANCHOR } from './proof-network.mjs';
-export { measureRecoveryMetrics, computeRecoveryMetrics, runReconciliationBenchmark, formatRecoveryMetricsMarkdown } from './recovery-metrics.mjs';
+export { measureRecoveryMetrics, computeRecoveryMetrics, formatRecoveryMetricsMarkdown } from './recovery-metrics.mjs';
 export { runDistributed2Sweep, classifyDistributedOutcome, formatDistributed2Markdown, DISTRIBUTED2_OUTCOMES } from './distributed2.mjs';
 export { verifyIndependentBundle, buildExampleBundles, INDEPENDENT_FORMAT } from './independent-verifier.mjs';
 export { checkClaimConsistency, CLAIM_DOCS } from './claim-consistency.mjs';
@@ -117,7 +114,7 @@ export { INTENT_DECISIONS, INTENT_STATES, RECOVERY_OUTCOMES,
   verifyDecisionReceipt, verifyDecisionChain, MemoryIntentStore,
   FileIntentStore, CrossChannelIntentGuard, amountStroops }
   from './cross-channel-intent.mjs';
-export { POLICY_PROFILES, getPolicyProfile, analyzeExposure, buildRiskDashboard, buildRecoveryQueue, buildMarketplaceDemo1000 } from './marketplace-risk.mjs';
+// Marketplace analytics/policy profiles deprecated from public API (archived module).
 // Payment Obligation Standard + assurance SDK facade + evidence
 // passport + interoperability events + SDP reference adapter
 // (reference only; no partnership or native-integration claim).
@@ -135,6 +132,6 @@ export { OBLIGATION_SCHEMA, PASSPORT_FORMAT, EVENT_FORMAT,
 export { MemoryObligationStore, FileObligationStore,
   PostgresObligationStore, POSTGRES_OBLIGATION_SCHEMA_SQL }
   from './obligation-store.mjs';
-export { PRICING_TIERS, PRICING_STATUS, calculateRoi, roiSensitivity, commercialAnalytics, prioritizedRecoveryQueue, auditReportCsv, auditReportJson, pilotMetrics, unitEconomics } from './commercial.mjs';
+// Commercial/ROI deprecated from public API (archived module, secondary docs).
 export { PILOT_DATASET_LABEL, normalizeDatasetRow, parsePilotDatasetCsv, runPilotDataset, verifyPilotDatasetReport, formatPilotDatasetMarkdown } from './pilot-dataset.mjs';
 export { ENTERPRISE_ROLES, ENTERPRISE_ACTIONS, ENTERPRISE_READINESS, authorizeEnterpriseAction, retentionDecision, applyRetentionPolicy } from './enterprise.mjs';

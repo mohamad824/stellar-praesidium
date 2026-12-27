@@ -22,13 +22,13 @@ test('one workflow, four plain-language functions on the judge page', () => {
 
 test('feature classification authoritative and honest', () => {
   const d = read('docs/INDEX.md');
-  for (const c of ['CORE', 'SUPPORTING', 'OPTIONAL', 'REDUNDANT', 'EXPERIMENTAL'])
+  for (const c of ['CORE', 'SUPPORTING', 'DEPRECATED/ARCHIVED', 'REDUNDANT'])
     assert.ok(d.includes(c), `classification carries ${c}`);
   assert.match(d, /[Pp]ilot\s+operators 0/);
   assert.ok(d.includes('not network-wide exactly-once'));
   assert.ok(read('docs/INDEX.md').includes('Feature classification'));
-  assert.ok(d.includes('outside the judge flow'), 'optional outside judge flow');
-  assert.ok(read('README.md').includes('Core product vs optional extras'));
-  assert.ok(read('dashboard.html').includes('Optional tools — outside the judge flow'));
-  assert.ok(read('dashboard.html').includes('what needs attention today'));
+  assert.ok(d.includes('REMOVAL-REPORT.md'), 'removal report linked');
+  assert.ok(read('README.md').includes('deprecated/archived outside the product'));
+  assert.ok(!read('dashboard.html').includes('ROI calculator'));
+  assert.ok(read('dashboard.html').includes('Protect → Recover → Evidence'));
 });

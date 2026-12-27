@@ -99,14 +99,10 @@ test('marketplace demo 1000: real guard decisions reconcile exactly', () => {
   assert.equal(d.dashboard.riskLevel, 'HIGH');
 });
 
-test('dashboard UI: Overview Protect Recover Evidence + risk section labelled', () => {
+test('dashboard UI: risk analytics removed from product surface', () => {
   const html = readFileSync(new URL('../dashboard.html', import.meta.url), 'utf8');
-  for (const label of ['>Overview<', '>Protect<', '>Recover<', '>Evidence<'])
+  for (const label of ['>Protect<', '>Recover<', '>Evidence<'])
     assert.ok(html.includes(label), label);
-  assert.match(html, /id="risk-dashboard"/);
-  assert.match(html, /Risk dashboard — marketplace batch/);
-  assert.match(html, /Policy profiles/);
-  assert.match(html, /Recovery center/);
-  assert.match(html, /54,100 USDC/);
-  assert.match(html, /not customer\s+data and not claimed savings/);
+  for (const gone of ['id="risk-dashboard"','Policy profiles','54,100 USDC'])
+    assert.ok(!html.includes(gone), `${gone} removed`);
 });

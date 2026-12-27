@@ -42,18 +42,17 @@ Optional, still plain language: [../compare.html](../compare.html)
   CORE = cross-channel intent, UNKNOWN recovery, settlement verification, receipts (PROTECT/RECOVER/VERIFY).
   SUPPORTING = Rust–JS parity, PostgreSQL atomic coordination, signed
   policy/authorization gates, Horizon fallback, Evidence Passport, SDP
-  reference adapter. OPTIONAL (outside judge flow, retained working
-  integrations) = x402, Soroban anchor, marketplace analytics, ROI
-  calculator, benchmarks, pilot kit. EXPERIMENTAL (not headline, not
-  in primary UI) = MPP mapping, autopilot, auto-failover demos.
+  reference adapter. DEPRECATED/ARCHIVED (removed from UI, public API and npm scripts;
+  evidence retained in-repo) = x402, Soroban anchor, marketplace
+  analytics, ROI calculator, benchmarks, MPP mapping, autopilot,
+  auto-failover demos. See REMOVAL-REPORT.md / RETAINED-CORE.md.
   REDUNDANT = removed in pruning: duplicate quickstart pointer
   (`docs/QUICKSTART.md`, root QUICKSTART.md is the one source), stub
   `DEPLOYMENT.md` (content lives in OPERATOR/TESTNET-DEPLOYMENT), and
   duplicate npm aliases (`validate:judge`, `bench:v2`, `outcomes`).
   Local reservation is not network-wide exactly-once. Pilot
   operators 0.
-  OPTIONAL and EXPERIMENTAL items sit outside the judge flow:
-  retained integrations, never headline claims.
+  Deprecated items are archived evidence, never headline claims.
 
 ### Layer 3 — Evidence: examination, not required reading
 

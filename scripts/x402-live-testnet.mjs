@@ -26,8 +26,10 @@ import * as StellarSdk from '@stellar/stellar-sdk';
 import { ExactStellarScheme, createEd25519Signer } from '@x402/stellar';
 import { HTTPFacilitatorClient } from '@x402/core/server';
 import { DuplicateGuard, MemoryGuardStore, reservePlan,
-  validatePaymentInput, x402RequirementToPreflight, x402SettleToRecovery }
-  from '../src/index.mjs';
+  validatePaymentInput } from '../src/index.mjs';
+// Archived x402 mapping (deprecated from public API).
+import { x402RequirementToPreflight, x402SettleToRecovery }
+  from '../src/integrations.mjs';
 
 export const FACILITATOR_URL = 'https://channels.openzeppelin.com/x402/testnet';
 export const KEY_GEN_URL = 'https://channels.openzeppelin.com/testnet/gen';
