@@ -1,8 +1,8 @@
 {
   "kind": "stellar-praesidium/rivf-report/v1",
-  "commit": "23874aed1b80aa58ffc4cbfeaba8ac0b60ed2b5d",
-  "ranAtUtc": "2026-12-26T01:14:27Z",
-  "generatedAtMs": 1798247680538,
+  "commit": "256002d30c303f2e3006e6e17e1d93a4b467e6ad",
+  "ranAtUtc": "2026-12-27T23:35:50Z",
+  "generatedAtMs": 1798414561252,
   "environment": {
     "compilers": {
       "python3": "Python 3.12.3",
@@ -19,15 +19,15 @@
     },
     "dependencies": "python3 standard library only (verifier+adversarial+blind); no pip packages, no npm packages imported",
     "config": {
-      "seed": "praesidium-fresh-seed-20261226-a1",
+      "seed": "20261225",
       "full": false
     },
     "python": "3.12.3",
     "platform": "Linux-7.0.0-58-generic-x86_64-with-glibc2.39",
-    "commit": "23874aed1b80aa58ffc4cbfeaba8ac0b60ed2b5d",
+    "commit": "256002d30c303f2e3006e6e17e1d93a4b467e6ad",
     "branch": "main",
     "remote": "https://github.com/mohamad824/stellar-praesidium.git",
-    "ranAtUtc": "2026-12-26T01:14:27Z",
+    "ranAtUtc": "2026-12-27T23:35:50Z",
     "validation": "operator-run until an outside reviewer publishes their own run; this script is the package they run",
     "networkUsed": false,
     "mainImplementationImported": false
@@ -158,10 +158,10 @@
       "fullMainSuite": null,
       "blindCases": {
         "exitCode": 0,
-        "summary": "blind-cases seed=9879830171036278511: 80/80 PASS",
+        "summary": "blind-cases seed=20261225: 80/80 PASS",
         "raw": {
-          "rawSeed": "praesidium-fresh-seed-20261226-a1",
-          "seed": 9879830171036278511,
+          "rawSeed": "20261225",
+          "seed": 20261225,
           "passed": 80,
           "total": 80,
           "checks": [
@@ -170,7 +170,7 @@
               "pass": true
             },
             {
-              "label": "trial0 blind mutation destination rejected",
+              "label": "trial0 blind mutation status rejected",
               "pass": true
             },
             {
@@ -186,7 +186,7 @@
               "pass": true
             },
             {
-              "label": "trial1 blind mutation status rejected",
+              "label": "trial1 blind mutation destination rejected",
               "pass": true
             },
             {
@@ -218,7 +218,7 @@
               "pass": true
             },
             {
-              "label": "trial3 blind mutation destination rejected",
+              "label": "trial3 blind mutation amount rejected",
               "pass": true
             },
             {
@@ -250,7 +250,7 @@
               "pass": true
             },
             {
-              "label": "trial5 blind mutation amount rejected",
+              "label": "trial5 blind mutation ledger rejected",
               "pass": true
             },
             {
@@ -266,7 +266,7 @@
               "pass": true
             },
             {
-              "label": "trial6 blind mutation amount rejected",
+              "label": "trial6 blind mutation destination rejected",
               "pass": true
             },
             {
@@ -282,7 +282,7 @@
               "pass": true
             },
             {
-              "label": "trial7 blind mutation destination rejected",
+              "label": "trial7 blind mutation amount rejected",
               "pass": true
             },
             {
@@ -298,7 +298,7 @@
               "pass": true
             },
             {
-              "label": "trial8 blind mutation amount rejected",
+              "label": "trial8 blind mutation ledger rejected",
               "pass": true
             },
             {
@@ -314,7 +314,7 @@
               "pass": true
             },
             {
-              "label": "trial9 blind mutation status rejected",
+              "label": "trial9 blind mutation ledger rejected",
               "pass": true
             },
             {
@@ -330,7 +330,7 @@
               "pass": true
             },
             {
-              "label": "trial10 blind mutation status rejected",
+              "label": "trial10 blind mutation amount rejected",
               "pass": true
             },
             {
@@ -346,7 +346,7 @@
               "pass": true
             },
             {
-              "label": "trial11 blind mutation ledger rejected",
+              "label": "trial11 blind mutation destination rejected",
               "pass": true
             },
             {
@@ -378,7 +378,7 @@
               "pass": true
             },
             {
-              "label": "trial13 blind mutation amount rejected",
+              "label": "trial13 blind mutation status rejected",
               "pass": true
             },
             {
@@ -394,7 +394,7 @@
               "pass": true
             },
             {
-              "label": "trial14 blind mutation status rejected",
+              "label": "trial14 blind mutation ledger rejected",
               "pass": true
             },
             {
@@ -410,7 +410,7 @@
               "pass": true
             },
             {
-              "label": "trial15 blind mutation amount rejected",
+              "label": "trial15 blind mutation destination rejected",
               "pass": true
             },
             {
@@ -442,7 +442,7 @@
               "pass": true
             },
             {
-              "label": "trial17 blind mutation destination rejected",
+              "label": "trial17 blind mutation ledger rejected",
               "pass": true
             },
             {
@@ -458,7 +458,7 @@
               "pass": true
             },
             {
-              "label": "trial18 blind mutation amount rejected",
+              "label": "trial18 blind mutation destination rejected",
               "pass": true
             },
             {
@@ -474,7 +474,7 @@
               "pass": true
             },
             {
-              "label": "trial19 blind mutation ledger rejected",
+              "label": "trial19 blind mutation status rejected",
               "pass": true
             },
             {
@@ -487,18 +487,18 @@
             }
           ]
         },
-        "output": "PASS  trial0 blind valid bundle verifies\n  PASS  trial0 blind mutation destination rejected\n  PASS  trial0 blind fencing log verifies\n  PASS  trial0 blind stale leader rejected\n  PASS  trial1 blind valid bundle verifies\n  PASS  trial1 blind mutation status rejected\n  PASS  trial1 blind fencing log verifies\n  PASS  trial1 blind stale leader rejected\n  PASS  trial2 blind valid bundle verifies\n  PASS  trial2 blind mutation ledger rejected\n  PASS  trial2 blind fencing log verifies\n  PASS  trial2 blind stale leader rejected\n  PASS  trial3 blind valid bundle verifies\n  PASS  trial3 blind mutation destination rejected\n  PASS  trial3 blind fencing log verifies\n  PASS  trial3 blind stale leader rejected\n  PASS  trial4 blind valid bundle verifies\n  PASS  trial4 blind mutation status rejected\n  PASS  trial4 blind fencing log verifies\n  PASS  trial4 blind stale leader rejected\n  PASS  trial5 blind valid bundle verifies\n  PASS  trial5 blind mutation amount rejected\n  PASS  trial5 blind fencing log verifies\n  PASS  trial5 blind stale leader rejected\n  PASS  trial6 blind valid bundle verifies\n  PASS  trial6 blind mutation amount rejected\n  PASS  trial6 blind fencing log verifies\n  PASS  trial6 blind stale leader rejected\n  PASS  trial7 blind valid bundle verifies\n  PASS  trial7 blind mutation destination rejected\n  PASS  trial7 blind fencing log verifies\n  PASS  trial7 blind stale leader rejected\n  PASS  trial8 blind valid bundle verifies\n  PASS  trial8 blind mutation amount rejected\n  PASS  trial8 blind fencing log verifies\n  PASS  trial8 blind stale leader rejected\n  PASS  trial9 blind valid bundle verifies\n  PASS  trial9 blind mutation status rejected\n  PASS  trial9 blind fencing log verifies\n  PASS  trial9 blind stale leader rejected\n  PASS  trial10 blind valid bundle verifies\n  PASS  trial10 blind mutation status rejected\n  PASS  trial10 blind fencing log verifies\n  PASS  trial10 blind stale leader rejected\n  PASS  trial11 blind valid bundle verifies\n  PASS  trial11 blind mutation ledger rejected\n  PASS  trial11 blind fencing log verifies\n  PASS  trial11 blind stale leader rejected\n  PASS  trial12 blind valid bundle verifies\n  PASS  trial12 blind mutation ledger rejected\n  PASS  trial12 blind fencing log verifies\n  PASS  trial12 blind stale leader rejected\n  PASS  trial13 blind valid bundle verifies\n  PASS  trial13 blind mutation amount rejected\n  PASS  trial13 blind fencing log verifies\n  PASS  trial13 blind stale leader rejected\n  PASS  trial14 blind valid bundle verifies\n  PASS  trial14 blind mutation status rejected\n  PASS  trial14 blind fencing log verifies\n  PASS  trial14 blind stale leader rejected\n  PASS  trial15 blind valid bundle verifies\n  PASS  trial15 blind mutation amount rejected\n  PASS  trial15 blind fencing log verifies\n  PASS  trial15 blind stale leader rejected\n  PASS  trial16 blind valid bundle verifies\n  PASS  trial16 blind mutation status rejected\n  PASS  trial16 blind fencing log verifies\n  PASS  trial16 blind stale leader rejected\n  PASS  trial17 blind valid bundle verifies\n  PASS  trial17 blind mutation destination rejected\n  PASS  trial17 blind fencing log verifies\n  PASS  trial17 blind stale leader rejected\n  PASS  trial18 blind valid bundle verifies\n  PASS  trial18 blind mutation amount rejected\n  PASS  trial18 blind fencing log verifies\n  PASS  trial18 blind stale leader rejected\n  PASS  trial19 blind valid bundle verifies\n  PASS  trial19 blind mutation ledger rejected\n  PASS  trial19 blind fencing log verifies\n  PASS  trial19 blind stale leader rejected\nblind-cases seed=9879830171036278511: 80/80 PASS\n{\"rawSeed\": \"praesidium-fresh-seed-20261226-a1\", \"seed\": 9879830171036278511, \"passed\": 80, \"total\": 80, \"checks\": [{\"label\": \"trial0 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial0 blind mutation destination rejected\", \"pass\": true}, {\"label\": \"trial0 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial0 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial1 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial1 blind mutation status rejected\", \"pass\": true}, {\"label\": \"trial1 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial1 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial2 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial2 blind mutation ledger rejected\", \"pass\": true}, {\"label\": \"trial2 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial2 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial3 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial3 blind mutation destination rejected\", \"pass\": true}, {\"label\": \"trial3 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial3 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial4 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial4 blind mutation status rejected\", \"pass\": true}, {\"label\": \"trial4 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial4 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial5 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial5 blind mutation amount rejected\", \"pass\": true}, {\"label\": \"trial5 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial5 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial6 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial6 blind mutation amount rejected\", \"pass\": true}, {\"label\": \"trial6 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial6 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial7 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial7 blind mutation destination rejected\", \"pass\": true}, {\"label\": \"trial7 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial7 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial8 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial8 blind mutation amount rejected\", \"pass\": true}, {\"label\": \"trial8 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial8 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial9 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial9 blind mutation status rejected\", \"pass\": true}, {\"label\": \"trial9 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial9 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial10 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial10 blind mutation status rejected\", \"pass\": true}, {\"label\": \"trial10 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial10 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial11 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial11 blind mutation ledger rejected\", \"pass\": true}, {\"label\": \"trial11 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial11 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial12 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial12 blind mutation ledger rejected\", \"pass\": true}, {\"label\": \"trial12 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial12 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial13 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial13 blind mutation amount rejected\", \"pass\": true}, {\"label\": \"trial13 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial13 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial14 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial14 blind mutation status rejected\", \"pass\": true}, {\"label\": \"trial14 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial14 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial15 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial15 blind mutation amount rejected\", \"pass\": true}, {\"label\": \"trial15 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial15 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial16 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial16 blind mutation status rejected\", \"pass\": true}, {\"label\": \"trial16 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial16 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial17 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial17 blind mutation destination rejected\", \"pass\": true}, {\"label\": \"trial17 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial17 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial18 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial18 blind mutation amount rejected\", \"pass\": true}, {\"label\": \"trial18 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial18 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial19 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial19 blind mutation ledger rejected\", \"pass\": true}, {\"label\": \"trial19 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial19 blind stale leader rejected\", \"pass\": true}]}"
+        "output": "PASS  trial0 blind valid bundle verifies\n  PASS  trial0 blind mutation status rejected\n  PASS  trial0 blind fencing log verifies\n  PASS  trial0 blind stale leader rejected\n  PASS  trial1 blind valid bundle verifies\n  PASS  trial1 blind mutation destination rejected\n  PASS  trial1 blind fencing log verifies\n  PASS  trial1 blind stale leader rejected\n  PASS  trial2 blind valid bundle verifies\n  PASS  trial2 blind mutation ledger rejected\n  PASS  trial2 blind fencing log verifies\n  PASS  trial2 blind stale leader rejected\n  PASS  trial3 blind valid bundle verifies\n  PASS  trial3 blind mutation amount rejected\n  PASS  trial3 blind fencing log verifies\n  PASS  trial3 blind stale leader rejected\n  PASS  trial4 blind valid bundle verifies\n  PASS  trial4 blind mutation status rejected\n  PASS  trial4 blind fencing log verifies\n  PASS  trial4 blind stale leader rejected\n  PASS  trial5 blind valid bundle verifies\n  PASS  trial5 blind mutation ledger rejected\n  PASS  trial5 blind fencing log verifies\n  PASS  trial5 blind stale leader rejected\n  PASS  trial6 blind valid bundle verifies\n  PASS  trial6 blind mutation destination rejected\n  PASS  trial6 blind fencing log verifies\n  PASS  trial6 blind stale leader rejected\n  PASS  trial7 blind valid bundle verifies\n  PASS  trial7 blind mutation amount rejected\n  PASS  trial7 blind fencing log verifies\n  PASS  trial7 blind stale leader rejected\n  PASS  trial8 blind valid bundle verifies\n  PASS  trial8 blind mutation ledger rejected\n  PASS  trial8 blind fencing log verifies\n  PASS  trial8 blind stale leader rejected\n  PASS  trial9 blind valid bundle verifies\n  PASS  trial9 blind mutation ledger rejected\n  PASS  trial9 blind fencing log verifies\n  PASS  trial9 blind stale leader rejected\n  PASS  trial10 blind valid bundle verifies\n  PASS  trial10 blind mutation amount rejected\n  PASS  trial10 blind fencing log verifies\n  PASS  trial10 blind stale leader rejected\n  PASS  trial11 blind valid bundle verifies\n  PASS  trial11 blind mutation destination rejected\n  PASS  trial11 blind fencing log verifies\n  PASS  trial11 blind stale leader rejected\n  PASS  trial12 blind valid bundle verifies\n  PASS  trial12 blind mutation ledger rejected\n  PASS  trial12 blind fencing log verifies\n  PASS  trial12 blind stale leader rejected\n  PASS  trial13 blind valid bundle verifies\n  PASS  trial13 blind mutation status rejected\n  PASS  trial13 blind fencing log verifies\n  PASS  trial13 blind stale leader rejected\n  PASS  trial14 blind valid bundle verifies\n  PASS  trial14 blind mutation ledger rejected\n  PASS  trial14 blind fencing log verifies\n  PASS  trial14 blind stale leader rejected\n  PASS  trial15 blind valid bundle verifies\n  PASS  trial15 blind mutation destination rejected\n  PASS  trial15 blind fencing log verifies\n  PASS  trial15 blind stale leader rejected\n  PASS  trial16 blind valid bundle verifies\n  PASS  trial16 blind mutation status rejected\n  PASS  trial16 blind fencing log verifies\n  PASS  trial16 blind stale leader rejected\n  PASS  trial17 blind valid bundle verifies\n  PASS  trial17 blind mutation ledger rejected\n  PASS  trial17 blind fencing log verifies\n  PASS  trial17 blind stale leader rejected\n  PASS  trial18 blind valid bundle verifies\n  PASS  trial18 blind mutation destination rejected\n  PASS  trial18 blind fencing log verifies\n  PASS  trial18 blind stale leader rejected\n  PASS  trial19 blind valid bundle verifies\n  PASS  trial19 blind mutation status rejected\n  PASS  trial19 blind fencing log verifies\n  PASS  trial19 blind stale leader rejected\nblind-cases seed=20261225: 80/80 PASS\n{\"rawSeed\": \"20261225\", \"seed\": 20261225, \"passed\": 80, \"total\": 80, \"checks\": [{\"label\": \"trial0 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial0 blind mutation status rejected\", \"pass\": true}, {\"label\": \"trial0 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial0 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial1 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial1 blind mutation destination rejected\", \"pass\": true}, {\"label\": \"trial1 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial1 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial2 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial2 blind mutation ledger rejected\", \"pass\": true}, {\"label\": \"trial2 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial2 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial3 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial3 blind mutation amount rejected\", \"pass\": true}, {\"label\": \"trial3 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial3 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial4 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial4 blind mutation status rejected\", \"pass\": true}, {\"label\": \"trial4 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial4 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial5 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial5 blind mutation ledger rejected\", \"pass\": true}, {\"label\": \"trial5 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial5 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial6 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial6 blind mutation destination rejected\", \"pass\": true}, {\"label\": \"trial6 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial6 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial7 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial7 blind mutation amount rejected\", \"pass\": true}, {\"label\": \"trial7 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial7 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial8 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial8 blind mutation ledger rejected\", \"pass\": true}, {\"label\": \"trial8 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial8 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial9 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial9 blind mutation ledger rejected\", \"pass\": true}, {\"label\": \"trial9 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial9 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial10 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial10 blind mutation amount rejected\", \"pass\": true}, {\"label\": \"trial10 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial10 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial11 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial11 blind mutation destination rejected\", \"pass\": true}, {\"label\": \"trial11 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial11 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial12 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial12 blind mutation ledger rejected\", \"pass\": true}, {\"label\": \"trial12 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial12 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial13 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial13 blind mutation status rejected\", \"pass\": true}, {\"label\": \"trial13 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial13 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial14 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial14 blind mutation ledger rejected\", \"pass\": true}, {\"label\": \"trial14 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial14 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial15 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial15 blind mutation destination rejected\", \"pass\": true}, {\"label\": \"trial15 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial15 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial16 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial16 blind mutation status rejected\", \"pass\": true}, {\"label\": \"trial16 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial16 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial17 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial17 blind mutation ledger rejected\", \"pass\": true}, {\"label\": \"trial17 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial17 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial18 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial18 blind mutation destination rejected\", \"pass\": true}, {\"label\": \"trial18 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial18 blind stale leader rejected\", \"pass\": true}, {\"label\": \"trial19 blind valid bundle verifies\", \"pass\": true}, {\"label\": \"trial19 blind mutation status rejected\", \"pass\": true}, {\"label\": \"trial19 blind fencing log verifies\", \"pass\": true}, {\"label\": \"trial19 blind stale leader rejected\", \"pass\": true}]}"
       },
       "ok": true
     }
   },
   "validation": "operator-run; NOT independent until an outside reviewer publishes their own run (see public challenge issue)",
   "disclaimer": "Internal receipt/chain/certificate integrity only \u2014 NOT proof of payment. Verify each ledger hash independently on Horizon/explorer. A fully rewritten bundle is only caught against an externally anchored head/count.",
-  "reportDigest": "3b2e41d15d99df3797aa4bc7904aee3987600cb00cc04d5b7d115e5ba40c9e60",
+  "reportDigest": "bc8dc195f13719af6950cfdebb1145507d1f4c8d332ca1cf664de0f29cebcbf4",
   "signature": {
     "algorithm": "Ed25519",
     "issuerId": "praesidium-operator-2026",
     "publicKeyHex": "9a707ea542fa3e95058fdad3f26a3c3340d57e7b08fc93cf2cbaad748243337e",
-    "signatureHex": "9ba7a2f6d28a2c2651a3dc6ee7b4ffb972efa193cff0e9ba45eae4635e87f13d4bd5dd92d4a7d6f549e98497d465ee9db59a594dc7621117d13bed3a05360909"
+    "signatureHex": "67485df45966f258b0f299341575633cd945d1ce364c20faaabb98d1b2e79c3aad24feae18357e7abc1cee94c7b5df90153bc1873970c6c289022a0f8254fb0e"
   }
 }
