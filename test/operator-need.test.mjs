@@ -27,3 +27,18 @@ test('operator need: fairness control and NOT VALIDATED demand stated', () => {
   assert.match(r.verdict, /NOT VALIDATED/);
   assert.match(r.fairness, /obligation-derived key/);
 });
+
+test('operator need G-J: restart, burst, cancelled, tenant isolation', () => {
+  const x = runOperatorNeedComparison().extraPaths;
+  assert.notEqual(x.restartAfterClaim, 'ALLOW');
+  assert.equal(x.burst16Allow, 1);
+  assert.equal(x.burst16Held, 15);
+  assert.equal(x.cancelledResubmission, 'CONFLICT');
+  assert.equal(x.otherTenantSameObligationId, 'ALLOW');
+});
+
+test('operator need: extra paths scope stated, no cross-instance claim', () => {
+  const x = runOperatorNeedComparison().extraPaths;
+  assert.match(x.scope, /single-host/);
+  assert.match(x.scope, /demo:postgres:channels/);
+});

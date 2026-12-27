@@ -294,5 +294,14 @@ counts). Together: the payout volume is real, the duplicate-error class
 is real, and failed payouts on Stellar are real. What remains unproven
 is exactly what a pilot would measure — incident rate and cost for a
 specific operator. Sources and non-claims:
-<a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/MARKET-NEED-EVIDENCE.md">docs/MARKET-NEED-EVIDENCE.md</a>.</p></section>
+<a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/MARKET-NEED-EVIDENCE.md">docs/MARKET-NEED-EVIDENCE.md</a>.</p>
+<p><b>One obligation, ten arrival paths</b> (<code>npm run
+demo:operator-need</code>, SIMULATION, real engine): no guard and
+per-request idempotency keys each accept <b>4 duplicate claims</b>;
+Praesidium accepts <b>exactly 1</b>, holds UNKNOWN, flags the
+changed amount CONFLICT, survives restart, and does not
+false-block next month's payout or another tenant. A send-ready
+shadow-mode pilot package exists and has <b>not been sent</b> —
+demand stays NOT VALIDATED until an operator runs it:
+<a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/SHADOW-PILOT-PACKAGE.md">docs/SHADOW-PILOT-PACKAGE.md</a>.</p></section>
 <section><h2>Proof at a glance</h2><p>Reproduce: <code>npm run proof</code> (offline SIMULATION fixtures, real engines) · <code>npm run why:praesidium</code> · <code>npm run validate</code>. Rust/JS parity and PostgreSQL results: validation-report.json (operator-run). Testnet evidence: recorded hashes/ledgers, Horizon-checkable.</p><p>Validation status, as-is: pilot operators 0 · independent reviewers 0 · external reproductions 0 · security audits 0 · production deployments 0.</p></section></main></body></html>

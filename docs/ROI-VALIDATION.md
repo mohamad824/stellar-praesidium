@@ -26,6 +26,13 @@ Break-even (ASSUMPTION): at base inputs each uncertain payout is
 worth 0.9 x (0.2 x $75 + 0.5h x $35) = $29.25 avoided; against an
 assumed $500/mo implementation+run cost, break-even is ~17 uncertain
 payouts/mo, i.e. an UNKNOWN rate of ~0.085% at 20,000 payouts/mo.
+Sensitivity (computed by `sensitivity()` in the model, base case):
+UNKNOWN rate x0.5/x1/x2 = $1,462.50 / $2,925.00 / $5,850.00 per
+month; average payout or duplicate rate x0.5/x2 = $2,250.00 /
+$4,275.00; manual minutes x0.5/x2 = $2,137.50 / $4,500.00. The
+single input a pilot must measure first is the UNKNOWN rate:
+break-even at base assumptions is ~0.085% (computed by
+`breakEvenUnknownRate()`, tested to reproduce the $500 cost).
 Sensitivity: value is linear in UNKNOWN rate, payout size, and
 duplicate rate — halve any one and the base case halves; at UNKNOWN
 rate 0 the value is exactly $0. These are estimates to test in a

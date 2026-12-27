@@ -5,7 +5,7 @@ status: current
 commit: 3bfcf75
 timestamp: 2026-12-26
 reproduction: npm ci && npm run demo:market-fit && npm run judge:path
-result: market-fit final refinement at anchor 3bfcf75; JS 659 pass / 0 fail / 32 skipped operator-run; pilot 0, independent reviewer 0, product-market fit not claimed
+result: market-fit final refinement at anchor 3bfcf75; JS 662 pass / 0 fail / 32 skipped operator-run; pilot 0, independent reviewer 0, product-market fit not claimed
 validation: operator-run
 -->
 

@@ -43,6 +43,35 @@ export const SCENARIOS = {
   high: { payoutsPerMonth: 100000, avgPayoutUsd: 120, unknownRate: 0.01, blindRetryDuplicateRate: 0.3, manualMinutesPerIncident: 45, opsCostPerHourUsd: 50, praesidiumRecoveryRate: 0.95 },
 };
 
+
+// Break-even + one-at-a-time sensitivity (27 Dec 2026). Still pure
+// ASSUMPTION arithmetic: it shows which unmeasured input the verdict
+// hinges on, so a pilot knows what to measure first (UNKNOWN rate).
+export function breakEvenUnknownRate(inputs, monthlyCostUsd) {
+  const perUncertain = inputs.praesidiumRecoveryRate *
+    (inputs.blindRetryDuplicateRate * inputs.avgPayoutUsd +
+     inputs.manualMinutesPerIncident / 60 * inputs.opsCostPerHourUsd);
+  if (!(perUncertain > 0) || !(inputs.payoutsPerMonth > 0)) return null;
+  return monthlyCostUsd / (inputs.payoutsPerMonth * perUncertain);
+}
+export function sensitivity(inputs, factors = [0.5, 1, 2]) {
+  const base = roiModel(inputs).totalAvoidedUsdPerMonth;
+  const rows = {};
+  for (const k of ['unknownRate', 'avgPayoutUsd',
+    'blindRetryDuplicateRate', 'manualMinutesPerIncident']) {
+    rows[k] = factors.map(f => {
+      const v = Math.min(inputs[k] * f,
+        k.endsWith('Rate') ? 1 : Infinity);
+      return { factor: f,
+        totalAvoidedUsdPerMonth:
+          roiModel({ ...inputs, [k]: v }).totalAvoidedUsdPerMonth };
+    });
+  }
+  return { baseTotalAvoidedUsdPerMonth: base, rows,
+    label: 'ASSUMPTION sensitivity — linear in each input; '
+      + 'measure UNKNOWN rate first in a pilot' };
+}
+
 // Every assumption is editable from the CLI, e.g.:
 //   node scripts/roi-model.mjs --payouts 500 --avg-usd 60 --unknown-rate 0.01
 // Unknown flags and non-numeric values are rejected, never ignored.
@@ -72,5 +101,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const r = roiModel(s);
     console.log(`${name}: uncertain/mo=${r.uncertainPerMonth.toFixed(1)} duplicates avoided/mo=${r.duplicatesAvoidedPerMonth.toFixed(2)} loss avoided=$${r.duplicateLossAvoidedUsd.toFixed(2)} ops saved=${r.manualHoursAvoided.toFixed(1)}h ($${r.opsCostAvoidedUsd.toFixed(2)}) total=$${r.totalAvoidedUsdPerMonth.toFixed(2)}/mo`);
   }
+  const be = breakEvenUnknownRate(SCENARIOS.base, 500);
+  console.log(`break-even (ASSUMPTION $500/mo cost, base inputs): UNKNOWN rate ${(be * 100).toFixed(3)}%`);
+  for (const [k, rows] of Object.entries(sensitivity(SCENARIOS.base).rows))
+    console.log(`sensitivity ${k}: ` + rows.map(r =>
+      `x${r.factor}=$${r.totalAvoidedUsdPerMonth.toFixed(2)}`).join(' '));
   console.log(roiModel(SCENARIOS.base).label);
 }

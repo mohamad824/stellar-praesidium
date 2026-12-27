@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { roiModel, SCENARIOS, parseRoiArgs } from '../scripts/roi-model.mjs';
+import { roiModel, SCENARIOS, parseRoiArgs, breakEvenUnknownRate,
+  sensitivity } from '../scripts/roi-model.mjs';
 
 test('roi model: base scenario arithmetic is exact and labelled illustrative', () => {
   const r = roiModel(SCENARIOS.base);
@@ -35,4 +36,16 @@ test('roi cli: every assumption is editable, unknown flags rejected', () => {
 
 test('roi model: zero-benefit scenario claims exactly zero', () => {
   assert.equal(roiModel(SCENARIOS.zero).totalAvoidedUsdPerMonth, 0);
+});
+
+test('roi break-even and sensitivity are assumption arithmetic', () => {
+  const be = breakEvenUnknownRate(SCENARIOS.base, 500);
+  assert.ok(Math.abs(be - 0.0008547) < 0.00001, `break-even ${be}`);
+  const atBe = roiModel({ ...SCENARIOS.base, unknownRate: be });
+  assert.ok(Math.abs(atBe.totalAvoidedUsdPerMonth - 500) < 0.01);
+  const sens = sensitivity(SCENARIOS.base);
+  assert.equal(sens.rows.unknownRate[0].totalAvoidedUsdPerMonth,
+    sens.baseTotalAvoidedUsdPerMonth / 2);
+  assert.match(sens.label, /ASSUMPTION/);
+  assert.equal(breakEvenUnknownRate(SCENARIOS.zero, 500) > 0, true);
 });

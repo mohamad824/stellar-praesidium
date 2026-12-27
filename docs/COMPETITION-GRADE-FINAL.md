@@ -5,7 +5,7 @@ status: current
 commit: 3bfcf75
 timestamp: 2026-12-27T00:00:00Z
 reproduction: npm run demo:ae && npm run proof && npm run validate
-result: competition-grade final; JS 659 pass / 0 fail / 32 skipped operator-run; pilot 0, independent reviewer 0
+result: competition-grade final; JS 662 pass / 0 fail / 32 skipped operator-run; pilot 0, independent reviewer 0
 validation: operator-run
 -->
 
@@ -65,7 +65,7 @@ load-bearing was deleted or moved, so links and CI evidence survive.
 
 | Category | Target | Final | Evidence | Deduction reason |
 |---|---:|---:|---|---|
-| Code Quality | 9.5 | 9.0 | JS 659 pass / 0 fail / 32 skipped, Rust 65, parity/differential, docs gate | JS demo path does not invoke Rust at runtime; complexity remains high |
+| Code Quality | 9.5 | 9.0 | JS 662 pass / 0 fail / 32 skipped, Rust 65, parity/differential, docs gate | JS demo path does not invoke Rust at runtime; complexity remains high |
 | Innovation | 9.5 | 8.5 | Cross-channel reservation + UNKNOWN hold + verifiable receipt in one loop | Components individually known; novelty is composition |
 | Working Product | 9.5 | 9.0 | demo:ae 5/5, proof, judge:path 4/4, testnet runs | No production deployment |
 | Stellar Ecosystem Relevance | 9.5 | 9.0 | SDP smoke, x402 testnet, Soroban anchor, Horizon verification | MPP mapping-only; mainnet none |

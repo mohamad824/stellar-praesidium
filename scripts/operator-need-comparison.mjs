@@ -18,7 +18,10 @@
 // duplicates — that is precisely building this intent layer by hand.
 // Nothing is signed or submitted; fixture hash/ledger are not real.
 import * as S from '@stellar/stellar-sdk';
-import { CrossChannelIntentGuard, MemoryIntentStore,
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { CrossChannelIntentGuard, MemoryIntentStore, FileIntentStore,
   verifyDecisionChain } from '../src/cross-channel-intent.mjs';
 
 const enc = b => S.StrKey.encodeEd25519PublicKey(Buffer.alloc(32, b));
@@ -56,6 +59,56 @@ function modelledArm(kind) {
     acceptedClaims: rows.filter(r => r.decision === 'ACCEPTED').length,
     duplicateAccepted: rows.slice(1).filter(r => r.decision === 'ACCEPTED' && r.id !== 'F').length,
     conflictDetected: rows.some(r => r.decision === 'CONFLICT') };
+}
+
+
+// Extra arrival paths G-J (27 Dec 2026): restart, concurrency burst,
+// cancelled resubmission, tenant isolation. Same real engine.
+export function runExtraPaths() {
+  // G: restart — claim survives a new guard over the same file store.
+  const dir = mkdtempSync(join(tmpdir(), 'praesidium-need-'));
+  let restartDecision;
+  try {
+    const file = join(dir, 'intents.json');
+    const g1 = new CrossChannelIntentGuard(new FileIntentStore(file));
+    check(g1.evaluate(obligation, { channel: 'api', nowMs: NOW })
+      .decision === 'ALLOW', 'G first claim ALLOW');
+    const g2 = new CrossChannelIntentGuard(new FileIntentStore(file));
+    restartDecision = g2.evaluate(obligation,
+      { channel: 'worker-retry', nowMs: NOW + 1 }).decision;
+    check(restartDecision !== 'ALLOW', 'G restart must not re-ALLOW');
+    check(g2.verifyChain().ok, 'G chain survives restart');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+  // H: 16 concurrent-style attempts in one process (PostgreSQL
+  // cross-instance proof is demo:postgres:channels, not this).
+  const gh = new CrossChannelIntentGuard(new MemoryIntentStore());
+  const burst = Array.from({ length: 16 }, (_, i) =>
+    gh.evaluate(obligation, { channel: `instance-${i % 4}`,
+      nowMs: NOW + i }).decision);
+  check(burst.filter(d => d === 'ALLOW').length === 1,
+    'H exactly one ALLOW of 16');
+  // I: cancelled obligation resubmitted -> CONFLICT, never ALLOW.
+  const gi = new CrossChannelIntentGuard(new MemoryIntentStore());
+  const claim = gi.evaluate(obligation, { channel: 'api', nowMs: NOW });
+  gi.transition(claim.intentId, 'CANCEL',
+    { claimId: claim.claimId, nowMs: NOW + 1 });
+  const cancelled = gi.evaluate(obligation,
+    { channel: 'manual-resubmission', nowMs: NOW + 2 }).decision;
+  check(cancelled === 'CONFLICT', 'I cancelled resubmit CONFLICT');
+  // J: same obligationId, different tenant = different obligation.
+  const gj = new CrossChannelIntentGuard(new MemoryIntentStore());
+  gj.evaluate(obligation, { channel: 'api', nowMs: NOW });
+  const otherTenant = gj.evaluate(
+    { ...obligation, tenantId: 'marketplace-2' },
+    { channel: 'api', nowMs: NOW + 1 }).decision;
+  check(otherTenant === 'ALLOW', 'J tenant isolation, no false duplicate');
+  return { restartAfterClaim: restartDecision,
+    burst16Allow: burst.filter(d => d === 'ALLOW').length,
+    burst16Held: burst.filter(d => d !== 'ALLOW').length,
+    cancelledResubmission: cancelled,
+    otherTenantSameObligationId: otherTenant,
+    scope: 'G single-host file store; H in-process burst; '
+      + 'cross-instance PostgreSQL proof: npm run demo:postgres:channels' };
 }
 
 export function runOperatorNeedComparison() {
@@ -106,6 +159,7 @@ export function runOperatorNeedComparison() {
     arms: { noGuard: modelledArm('no-guard'),
       standardIdempotencyPerRequestKey: modelledArm('idempotency'),
       praesidium },
+    extraPaths: runExtraPaths(),
     fairness: 'Standard idempotency with ONE obligation-derived key '
       + 'persisted across all channels would also block B-E; the gap '
       + 'tested is keys minted per request/channel, which is how '
@@ -128,6 +182,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         + `duplicateAccepted=${arm.duplicateAccepted} `
         + `conflict=${arm.conflictDetected} rows=`
         + arm.rows.map(x => `${x.id}:${x.decision}`).join(' '));
+    console.log(`Extra paths G-J: restart=${r.extraPaths.restartAfterClaim} burst16 ALLOW=${r.extraPaths.burst16Allow} held=${r.extraPaths.burst16Held} cancelled=${r.extraPaths.cancelledResubmission} otherTenant=${r.extraPaths.otherTenantSameObligationId}`);
     console.log(`Fairness: ${r.fairness}\nVERDICT: ${r.verdict}`);
   }
 }

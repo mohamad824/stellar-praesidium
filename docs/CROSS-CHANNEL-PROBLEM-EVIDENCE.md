@@ -28,6 +28,12 @@ replays safely, and one obligation-derived key persisted across all
 channels would also block B-E — that is building this intent layer
 by hand. Praesidium false ALLOW 0, false DUPLICATE 0 (next month's
 obligation ALLOWs), settled exactly once from bound ledger evidence,
-receipt chain verifies. Cross-instance scope is proven separately
+receipt chain verifies. Extra paths G-J (same command, real engine): G claim survives
+restart over the single-host file store (retry after restart =
+DUPLICATE, chain verifies); H 16-attempt burst, exactly 1 ALLOW /
+15 held (in-process; cross-instance is the PostgreSQL demo);
+I cancelled obligation resubmitted = CONFLICT; J same obligationId
+under a different tenant ALLOWs (no cross-tenant false duplicate).
+Cross-instance scope is proven separately
 by `npm run demo:postgres:channels` (shared PostgreSQL), not by this
 one-process demo.

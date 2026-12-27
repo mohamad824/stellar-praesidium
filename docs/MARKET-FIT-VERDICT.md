@@ -35,5 +35,11 @@ validation: operator-run
 **Verdict: PARTIALLY VALIDATED** (problem mechanism + technical
 differentiation) / **NOT VALIDATED** (operator demand, adoption,
 willingness to pay). Market Fit score stays 5.5/10 until external
-evidence exists. Strength: reproducible gap. Weakness: zero
+evidence exists. Before/after this round (27 Dec 2026): problem
+evidence strengthened (SDP PENDING/direct-payment documentation,
+AWS lost-response payment scenario, labelled SCF relevance signal,
+extra paths G-J, computed ROI sensitivity) — evidence quality up,
+score unchanged, because every added item is still public-source or
+operator-run. Raising the score requires the external items in
+point 6, not more of our own work. Strength: reproducible gap. Weakness: zero
 operators. Missing: every demand-side number.
