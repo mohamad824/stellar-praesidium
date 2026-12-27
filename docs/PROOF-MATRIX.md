@@ -18,6 +18,7 @@ INDEPENDENTLY VERIFIED (none) · PRODUCTION (none).
 |---|---|---|---|---|
 | Duplicate prevention | `npm run proof`, guard suites | DUPLICATE_BLOCKED before signing | SIMULATION + AUTOMATED TEST | Local reservation guarantee, not network exactly-once |
 | Cross-channel retry protection | `npm run why:praesidium` | SECOND_PAYMENT_BUILDABLE vs blocked | SIMULATION, baseline modelled | SDP not run in scenario; SDP tracks own tenant disbursements |
+| Cross-channel payment intent protection | `npm run demo:channels`, test/cross-channel-intent.test.mjs | one ALLOW / DUPLICATE / CONFLICT / HOLD / UNKNOWN, proof-carrying receipts | SIMULATION + AUTOMATED TEST; PostgreSQL variant in CI | Memory=process, file=host, PostgreSQL=shared DB; not production HA; pilot 0 |
 | UNKNOWN recovery | judge:path stage 3 | UNKNOWN_HELD, no reissue | SIMULATION; testnet S6/S7 referenced | Fixture hash not a real transaction |
 | Settlement verification | ledger-settlement suites | VERIFIED only on full intent match | AUTOMATED TEST + TESTNET evidence file | Payment operation only |
 | Evidence integrity | receipt suites, tamper rejected | seal/verify + tamper FAIL | AUTOMATED TEST | Author-run verifier |

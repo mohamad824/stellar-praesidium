@@ -73,7 +73,8 @@
     "setup:guided": "node scripts/guided-setup.mjs",
     "why:praesidium": "node scripts/why-praesidium.mjs",
     "proof": "node scripts/proof.mjs",
-    "demo:ae": "node scripts/demo-ae.mjs"
+    "demo:ae": "node scripts/demo-ae.mjs",
+    "demo:channels": "node scripts/demo-three-channels.mjs"
   },
   "engines": {
     "node": ">=22.13.0"

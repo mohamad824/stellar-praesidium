@@ -67,6 +67,32 @@ SDP and a wallet each cannot solve, and what Praesidium adds:
 <a href="compare.html#gap">compare.html — the concrete gap</a> ·
 <a href="compare.html#tryit">try the timeout, three ways</a>.
 Reproduce it offline: <code>npm run why:praesidium</code>.</p></section>
+<section><h2>The same payout arrives through three channels</h2>
+<p><span class="warn">SIMULATION</span> <b>Cross-Channel Payment Intent
+Protection</b> — the innovation in one picture. One business obligation
+("pay seller-1048 for June") arrives at once from the <b>API</b>, a
+<b>worker retry</b>, and a <b>recovery process</b>. Identity is the
+business obligation, not the amount, recipient, request id, or
+transaction hash — so a legitimate recurring payout next month is a
+different obligation, while every retry of this one is the same.</p>
+<div class="stages" aria-label="Three channels, one claim">
+<div class="stage"><b>CHANNEL A · API</b><p><b>ALLOW</b> — first claim.
+Only this claim may proceed to signing.</p></div>
+<div class="stage"><b>CHANNEL B · WORKER RETRY</b><p><b>DUPLICATE</b> —
+refused before signing, even though its request id differs.</p></div>
+<div class="stage"><b>CHANNEL C · RECOVERY</b><p><b>DUPLICATE</b> —
+same obligation, same refusal. A retry with the amount changed to
+500 is <b>CONFLICT</b>, not a duplicate and not a new payment.</p></div>
+</div>
+<p>Then the winner's submission times out: <b>UNKNOWN</b> — retry
+forbidden on every channel, one "not found" proves nothing, and only
+ledger evidence bound to the intent settles it. Every decision
+(ALLOW / DUPLICATE / CONFLICT / HOLD / UNKNOWN) emits a hash-chained
+proof-carrying receipt anyone can verify. Reproduce offline:
+<code>npm run demo:channels</code>. Narrative: "Stellar Praesidium
+protects payout operators from duplicate and uncertain payments across
+multiple channels. It makes every payment decision traceable and every
+recovery decision evidence-based."</p></section>
 <p><b>Evidence classes:</b> SIMULATION = labelled local fixtures, proves no real payment · CI = automated suites incl. PostgreSQL, not production readiness · REAL TESTNET = operator-run hashes checkable on Horizon, not mainnet/customers · PRODUCTION = none yet, pilot 0, no production HA claimed. Market need and financial impact with sources and non-claims: <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/MARKET-NEED-EVIDENCE.md">docs/MARKET-NEED-EVIDENCE.md</a>.</p>
 <p><b>Three primary actions:</b> <a href="dashboard.html#protect">Check a payment</a> ·
 <a href="dashboard.html#recovery">Protect and recover a payout</a> ·

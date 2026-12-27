@@ -105,3 +105,13 @@ export { DEPLOYMENT_MODES, resolveDeploymentMode, permissiveWarnings, assertProd
 // shared/durable; only branded persistent registries satisfy gates).
 export { capabilityOf, isBrandedPersistent, isBrandedAsync, isPostgresShared, CAPABILITY_SCOPES }
   from './capability.mjs';
+// Cross-Channel Payment Intent Protection: one business obligation,
+// one execution claim across channels; explicit ALLOW/DUPLICATE/
+// CONFLICT/HOLD/UNKNOWN decisions with proof-carrying receipts.
+// PostgreSQL-shared variant: src/stores/postgres-intent.mjs.
+export { INTENT_DECISIONS, INTENT_STATES, RECOVERY_OUTCOMES,
+  canonicalPaymentIntent, intentConflictFields, decideIntent,
+  assessRecovery, transitionIntent, sealDecisionReceipt,
+  verifyDecisionReceipt, verifyDecisionChain, MemoryIntentStore,
+  FileIntentStore, CrossChannelIntentGuard, amountStroops }
+  from './cross-channel-intent.mjs';

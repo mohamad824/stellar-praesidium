@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 648008f
+commit: 52d2d90
 timestamp: 2026-12-26T11:23:00Z
 reproduction: npm run demo:60 && npm test && node scripts/docs-consistency.mjs
-result: JS 624 pass / 0 fail / 31 skipped operator-run; pilot 0, no independent reviewer
+result: JS 645 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
@@ -26,6 +26,7 @@ one group, so this map cannot silently drift.
 - `npm run why:praesidium` — `node scripts/why-praesidium.mjs`
 - `npm run proof` — `node scripts/proof.mjs`
 - `npm run demo:ae` — `node scripts/demo-ae.mjs`
+- `npm run demo:channels` — `node scripts/demo-three-channels.mjs`
 
 ## Developer — build, test, typecheck, docs
 

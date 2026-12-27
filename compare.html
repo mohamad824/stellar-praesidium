@@ -74,6 +74,24 @@ is not run in the scenario, and its in-tenant tracking is credited, not
 denied.</p>
 </section>
 
+<section aria-labelledby="channels"><h2 id="channels">The same payout arrives through three channels</h2>
+<p class="lede"><span class="badge">SIMULATION</span> Cross-Channel
+Payment Intent Protection: one business obligation presented by the
+API, a worker retry, and a recovery process at the same time gets
+exactly <b>one ALLOW</b> and two <b>DUPLICATE</b> refusals before
+signing. A changed amount is <b>CONFLICT</b>; a timeout is
+<b>UNKNOWN</b> with retry forbidden until bound ledger evidence
+resolves it; every decision carries a verifiable receipt. Run it:
+<code>npm run demo:channels</code> (offline, real engine; baseline
+modelled, SDP not run).</p>
+<div class="tablewrap"><table>
+<thead><tr><th scope="col">Channel</th><th scope="col">Without Praesidium</th><th scope="col">With Praesidium</th></tr></thead>
+<tbody>
+<tr><th scope="row">A · API</th><td>Builds and sends the payout.</td><td><b>ALLOW</b> — the one claim that may sign.</td></tr>
+<tr><th scope="row">B · Worker retry</th><td>A new, valid transaction — seller may be paid twice.</td><td><b>DUPLICATE</b> — refused before signing.</td></tr>
+<tr><th scope="row">C · Recovery process</th><td>Another valid transaction after an uncertain outcome.</td><td><b>DUPLICATE</b>, or <b>UNKNOWN</b> while the outcome is uncertain — never a blind resend.</td></tr>
+</tbody></table></div></section>
+
 <section aria-labelledby="tryit"><h2 id="tryit">Try it: the same payout times out, three ways</h2>
 <p class="lede"><span class="badge">SIMULATION</span> One marketplace payout of 250 USDC to a seller.
 The network times out — did she get paid? Step through the incident and watch what

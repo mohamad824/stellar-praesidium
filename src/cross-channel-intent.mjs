@@ -1,0 +1,466 @@
+// Cross-Channel Payment Intent Protection (innovation core, 27 Dec 2026).
+//
+// One business obligation (tenant + obligation id) may be claimed for
+// execution at most once, whichever channel asks: API, worker retry,
+// recovery process, second instance, or a different payment rail that
+// represents the same obligation. Identity is the business obligation,
+// never amount+recipient similarity (recurring payouts are legitimate)
+// and never the transaction hash / request id (both change per retry).
+//
+// Decisions are explicit and fail-closed:
+//   ALLOW     first claim of this obligation; only this claim may sign
+//   DUPLICATE same obligation, same canonical payload, already claimed
+//   CONFLICT  same obligation, different payload (amount/recipient/
+//             asset/sender/network/memo) or resubmitted after cancel
+//   HOLD      cannot decide safely (malformed, recovery decision due)
+//   UNKNOWN   prior attempt's outcome is uncertain; retry forbidden
+//             until ledger evidence resolves it
+//
+// Every decision emits a proof-carrying receipt chained to the
+// previous one (intent id, canonical payload hash, decision, reason,
+// evidence refs, ledger ref, timestamp, prev/current hash), verifiable
+// without trusting the UI. Receipts carry hashes and ids only — never
+// secrets, keys, or raw business payloads.
+//
+// Coordination scope is honest per store: memory = one process,
+// file = one host (lockfile), PostgreSQL (src/stores/
+// postgres-intent.mjs) = shared database across instances. No store
+// claims distributed safety it does not have.
+import { randomUUID } from 'node:crypto';
+import { readFileSync, writeFileSync, existsSync, openSync, closeSync,
+  unlinkSync, renameSync } from 'node:fs';
+import { canonicalJson, sha256Hex, GENESIS_HASH } from './chain.mjs';
+import { validateDestination, validateAssetLabel } from './validate.mjs';
+import { brandCapability, capabilityOf } from './capability.mjs';
+
+export const INTENT_DECISIONS = Object.freeze(
+  ['ALLOW', 'DUPLICATE', 'CONFLICT', 'HOLD', 'UNKNOWN']);
+export const INTENT_STATES = Object.freeze(['CLAIMED', 'SUBMITTED',
+  'UNKNOWN', 'SETTLED', 'FAILED_CONFIRMED', 'SAFE_TO_RETRY', 'CANCELLED']);
+export const RECOVERY_OUTCOMES = Object.freeze(['CONFIRMED_SUCCESS',
+  'CONFIRMED_FAILURE', 'SAFE_TO_RETRY', 'PENDING_RECONCILIATION',
+  'UNKNOWN']);
+
+const cleanId = v => typeof v === 'string' && v.length > 0
+  && v.length <= 256 && !/[\s\u0000-\u001f\u007f]/.test(v);
+const HASH_RE = /^[0-9a-f]{64}$/;
+
+/** Exact stroops for a Stellar amount string, or null when malformed. */
+export function amountStroops(amount) {
+  const m = /^(0|[1-9]\d*)(?:\.(\d{1,7}))?$/.exec(String(amount ?? ''));
+  if (!m) return null;
+  const st = BigInt(m[1]) * 10000000n
+    + BigInt((m[2] ?? '').padEnd(7, '0') || '0');
+  return st > 0n && st <= 9223372036854775807n ? st : null;
+}
+
+/**
+ * Canonicalize one payment intent. Channel and request id are
+ * deliberately excluded: they differ per retry and must not create a
+ * new identity. Amount is bound in stroops, so "250", "250.0" and
+ * "250.0000000" are the same payload while 1 stroop differs.
+ * Returns { ok, canonical, intentId, canonicalPayloadHash } or
+ * { ok:false, errors } — malformed input never canonicalizes.
+ */
+export function canonicalPaymentIntent(input = {}) {
+  const errors = [];
+  if (!input || typeof input !== 'object' || Array.isArray(input))
+    return { ok: false, errors: ['intent must be an object'] };
+  if (!cleanId(input.tenantId)) errors.push('tenantId (stable operator/tenant identity) is required');
+  if (!cleanId(input.obligationId)) errors.push('obligationId (stable business obligation identity) is required');
+  const sender = validateDestination(input.sender, { allowMuxed: false });
+  if (!sender.ok) errors.push(...sender.errors.map(e => `sender: ${e}`));
+  const dest = validateDestination(input.destination);
+  if (!dest.ok) errors.push(...dest.errors.map(e => `destination: ${e}`));
+  const asset = validateAssetLabel(input.asset
+    ?? (input.assetIssuer ? `${input.assetCode}:${input.assetIssuer}`
+      : input.assetCode));
+  if (!asset.ok) errors.push(...asset.errors.map(e => `asset: ${e}`));
+  const stroops = amountStroops(input.amount);
+  if (stroops === null) errors.push('amount must be a positive Stellar amount (max 7 decimals, int64 stroops)');
+  const network = input.network ?? 'testnet';
+  if (!['testnet', 'public'].includes(network))
+    errors.push('network must be testnet or public');
+  const memo = input.memo ?? '';
+  if (typeof memo !== 'string' || memo.length > 28)
+    errors.push('memo must be a string of at most 28 characters');
+  if (errors.length) return { ok: false, errors };
+  const canonical = {
+    tenantId: input.tenantId, obligationId: input.obligationId,
+    sender: sender.destination, destination: dest.destination,
+    asset: asset.label, amountStroops: stroops.toString(),
+    network, memo,
+  };
+  // Intent identity = business obligation only. Payload hash binds the
+  // exact execution parameters, so a changed retry is a CONFLICT on
+  // the same intent, not a new payment and not a silent duplicate.
+  const intentId = sha256Hex('praesidium/intent-id/v1\n'
+    + canonicalJson({ tenantId: canonical.tenantId,
+      obligationId: canonical.obligationId }));
+  const canonicalPayloadHash = sha256Hex('praesidium/intent-payload/v1\n'
+    + canonicalJson(canonical));
+  return { ok: true, canonical, intentId, canonicalPayloadHash };
+}
+
+const PAYLOAD_FIELDS = ['sender', 'destination', 'asset',
+  'amountStroops', 'network', 'memo'];
+export function intentConflictFields(a, b) {
+  return PAYLOAD_FIELDS.filter(f => a?.[f] !== b?.[f]);
+}
+
+/** Proof-carrying decision receipt: hash-chained, UI-independent. */
+export function sealDecisionReceipt(fields, prevReceiptHash = GENESIS_HASH) {
+  const receipt = {
+    format: 'praesidium/decision-receipt/v1',
+    seq: fields.seq, intentId: fields.intentId ?? null,
+    canonicalPayloadHash: fields.canonicalPayloadHash ?? null,
+    decision: fields.decision, reasonCode: fields.reasonCode,
+    channel: fields.channel ?? null,
+    conflictFields: fields.conflictFields ?? [],
+    evidenceRefs: fields.evidenceRefs ?? [],
+    ledgerRef: fields.ledgerRef ?? null,
+    timestampMs: fields.timestampMs,
+    prevReceiptHash,
+  };
+  receipt.receiptHash = sha256Hex('praesidium/decision-receipt/v1\n'
+    + canonicalJson(receipt));
+  return receipt;
+}
+export function verifyDecisionReceipt(receipt) {
+  if (!receipt || typeof receipt !== 'object'
+      || receipt.format !== 'praesidium/decision-receipt/v1'
+      || !INTENT_DECISIONS.includes(receipt.decision)
+      || !Number.isSafeInteger(receipt.seq) || receipt.seq < 0
+      || !Number.isFinite(receipt.timestampMs)
+      || !HASH_RE.test(receipt.prevReceiptHash ?? '')
+      || !HASH_RE.test(receipt.receiptHash ?? ''))
+    return { ok: false, detail: 'malformed decision receipt' };
+  const { receiptHash, ...rest } = receipt;
+  const want = sha256Hex('praesidium/decision-receipt/v1\n'
+    + canonicalJson(rest));
+  return want === receiptHash
+    ? { ok: true, receiptHash }
+    : { ok: false, detail: 'receipt hash mismatch (tampered)' };
+}
+export function verifyDecisionChain(receipts) {
+  if (!Array.isArray(receipts))
+    return { ok: false, detail: 'receipts must be an array' };
+  let prev = GENESIS_HASH;
+  for (let i = 0; i < receipts.length; i++) {
+    const r = receipts[i];
+    if (r.seq !== i) return { ok: false, detail: `receipt ${i}: seq ${r.seq} (missing/reordered)` };
+    if (r.prevReceiptHash !== prev)
+      return { ok: false, detail: `receipt ${i}: prev hash mismatch (fork/reorder/truncate)` };
+    const v = verifyDecisionReceipt(r);
+    if (!v.ok) return { ok: false, detail: `receipt ${i}: ${v.detail}` };
+    prev = r.receiptHash;
+  }
+  return { ok: true, length: receipts.length, head: prev };
+}
+
+/**
+ * Pure decision reducer shared by every store (memory/file/Postgres),
+ * so coordination scope differs but semantics never do.
+ * existing: stored record | null. Returns the decision plus the next
+ * record to persist (null = record unchanged).
+ */
+export function decideIntent(existing, canon, { channel = null,
+  nowMs = Date.now(), claimId = randomUUID() } = {}) {
+  const base = { intentId: canon.intentId,
+    canonicalPayloadHash: canon.canonicalPayloadHash, channel };
+  if (!existing) {
+    const record = { intentId: canon.intentId, canonical: canon.canonical,
+      canonicalPayloadHash: canon.canonicalPayloadHash, state: 'CLAIMED',
+      generation: 1, claimId, channel, txHash: null, ledger: null,
+      createdAtMs: nowMs, updatedAtMs: nowMs };
+    return { ...base, decision: 'ALLOW', reasonCode: 'FIRST_CLAIM',
+      claimId, generation: 1, record };
+  }
+  const conflictFields = intentConflictFields(existing.canonical,
+    canon.canonical);
+  if (conflictFields.length)
+    return { ...base, decision: 'CONFLICT',
+      reasonCode: 'PAYLOAD_CHANGED', conflictFields, record: null };
+  switch (existing.state) {
+    case 'CLAIMED': case 'SUBMITTED':
+      return { ...base, decision: 'DUPLICATE',
+        reasonCode: existing.state === 'CLAIMED'
+          ? 'ALREADY_CLAIMED' : 'ALREADY_SUBMITTED', record: null };
+    case 'SETTLED':
+      return { ...base, decision: 'DUPLICATE',
+        reasonCode: 'ALREADY_SETTLED',
+        ledgerRef: existing.ledger != null
+          ? { hash: existing.txHash, ledger: existing.ledger } : null,
+        record: null };
+    case 'UNKNOWN':
+      return { ...base, decision: 'UNKNOWN',
+        reasonCode: 'OUTCOME_UNCERTAIN_RETRY_FORBIDDEN', record: null };
+    case 'CANCELLED':
+      return { ...base, decision: 'CONFLICT',
+        reasonCode: 'CANCELLED_INTENT_RESUBMITTED', record: null };
+    case 'FAILED_CONFIRMED':
+      // Proven failure does not auto-authorize a retry: recovery must
+      // explicitly mark SAFE_TO_RETRY from evidence first.
+      return { ...base, decision: 'HOLD',
+        reasonCode: 'RECOVERY_DECISION_REQUIRED', record: null };
+    case 'SAFE_TO_RETRY': {
+      const record = { ...existing, state: 'CLAIMED',
+        generation: existing.generation + 1, claimId, channel,
+        txHash: null, ledger: null, updatedAtMs: nowMs };
+      return { ...base, decision: 'ALLOW',
+        reasonCode: 'RETRY_AFTER_PROVEN_FAILURE', claimId,
+        generation: record.generation, record };
+    }
+    default:
+      return { ...base, decision: 'HOLD',
+        reasonCode: 'UNRECOGNIZED_STATE_FAIL_CLOSED', record: null };
+  }
+}
+
+/**
+ * Recovery intelligence: decide from evidence, never from a timeout.
+ * A single "not found" proves nothing. SAFE_TO_RETRY requires either
+ * a ledger-included failed transaction bound to this intent, or a
+ * complete multi-source scan past the transaction's validity window.
+ * Contradictory or incomplete evidence stays UNKNOWN/PENDING.
+ */
+export function assessRecovery(record, evidence = {}) {
+  const ev = evidence ?? {};
+  const refs = [];
+  if (ev.hash) refs.push(`tx:${ev.hash}`);
+  if (ev.ledger != null) refs.push(`ledger:${ev.ledger}`);
+  const out = (outcome, reasonCode) => ({ outcome, reasonCode,
+    evidenceRefs: refs,
+    ledgerRef: ev.hash && ev.ledger != null
+      ? { hash: ev.hash, ledger: ev.ledger } : null });
+  if (!record) return out('UNKNOWN', 'NO_INTENT_RECORD');
+  if (ev.contradictory === true || ev.sourcesAgree === false)
+    return out('UNKNOWN', 'CONTRADICTORY_EVIDENCE');
+  if (ev.found === true) {
+    if (ev.complete !== true || ev.operationMatches !== true)
+      return out('PENDING_RECONCILIATION', 'INCOMPLETE_LEDGER_EVIDENCE');
+    if (!HASH_RE.test(String(ev.hash ?? '').toLowerCase())
+        || !Number.isSafeInteger(ev.ledger) || ev.ledger <= 0)
+      return out('PENDING_RECONCILIATION', 'MALFORMED_LEDGER_EVIDENCE');
+    if (ev.successful === true)
+      return out('CONFIRMED_SUCCESS', 'LEDGER_SETTLEMENT_BOUND_TO_INTENT');
+    if (ev.successful === false)
+      return out('CONFIRMED_FAILURE', 'LEDGER_INCLUDED_FAILURE');
+    return out('PENDING_RECONCILIATION', 'SUCCESS_FLAG_UNPROVEN');
+  }
+  if (ev.found === false) {
+    const provenAbsent = ev.completeScan === true
+      && ev.sourcesAgree === true
+      && Number.isSafeInteger(ev.checks) && ev.checks >= 2
+      && Number.isSafeInteger(ev.validBeforeLedger)
+      && Number.isSafeInteger(ev.scannedThroughLedger)
+      && ev.scannedThroughLedger >= ev.validBeforeLedger;
+    if (provenAbsent)
+      return out('SAFE_TO_RETRY', 'ABSENCE_PROVEN_PAST_VALIDITY_WINDOW');
+    return out('UNKNOWN', 'NOT_FOUND_ONCE_PROVES_NOTHING');
+  }
+  return out('PENDING_RECONCILIATION', 'EVIDENCE_NOT_YET_COLLECTED');
+}
+
+const RECOVERY_STATE = { CONFIRMED_SUCCESS: 'SETTLED',
+  CONFIRMED_FAILURE: 'FAILED_CONFIRMED', SAFE_TO_RETRY: 'SAFE_TO_RETRY',
+  PENDING_RECONCILIATION: 'UNKNOWN', UNKNOWN: 'UNKNOWN' };
+
+/** Shared transition logic: returns { ok, record, decision, reasonCode }
+ *  or a refusal. Only the claim holder may advance a claim. */
+export function transitionIntent(existing, event, { claimId = null,
+  txHash = null, evidence = null, nowMs = Date.now() } = {}) {
+  const refuse = reasonCode => ({ ok: false, decision: 'HOLD',
+    reasonCode, record: null });
+  if (!existing) return refuse('NO_INTENT_RECORD');
+  const holder = claimId && claimId === existing.claimId;
+  if (event === 'SUBMITTED' || event === 'UNKNOWN' || event === 'CANCEL') {
+    if (!holder) return refuse('NOT_CLAIM_HOLDER');
+  }
+  switch (event) {
+    case 'SUBMITTED': {
+      if (existing.state !== 'CLAIMED') return refuse('INVALID_TRANSITION');
+      if (!HASH_RE.test(String(txHash ?? '').toLowerCase()))
+        return refuse('MALFORMED_TX_HASH');
+      return { ok: true, decision: 'HOLD', reasonCode: 'SUBMITTED_RECORDED',
+        record: { ...existing, state: 'SUBMITTED',
+          txHash: String(txHash).toLowerCase(), updatedAtMs: nowMs } };
+    }
+    case 'UNKNOWN': {
+      if (!['CLAIMED', 'SUBMITTED'].includes(existing.state))
+        return refuse('INVALID_TRANSITION');
+      return { ok: true, decision: 'UNKNOWN',
+        reasonCode: 'OUTCOME_UNCERTAIN_RETRY_FORBIDDEN',
+        record: { ...existing, state: 'UNKNOWN', updatedAtMs: nowMs } };
+    }
+    case 'CANCEL': {
+      // Cancel is only safe before submission; after that the payment
+      // may already exist on the ledger.
+      if (existing.state !== 'CLAIMED') return refuse('CANCEL_AFTER_SUBMIT_FORBIDDEN');
+      return { ok: true, decision: 'HOLD', reasonCode: 'INTENT_CANCELLED',
+        record: { ...existing, state: 'CANCELLED', updatedAtMs: nowMs } };
+    }
+    case 'RECOVER': {
+      if (!['UNKNOWN', 'SUBMITTED', 'FAILED_CONFIRMED'].includes(existing.state))
+        return refuse('INVALID_TRANSITION');
+      const a = assessRecovery(existing, evidence ?? {});
+      // CONFIRMED_FAILURE may be promoted to SAFE_TO_RETRY only by a
+      // second, explicit recovery pass — never in the same breath.
+      const state = existing.state === 'FAILED_CONFIRMED'
+        && a.outcome === 'CONFIRMED_FAILURE'
+        ? 'SAFE_TO_RETRY' : RECOVERY_STATE[a.outcome];
+      return { ok: true,
+        decision: a.outcome === 'CONFIRMED_SUCCESS' ? 'DUPLICATE'
+          : a.outcome === 'SAFE_TO_RETRY' || state === 'SAFE_TO_RETRY'
+            ? 'HOLD' : 'UNKNOWN',
+        reasonCode: state === 'SAFE_TO_RETRY'
+          && a.outcome === 'CONFIRMED_FAILURE'
+          ? 'RETRY_AUTHORIZED_AFTER_PROVEN_FAILURE' : a.reasonCode,
+        recoveryOutcome: a.outcome, evidenceRefs: a.evidenceRefs,
+        ledgerRef: a.ledgerRef,
+        record: { ...existing, state,
+          txHash: a.ledgerRef?.hash ?? existing.txHash,
+          ledger: a.ledgerRef?.ledger ?? existing.ledger,
+          updatedAtMs: nowMs } };
+    }
+    default: return refuse('UNKNOWN_EVENT');
+  }
+}
+
+// --- Stores ---------------------------------------------------------
+// Sync store contract: transact(fn(tx)) where tx = { get(intentId),
+// put(record), lastReceipt(), appendReceipt(receipt), receipts() }.
+// The whole evaluate/transition runs inside transact, so claim +
+// receipt append are one atomic section per store scope.
+export class MemoryIntentStore {
+  constructor() { this.records = new Map(); this.chain = [];
+    brandCapability(this, { scope: 'in-process-memory' }); }
+  transact(fn) {
+    return fn({ get: id => this.records.get(id) ?? null,
+      put: r => this.records.set(r.intentId, r),
+      lastReceipt: () => this.chain[this.chain.length - 1] ?? null,
+      appendReceipt: r => this.chain.push(r),
+      receipts: () => [...this.chain] });
+  }
+  receipts() { return [...this.chain]; }
+}
+
+/** Single-host file store: lockfile + reload-inside-lock + atomic
+ *  rename, so two processes on one host claim exactly once and the
+ *  decision chain survives restart. NOT multi-host. */
+export class FileIntentStore {
+  constructor(file) { this.file = file;
+    brandCapability(this, { persistent: true, durable: true,
+      scope: 'single-host-file' }); }
+  #load() {
+    if (!existsSync(this.file)) return { records: {}, chain: [] };
+    const doc = JSON.parse(readFileSync(this.file, 'utf8'));
+    if (!doc || typeof doc !== 'object' || !doc.records
+        || !Array.isArray(doc.chain))
+      throw new Error(`intent store malformed (fail-closed): ${this.file}`);
+    const v = verifyDecisionChain(doc.chain);
+    if (!v.ok) throw new Error(`intent decision chain invalid (fail-closed): ${v.detail}`);
+    return doc;
+  }
+  #save(doc) {
+    const tmp = `${this.file}.tmp-${process.pid}-${randomUUID()}`;
+    writeFileSync(tmp, JSON.stringify(doc, null, 2));
+    renameSync(tmp, this.file);
+  }
+  transact(fn) {
+    const lock = `${this.file}.lock`, deadline = Date.now() + 10000;
+    for (;;) {
+      try { const fd = openSync(lock, 'wx'); closeSync(fd); break; }
+      catch (e) {
+        if (e.code !== 'EEXIST' || Date.now() > deadline) throw e;
+        const until = Date.now() + 5; while (Date.now() < until);
+      }
+    }
+    try {
+      const doc = this.#load();
+      let dirty = false;
+      const out = fn({
+        get: id => doc.records[id] ?? null,
+        put: r => { doc.records[r.intentId] = r; dirty = true; },
+        lastReceipt: () => doc.chain[doc.chain.length - 1] ?? null,
+        appendReceipt: r => { doc.chain.push(r); dirty = true; },
+        receipts: () => [...doc.chain],
+      });
+      if (dirty) this.#save(doc);
+      return out;
+    } finally { try { unlinkSync(lock); } catch {} }
+  }
+  receipts() { return this.#load().chain; }
+}
+
+export class CrossChannelIntentGuard {
+  constructor(store = new MemoryIntentStore()) {
+    this.store = store;
+    const cap = capabilityOf(store);
+    if (cap) brandCapability(this, { persistent: cap.persistent,
+      shared: cap.shared, durable: cap.durable, async: cap.async,
+      scope: cap.scope });
+  }
+  get capability() { return capabilityOf(this.store); }
+
+  #receipt(tx, fields) {
+    const prev = tx.lastReceipt();
+    const receipt = sealDecisionReceipt(
+      { ...fields, seq: prev ? prev.seq + 1 : 0 },
+      prev ? prev.receiptHash : GENESIS_HASH);
+    tx.appendReceipt(receipt);
+    return receipt;
+  }
+
+  /** Evaluate one channel's attempt. ALLOW is the only decision that
+   *  may proceed to signing, and only for the returned claimId. */
+  evaluate(input, { channel = null, nowMs = Date.now() } = {}) {
+    const canon = canonicalPaymentIntent(input);
+    return this.store.transact(tx => {
+      if (!canon.ok) {
+        const receipt = this.#receipt(tx, { intentId: null,
+          canonicalPayloadHash: null, decision: 'HOLD',
+          reasonCode: 'MALFORMED_INTENT', channel, timestampMs: nowMs });
+        return { decision: 'HOLD', reasonCode: 'MALFORMED_INTENT',
+          errors: canon.errors, receipt };
+      }
+      const existing = tx.get(canon.intentId);
+      const d = decideIntent(existing, canon, { channel, nowMs });
+      if (d.record) tx.put(d.record);
+      const receipt = this.#receipt(tx, { intentId: d.intentId,
+        canonicalPayloadHash: d.canonicalPayloadHash,
+        decision: d.decision, reasonCode: d.reasonCode, channel,
+        conflictFields: d.conflictFields ?? [],
+        ledgerRef: d.ledgerRef ?? null, timestampMs: nowMs });
+      return { decision: d.decision, reasonCode: d.reasonCode,
+        intentId: d.intentId, canonicalPayloadHash: d.canonicalPayloadHash,
+        conflictFields: d.conflictFields ?? [],
+        claimId: d.claimId ?? null, generation: d.generation ?? null,
+        state: d.record?.state ?? existing?.state ?? null, receipt };
+    });
+  }
+
+  transition(intentId, event, opts = {}) {
+    const nowMs = opts.nowMs ?? Date.now();
+    return this.store.transact(tx => {
+      const existing = tx.get(intentId);
+      const t = transitionIntent(existing, event, { ...opts, nowMs });
+      if (t.ok && t.record) tx.put(t.record);
+      const receipt = this.#receipt(tx, { intentId,
+        canonicalPayloadHash: existing?.canonicalPayloadHash ?? null,
+        decision: t.decision, reasonCode: t.reasonCode,
+        channel: opts.channel ?? null,
+        evidenceRefs: t.evidenceRefs ?? [],
+        ledgerRef: t.ledgerRef ?? null, timestampMs: nowMs });
+      return { ok: t.ok, decision: t.decision, reasonCode: t.reasonCode,
+        recoveryOutcome: t.recoveryOutcome ?? null,
+        state: t.record?.state ?? existing?.state ?? null, receipt };
+    });
+  }
+
+  get(intentId) {
+    return this.store.transact(tx => tx.get(intentId));
+  }
+  receipts() { return this.store.receipts(); }
+  verifyChain() { return verifyDecisionChain(this.receipts()); }
+}

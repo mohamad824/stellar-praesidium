@@ -22,7 +22,7 @@ Layer 2 and 3. Nothing is deleted — dated reports remain as evidence.
    [TOP5-JUDGE-PACKAGE.md](TOP5-JUDGE-PACKAGE.md) — differentiation, labelled ROI, evidence, odds.
    [FINAL-TOP5-READINESS.md](FINAL-TOP5-READINESS.md) — submission package: gap closure, honest status, 60-second verify.
    [FINAL-COMPETITION-READINESS.md](FINAL-COMPETITION-READINESS.md) — canonical validation, E2E proof, differentiation, quality gate.
-   [PROOF-MATRIX.md](PROOF-MATRIX.md) — every claim, test, environment, limitation. [MARKET-FIT-SCORECARD.md](MARKET-FIT-SCORECARD.md) — honest zeros. [OPERATOR-DISCOVERY.md](OPERATOR-DISCOVERY.md) — interview package, 0 done. [COMPETITION-GRADE-FINAL.md](COMPETITION-GRADE-FINAL.md) — honest 8.4/10 scorecard, demo A–E, market hierarchy A–F.
+   [PROOF-MATRIX.md](PROOF-MATRIX.md) — every claim, test, environment, limitation. [MARKET-FIT-SCORECARD.md](MARKET-FIT-SCORECARD.md) — honest zeros. [OPERATOR-DISCOVERY.md](OPERATOR-DISCOVERY.md) — interview package, 0 done. [COMPETITION-GRADE-FINAL.md](COMPETITION-GRADE-FINAL.md) — honest 8.4/10 scorecard, demo A–E, market hierarchy A–F. [INNOVATION-DIFFERENTIATION.md](INNOVATION-DIFFERENTIATION.md) — cross-channel payment intent protection, three-channel demo, scoped coordination.
 2. [../compare.html](../compare.html) — interactive Praesidium vs SDP vs Horizon demo (SIMULATION).
 3. [../start.html](../start.html) — plain-language onboarding.
 4. [../SECURITY.md](../SECURITY.md) — security model and non-claims.
