@@ -102,3 +102,16 @@ footer{margin-top:44px;color:var(--mut);font-size:13.5px;border-top:1px solid va
 @media(max-width:520px){.stages{grid-template-columns:1fr}main{padding:20px 14px 48px}
   .btn{width:100%;text-align:center}.topnav nav{margin-left:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* One-payout judge experience */
+.payout-hero{border:1px solid var(--line);background:linear-gradient(135deg,var(--surface),var(--surface-2));border-radius:20px;padding:26px;box-shadow:var(--shadow);margin:22px 0}
+.payout-hero h1{max-width:16ch}.payout-status{font-size:clamp(24px,4vw,38px);font-weight:850;margin:8px 0}
+.payout-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.payout-grid .card{box-shadow:none}
+.payout-grid .label{color:var(--mut);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.payout-grid .value{font-size:19px;font-weight:800;margin-top:4px;overflow-wrap:anywhere}
+.channel-flow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}.channel{border:1px solid var(--line);border-radius:var(--radius);padding:16px;background:var(--surface)}
+.decision{font-size:20px;font-weight:900;letter-spacing:.03em}.decision.allow,.decision.settled{color:var(--acc)}.decision.duplicate,.decision.conflict{color:var(--bad)}.decision.unknown{color:var(--warn)}
+.guided{border:1px solid var(--line);border-radius:20px;padding:22px;background:var(--surface);margin:22px 0}.guided-progress{height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden}.guided-progress span{display:block;height:100%;background:var(--acc);transition:width .25s}
+.evidence-compact{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.evidence-compact .card{box-shadow:none}
+@media(max-width:860px){.payout-grid{grid-template-columns:1fr 1fr}.channel-flow{grid-template-columns:1fr}}
+@media(max-width:520px){.payout-hero,.guided{padding:18px}.payout-grid{grid-template-columns:1fr}}

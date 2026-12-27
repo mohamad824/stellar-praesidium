@@ -248,3 +248,38 @@ export function renderBackendPaymentsHtml(data) {
     + '<th class="num">Amount</th><th>Status</th><th>Reserved</th><th>Evidence</th></tr></thead>'
     + `<tbody>${rows}</tbody></table></div>`;
 }
+
+
+// Guided judge demo in the exact business order requested for the
+// UI/UX transformation. Decisions are computed with the same demo
+// classifier above; the unguarded-risk step is an explicitly labelled
+// model, and recorded testnet evidence is referenced separately in
+// the dashboard rather than impersonated by this simulation.
+export const JUDGE_DEMO_STATUSES = {
+  ALLOW: 'This is the one attempt that may proceed to the operator wallet.',
+  DUPLICATE: 'The same payout was already claimed, so this attempt stops before signing.',
+  CONFLICT: 'The payout reference is the same but the amount changed, so a person must review it.',
+  UNKNOWN: 'We do not yet know whether it settled. Retry stays blocked until ledger evidence answers.',
+  SETTLED: 'Ledger evidence confirms the payout settled exactly once.',
+};
+export function runJudgeDemo() {
+  const refs = DEMO_PAYMENTS.map((x) => x.ref);
+  const input = { recipient: DEMO_RECIPIENT, asset: 'USDC', amount: '250.00', reference: 'seller-1048-june', memo: '' };
+  const first = classifyDemoPayment(input, refs);
+  const duplicate = classifyDemoPayment(input, [...refs, input.reference]);
+  const conflict = classifyDemoPayment({ ...input, amount: '500.00' }, [...refs, input.reference]);
+  return [
+    { title: 'The original payment', env: 'SIMULATION', status: first.status === 'ready' ? 'ALLOW' : 'CONFLICT',
+      channel: 'API', text: `Marketplace payout ${input.reference}: ${input.amount} ${input.asset} to the seller. VALIDATE checks it and PROTECT gives this attempt the one execution claim.` },
+    { title: 'Duplicate risk without protection', env: 'SIMULATION — MODEL', status: 'UNKNOWN',
+      channel: 'Worker retry + manual retry', text: 'Without a shared payment-intent claim, each retry can become a separate valid Stellar transaction. A valid transaction does not prove the business payout was not already paid.' },
+    { title: 'One ALLOW, two duplicates stopped', env: 'SIMULATION', status: duplicate.status === 'blocked' ? 'DUPLICATE' : 'ALLOW',
+      channel: 'API · Worker Retry · Manual Retry', text: 'API: ALLOW. Worker Retry: DUPLICATE. Manual Retry: DUPLICATE. Only the first claim may reach the external wallet; both retries stop before signing.' },
+    { title: 'Changed amount needs review', env: 'SIMULATION', status: conflict.status === 'blocked' ? 'CONFLICT' : 'ALLOW',
+      channel: 'Manual Retry', text: 'The same payout reference returns as 500.00 USDC instead of 250.00 USDC. That is CONFLICT, not a new payment and not a harmless duplicate.' },
+    { title: 'Uncertain outcome held safely', env: 'SIMULATION', status: 'UNKNOWN',
+      channel: 'Recovery', text: 'The response is lost after submission. UNKNOWN does not mean failed and does not mean settled. Retry remains blocked while RECOVER looks for ledger evidence.' },
+    { title: 'Settlement verified', env: 'SIMULATION', status: 'SETTLED',
+      channel: 'Ledger evidence', text: 'VERIFY matches the settlement evidence to this exact payout. It settled exactly once; the safe action now is to do nothing. Recorded real testnet evidence is shown separately below.' },
+  ];
+}

@@ -20,7 +20,8 @@ test('three pillars and canonical positioning on judge surfaces', () => {
   for (const s of ['Protect Payments', 'Recover Payments', 'Verify Settlement',
     'PROTECTED', 'NEEDS REVIEW', 'RECOVERED', 'VERIFIED', 'FAILED'])
     assert.ok(dash.includes(s), `dashboard: ${s}`);
-  assert.doesNotMatch(dash, /<h3>VALIDATE<\/h3>/);
+  assert.match(dash, /<h3>VALIDATE<\/h3>/, 'four workflow stages visible; VALIDATE remains step 1 inside PROTECT');
+  assert.ok(dash.includes('not a fourth pillar'));
 });
 
 test('simplification audit records no-deletion decision and honest limits', () => {

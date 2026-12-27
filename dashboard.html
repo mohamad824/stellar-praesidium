@@ -26,7 +26,8 @@
 <p><span class="env">SIMULATION — DEMO DATA</span>
 <span class="env testnet">REAL TESTNET</span> evidence lives on the
 <a href="live.html">live demo</a>; nothing on this page is a real transaction.</p>
-<h1>Never lose track of a Stellar payout.</h1>
+<h1>Protect one payout from duplicate execution.</h1>
+<p class="tagline"><b>Never lose track of a Stellar payout.</b></p>
 <p class="lede">Praesidium checks a payout before money moves, stops the same
 payment going twice, investigates unclear outcomes instead of resending, and
 proves settlement from Stellar ledger evidence. <b>It never holds keys, never
@@ -34,6 +35,74 @@ signs, and never submits</b> — you approve every payment in your own wallet.</
 <p><b>Three primary actions:</b> <a href="#protect">Protect a payout</a> · <a href="#recovery">Recover a payment</a> · <a href="#verify">Verify settlement</a></p>
 <p><a class="btn" href="#scenario">▶ 60-second demo: duplicate blocked → UNKNOWN held → settlement verified</a>
 <a class="btn alt" href="compare.html">See the difference vs SDP/Horizon</a></p>
+
+
+<section class="payout-hero" aria-labelledby="payout-h">
+<p><span class="env">SIMULATION</span> <b>One payout, every channel</b></p>
+<h2 id="payout-h">Seller payout seller-1048-june</h2>
+<p class="payout-status">SETTLED — paid exactly once</p>
+<p class="lede">The API attempt was allowed. Worker and manual retries were
+stopped before signing. An uncertain outcome was investigated instead of
+resent, then ledger evidence verified settlement.</p>
+<div class="payout-grid" aria-label="Payment overview">
+<div class="card"><div class="label">Payment ID</div><div class="value">seller-1048-june</div></div>
+<div class="card"><div class="label">Recipient</div><div class="value">Seller 1048</div><p class="hint mono">GAAQCAIB…AQDZ7H</p></div>
+<div class="card"><div class="label">Asset and amount</div><div class="value">250.00 USDC</div></div>
+<div class="card"><div class="label">Current status</div><div class="value">SETTLED</div></div>
+<div class="card"><div class="label">Execution attempts</div><div class="value">4</div><p class="hint">API, worker, manual, changed amount</p></div>
+<div class="card"><div class="label">Permitted executions</div><div class="value">1</div></div>
+<div class="card"><div class="label">Last verification</div><div class="value">VERIFIED</div><p class="hint">Simulation evidence; recorded testnet proof below</p></div>
+<div class="card"><div class="label">Custody</div><div class="value">None</div><p class="hint">External wallet signs and submits</p></div>
+</div>
+<div class="stages" aria-label="Four payment stages">
+<div class="stage done"><div class="n">1</div><h3>VALIDATE</h3><p>Check whether the payment is valid.</p></div>
+<div class="stage done"><div class="n">2</div><h3>PROTECT</h3><p>Prevent duplicate execution across channels.</p></div>
+<div class="stage done"><div class="n">3</div><h3>RECOVER</h3><p>Handle uncertain outcomes safely.</p></div>
+<div class="stage done"><div class="n">4</div><h3>VERIFY</h3><p>Confirm settlement using Stellar ledger evidence.</p></div>
+</div>
+<h3>What each channel tried</h3>
+<div class="channel-flow">
+<article class="channel"><h4>API</h4><p class="decision allow">✓ ALLOW</p><p>This is the one attempt that may proceed to the operator wallet.</p></article>
+<article class="channel"><h4>Worker Retry</h4><p class="decision duplicate">■ DUPLICATE</p><p>The same payout was already claimed, so this attempt stops before signing.</p></article>
+<article class="channel"><h4>Manual Retry</h4><p class="decision duplicate">■ DUPLICATE</p><p>Changing the channel does not create a second right to pay the same obligation.</p></article>
+<article class="channel"><h4>Changed amount</h4><p class="decision conflict">▲ CONFLICT</p><p>Same payout, amount changed from 250 to 500 USDC. A person must review it.</p></article>
+<article class="channel"><h4>Response lost</h4><p class="decision unknown">? UNKNOWN</p><p>UNKNOWN is neither failed nor settled. Retry is blocked until ledger evidence answers.</p></article>
+<article class="channel"><h4>Ledger check</h4><p class="decision settled">✓ SETTLED</p><p>Evidence matches this payout and confirms it settled exactly once.</p></article>
+</div>
+</section>
+
+<section class="guided" aria-labelledby="guided-h" id="guided-demo">
+<p><span class="env">SIMULATION</span> <b>Guided judge demo</b></p>
+<h2 id="guided-h">Follow one payout in six steps</h2>
+<p class="lede">No settings and no technical knowledge needed. Live testnet
+operations, recorded testnet evidence, and simulations are labelled separately.</p>
+<div class="guided-progress" aria-hidden="true"><span id="guided-bar" style="width:0%"></span></div>
+<p class="hint" id="guided-count">Not started — 0 of 6 steps</p>
+<div id="guided-result" aria-live="polite"><div class="empty">Press Start. The first step shows the original seller payout.</div></div>
+<p><button class="btn" type="button" id="guided-next">Start guided demo</button>
+<button class="btn alt" type="button" id="guided-restart" disabled>Restart</button></p>
+</section>
+
+<section aria-labelledby="recorded-h">
+<p><span class="env testnet">RECORDED TESTNET EVIDENCE</span></p>
+<h2 id="recorded-h">The same story, already executed on Stellar testnet</h2>
+<p class="lede">This is recorded operator-run testnet evidence, not a live
+operation happening now and not production. Three channels prepared distinct
+valid SDK transactions; one was allowed, two duplicates were refused before
+signing, and exactly one payment settled.</p>
+<div class="evidence-compact">
+<div class="card"><h3>Network</h3><p>Stellar testnet</p></div>
+<div class="card"><h3>Ledger</h3><p>6465424</p></div>
+<div class="card"><h3>Verification</h3><p><span class="status ok">VERIFIED — exactly once</span></p></div>
+<div class="card"><h3>Transaction</h3><p class="mono">3e569938…a46aed</p></div>
+</div>
+<details><summary>Technical evidence details</summary>
+<p>Full transaction hash:<br><span class="mono">3e5699386c43abc68599686b96c2cc105d6a22b526ac31f0826e952b13a46aed</span></p>
+<p><a href="https://stellar.expert/explorer/testnet/tx/3e5699386c43abc68599686b96c2cc105d6a22b526ac31f0826e952b13a46aed">Open in Stellar Expert (testnet)</a> ·
+<a href="https://horizon-testnet.stellar.org/transactions/3e5699386c43abc68599686b96c2cc105d6a22b526ac31f0826e952b13a46aed">Check on Horizon</a></p>
+<p>Praesidium signed 0 and submitted 0 transactions. The external operator
+workflow held the disposable testnet key, signed, and submitted.</p></details>
+</section>
 
 <section aria-labelledby="ov" id="overview"><h2 id="ov">Overview</h2>
 <div class="grid kpis" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))" aria-label="The four operator questions">
@@ -212,7 +281,7 @@ Pilot 0 · independent reviewer 0 · no security audit yet.</footer>
 </main>
 <script type="module">
 import { DEMO_PAYMENTS, DEMO_RECIPIENT, STATUS_META, summarize, classifyDemoPayment,
-  filterPayments, escapeHtml as esc, investigateHorizonTransaction, runDemoScenario, validateBackendUrl, renderBackendPaymentsHtml }
+  filterPayments, escapeHtml as esc, investigateHorizonTransaction, runDemoScenario, runJudgeDemo, JUDGE_DEMO_STATUSES, validateBackendUrl, renderBackendPaymentsHtml }
   from './assets/payment-demo.mjs';
 const $ = (id) => document.getElementById(id);
 const statusHtml = (st) => `<span class="status ${STATUS_META[st].tone}">${STATUS_META[st].label}</span>`;
@@ -381,6 +450,30 @@ $('backend-disconnect').addEventListener('click', () => {
   $('backend-result').innerHTML = '<p>Disconnected. API key cleared from the page.</p>';
   $('backend-disconnect').hidden = true;
 });
+
+
+// Guided judge demo — exact business order, simulation labelled.
+const guidedSteps = runJudgeDemo();
+let guidedIndex = -1;
+function renderGuided() {
+  const done = guidedIndex + 1;
+  $('guided-bar').style.width = `${(done / guidedSteps.length) * 100}%`;
+  $('guided-count').textContent = done === 0 ? 'Not started — 0 of 6 steps' : `Step ${done} of ${guidedSteps.length}`;
+  $('guided-restart').disabled = done === 0;
+  $('guided-next').textContent = done === 0 ? 'Start guided demo' : done >= guidedSteps.length ? 'Demo complete' : 'Next step';
+  $('guided-next').disabled = done >= guidedSteps.length;
+  if (done === 0) {
+    $('guided-result').innerHTML = '<div class="empty">Press Start. The first step shows the original seller payout.</div>';
+    return;
+  }
+  const r = guidedSteps[guidedIndex];
+  $('guided-result').innerHTML = `<article class="card"><p><span class="env">${esc(r.env)}</span> <b>${esc(r.channel)}</b></p>
+    <h3>${done}. ${esc(r.title)}</h3><p class="decision ${esc(r.status.toLowerCase())}">${esc(r.status)}</p>
+    <p>${esc(r.text)}</p><p class="hint">${esc(JUDGE_DEMO_STATUSES[r.status])}</p></article>`;
+}
+$('guided-next').addEventListener('click', () => { if (guidedIndex < guidedSteps.length - 1) guidedIndex++; renderGuided(); });
+$('guided-restart').addEventListener('click', () => { guidedIndex = -1; renderGuided(); $('guided-next').focus(); });
+renderGuided();
 
 // Theme toggle (real setting, respects initial dark default)
 function toggleTheme() {
