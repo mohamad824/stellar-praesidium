@@ -1,8 +1,8 @@
 {
   "kind": "stellar-aegis/validation-run",
-  "commit": "0d9da65dff6988600ab8d2ab11f7811bd385fcb6",
+  "commit": "d18bb011eabcb20227adf3ed79eba5b59e4ebbe1",
   "commitMeaning": "commit is the exact HEAD this run executed on (the code anchor when run at the anchor). Documentation HEAD may later be a docs-only sync commit citing this anchor; the counts in this report belong to commit, not to any later docs commit.",
-  "at": "2026-12-27T11:21:54.066Z",
+  "at": "2026-12-27T11:50:53.414Z",
   "reviewer": "UNSET — set AEGIS_REVIEWER to your name/handle before publishing",
   "independent": false,
   "note": "Independent only if run and published by someone other than the author. Publish pass or fail with this file.",
@@ -21,24 +21,24 @@
       ]
     },
     {
-      "label": "JS suite (expect 694 pass / 0 fail / 34 skipped without AEGIS_PG_URL; PostgreSQL suites run in CI)",
+      "label": "JS suite (expect 700 pass / 0 fail / 34 skipped without AEGIS_PG_URL; PostgreSQL suites run in CI)",
       "cmd": "npm test",
       "ok": true,
       "tail": [
-        "ℹ pass 694",
+        "ℹ pass 700",
         "ℹ fail 0",
         "ℹ cancelled 0",
         "ℹ skipped 34",
         "ℹ todo 0",
-        "ℹ duration_ms 118765.165778"
+        "ℹ duration_ms 106536.162927"
       ],
       "actual": {
-        "pass": 694,
+        "pass": 700,
         "fail": 0,
         "skipped": 34
       },
       "expected": {
-        "pass": 694,
+        "pass": 700,
         "fail": 0,
         "skipped": 34
       }
