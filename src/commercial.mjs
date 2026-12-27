@@ -17,9 +17,19 @@ const num = (v, name, { min = 0, max = Infinity } = {}) => {
 };
 const r2 = (n) => Math.round(n * 100) / 100;
 
-/** ROI model. All inputs are user estimates unless the caller measured them;
- *  outputs are projections, never observed savings. Zero incident rates
- *  yield exactly zero benefit. */
+/** ROI engine v2 (27 Dec 2026): four quantities are kept separate and
+ *  never conflated —
+ *    exposureUsd        gross duplicate value at risk (attempts x amount)
+ *    expectedLossUsd    exposure x duplicateLossProbability (the share of
+ *                       duplicates that would actually settle AND stay
+ *                       unrecovered — an editable assumption, default 0.5)
+ *    realizedLossUsd    operator-observed loss only; null = not measured,
+ *                       never derived from the model, never added to benefit
+ *    costSavingUsd      expected operational saving (investigation cost x
+ *                       investigationReductionRate), separate from loss
+ *  Expected benefit = expectedLoss x preventionEffectiveness + costSaving.
+ *  All rates are editable assumptions; outputs are projections, never
+ *  observed savings. Zero incident rates yield exactly zero benefit. */
 export function calculateRoi(input = {}) {
   const monthlyPayouts = num(input.monthlyPayouts ?? 0, 'monthlyPayouts');
   const averagePayoutUsd = num(input.averagePayoutUsd ?? 0, 'averagePayoutUsd');
@@ -28,24 +38,69 @@ export function calculateRoi(input = {}) {
   const investigationMinutes = num(input.investigationMinutes ?? 30, 'investigationMinutes');
   const staffCostPerHourUsd = num(input.staffCostPerHourUsd ?? 35, 'staffCostPerHourUsd');
   const subscriptionUsd = num(input.subscriptionUsd ?? 0, 'subscriptionUsd');
+  const duplicateLossProbability = num(input.duplicateLossProbability ?? 0.5, 'duplicateLossProbability', { max: 1 });
+  const preventionEffectiveness = num(input.preventionEffectiveness ?? 0.9, 'preventionEffectiveness', { max: 1 });
+  const investigationReductionRate = num(input.investigationReductionRate ?? 0.5, 'investigationReductionRate', { max: 1 });
+  const realizedLossUsd = input.realizedLossUsd == null ? null
+    : num(input.realizedLossUsd, 'realizedLossUsd');
   const duplicateIncidents = monthlyPayouts * duplicateRate;
   const unknownIncidents = monthlyPayouts * unknownRate;
-  const duplicateExposureUsd = duplicateIncidents * averagePayoutUsd;
+  const exposureUsd = duplicateIncidents * averagePayoutUsd;
+  const expectedLossUsd = exposureUsd * duplicateLossProbability;
+  const expectedLossAvoidedUsd = expectedLossUsd * preventionEffectiveness;
   const investigationCostUsd = (duplicateIncidents + unknownIncidents) * (investigationMinutes / 60) * staffCostPerHourUsd;
-  const potentialBenefitUsd = duplicateExposureUsd + investigationCostUsd;
-  const netBenefitUsd = potentialBenefitUsd - subscriptionUsd;
+  const costSavingUsd = investigationCostUsd * investigationReductionRate;
+  const expectedBenefitUsd = expectedLossAvoidedUsd + costSavingUsd;
+  const netBenefitUsd = expectedBenefitUsd - subscriptionUsd;
   return {
-    classification: 'ASSUMPTION — model projection from user-supplied estimates, not observed savings',
-    inputs: { monthlyPayouts, averagePayoutUsd, duplicateRate, unknownRate, investigationMinutes, staffCostPerHourUsd, subscriptionUsd },
+    classification: 'ASSUMPTION — model projection from editable user-supplied estimates; exposure is not expected loss, expected loss is not realized loss, and neither is observed savings',
+    inputs: { monthlyPayouts, averagePayoutUsd, duplicateRate, unknownRate, investigationMinutes, staffCostPerHourUsd, subscriptionUsd, duplicateLossProbability, preventionEffectiveness, investigationReductionRate, realizedLossUsd },
     duplicateIncidents: r2(duplicateIncidents), unknownIncidents: r2(unknownIncidents),
-    estimatedDuplicateExposureUsd: r2(duplicateExposureUsd),
+    exposureUsd: r2(exposureUsd),
+    expectedLossUsd: r2(expectedLossUsd),
+    expectedLossAvoidedUsd: r2(expectedLossAvoidedUsd),
+    realizedLossUsd: realizedLossUsd == null ? null : r2(realizedLossUsd),
+    realizedLossClassification: realizedLossUsd == null
+      ? 'NOT MEASURED — supply realizedLossUsd from your own records; the model never derives it'
+      : 'OBSERVED — operator-supplied realized loss; reported separately, never added to projected benefit',
     estimatedInvestigationCostUsd: r2(investigationCostUsd),
-    potentialBenefitUsd: r2(potentialBenefitUsd),
+    costSavingUsd: r2(costSavingUsd),
+    expectedBenefitUsd: r2(expectedBenefitUsd),
+    // Legacy aliases (same values, kept for existing callers):
+    estimatedDuplicateExposureUsd: r2(exposureUsd),
+    potentialBenefitUsd: r2(expectedBenefitUsd),
     netBenefitUsd: r2(netBenefitUsd),
     roiPercent: subscriptionUsd > 0 ? r2((netBenefitUsd / subscriptionUsd) * 100) : null,
-    breakEvenSubscriptionUsd: r2(potentialBenefitUsd),
-    formula: 'benefit = payouts*duplicateRate*avgPayout + (duplicate+unknown incidents)*investigationHours*staffCost; net = benefit - subscription',
+    breakEvenSubscriptionUsd: r2(expectedBenefitUsd),
+    formula: 'exposure = payouts*duplicateRate*avgPayout; expectedLoss = exposure*duplicateLossProbability; lossAvoided = expectedLoss*preventionEffectiveness; costSaving = (duplicate+unknown incidents)*investigationHours*staffCost*investigationReductionRate; expectedBenefit = lossAvoided + costSaving; net = expectedBenefit - subscription; realizedLoss is operator-observed only',
   };
+}
+
+/** One-at-a-time sensitivity: vary each editable assumption by the given
+ *  factors (rates clamped to 1) and report expected benefit + net, so the
+ *  operator sees which unmeasured input the verdict hinges on. */
+export function roiSensitivity(input = {}, factors = [0.5, 1, 2]) {
+  const base = calculateRoi(input);
+  const keys = ['duplicateRate', 'unknownRate', 'averagePayoutUsd',
+    'duplicateLossProbability', 'preventionEffectiveness',
+    'investigationReductionRate', 'investigationMinutes',
+    'staffCostPerHourUsd', 'subscriptionUsd'];
+  const rows = {};
+  for (const k of keys) {
+    rows[k] = factors.map((f) => {
+      const raw = (base.inputs[k] ?? 0) * f;
+      const v = k.endsWith('Rate') || k.endsWith('Probability')
+        || k.endsWith('Effectiveness') ? Math.min(raw, 1) : raw;
+      const r = calculateRoi({ ...base.inputs, [k]: v });
+      return { factor: f, value: r2(v), exposureUsd: r.exposureUsd,
+        expectedLossUsd: r.expectedLossUsd,
+        expectedBenefitUsd: r.expectedBenefitUsd,
+        netBenefitUsd: r.netBenefitUsd };
+    });
+  }
+  return { classification: 'ASSUMPTION sensitivity — linear in each input; measure duplicate/UNKNOWN rates and loss probability first in a pilot',
+    baseExpectedBenefitUsd: base.expectedBenefitUsd,
+    baseNetBenefitUsd: base.netBenefitUsd, rows };
 }
 
 /** Analytics over supplied attempts. Amounts are exposure accounting over the

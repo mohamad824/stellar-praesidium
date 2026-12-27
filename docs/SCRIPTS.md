@@ -75,6 +75,7 @@ one group, so this map cannot silently drift.
 - `npm run verify:testnet-anchor` — `bash scripts/verify-testnet-anchor.sh`
 - `npm run pilot` — `node scripts/pilot.mjs`
 - `npm run pilot:self-service` — `node scripts/self-service-pilot.mjs`
+- `npm run pilot:dataset` — `node scripts/pilot-dataset.mjs` (operator dataset before/after replay, hash-sealed report)
 - `npm run pilot:testnet` — `node scripts/testnet-pilot.mjs`
 - `npm run verify:pilot` — `node scripts/verify-pilot-evidence.mjs`
 - `node scripts/operator-pilot-sim.mjs` — optional, no npm alias

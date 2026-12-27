@@ -37,3 +37,17 @@ Sensitivity: value is linear in UNKNOWN rate, payout size, and
 duplicate rate — halve any one and the base case halves; at UNKNOWN
 rate 0 the value is exactly $0. These are estimates to test in a
 pilot, never actual savings.
+
+## ROI engine v2 — four separate quantities (27 Dec 2026)
+
+`calculateRoi()` (`src/commercial.mjs`) never conflates: **exposure**
+(gross duplicate value at risk), **expected loss** (exposure × editable
+`duplicateLossProbability`, default 0.5), **realized loss**
+(operator-observed only; `null` = NOT MEASURED, never derived, never
+added to benefit), and **cost saving** (investigation cost × editable
+`investigationReductionRate`). Expected benefit = expected loss ×
+editable `preventionEffectiveness` + cost saving. `roiSensitivity()`
+varies every editable assumption ×0.5/×1/×2 so the operator sees which
+unmeasured input the verdict hinges on; the dashboard ROI calculator
+exposes the same inputs and sensitivity. All outputs remain ASSUMPTION
+projections — pilot 0, no observed customer savings.

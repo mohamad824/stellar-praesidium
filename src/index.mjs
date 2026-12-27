@@ -133,4 +133,6 @@ export { OBLIGATION_SCHEMA, PASSPORT_FORMAT, EVENT_FORMAT,
 export { MemoryObligationStore, FileObligationStore,
   PostgresObligationStore, POSTGRES_OBLIGATION_SCHEMA_SQL }
   from './obligation-store.mjs';
-export { PRICING_TIERS, PRICING_STATUS, calculateRoi, commercialAnalytics, prioritizedRecoveryQueue, auditReportCsv, auditReportJson, pilotMetrics, unitEconomics } from './commercial.mjs';
+export { PRICING_TIERS, PRICING_STATUS, calculateRoi, roiSensitivity, commercialAnalytics, prioritizedRecoveryQueue, auditReportCsv, auditReportJson, pilotMetrics, unitEconomics } from './commercial.mjs';
+export { PILOT_DATASET_LABEL, normalizeDatasetRow, parsePilotDatasetCsv, runPilotDataset, verifyPilotDatasetReport, formatPilotDatasetMarkdown } from './pilot-dataset.mjs';
+export { ENTERPRISE_ROLES, ENTERPRISE_ACTIONS, ENTERPRISE_READINESS, authorizeEnterpriseAction, retentionDecision, applyRetentionPolicy } from './enterprise.mjs';
