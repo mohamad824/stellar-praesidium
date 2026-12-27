@@ -2,15 +2,15 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 108bb37
+commit: b3baf1e
 timestamp: 2026-12-25T20:40:00Z
 reproduction: git clone https://github.com/mohamad824/stellar-praesidium && npm ci && npm run judge:path && npm run judge && npm test && cargo test --manifest-path rust/Cargo.toml
-result: synchronized to anchor 108bb37 (operator key rotation/revocation registry, append-only hash-chained, pinned registry admin, proof of possession; operator-run ceremony drill 19/19 + multi-host strengthening verdict 16/16 + live dual-Horizon); JS 706 pass / 0 fail / 34 skipped; Rust 65 pass / 0 fail; judge:path 4/4 PASS; judge 8 PASS / 1 UNVERIFIED / 0 FAIL; pilot 0, independent reviewer 0
+result: synchronized to anchor b3baf1e (operator key rotation/revocation registry, append-only hash-chained, pinned registry admin, proof of possession; operator-run ceremony drill 19/19 + multi-host strengthening verdict 16/16 + live dual-Horizon); JS 709 pass / 0 fail / 34 skipped; Rust 65 pass / 0 fail; judge:path 4/4 PASS; judge 8 PASS / 1 UNVERIFIED / 0 FAIL; pilot 0, independent reviewer 0
 validation: operator-run
 -->
 
-**The one current count (27 Dec 2026, anchor `108bb37`, re-run
-`npm test`): JS 706 pass / 0 fail / 34 skipped; Rust 65 pass / 0 fail.**
+**The one current count (27 Dec 2026, anchor `b3baf1e`, re-run
+`npm test`): JS 709 pass / 0 fail / 34 skipped; Rust 65 pass / 0 fail.**
 `validation-report.json` records exactly this count at exactly this
 anchor (reviewer UNSET, independent false — operator-run). No other
 number in this file is a current result.
@@ -31,7 +31,7 @@ necessity baselines, passport hardening; +5 pass, +1 PostgreSQL-gated
 skip) → **JS 691 at `f2c00fe`** (verifySettlement VERIFIED gated on
 the settlement transition committing: sync/async store failure,
 refused transition, two-process file-store race, PostgreSQL
-disconnect rollback; +4 pass, +1 PostgreSQL-gated skip) → JS 694 at `0d9da65` (Protect → Recover → Evidence sole main flow; +3 tests) → JS 706 at `108bb37` (commercial transformation: pricing hypotheses, ROI, analytics, audit export; +6 tests). A falling count in this lineage means deleted tooling,
+disconnect rollback; +4 pass, +1 PostgreSQL-gated skip) → JS 694 at `0d9da65` (Protect → Recover → Evidence sole main flow; +3 tests) → JS 706 at `108bb37` (commercial transformation: pricing hypotheses, ROI, analytics, audit export; +6 tests) → JS 709 at `b3baf1e` (package exports/files fix, judge scorecard; +3 tests). A falling count in this lineage means deleted tooling,
 not lost product coverage. (An unrelated earlier checkpoint also
 happened to total JS 659 at `3bfcf75`; same number, different suite
 composition — the anchor above is the one that counts.)
@@ -42,7 +42,7 @@ Machine-readable companion:
 [docs/INDEPENDENT-VALIDATION.json](docs/INDEPENDENT-VALIDATION.json).
 Reviewer package: [docs/INDEPENDENT-VALIDATION.md](docs/INDEPENDENT-VALIDATION.md).
 One-command reproduction: `npm run validate` (expected judge:path
-4/4 PASS, JS suite: 706 pass / 0 fail / 34 skipped, Rust 65 pass /
+4/4 PASS, JS suite: 709 pass / 0 fail / 34 skipped, Rust 65 pass /
 0 fail, exit 0, `validation-report.json` written; see
 [docs/REVIEWER-RESULT-TEMPLATE.md](docs/REVIEWER-RESULT-TEMPLATE.md)
 and its publication checklist).
