@@ -9,6 +9,10 @@ result: synchronized to anchor aa3185b; JS 600 pass / 0 fail / 32 skipped operat
 validation: operator-run
 -->
 
+**In plain language:** Praesidium sits next to the tools an operator
+already uses. It checks and claims each payout; the existing wallet
+or SDP still signs and sends it.
+
 Praesidium is an operational assurance and evidence layer **around**
 payment execution. It does not replace Stellar, Horizon/RPC, wallets,
 signers, or the Stellar Disbursement Platform (SDP). It holds no keys,

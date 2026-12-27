@@ -85,7 +85,7 @@
 //     mechanisms and new honest limits must be added here in
 //     the same change that ships them, or drift can return.
 //
-// See docs/DOCUMENTATION-CONSISTENCY-GATE.md.
+// Gate rules live in this script; docs/INDEX.md is the navigation map.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, join } from 'node:path';

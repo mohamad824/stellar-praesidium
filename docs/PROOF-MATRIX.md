@@ -9,10 +9,17 @@ result: proof matrix; canonical proof PASS offline simulation; pilot 0, independ
 validation: operator-run
 -->
 
-Canonical proof: `npm run proof` (offline, deterministic, JSON with
-`--json`, nonzero exit on failure, exact commit recorded). Evidence
-classes: SIMULATION · AUTOMATED TEST · OPERATOR-RUN · TESTNET ·
-INDEPENDENTLY VERIFIED (none) · PRODUCTION (none).
+**How to read this page, in plain language.** Each row is one claim,
+the test that checks it, what the test showed, where it ran, and what
+it does *not* prove. Run `npm run proof` to reproduce the core claims
+offline (add `--json` for machine-readable output; it records the
+exact commit and fails loudly if anything breaks).
+
+Evidence labels, weakest to strongest: **SIMULATION** (practice data,
+no real payment) · **AUTOMATED TEST** (code checked by code) ·
+**OPERATOR-RUN** (we ran it ourselves) · **TESTNET** (real Stellar
+test network, no real money) · **INDEPENDENTLY VERIFIED** (none yet) ·
+**PRODUCTION** (none yet). A weaker label never proves a stronger one.
 
 | Claim | Test | Evidence | Environment | Limitation |
 |---|---|---|---|---|

@@ -9,6 +9,11 @@ result: technical detail moved from README 26 Dec 2026; JS 682 pass / 0 fail / 3
 validation: operator-run
 -->
 
+**In plain language:** this is the deep engineering record. Judges do
+not need it — the [judge guide](JUDGE-GUIDE.md) covers the product in
+60 seconds. Engineers can check every claim here against code and
+tests.
+
 This is the engineering record behind the short [README](../README.md):
 architecture, security model, evidence environments, deployment
 configuration, concurrency evidence, and the full claim-by-claim detail.

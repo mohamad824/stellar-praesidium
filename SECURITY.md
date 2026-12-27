@@ -20,6 +20,11 @@ engine) → Praesidium Execute (unsigned handoff) → Praesidium Recover
 > VERIFY, with validation as the first step inside Protect.
 
 
+**In plain language:** Praesidium never holds keys, never signs, and
+never sends payments. When it cannot prove a payment is safe, it
+refuses rather than guesses. The detail below shows exactly where
+those boundaries are tested — and where they stop.
+
 Status, stated plainly (synchronized 26 Dec 2026 to `c43cbbc`):
 **no security audit, no independent reviewer, no independent
 validation, customer pilot 0, traction 0, not production-ready.**

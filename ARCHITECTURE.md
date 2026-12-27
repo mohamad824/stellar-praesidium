@@ -12,6 +12,12 @@ modules below map into these four stages; internal names are unchanged. Praesidi
 beside SDP, wallets and x402 facilitators; it does not replace them.
 No custody, no keys, no signing, no submission anywhere in Praesidium.
 
+**In plain language:** Praesidium checks a payout before it is signed,
+claims it once so no channel can pay it again, investigates unclear
+results instead of resending, and keeps proof anyone can re-check.
+The operator's own wallet still signs and sends the payment.
+Everything below is the engineering detail behind those four steps.
+
 Status: customer pilot 0, no independent reviewer/audit, traction 0
 (see [CLAIMS.md](CLAIMS.md)). This document describes the design as
 built and tested, including its honest boundaries.

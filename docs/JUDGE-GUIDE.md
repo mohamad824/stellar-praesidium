@@ -21,7 +21,15 @@ A marketplace pays hundreds of sellers on Stellar. A payout can be sent twice, a
 
 ## Who needs it?
 
-Marketplace payout operators paying many sellers through Stellar — especially when the same payout can arrive via API, worker retry, recovery process, second instance, or manual re-send. Honestly bounded: no customers, pilot 0, willingness-to-pay unmeasured. Checkable today: SDP bulk payouts $4.2M year-to-date +50% QoQ (SDF Q3 2025 — the workflow exists and grows, not proof of pain); APQC median 1.5% duplicate/erroneous disbursements in conventional AP (adjacent benchmark, not a Stellar rate); 94–205 payout-class failures per 5,000-transaction Stellar mainnet window scanned 23–25 Dec 2026 (UNKNOWN frequency not measurable from failure counts). Sources and non-claims: [MARKET-FIT.md](MARKET-FIT.md), [MARKET-NEED-EVIDENCE.md](MARKET-NEED-EVIDENCE.md).
+Marketplace payout operators paying many sellers through Stellar — especially when the same payout can arrive through an API, a worker retry, a recovery process, a second instance, or a manual re-send.
+
+Honest status: no customers yet, pilot 0, willingness-to-pay unmeasured. What can be checked today:
+
+- Bulk payouts on Stellar are real and growing: SDP moved $4.2M year-to-date, +50% quarter-on-quarter (SDF Q3 2025). This proves the workflow exists, not that operators feel this exact pain.
+- Duplicate payments are a known cost in ordinary finance: APQC's median is 1.5% duplicate/erroneous disbursements (conventional accounts payable, not a Stellar rate).
+- Failed payouts on Stellar are real: 94–205 payout-class failures per 5,000 mainnet transactions scanned 23–25 Dec 2026 (how often the outcome is UNKNOWN cannot be measured from failure counts).
+
+Sources and what they do not prove: [MARKET-FIT.md](MARKET-FIT.md), [MARKET-NEED-EVIDENCE.md](MARKET-NEED-EVIDENCE.md).
 
 ## How does it work? (15 seconds)
 
@@ -35,7 +43,7 @@ Workflow: **VALIDATE → PROTECT → RECOVER → VERIFY** (four steps, three pil
 
 The core innovation is **Cross-Channel Payment Intent Protection**: one business obligation, exactly one execution claim, whichever channel asks. Stellar sees each attempt as a new valid transaction; SDP tracks only its own tenant record; a wallet signs a duplicate as easily as the original. Praesidium recognises the same obligation across all of them: ALLOW once, DUPLICATE before signing, CONFLICT if the payload changed, HOLD / UNKNOWN when unprovable — every decision with a verifiable receipt. It complements the SDK, Horizon/RPC, SDP, wallets, and signers; it replaces none of them ([compare.html](../compare.html), or `npm run why:praesidium`).
 
-Credibility in one line: JavaScript runs the product; Rust is the same decision rules written independently — a rulebook and a referee. They never call each other at runtime; identical fixtures feed both and CI fails unless every decision matches byte-for-byte. Detail lives in the technical reference, not here.
+Why trust the decisions? The product runs in JavaScript. The same rules are also written independently in Rust — a rulebook and a referee. The two never call each other; instead, identical test cases are fed to both, and the build fails unless every decision matches exactly. Detail lives in the technical reference, not here.
 
 ## How can I verify the demo?
 

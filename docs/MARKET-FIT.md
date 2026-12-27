@@ -9,6 +9,11 @@ result: market-fit status with ROI sensitivity over labelled assumptions only; p
 validation: operator-run
 -->
 
+**In plain language:** the problem is real and measurable, but no
+operator has tried Praesidium yet. This page separates what is
+measured from what is only assumed, so nobody mistakes an estimate
+for demand.
+
 Primary segment: marketplace payout operators using Stellar.
 Secondary: payroll, remittance, batch disbursement.
 Buyer/problem mapping: docs/MARKET-NEED-EVIDENCE.md. Pilot

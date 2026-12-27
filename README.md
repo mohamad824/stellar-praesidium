@@ -19,13 +19,13 @@ Payment assurance infrastructure for marketplace payout operators. It prevents d
 
 ## Judge path — 60 seconds
 
-`npm ci && npm run demo:60` (alias `npm run judge:path`; `npm run judge` also works). Offline SIMULATION on the real engines — duplicate blocked, uncertain outcome held, settlement verified, exit 0 only on 4/4 PASS. No PostgreSQL, no Rust (Rust is the decision specification, not invoked by the demo). Horizon unreachable → `HORIZON_UNAVAILABLE_STALE`, unverified, never a pass.
+Run `npm ci && npm run demo:60` (aliases: `npm run judge:path`, `npm run judge`). It works offline and is labelled SIMULATION, but it runs the real decision code: a duplicate is blocked, an uncertain outcome is held, and settlement is verified. It passes only at 4/4. No PostgreSQL, no Rust needed for this demo (Rust is the decision specification, not invoked by the demo). If Stellar records cannot be reached, the result is `HORIZON_UNAVAILABLE_STALE` — unverified, never a pass.
 
 ## The problem
 
 When a network timeout leaves a marketplace unsure whether a seller was paid, retrying can pay the seller twice, waiting strands them, and neither side can prove what settled. Built first for **marketplace payout operators using Stellar**; payroll, remittance, and batch teams face the same problem.
 
-**Scenario — paying 500 sellers:** one payout times out. **Without Praesidium**, a retry is a new valid Stellar transaction; SDP tracks only its own tenant record, and a wallet signs a duplicate as easily as the original. **With Praesidium**, the payout is reserved once, duplicates are blocked before signing, and the outcome is checked against Stellar records instead of resent. It does not eliminate every payment failure — Stellar still settles, SDP/wallets still disburse and sign, the operator still approves.
+**Example — paying 500 sellers:** one payout times out, so nobody knows if that seller was paid. **Without Praesidium**, retrying creates a second, perfectly valid Stellar payment — the seller can be paid twice. **With Praesidium**, each payout is claimed once, repeats are blocked before signing, and an unclear result is checked against Stellar's records instead of resent. Praesidium does not eliminate every payment failure: Stellar still settles payments, SDP and wallets still pay and sign, and the operator still approves.
 
 ## The solution — three benefits
 
@@ -62,8 +62,8 @@ JavaScript runs what judges touch; Rust is the same decision rules written indep
 - **Tests (anchor `c43cbbc`):** JS suite: 682 pass / 0 fail / 32 skipped (PostgreSQL suites run in CI); Rust 65 pass / 0 fail. Claim-by-claim: [docs/PROOF-MATRIX.md](docs/PROOF-MATRIX.md).
 - **REAL TESTNET** (operator-run, not simulation): 100-payment run, SDP disbursement at ledger 6434451, x402 settlement at ledger 6443840. **SIMULATION** proves no real payment settled; **CI** proves no adoption; **PRODUCTION**: nothing yet.
 - **Not yet validated:** pilot 0, independent reviewer 0, security audit 0, willingness-to-pay not measured. Not production-ready; shared PostgreSQL is not proof of production HA. Market evidence: [docs/MARKET-NEED-EVIDENCE.md](docs/MARKET-NEED-EVIDENCE.md), [docs/MARKET-FIT.md](docs/MARKET-FIT.md).
-- **Signing scope:** A. In-memory unsigned authorization is single-process only. B. File-backed signed authorization and the file burn registry are cross-process on one host/shared filesystem, not multi-host. C. PostgreSQL-backed signed authorization and the PostgreSQL burn registry are shared across hosts using the same PostgreSQL database; not proof of production HA.
-- **Deployment:** strict mode is opt-in, not automatic; the default is permissive `single-operator` (warned on every evaluation) for local/demo use. Production must configure strict/multi-operator explicitly with PostgreSQL, or fail closed.
+- **Who can approve signing, in plain terms:** approval can be kept in memory (one program only), in a file (one computer), or in a shared database (several computers). The exact scopes: A. In-memory unsigned authorization is single-process only. B. File-backed signed authorization and the file burn registry are cross-process on one host/shared filesystem, not multi-host. C. PostgreSQL-backed signed authorization and the PostgreSQL burn registry are shared across hosts using the same PostgreSQL database; not proof of production HA.
+- **Deployment, in plain terms:** the strict safety mode must be switched on deliberately — it is opt-in, not automatic. The default `single-operator` mode is for local/demo use and warns on every evaluation. A production setup must explicitly choose strict/multi-operator mode with PostgreSQL, or Praesidium refuses to run (fail closed).
 
 ## Plain-language glossary
 
@@ -73,6 +73,8 @@ JavaScript runs what judges touch; Rust is the same decision rules written indep
 | UNKNOWN outcome | The result cannot yet be confirmed |
 | Ledger evidence | Proof from Stellar ledger records |
 | Fail-closed | Refuses to continue when safety is unproven |
+| Receipt | A tamper-evident record of each decision, anyone can re-check it |
+| Signing | Approving a payment with a secret key — Praesidium never does this |
 
 ## Read only these five
 
