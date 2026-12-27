@@ -2,15 +2,15 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: f2c00fe
+commit: b60eec3
 timestamp: 2026-12-25T20:40:00Z
 reproduction: git clone https://github.com/mohamad824/stellar-praesidium && npm ci && npm run judge:path && npm run judge && npm test && cargo test --manifest-path rust/Cargo.toml
-result: synchronized to anchor f2c00fe (operator key rotation/revocation registry, append-only hash-chained, pinned registry admin, proof of possession; operator-run ceremony drill 19/19 + multi-host strengthening verdict 16/16 + live dual-Horizon); JS 684 pass / 0 fail / 34 skipped; Rust 65 pass / 0 fail; judge:path 4/4 PASS; judge 8 PASS / 1 UNVERIFIED / 0 FAIL; pilot 0, independent reviewer 0
+result: synchronized to anchor b60eec3 (operator key rotation/revocation registry, append-only hash-chained, pinned registry admin, proof of possession; operator-run ceremony drill 19/19 + multi-host strengthening verdict 16/16 + live dual-Horizon); JS 691 pass / 0 fail / 34 skipped; Rust 65 pass / 0 fail; judge:path 4/4 PASS; judge 8 PASS / 1 UNVERIFIED / 0 FAIL; pilot 0, independent reviewer 0
 validation: operator-run
 -->
 
-**The one current count (27 Dec 2026, anchor `f2c00fe`, re-run
-`npm test`): JS 684 pass / 0 fail / 34 skipped; Rust 65 pass / 0 fail.**
+**The one current count (27 Dec 2026, anchor `b60eec3`, re-run
+`npm test`): JS 691 pass / 0 fail / 34 skipped; Rust 65 pass / 0 fail.**
 `validation-report.json` records exactly this count at exactly this
 anchor (reviewer UNSET, independent false — operator-run). No other
 number in this file is a current result.
@@ -28,7 +28,7 @@ standard, SDK facade, evidence passport, interoperability, SDP
 reference adapter, necessity experiment; +10 tests) → JS 680 at
 `5855027` (master upgrade: unified obligation persistence, fair
 necessity baselines, passport hardening; +5 pass, +1 PostgreSQL-gated
-skip) → **JS 684 at `f2c00fe`** (verifySettlement VERIFIED gated on
+skip) → **JS 691 at `f2c00fe`** (verifySettlement VERIFIED gated on
 the settlement transition committing: sync/async store failure,
 refused transition, two-process file-store race, PostgreSQL
 disconnect rollback; +4 pass, +1 PostgreSQL-gated skip). A falling count in this lineage means deleted tooling,
@@ -42,7 +42,7 @@ Machine-readable companion:
 [docs/INDEPENDENT-VALIDATION.json](docs/INDEPENDENT-VALIDATION.json).
 Reviewer package: [docs/INDEPENDENT-VALIDATION.md](docs/INDEPENDENT-VALIDATION.md).
 One-command reproduction: `npm run validate` (expected judge:path
-4/4 PASS, JS suite: 684 pass / 0 fail / 34 skipped, Rust 65 pass /
+4/4 PASS, JS suite: 691 pass / 0 fail / 34 skipped, Rust 65 pass /
 0 fail, exit 0, `validation-report.json` written; see
 [docs/REVIEWER-RESULT-TEMPLATE.md](docs/REVIEWER-RESULT-TEMPLATE.md)
 and its publication checklist).
