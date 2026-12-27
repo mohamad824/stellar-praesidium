@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Stellar Praesidium — Secure Every Payment. Recover Every Failure.
-import { preflight, closedLoop, TAGLINE } from '../src/aegis.mjs';
+import { preflight, closedLoop, TAGLINE } from '../src/praesidium.mjs';
 const [cmd, ...args] = process.argv.slice(2);
 if (cmd === '--version') console.log('stellar-praesidium 0.2.0');
 else if (cmd === 'check') { const [destination, amount, asset] = args; const [code, issuer] = (asset||'XLM').split(':');

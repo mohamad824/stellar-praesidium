@@ -2,7 +2,7 @@ import test from 'node:test'; import assert from 'node:assert';
 import { DuplicateGuard, MemoryGuardStore } from '../src/engines/guard.mjs';
 import { recoveryPlan, validatePlanSequences } from '../src/engines/planner.mjs';
 import { reconcile } from '../src/engines/reconciler.mjs';
-import { recover, receipt } from '../src/aegis.mjs';
+import { recover, receipt } from '../src/praesidium.mjs';
 import { walletAdapter, sorobanInvocation, x402RequirementToPreflight, x402SettleToRecovery, pspBatchToPayouts, pspWebhookToEvent, handleMcpRequest } from '../src/integrations.mjs';
 const SRC='GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF';
 const DST='GBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBQ';

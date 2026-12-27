@@ -4,7 +4,7 @@
 // signs, never submits. Signing/submission stay in the wallet/PSP/
 // facilitator the operator already trusts.
 import { recoveryPlan, validatePlanSequences } from './engines/planner.mjs';
-import { receipt } from './aegis.mjs';
+import { receipt } from './praesidium.mjs';
 import { validatePaymentInput } from './validate.mjs';
 import { verifyReceipt } from './evidence-receipt.mjs';
 import { reconcile } from './engines/reconciler.mjs';

@@ -43,7 +43,7 @@ import { createServer } from 'node:http';
 import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 import { canonicalJson } from './chain.mjs';
 import { createStructuredLogger } from './observability.mjs';
-import { preflight, MODULES, TAGLINE } from './aegis.mjs';
+import { preflight, MODULES, TAGLINE } from './praesidium.mjs';
 import { validatePaymentInput } from './validate.mjs';
 import { DuplicateGuard, MemoryGuardStore, reservePlan, reservePlanAsync } from './engines/guard.mjs';
 import { recoveryPlan, verifyBeforeSigning, verifyBeforeSigningAsync } from './engines/planner.mjs';

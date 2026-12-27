@@ -216,8 +216,8 @@ test('MCP: initialize/list/call new tools, ping, notification, secret + unknown 
   assert.match(secretCall.error.message, /secret key refused/);
 });
 
-test('MCP stdio: bin/aegis-mcp.mjs answers newline JSON-RPC', async () => {
-  const proc = spawn(process.execPath, ['bin/aegis-mcp.mjs'],
+test('MCP stdio: bin/praesidium-mcp.mjs answers newline JSON-RPC', async () => {
+  const proc = spawn(process.execPath, ['bin/praesidium-mcp.mjs'],
     { cwd: new URL('..', import.meta.url).pathname });
   const lines = [];
   proc.stdout.setEncoding('utf8');

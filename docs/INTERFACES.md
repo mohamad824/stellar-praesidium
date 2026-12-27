@@ -162,7 +162,7 @@ driver and credentials.
 supported consumption is from a repo checkout / git dependency, and
 `stellar-praesidium/top5` resolves only via this repo's `tsconfig.json` paths.
 
-### TypeScript declarations (`types/aegis.d.ts`, `ts/example.ts`)
+### TypeScript declarations (`types/praesidium.d.ts`, `ts/example.ts`)
 
 Hand-written declarations for `stellar-praesidium` and `stellar-praesidium/top5`
 (164 declared exports at last count), checked by `npm run typecheck`
@@ -344,7 +344,7 @@ schema creation is idempotent and advisory-lock serialized.
 
 ## 8b. V2 outcome/stage interfaces (25 Dec 2026)
 
-All exported from `src/index.mjs` and declared in `types/aegis.d.ts`:
+All exported from `src/index.mjs` and declared in `types/praesidium.d.ts`:
 
 - `runDistributed2Sweep(opts)` / `classifyDistributedOutcome(result)` /
   `formatDistributed2Markdown(report)` (`src/distributed2.mjs`):

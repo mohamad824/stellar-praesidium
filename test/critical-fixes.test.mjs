@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { receipt } from '../src/aegis.mjs';
+import { receipt } from '../src/praesidium.mjs';
 import { verifySettlement } from '../src/engines/settlement.mjs';
 import { recoveryPlan } from '../src/engines/planner.mjs';
 

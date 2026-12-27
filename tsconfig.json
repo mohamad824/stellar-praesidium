@@ -10,8 +10,8 @@
     "forceConsistentCasingInFileNames": true,
     "types": [],
     "paths": {
-      "stellar-aegis": ["./types/aegis.d.ts"],
-      "stellar-aegis/top5": ["./types/aegis.d.ts"]
+      "stellar-praesidium": ["./types/praesidium.d.ts"],
+      "stellar-praesidium/top5": ["./types/praesidium.d.ts"]
     }
   },
   "include": ["types/**/*.d.ts", "ts/**/*.ts"]

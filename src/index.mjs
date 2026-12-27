@@ -20,7 +20,7 @@ export { RecoveryCase, RECOVERY_STATES, REISSUE_ALLOWLIST, collectPreconditionEv
 export { verifySettlement, fetchSettlementProof, fetchLedgerEvidence, settleWithLedgerProof } from './engines/settlement.mjs';
 export { RECEIPT_STATUSES, canonicalReceiptBytes, receiptDigest, sealReceipt, verifyReceipt, signReceipt, verifySignedReceipt, ReceiptReplayRegistry } from './evidence-receipt.mjs';
 // Aegis core surface (Validate / Execute-handoff / Recover / Verify).
-export { TAGLINE, POSITIONING, MODULES, STAGES, preflight, gatePlan, recover, receipt, closedLoop } from './aegis.mjs';
+export { TAGLINE, POSITIONING, MODULES, STAGES, preflight, gatePlan, recover, receipt, closedLoop } from './praesidium.mjs';
 // Fail-closed input validation (passphrase / issuer / destination).
 export { KNOWN_NETWORK_PASSPHRASES, addressKind, validateDestination, validateIssuer, validateAsset, validateAssetLabel, validateNetworkPassphrase, validatePaymentInput } from './validate.mjs';
 // Minimal REST API (decision/read only; no sign/submit endpoint).
@@ -115,3 +115,4 @@ export { INTENT_DECISIONS, INTENT_STATES, RECOVERY_OUTCOMES,
   verifyDecisionReceipt, verifyDecisionChain, MemoryIntentStore,
   FileIntentStore, CrossChannelIntentGuard, amountStroops }
   from './cross-channel-intent.mjs';
+export { POLICY_PROFILES, getPolicyProfile, analyzeExposure, buildRiskDashboard, buildRecoveryQueue, buildMarketplaceDemo1000 } from './marketplace-risk.mjs';

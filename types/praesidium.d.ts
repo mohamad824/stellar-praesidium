@@ -1,6 +1,6 @@
-// TypeScript declarations for the Stellar Aegis public JS API:
-//   'stellar-aegis'       -> src/index.mjs
-//   'stellar-aegis/top5'  -> src/top5.mjs (incl. Soroban/account
+// TypeScript declarations for the Stellar Praesidium public JS API:
+//   'stellar-praesidium'       -> src/index.mjs
+//   'stellar-praesidium/top5'  -> src/top5.mjs (incl. Soroban/account
 //                            threat detection)
 // Declarations only: the Rust kernel (rust/, aegis-kernel) remains
 // the decision authority; this layer types the JS transport surface
@@ -190,7 +190,7 @@ declare namespace StellarAegis {
   }
 }
 
-declare module 'stellar-aegis' {
+declare module 'stellar-praesidium' {
   type AnyRecord = StellarAegis.AnyRecord;
   type FetchFn = StellarAegis.FetchFn;
   export type Payout = StellarAegis.Payout;
@@ -606,7 +606,7 @@ declare module 'stellar-aegis' {
   export function attachPoolErrorHandler(client: unknown, logger?: ((fields: AnyRecord) => void) | null): boolean;
 }
 
-declare module 'stellar-aegis/top5' {
+declare module 'stellar-praesidium/top5' {
   type AnyRecord = StellarAegis.AnyRecord;
   export type Decision = StellarAegis.Decision;
   export type Inspection = StellarAegis.Inspection;

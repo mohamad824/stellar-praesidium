@@ -1,8 +1,8 @@
-// STELLAR AEGIS — Payment Assurance Infrastructure
+// STELLAR PRAESIDIUM — Payment Assurance Infrastructure
 // Secure Every Payment. Recover Every Failure.
 // GateCheck + SettleBack = Stellar Praesidium
-//   Aegis Validate — GateCheck engine (preflight verdict + unsigned repair)
-//   Aegis Execute — payment execution as UNSIGNED HANDOFF to the operator
+//   Validate — GateCheck engine (preflight verdict + unsigned repair)
+//   Execute — payment execution as UNSIGNED HANDOFF to the operator
 //     signer: reservation + final gate. Aegis never signs, never submits,
 //     holds no keys; it does not execute payments itself.
 //   Aegis Recover — SettleBack engine (diagnosis + recovery + reconciliation)

@@ -94,7 +94,7 @@ test('examples on disk are exactly the generated bundles; CLI exit codes', () =>
   // verified in-process above; spawning node per file is slow).
   for (const name of ['valid-bundle', 'invalid-rollback-head']) {
     const run = spawnSync(process.execPath,
-      ['bin/aegis-independent-verify.mjs', `docs/examples/${name}.json`],
+      ['bin/praesidium-independent-verify.mjs', `docs/examples/${name}.json`],
       { cwd: new URL('..', import.meta.url), encoding: 'utf8' });
     const out = JSON.parse(run.stdout); // machine-readable JSON
     assert.equal(run.status, name === 'valid-bundle' ? 0 : 1, name);
@@ -104,12 +104,12 @@ test('examples on disk are exactly the generated bundles; CLI exit codes', () =>
   // --write-examples regenerates identical files.
   const tmp = mkdtempSync(join(tmpdir(), 'aegis-examples-'));
   execFileSync(process.execPath,
-    ['bin/aegis-independent-verify.mjs', '--write-examples', tmp],
+    ['bin/praesidium-independent-verify.mjs', '--write-examples', tmp],
     { cwd: new URL('..', import.meta.url) });
   assert.deepEqual(JSON.parse(readFileSync(join(tmp, 'valid-bundle.json'), 'utf8')),
     clone(examples['valid-bundle']));
   const usage = spawnSync(process.execPath,
-    ['bin/aegis-independent-verify.mjs'],
+    ['bin/praesidium-independent-verify.mjs'],
     { cwd: new URL('..', import.meta.url), encoding: 'utf8' });
   assert.equal(usage.status, 2);
 });

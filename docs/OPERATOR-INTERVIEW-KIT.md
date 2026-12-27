@@ -18,6 +18,10 @@ describe their retry/reconciliation flow, consents to notes.
 Selection: named role + payout volume band + channels used recorded;
 exclude anyone paid to praise the product.
 
+Pain areas to probe: duplicate handling, timeout/UNKNOWN
+handling, manual reconciliation cost, audit/evidence needs,
+integration barriers, security requirements, adoption objections.
+
 Non-leading questions: 1) Walk me through your last payout batch.
 2) What happens when a submission response times out? 3) How do you
 know a seller was already paid? 4) Tell me about the last duplicate

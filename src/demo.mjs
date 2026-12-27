@@ -11,7 +11,7 @@
 // an independent verifier confirming the receipt's integrity while
 // confirming settlement is NOT proven. A plan is not proof.
 import * as S from '@stellar/stellar-sdk';
-import { preflight, gatePlan, receipt as aegisReceipt } from './aegis.mjs';
+import { preflight, gatePlan, receipt as aegisReceipt } from './praesidium.mjs';
 import { validatePaymentInput, KNOWN_NETWORK_PASSPHRASES } from './validate.mjs';
 import { classifyTxStatus } from './engines/detector.mjs';
 import { diagnoseTx } from './engines/root-cause.mjs';

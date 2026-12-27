@@ -1,22 +1,22 @@
-// Final quality: one product identity (Praesidium), safe Aegis rename,
+// Final quality: one product identity (Praesidium); the historical
+// Aegis bin alias/shims were removed 27 Dec 2026 (protocol aegis-*
+// identifiers remain for evidence compatibility),
 // one judge demo command + one full-validation command.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
-test('primary binary is praesidium; aegis is only a deprecated shim', () => {
+test('only binary is praesidium; no aegis alias or shim remains', () => {
   const pkg = JSON.parse(read('package.json'));
-  assert.equal(pkg.bin.praesidium, 'bin/praesidium.mjs');
-  assert.equal(pkg.bin.aegis, 'bin/aegis.mjs'); // compat alias, shim only
-  assert.match(read('bin/aegis.mjs'), /Deprecated compatibility shim/);
+  assert.deepEqual(pkg.bin, { praesidium: 'bin/praesidium.mjs' });
   const help = execFileSync(process.execPath, ['bin/praesidium.mjs'], { encoding: 'utf8' });
   assert.match(help, /Usage: praesidium check/);
   assert.doesNotMatch(help, /aegis (recover|demo|rest|benchmark|verify)/);
-  const shimVersion = execFileSync(process.execPath, ['bin/aegis.mjs', '--version'], { encoding: 'utf8' });
-  assert.match(shimVersion, /stellar-praesidium/);
+  const version = execFileSync(process.execPath, ['bin/praesidium.mjs', '--version'], { encoding: 'utf8' });
+  assert.match(version, /stellar-praesidium/);
 });
 
 test('one judge demo command and one full-validation command', () => {
@@ -37,23 +37,16 @@ test('judge surfaces carry no active Aegis branding; timeout story first', () =>
   assert.ok(read('README.md').includes(sentence));
 });
 
-test('aegis alias explained as deprecated shim, never active identity', () => {
+test('aegis removal explained; protocol identifiers retained, not identity', () => {
   for (const f of ['QUICKSTART.md', 'docs/TECHNICAL-REFERENCE.md']) {
-    assert.match(read(f), /deprecated compatibility shim/, f);
+    assert.match(read(f), /shims were removed/, f);
     assert.match(read(f), /not an[\s>]+active product[\s>]+identity/, f);
   }
-  const r = spawnSync(process.execPath, ['bin/aegis.mjs', '--version'], { encoding: 'utf8' });
-  assert.equal(r.status, 0);
-  assert.match(r.stdout, /stellar-praesidium/);
-  assert.match(r.stderr, /deprecated: aegis is a compatibility shim, not an active product identity; use praesidium/);
-  // Current docs must teach the praesidium commands, not the shim.
-  for (const f of ['docs/BENCHMARKS.md', 'docs/INDEPENDENT-VALIDATION.md', 'docs/../DEMO.md',
-    'docs/INTERFACES.md', 'docs/examples/README.md', 'docs/../DEMO.md',
-    'docs/INDEPENDENT-VALIDATION.md', 'docs/JUDGE-GUIDE.md', 'docs/TECHNICAL-REFERENCE.md',
-    'docs/TECHNICAL-REFERENCE.md']) {
-    const taught = read(f).split('\n')
-      .filter((l) => !/deprecated|alias|shim/i.test(l)).join('\n');
-    assert.doesNotMatch(taught, /bin\/aegis/, `${f} must not teach shim commands`);
+  // Current docs must teach the praesidium commands, never a shim.
+  for (const f of ['docs/BENCHMARKS.md', 'docs/INDEPENDENT-VALIDATION.md', 'DEMO.md',
+    'docs/INTERFACES.md', 'docs/examples/README.md',
+    'docs/JUDGE-GUIDE.md', 'docs/TECHNICAL-REFERENCE.md']) {
+    assert.doesNotMatch(read(f), /bin\/aegis/, `${f} must not teach shim commands`);
   }
 });
 

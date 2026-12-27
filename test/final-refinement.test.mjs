@@ -2,12 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const read=(f)=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
-test('primary nav is Overview Guided Demo Payment Evidence, rest technical',()=>{
+test('primary nav is Overview Protect Recover Evidence Guided Demo, rest technical',()=>{
   const d=read('dashboard.html');
   const nav=d.match(/<nav aria-label="Primary">([\s\S]*?)<\/nav>/)[1];
   const primary=nav.split('<details')[0];
-  for(const x of ['>Overview<','>Guided Demo<','>Payment Evidence<']) assert.ok(primary.includes(x),x);
-  for(const x of ['>Protect<','>Recover<','>Verify<','Integrations','Settings','Documentation']) assert.ok(!primary.includes(x),x);
+  for(const x of ['>Overview<','>Protect<','>Recover<','>Evidence<','>Guided Demo<']) assert.ok(primary.includes(x),x);
+  for(const x of ['>Verify<','Integrations','Settings','Documentation']) assert.ok(!primary.includes(x),x);
   assert.match(nav,/Technical Details/);
   for(const id of ['id="overview"','id="protect"','id="recovery"','id="verify"']) assert.ok(d.includes(id),id);
 });

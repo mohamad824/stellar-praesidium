@@ -307,7 +307,7 @@ flowchart LR
 ```
 
 Reports: docs/TOP5_TECHNICAL_REPORT.md · docs/MARKET_FIT_REPORT.md ·
-docs/SECURITY_MODEL.md · COMPETITIVE-DIFFERENTIATION.md ·
+docs/SECURITY_MODEL.md · INNOVATION-DIFFERENTIATION.md ·
 docs/INDEPENDENT-VALIDATION.md · ../DEMO.md
 
 ## Why Praesidium exists (competition positioning)
@@ -437,11 +437,13 @@ node bin/praesidium.mjs recover <txHash>
 node bin/praesidium-mcp.mjs   # MCP stdio server (decision/read tools only)
 ```
 
-The active binary is `praesidium` (`bin/praesidium.mjs`). The `aegis`
-alias in `package.json` (`bin/aegis.mjs`, and the `bin/aegis-*.mjs`
-siblings) is a deprecated compatibility shim retained only so historical
-commands and evidence references keep working — not an active product
-identity. New usage must use `praesidium`.
+The only binary is `praesidium` (`bin/praesidium.mjs`). The historical
+`aegis` bin alias and its shims were removed 27 Dec 2026.
+Remaining `aegis-*` strings are protocol/evidence identifiers
+(domain separators, format names, table names, MCP tool names)
+retained so evidence recorded before the rename still verifies —
+not an active product identity. Environment variables keep
+`PRAESIDIUM_*` primary with legacy `AEGIS_*` accepted as fallback.
 
 ## Authenticated P0 surfaces (25 Dec 2026)
 

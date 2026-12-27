@@ -60,7 +60,11 @@ test('validation aggregator separates author/CI/external/pilot/production',
     const r = await buildValidationResults();
     assert.equal(r.categories.author.status, 'PROVEN_OPERATOR_RUN');
     assert.match(r.categories.ci.status, /WORKFLOWS_PRESENT/);
-    assert.ok(r.categories.ci.workflowCount >= 10);
+    // Consolidated 27 Dec 2026: 18 workflows -> 8 (eleven weekly
+    // single-job files merged into weekly-assurance.yml). The bound
+    // now guards against re-fragmentation, not for more files.
+    assert.ok(r.categories.ci.workflowCount >= 5);
+    assert.ok(r.categories.ci.workflowCount <= 10);
     for (const k of ['external', 'pilot', 'production'])
       assert.equal(r.categories[k].status, 'NOT_PROVEN', k);
     assert.equal(r.pilot, 0);

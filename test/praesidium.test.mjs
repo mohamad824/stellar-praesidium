@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert';
-import { TAGLINE, POSITIONING, MODULES, STAGES, gatePlan, receipt } from '../src/aegis.mjs';
+import { TAGLINE, POSITIONING, MODULES, STAGES, gatePlan, receipt } from '../src/praesidium.mjs';
 import { DuplicateGuard, MemoryGuardStore } from '../src/engines/guard.mjs';
 const SRC='GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF';
 const DST='GBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBQ';

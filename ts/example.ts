@@ -1,16 +1,16 @@
 // TypeScript consumer example for the Stellar Aegis declarations
-// (types/aegis.d.ts). Type-check only: `npm run typecheck`.
+// (types/praesidium.d.ts). Type-check only: `npm run typecheck`.
 // The Rust kernel remains the decision authority; these types cover
 // the JS transport surface and never override Rust verdicts.
 import {
   aggregateRisk, inspectTransaction, preSigningDecision,
   validateDestination, DuplicateGuard, MemoryGuardStore,
   type Payout, type RiskVerdict, type Decision,
-} from 'stellar-aegis';
+} from 'stellar-praesidium';
 import {
   detectTransactionThreats, analyzeOperationThreats,
   ACCOUNT_FLAG_NAMES, type ThreatReport, type ThreatFinding,
-} from 'stellar-aegis/top5';
+} from 'stellar-praesidium/top5';
 
 const verdict: RiskVerdict = aggregateRisk(['info', 'risky']);
 const dest = validateDestination(
@@ -73,7 +73,7 @@ console.log(badPayout, badVerdict, badBasis);
 import {
   verifyPublicVerificationPackageStaged, runSentinelOutcomes,
   runDistributed2Sweep, validateApiKey, type SentinelDecision,
-} from 'stellar-aegis';
+} from 'stellar-praesidium';
 declare const packageJson: string;
 const staged = verifyPublicVerificationPackageStaged(packageJson);
 const anchored: boolean = staged.anchored;

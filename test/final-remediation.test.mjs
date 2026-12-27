@@ -7,7 +7,7 @@ test('execution paths: judge demo JS-only, Rust authoritative spec, no runtime c
  assert.match(arch,/Judge demo[\s\S]{0,200}\*\*No\*\* — no cargo, no Rust binary/);
  assert.match(arch,/does \*\*not\*\* mean the JavaScript runtime\s+calls Rust/);
  assert.match(readme,/not\s+invoked by the demo/);
- assert.doesNotMatch(read('src/aegis.mjs'),/is the main engine; this JS/);
+ assert.doesNotMatch(read('src/praesidium.mjs'),/is the main engine; this JS/);
 });
 test('homepage hero: one headline, one explanation, two CTAs, benefits stated once',()=>{
  const html=read('index.html'), hs=html.indexOf('<header class="hero">'), hero=html.slice(hs,html.indexOf('</header>',hs));

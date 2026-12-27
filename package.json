@@ -4,8 +4,7 @@
   "description": "Stellar Praesidium \u2014 Never Lose Track of a Stellar Payout. Payment Assurance Infrastructure for marketplace payout operators: prevent duplicate payouts, recover UNKNOWN outcomes, verify settlement with ledger-backed evidence. Secure Every Payment. Recover Every Failure. Rust decision kernel. No custody, no keys, never signs, never submits.",
   "type": "module",
   "bin": {
-    "praesidium": "bin/praesidium.mjs",
-    "aegis": "bin/aegis.mjs"
+    "praesidium": "bin/praesidium.mjs"
   },
   "scripts": {
     "test": "node --test",
@@ -47,9 +46,9 @@
     "verify:differential": "node scripts/differential-verification.mjs",
     "evidence:manifest": "node scripts/evidence-manifest.mjs --generate",
     "evidence:verify": "node scripts/evidence-manifest.mjs --verify",
-    "bench:cpu": "node scripts/benchmark-cpu.mjs",
-    "bench:postgres": "node scripts/benchmark-postgres.mjs",
-    "bench:network": "node scripts/benchmark-network.mjs",
+    "bench:cpu": "node scripts/benchmark.mjs cpu",
+    "bench:postgres": "node scripts/benchmark.mjs postgres",
+    "bench:network": "node scripts/benchmark.mjs network",
     "report:e2e": "node scripts/stellar-e2e-report.mjs --write",
     "x402:live": "node scripts/x402-live-testnet.mjs --write",
     "verify:receipt-standalone": "node scripts/verify-receipt-standalone.mjs",
@@ -62,7 +61,8 @@
     "demo:postgres:channels": "node scripts/demo-postgres-cross-instance.mjs",
     "demo:operator-need": "node scripts/operator-need-comparison.mjs",
     "demo:ecosystem": "node scripts/demo-ecosystem.mjs",
-    "demo:e2e-external": "node scripts/demo-e2e-external.mjs"
+    "demo:e2e-external": "node scripts/demo-e2e-external.mjs",
+    "demo:marketplace-1000": "node scripts/demo-marketplace-1000.mjs"
   },
   "engines": {
     "node": ">=22.13.0"

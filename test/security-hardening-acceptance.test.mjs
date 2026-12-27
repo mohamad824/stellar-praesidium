@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { analyzeBatch } from '../src/batch.mjs';
-import { receipt } from '../src/aegis.mjs';
+import { receipt } from '../src/praesidium.mjs';
 import { recoveryPlan, validatePlanSequences } from '../src/engines/planner.mjs';
 import { verifySettlement } from '../src/engines/settlement.mjs';
 

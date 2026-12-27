@@ -4,10 +4,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { summarizeSamples, percentile } from '../scripts/benchmark-lib.mjs';
-import { runCpuBenchmark } from '../scripts/benchmark-cpu.mjs';
-import { runPostgresBenchmark } from '../scripts/benchmark-postgres.mjs';
-import { runNetworkBenchmark } from '../scripts/benchmark-network.mjs';
+import { summarizeSamples, percentile } from '../scripts/benchmark.mjs';
+import { runCpuBenchmark } from '../scripts/benchmark.mjs';
+import { runPostgresBenchmark } from '../scripts/benchmark.mjs';
+import { runNetworkBenchmark } from '../scripts/benchmark.mjs';
 import { verifyManifest, CLASSIFICATIONS, CATALOG } from '../scripts/evidence-manifest.mjs';
 import { buildE2eReport, collectE2eEvidence } from '../scripts/stellar-e2e-report.mjs';
 
@@ -140,15 +140,12 @@ test('judge surfaces: 30-second story, three pillars, honest limits consistent',
     'unqualified in-process claim must not return (durable registry shipped)');
 });
 
-test('final readiness artifacts: structure, independent false, gaps stated', () => {
-  assert.ok(existsSync(new URL('../docs/FINAL-READINESS-REPORT.md', import.meta.url)));
+test('readiness artifact: structure, independent false, gaps stated', () => {
   const v = JSON.parse(read('docs/validation-report.json'));
   assert.equal(v.independent, false);
   assert.equal(v.pilot, 0);
   assert.equal(v.independentReviewer, 0);
   assert.equal(v.productionReady, false);
   assert.ok(Array.isArray(v.checks) && v.checks.length >= 10);
-  const report = read('docs/FINAL-READINESS-REPORT.md');
-  assert.match(report, /Remaining gaps/);
-  assert.match(report, /BUIDL not/);
+  assert.equal(v.validation, 'operator-run');
 });

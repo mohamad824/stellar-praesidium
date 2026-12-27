@@ -13,7 +13,7 @@ import { buildUnsigned, verifyBeforeSigning, recoveryPlan } from '../src/engines
 import { DuplicateGuard, MemoryGuardStore, reservePlan } from '../src/engines/guard.mjs';
 import { bindPlanXdr, inspectUnsignedXdr } from '../src/signing-gate.mjs';
 import { walletAdapter } from '../src/integrations.mjs';
-import { gatePlan } from '../src/aegis.mjs';
+import { gatePlan } from '../src/praesidium.mjs';
 import {
   SUBMISSION_STATES, classifySubmission, SubmissionTracker,
 } from '../src/engines/submission-state.mjs';

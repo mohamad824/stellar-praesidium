@@ -65,7 +65,7 @@ test('status semantics: duplicate risk is never UNKNOWN', () => {
 });
 
 test('shared navigation, guided-first hierarchy, responsive and accessibility hooks', () => {
-  for (const page of [home, dash]) for (const label of ['Overview','Guided Demo','Payment Evidence','Technical Details'])
+  for (const page of [home, dash]) for (const label of ['Overview','Protect','Recover','Evidence','Guided Demo','Technical Details'])
     assert.ok(page.includes(label), label);
   assert.ok(home.includes("dashboard.html#guided-demo"));
   assert.ok(dash.includes('id="guided-demo"')); assert.ok(dash.includes('id="payment-evidence"'));

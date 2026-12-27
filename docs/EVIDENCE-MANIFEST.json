@@ -1,7 +1,7 @@
 {
   "kind": "stellar-praesidium/evidence-manifest",
-  "generatedAt": "2026-12-27T08:24:36.246Z",
-  "generatedFromCommit": "ec2a7c25ddf28c9e5bf0ad03576bef53fd2c32a3",
+  "generatedAt": "2026-12-27T08:33:11.336Z",
+  "generatedFromCommit": "58fe317db9e41626981e78c543d9523bec1dfaab",
   "validation": "operator-run",
   "pilot": 0,
   "independentReviewer": 0,
@@ -233,7 +233,7 @@
       "validation": "operator-run",
       "commit": "ec2a7c2",
       "commitSource": "recorded in artifact",
-      "timestamp": "2026-12-27T08:18:44+00:00",
+      "timestamp": "2026-12-27T08:24:41+00:00",
       "timestampSource": "last-touch commit time (artifact records none)",
       "environment": "generated from repo state at the anchor commit",
       "proves": "headline metrics single generated source"
@@ -289,19 +289,6 @@
       "timestampSource": "recorded in artifact",
       "environment": "compiled only from the catalogued testnet evidence files above; hashes/ledgers copied, never invented",
       "proves": "end-to-end testnet report VALIDATE/PROTECT/RECOVER/VERIFY"
-    },
-    {
-      "path": "docs/FINAL-READINESS-REPORT.md",
-      "sha256": "e863e3c0fd07d8622c96d9450ab4334388f55edcfcb2682b48e8f86576ad787e",
-      "bytes": 4096,
-      "classification": "OPERATOR-RUN",
-      "validation": "operator-run",
-      "commit": "ddde501",
-      "commitSource": "recorded in artifact",
-      "timestamp": "2026-12-25T20:44:49.847Z",
-      "timestampSource": "recorded in artifact",
-      "environment": "final-readiness script run recorded in the report",
-      "proves": "clean-room readiness checks and honest limits"
     },
     {
       "path": "docs/validation-report.json",

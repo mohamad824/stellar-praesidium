@@ -146,6 +146,16 @@ test('fresh current report passes', (t) => {
     { status: 'current', result: 'synchronized to anchor 23874ae; JS 513 pass' },
     'JS suite: 513 pass / 0 fail / 18 skipped. Current anchor `23874ae`. An earlier historical checkpoint (`5529e69`) added the registry.',
     513, anchorSha).length, 0);
+  // TEST-RESULTS intro drift (27 Dec 2026): canonical headline, then
+  // competing current numbers in prose below it.
+  assert.equal(checkCurrentDocCounts('TEST-RESULTS.md',
+    { status: 'current', result: 'JS 659 pass' },
+    'JS suite: 659 pass / 0 fail / 32 skipped. validation-report.json records JS 670 / Rust 62. Use 645 for the current commit.',
+    659, anchorSha).length, 2);
+  assert.equal(checkCurrentDocCounts('TEST-RESULTS.md',
+    { status: 'current', result: 'JS 659 pass' },
+    'JS suite: 659 pass / 0 fail / 32 skipped. Historical lineage: JS 645 at `807128a`, JS 670 at `5a5711f`, superseded by the current count JS 659.',
+    659, anchorSha).length, 0);
 
   const { summary, results } = gate(t, { 'FRESH-REPORT.md': header({ commit: '__SHA__' }) });
   assert.equal(summary.failed, 0, JSON.stringify(results));

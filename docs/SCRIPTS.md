@@ -28,6 +28,7 @@ one group, so this map cannot silently drift.
 - `npm run demo:channels` — `node scripts/demo-three-channels.mjs`
 - `npm run demo:operator-need` — `node scripts/operator-need-comparison.mjs`
 - `npm run demo:ecosystem` — `node scripts/demo-ecosystem.mjs` (real SDK unsigned preparation, external signer boundary, nothing signed/submitted)
+- `npm run demo:marketplace-1000` — `node scripts/demo-marketplace-1000.mjs` (SIMULATION: 1,000 seller payouts through the real cross-channel guard; risk dashboard, exposure, recovery queue)
 - `npm run demo:e2e-external` — `node scripts/demo-e2e-external.mjs` (REAL TESTNET: separate external operator process holds disposable keys, SDK-prepares/signs/submits; Praesidium holds no keys, never signs/submits; distinct consecutive valid sequences per channel, duplicates blocked before signing, unguarded control arm executes both alternatives, response-loss-after-submission held UNKNOWN (not a network-failure test), settlement proven from Horizon; evidence `docs/e2e-external-workflow-evidence.json`)
 - `npm run demo:postgres:channels` — `node scripts/demo-postgres-cross-instance.mjs` (real PostgreSQL required; exits 2 NOT RUN without one, never a substituted simulation)
 
@@ -43,8 +44,8 @@ one group, so this map cannot silently drift.
 - `npm run bench` — `node bin/praesidium.mjs benchmark`
 - `npm run bench:check` — `node bin/praesidium.mjs benchmark --quick --check`
 - `npm run bench:v2` — `node demo/bench-v2.mjs`
-- `npm run bench:cpu` — `node scripts/benchmark-cpu.mjs`
-- `npm run bench:network` — `node scripts/benchmark-network.mjs`
+- `npm run bench:cpu` — `node scripts/benchmark.mjs cpu`
+- `npm run bench:network` — `node scripts/benchmark.mjs network`
 - `npm run evidence:metrics` — `node scripts/evidence-metrics.mjs`
 - `npm run evidence:manifest` — `node scripts/evidence-manifest.mjs --generate`
 - `npm run evidence:verify` — `node scripts/evidence-manifest.mjs --verify`
@@ -66,7 +67,7 @@ one group, so this map cannot silently drift.
 - `npm run chaos:multihost` — `node scripts/multihost-chaos.mjs`
 - `npm run chaos:netns` — `node scripts/netns-multihost-chaos.mjs`
 - `npm run reliability:distributed` — `node scripts/distributed-reliability.mjs`
-- `npm run bench:postgres` — `node scripts/benchmark-postgres.mjs`
+- `npm run bench:postgres` — `node scripts/benchmark.mjs postgres`
 - `npm run deploy:testnet` — `bash scripts/deploy-testnet.sh`
 - `npm run verify:testnet-anchor` — `bash scripts/verify-testnet-anchor.sh`
 - `npm run pilot` — `node scripts/pilot.mjs`

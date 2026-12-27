@@ -1,0 +1,115 @@
+name: Weekly Assurance
+# Consolidated 27 Dec 2026 from eleven single-job weekly workflows
+# (api-security, differential-testing, distributed-chaos, fuzzing,
+# independent-verification, javascript-quality, performance,
+# rust-quality, rust-security, stellar-testnet,
+# supply-chain-security). Same commands, one schedule, one file.
+# Push/PR gating stays in ci.yml + codeql.yml + docs-consistency.yml;
+# nothing here is a merge gate, so shared-runner variance and fresh
+# advisory data surface weekly without reddening main CI.
+on:
+  workflow_dispatch:
+  schedule: [{ cron: '17 3 * * 1' }]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
+permissions: { contents: read }
+jobs:
+  js-and-rust-quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with: { node-version: '24', cache: npm, cache-dependency-path: package-lock.json }
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with: { toolchain: stable, components: 'rustfmt, clippy' }
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+      - run: cargo fmt --manifest-path rust/Cargo.toml --check
+      - run: cargo clippy --manifest-path rust/Cargo.toml --all-targets --features postgres -- -D warnings
+      - run: cargo test --manifest-path rust/Cargo.toml
+  api-security-and-chaos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with: { node-version: '24', cache: npm, cache-dependency-path: package-lock.json }
+      - run: npm ci
+      - run: node --test test/negative-auth.test.mjs test/ultimate-rest-hardening.test.mjs test/dx-rest-sdk-mcp.test.mjs
+      - run: node --test test/chaos-observability.test.mjs test/recovery-metrics.test.mjs test/final-hardening.test.mjs
+  differential-and-fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with: { node-version: '24', cache: npm, cache-dependency-path: package-lock.json }
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with: { toolchain: stable, components: 'rustfmt, clippy' }
+      - run: npm ci
+      - run: node --test test/parity-vectors.test.mjs test/fuzz-bounded.test.mjs
+      - run: cargo test --manifest-path rust/Cargo.toml --test parity_vectors -- --nocapture
+      - run: cargo test --manifest-path rust/Cargo.toml --test fuzz_bounded -- --nocapture
+  verification-and-testnet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with: { node-version: '24', cache: npm, cache-dependency-path: package-lock.json }
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with: { toolchain: stable, components: 'rustfmt, clippy' }
+      - run: npm ci
+      - run: npm run validate
+      - run: node --test test/independent-verifier.test.mjs test/verifier.test.mjs test/testnet-evidence-10.test.mjs
+      - run: npm run verify:testnet-anchor
+  performance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with: { node-version: '24', cache: npm, cache-dependency-path: package-lock.json }
+      - run: npm ci
+      # Loose p95 regression ceilings; weekly only, never a push gate.
+      # (The old bench:scale step was removed 27 Dec 2026: its script
+      # was deleted in the script cleanup and the step could only fail.)
+      - run: npm run bench:check
+      - run: npm run bench:v2
+      - run: node scripts/benchmark.mjs cpu --json > /tmp/bench-cpu.json && node -e "const d=JSON.parse(require('fs').readFileSync('/tmp/bench-cpu.json','utf8')); if(!d.workloads.every(w=>w.combined.count>0)) process.exit(1); console.log('bench:cpu artifact OK')"
+      - run: node scripts/benchmark.mjs network --json > /tmp/bench-network.json && node -e "const d=JSON.parse(require('fs').readFileSync('/tmp/bench-network.json','utf8')); console.log('bench:network status', d.status)"
+  supply-chain-and-rust-security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with: { node-version: '24', cache: npm, cache-dependency-path: package-lock.json }
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with: { toolchain: stable, components: 'rustfmt, clippy' }
+      - run: npm ci
+      - run: npm audit --omit=dev --audit-level=high
+      - run: sha256sum -c docs/SHA256SUMS
+      - uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b # v2.91.7
+        with: { tool: 'cargo-audit,cargo-deny' }
+      - run: cargo audit --file rust/Cargo.lock
+      - run: cargo deny --manifest-path rust/Cargo.toml check
+      # Weekly re-scan of the Soroban contract against fresh RustSec
+      # data: the two --ignore IDs are the known host/test-only
+      # findings (RUSTSEC-2026-0387, RUSTSEC-2026-0620; absent from
+      # the deployed wasm32v1-none graph, see
+      # contracts/aegis-anchor/deny.toml and docs/TOOLS.md). The
+      # cargo-deny run re-proves that absence on the shipped graph.
+      - run: >-
+          cargo audit --file contracts/aegis-anchor/Cargo.lock
+          --ignore RUSTSEC-2026-0387 --ignore RUSTSEC-2026-0620
+      - run: cargo deny --manifest-path contracts/aegis-anchor/Cargo.toml check

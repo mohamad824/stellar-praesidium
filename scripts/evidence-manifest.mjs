@@ -55,7 +55,6 @@ export const CATALOG = Object.freeze({
   'docs/sample-evidence-bundle.json': ['SIMULATION', 'deterministic fixture bundle', 'sample evidence bundle format example'],
   'docs/sample-receipt.json': ['SIMULATION', 'deterministic fixture receipt', 'sample receipt format example'],
   'docs/STELLAR-END-TO-END-REPORT.md': ['REAL TESTNET', 'compiled only from the catalogued testnet evidence files above; hashes/ledgers copied, never invented', 'end-to-end testnet report VALIDATE/PROTECT/RECOVER/VERIFY'],
-  'docs/FINAL-READINESS-REPORT.md': ['OPERATOR-RUN', 'final-readiness script run recorded in the report', 'clean-room readiness checks and honest limits'],
   'docs/validation-report.json': ['OPERATOR-RUN', 'final-readiness script run recorded in the file', 'machine-readable readiness result; independent: false'],
 });
 

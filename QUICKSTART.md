@@ -66,8 +66,8 @@ SDP, wallets, Horizon/RPC, Soroban anchoring, and x402 — and where it
 stops. Production/multi-operator deployment requires explicit strict
 configuration and PostgreSQL; see [SECURITY.md](SECURITY.md).
 
-> Binary name: the active CLI is `praesidium` (`bin/praesidium.mjs`).
-> `package.json` also declares an `aegis` bin alias pointing at
-> `bin/aegis.mjs` — that is a deprecated compatibility shim kept only so
-> historical commands and evidence references keep working. It is not an
-> active product identity; new usage must use `praesidium`.
+> Binary name: the only CLI is `praesidium` (`bin/praesidium.mjs`).
+> The historical `aegis` bin alias and its shims were removed
+> 27 Dec 2026; `aegis-*` strings that remain are protocol/evidence
+> identifiers from before the rename, kept so old evidence still
+> verifies — not an active product identity.

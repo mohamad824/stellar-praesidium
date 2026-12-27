@@ -70,7 +70,7 @@ operator payout (+ idempotency key)
 
 | Module | Decision | Rust kernel (authoritative) | JS transport |
 |---|---|---|---|
-| VALIDATE — Praesidium Validate | preflight verdict + unsigned repair | `rust/src/verdict.rs` aggregation | `stellar-gatecheck@2.1.7`, `src/aegis.mjs` |
+| VALIDATE — Praesidium Validate | preflight verdict + unsigned repair | `rust/src/verdict.rs` aggregation | `stellar-gatecheck@2.1.7`, `src/praesidium.mjs` |
 | PROTECT — Praesidium Execute (unsigned handoff) | reservation + final gate | `rust/src/guard.rs`, `gate.rs`, `pg_store.rs` | `src/engines/guard.mjs`, `planner.mjs`, `src/signing-gate.mjs` (XDR byte binding), `src/integrations.mjs` wallet adapter |
 | RECOVER — Praesidium Recover | diagnosis, staged repair verification, recovery plan, reconciliation | `rust/src/diagnosis.rs`, `recovery.rs`, `settlement.rs`, `submission.rs` | `src/engines/root-cause.mjs`, `recovery-verification.mjs`, `submission-state.mjs`, `reconciler.mjs`, `detector.mjs` |
 | VERIFY — Praesidium Verify | receipt integrity + replay | `rust/src/receipt.rs`, `evidence.rs` | `src/evidence-receipt.mjs` |
@@ -225,6 +225,6 @@ not a third-party tenant, not production, no direct-integration
 claim beyond that run). See
 docs/TECHNICAL-REFERENCE.md, docs/SDP-INTEGRATION.md,
 docs/INNOVATION-DIFFERENTIATION.md, docs/TECHNICAL-REFERENCE.md,
-docs/RECEIPT-VERIFICATION.md, docs/COMPETITIVE-DIFFERENTIATION.md.
+docs/RECEIPT-VERIFICATION.md, docs/INNOVATION-DIFFERENTIATION.md.
 
 Signing scope (A/B/C): A. In-memory unsigned authorization is single-process only. B. File-backed signed authorization and the file burn registry are cross-process on one host/shared filesystem, not multi-host. C. PostgreSQL-backed signed authorization and the PostgreSQL burn registry are shared across hosts using the same PostgreSQL database; this is not proof of production HA.

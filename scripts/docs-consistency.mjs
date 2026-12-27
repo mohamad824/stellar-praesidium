@@ -719,6 +719,34 @@ export function checkCurrentDocCounts(file, meta, text, canonical, anchorSha = n
   if (headerCount && parseCount(headerCount[1]) !== canonical) {
     errors.push(`${file}: current header result JS ${headerCount[1]} pass != canonical JS ${canonical} pass; sync the count or relabel the doc historical with a dated reason`);
   }
+  // Stale current-count phrases (27 Dec 2026, Zul catch: the
+  // TEST-RESULTS intro stated the canonical JS 659 headline, then
+  // two paragraphs later said validation-report.json recorded
+  // "JS 670 / Rust 62" and "Use 645 for the current commit" — three
+  // competing current numbers, gate green because only the first
+  // headline was checked). Any sentence that presents a count as
+  // current — "use N for the current", a validation-report count,
+  // or a current/canonical count claim — must state the canonical
+  // count. Explicitly historical/superseded sentences are exempt:
+  // lineage belongs there, labelled.
+  {
+    const flatAll = text.replace(/\s+/g, ' ');
+    const staleCurrent = [
+      ...[...flatAll.matchAll(/\buse ([\d,]+) for the current\b/gi)]
+        .map((m) => ({ count: parseCount(m[1]), claim: m[0] })),
+      ...[...flatAll.matchAll(/validation-report\.json[^.]{0,160}?\bJS ([\d,]+)\b/gi)]
+        .map((m) => ({ count: parseCount(m[1]), claim: m[0] })),
+      ...[...flatAll.matchAll(/\b(?:current|canonical) (?:count|commit|anchor|result)[^.]{0,120}?\bJS ([\d,]+)\b/gi)]
+        .map((m) => ({ count: parseCount(m[1]), claim: m[0] })),
+      ...[...flatAll.matchAll(/\bJS ([\d,]+)\b[^.]{0,80}?\bfor the current commit\b/gi)]
+        .map((m) => ({ count: parseCount(m[1]), claim: m[0] })),
+    ];
+    for (const { count, claim } of staleCurrent) {
+      if (count !== canonical && !/historical|superseded/i.test(claim)) {
+        errors.push(`${file}: stale current-count claim "${claim.trim()}" states JS ${count} != canonical JS ${canonical} pass; one current count only — sync it or label that checkpoint historical`);
+      }
+    }
+  }
   const first = [...text.matchAll(JS_HEADLINE_RE)][0];
   if (first && (parseCount(first[1]) !== canonical || parseCount(first[2]) !== 0
       || (canonicalSkipped != null && parseCount(first[3]) !== canonicalSkipped))) {
