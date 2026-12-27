@@ -13,7 +13,7 @@ validation: operator-run
 
 **Stellar Praesidium — Cross-Channel Payment Intent Protection** prevents the same business payment from being executed twice across different channels, helps operators safely investigate uncertain outcomes, and provides verifiable settlement evidence.
 
-Payment assurance infrastructure for marketplace payout operators. It prevents duplicate payouts, safely recovers uncertain payment outcomes, and provides verifiable settlement evidence on Stellar. It is not a payment processor, wallet, or custodian: no keys held, never signs or submits.
+Payment assurance infrastructure for marketplace payout operators. It prevents duplicate payouts, safely recovers uncertain payment outcomes, and provides verifiable settlement evidence on Stellar. A non-custodial payment assurance layer that complements Stellar infrastructure — alongside SDKs, wallets, signers, Horizon/RPC, and disbursement systems, replacing none; not a payment processor, wallet, or custodian: no keys held, never signs or submits. Proof: `npm run demo:ecosystem`.
 
 [Live demo](https://mohamad824.github.io/stellar-praesidium/) · [Judge guide](docs/JUDGE-GUIDE.md) · [Plain-language guide](https://mohamad824.github.io/stellar-praesidium/start.html)
 

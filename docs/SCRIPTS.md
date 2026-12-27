@@ -28,6 +28,7 @@ one group, so this map cannot silently drift.
 - `npm run demo:ae` — `node scripts/demo-ae.mjs`
 - `npm run demo:channels` — `node scripts/demo-three-channels.mjs`
 - `npm run demo:operator-need` — `node scripts/operator-need-comparison.mjs`
+- `npm run demo:ecosystem` — `node scripts/demo-ecosystem.mjs` (real SDK unsigned preparation, external signer boundary, nothing signed/submitted)
 - `npm run demo:postgres:channels` — `node scripts/demo-postgres-cross-instance.mjs` (real PostgreSQL required; exits 2 NOT RUN without one, never a substituted simulation)
 
 ## Developer — build, test, typecheck, docs

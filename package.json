@@ -76,7 +76,8 @@
     "demo:ae": "node scripts/demo-ae.mjs",
     "demo:channels": "node scripts/demo-three-channels.mjs",
     "demo:postgres:channels": "node scripts/demo-postgres-cross-instance.mjs",
-    "demo:operator-need": "node scripts/operator-need-comparison.mjs"
+    "demo:operator-need": "node scripts/operator-need-comparison.mjs",
+    "demo:ecosystem": "node scripts/demo-ecosystem.mjs"
   },
   "engines": {
     "node": ">=22.13.0"

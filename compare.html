@@ -22,9 +22,44 @@
 </nav></div></header>
 <main id="main">
 <h1>Praesidium vs SDP vs Horizon</h1>
-<p class="lede">Praesidium does not replace Stellar's own tools. It sits beside them and
-answers the question none of them answers alone: <b>has this exact payout already been
-reserved, did it really settle, and can we prove it without trusting our own database?</b></p>
+<p class="lede">Stellar Praesidium is a non-custodial payment assurance layer that
+complements Stellar infrastructure by protecting business payment intent across
+execution channels, recovering uncertain outcomes, and verifying settlement. It
+works alongside existing SDKs, wallets, signers, Horizon/RPC, and disbursement
+systems without replacing them.</p>
+
+<section aria-labelledby="roles"><h2 id="roles">Ecosystem responsibility map — who does what</h2>
+<div class="tablewrap"><table>
+<thead><tr><th scope="col">Component</th><th scope="col">Its job (Praesidium never does this)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Stellar SDK</th><td>Transaction construction, serialization, Stellar application integration.</td></tr>
+<tr><th scope="row">Horizon / RPC</th><td>Network access, transaction submission interfaces, ledger data retrieval.</td></tr>
+<tr><th scope="row">SDP</th><td>Disbursement orchestration and its own payout management workflows.</td></tr>
+<tr><th scope="row">Wallet</th><td>Account and asset interaction, transaction preparation, user authorization.</td></tr>
+<tr><th scope="row">Signer</th><td>Cryptographic signing and authorization — keys stay here.</td></tr>
+<tr><th scope="row">Praesidium</th><td><b>Payment-intent protection, cross-channel duplicate prevention, uncertain-outcome recovery, settlement assurance.</b> No keys, never signs, never submits.</td></tr>
+</tbody></table></div>
+<pre aria-label="Architecture diagram: marketplace application, then Praesidium payment assurance, then existing Stellar infrastructure">MARKETPLACE / PAYMENT APPLICATION
+        |
+        v
+PRAESIDIUM PAYMENT ASSURANCE
+  +-- Payment Intent Protection
+  +-- Cross-Channel Duplicate Prevention
+  +-- Uncertain Outcome Recovery
+  +-- Settlement Evidence Verification
+        |
+        v
+EXISTING STELLAR INFRASTRUCTURE
+  +-- Stellar SDK        +-- Wallet / Signer
+  +-- Horizon / RPC      +-- Stellar Network</pre>
+<p class="hint">Logical responsibilities, not a claim that Praesidium sits between
+every Stellar component: the application asks Praesidium before signing, then the
+existing wallet/SDP, signer and Horizon/RPC workflow proceeds unchanged. Prove it:
+<code>npm run demo:ecosystem</code> <span class="badge">SIMULATION</span> — real SDK
+prepares three valid unsigned transactions, one ALLOW reaches the external signer
+boundary, duplicates and a changed amount are refused before signing, nothing is
+signed or submitted.</p>
+</section>
 
 <section aria-labelledby="why"><h2 id="why">Why Praesidium, if you already use the Stellar SDK, Horizon, and SDP?</h2>
 <p class="lede">Because none of them reserves one payout across channels or forbids
@@ -144,33 +179,12 @@ body.appendChild(tr);status.textContent=s.msg;next.textContent=s.btn;i++;});
 document.getElementById('simreset').addEventListener('click',()=>{i=0;body.innerHTML='';next.textContent='Step 1: Send the payout';status.textContent='Press the button to start the incident.';});
 </script></section>
 
-<div class="tablewrap"><table>
-<thead><tr><th scope="col">Question</th><th>Stellar Disbursement Platform (SDP)</th><th>Horizon</th><th>Praesidium</th></tr></thead>
-<tbody>
-<tr><th scope="row">What it is</th>
-<td>Stellar's bulk-payout platform: send many payments to many receivers.</td>
-<td>Stellar's API for reading the ledger: accounts, transactions, operations.</td>
-<td>An independent payment-assurance layer for payout operators.</td></tr>
-<tr><th scope="row">Sends payments?</th>
-<td>Yes — that is its job.</td><td>No — read-only.</td>
-<td><b>Never.</b> No keys, no signing, no submission. Your wallet or SDP sends.</td></tr>
-<tr><th scope="row">Stops the same payout twice?</th>
-<td>Tracks its own disbursements.</td><td>No.</td>
-<td>Yes — cross-system duplicate protection keyed to the payment reference, before signing.</td></tr>
-<tr><th scope="row">Outcome unknown after a timeout?</th>
-<td>Shows its own payment status.</td>
-<td>Shows what reached the ledger, if you ask by hash.</td>
-<td>Forbids blind resend, investigates ledger evidence, and keeps unproven outcomes UNKNOWN.</td></tr>
-<tr><th scope="row">Proof for an auditor?</th>
-<td>Its own records.</td><td>Raw ledger data.</td>
-<td>Signed, hash-chained receipts plus a standalone verifier anyone can run without trusting Praesidium.</td></tr>
-</tbody></table></div>
-
 <section aria-labelledby="together"><h2 id="together">How they work together</h2>
 <p class="lede">SDP (or your wallet) sends the payout. Horizon is the ledger evidence
 source. Praesidium validates before signing, reserves against duplicates, recovers
 UNKNOWN outcomes without resending, and verifies settlement against Horizon evidence —
-complementing both, replacing neither.</p>
+complementing both, replacing neither. Does Praesidium send payments? <b>Never.</b>
+No keys, no signing, no submission — your wallet or SDP sends.</p>
 <p class="hint">Honest limits: pilot 0, independent reviewer 0, no security audit yet.
 The dashboard demo data is simulation; real testnet evidence is labelled where it appears.</p>
 <p><a href="dashboard.html">Open the dashboard</a> · <a href="start.html">Plain-language guide</a></p>
