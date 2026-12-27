@@ -224,7 +224,7 @@
         "failed": 0,
         "name": "js-all",
         "note": "PostgreSQL tests skip without a server locally; run in CI with required markers",
-        "passed": 700,
+        "passed": 706,
         "skipped": 33
       },
       {
