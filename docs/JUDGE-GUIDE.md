@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: ca8580a
+commit: a0f0d8f
 timestamp: 2026-12-26T08:32:00Z
 reproduction: npm run judge:path
-result: synchronized to anchor ca8580a; JS 652 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
+result: synchronized to anchor a0f0d8f; JS 653 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
@@ -13,6 +13,33 @@ validation: operator-run
 
 **Never Lose Track of a Stellar Payout.** Payment assurance infrastructure for marketplace payout operators. It prevents duplicate payouts, safely recovers uncertain payment outcomes, and provides verifiable settlement evidence on Stellar. It is
 non-custodial: it holds no keys and never signs or submits.
+
+## The core innovation (15 seconds)
+
+**Cross-Channel Payment Intent Protection:** one business obligation,
+exactly one execution claim, whichever channel asks — API, worker
+retry, recovery process, second instance, or manual re-send. Stellar
+sees each attempt as a new valid transaction; SDP tracks only its own
+tenant record; a wallet signs a duplicate as easily as the original.
+Praesidium recognises the same obligation across all of them: ALLOW
+once, DUPLICATE before signing, CONFLICT if the payload changed, HOLD /
+UNKNOWN when unprovable — every decision with a verifiable receipt.
+PROTECT, RECOVER, and VERIFY are three faces of this one mechanism.
+
+Why Rust and JavaScript? A rulebook and a referee: JavaScript runs the
+product (demo, API, dashboard, PostgreSQL, Horizon); Rust is the same
+decision rules written independently. They never call each other at
+runtime — identical fixtures are fed to both and CI fails unless every
+decision matches byte-for-byte.
+
+Operator need, honestly bounded: no customers, pilot 0,
+willingness-to-pay unmeasured. Checkable today: SDP bulk payouts
+$4.2M year-to-date +50% QoQ (SDF Q3 2025, workflow exists and grows);
+APQC median 1.5% duplicate/erroneous disbursements in conventional AP
+(adjacent benchmark, not a Stellar rate); 94–205 payout-class failures
+per 5,000-transaction Stellar mainnet window scanned 23–25 Dec 2026
+(UNKNOWN frequency not measurable from failure counts). Sources and
+non-claims: [MARKET-NEED-EVIDENCE.md](MARKET-NEED-EVIDENCE.md).
 
 ## What problem does it solve? (15 seconds)
 
@@ -61,7 +88,7 @@ UNKNOWN is held, and settlement is proven from bound ledger evidence. Innovation
 
 | Category | What it covers |
 |---|---|
-| Proven (operator-run) | JS 652 pass / 0 fail / 32 skipped (PostgreSQL suites in CI), Rust 62 pass; real testnet runs: 100-payment operator run, SDP 7.2.0 disbursement at ledger 6434451, x402 settlement at ledger 6443840 |
+| Proven (operator-run) | JS 653 pass / 0 fail / 32 skipped (PostgreSQL suites in CI), Rust 65 pass; real testnet runs: 100-payment operator run, SDP 7.2.0 disbursement at ledger 6434451, x402 settlement at ledger 6443840 |
 | Simulated (labelled) | Dashboard demo data, the 500-payment scenario, the 60-second browser flow fixtures, fault-injection scenarios |
 | Not yet validated | Pilot operator 0, independent reviewer 0, security audit 0, willingness-to-pay not measured, not production-ready, shared PostgreSQL is not proof of production HA |
 

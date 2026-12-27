@@ -2,14 +2,14 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: ca8580a
+commit: a0f0d8f
 timestamp: 2026-12-26T21:44:00Z
 reproduction: npm test && node scripts/docs-consistency.mjs
-result: JS 652 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
+result: JS 653 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
-Audit of the actual repository at anchor `ca8580a` (50 src modules, 89 test
+Audit of the actual repository at anchor `a0f0d8f` (50 src modules, 89 test
 files, Rust kernel, Soroban anchor, PostgreSQL registries, dashboard/demo).
 
 **Genuinely differentiated:** cross-process duplicate-execution prevention

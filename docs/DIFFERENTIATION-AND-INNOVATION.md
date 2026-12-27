@@ -27,9 +27,9 @@ production multi-host guarantee, no custody/signing by design.
 
 <!-- docs-consistency: v1
 status: current
-commit: ca8580a
+commit: a0f0d8f
 timestamp: 2026-12-26
 reproduction: npm ci && ./verify.sh && npm run demo:core && npm run verify:e2e
-result: synchronized to anchor ca8580a; JS 652 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
+result: synchronized to anchor a0f0d8f; JS 653 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->

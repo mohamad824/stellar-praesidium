@@ -4,10 +4,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: ca8580a
+commit: a0f0d8f
 timestamp: 2026-12-25T20:40:00Z
 reproduction: npm ci && npm run judge:path && npm test && node scripts/docs-consistency.mjs
-result: synchronized to anchor ca8580a; JS 652 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
+result: synchronized to anchor a0f0d8f; JS 653 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
@@ -17,6 +17,12 @@ Payment assurance infrastructure for marketplace payout operators. It prevents d
 [Plain-language guide](https://mohamad824.github.io/stellar-praesidium/start.html) ·
 [Dashboard](https://mohamad824.github.io/stellar-praesidium/dashboard.html) (demo data labelled SIMULATION) ·
 [Judge guide (60 seconds)](docs/JUDGE-GUIDE.md)
+
+## The core innovation — Cross-Channel Payment Intent Protection
+
+Everything in Praesidium serves one idea: **one business obligation gets exactly one execution claim, no matter which channel asks** — API, worker retry, recovery process, second instance, or manual re-send. To Stellar each attempt is a new valid transaction; SDP tracks only its own tenant record; a wallet signs a duplicate as easily as the original. Praesidium recognises the same obligation across all of them: **ALLOW** once, **DUPLICATE** before signing, **CONFLICT** if amount/recipient/asset changed, **HOLD / UNKNOWN** when unprovable — a verifiable receipt per decision. PROTECT, RECOVER, VERIFY are three faces of this single mechanism. Reproduce: `npm run demo:channels` (SIMULATION, real engine); independent processes, one PostgreSQL: `npm run demo:postgres:channels` (NOT RUN without a database, executed in CI).
+
+**Why Rust and JavaScript?** A rulebook and a referee: JavaScript runs the product judges touch (demo, API, dashboard, PostgreSQL, Horizon); Rust is the same decision rules written independently in a stricter language. They never call each other at runtime — identical fixtures are fed to both and CI fails unless every decision and receipt hash matches byte-for-byte. Two independent readings of the same rules, forced to agree.
 
 ## Judge path — 60 seconds
 
@@ -98,8 +104,8 @@ labelled SIMULATION, not real transactions.*
 
 ## Proof and honest status
 
-- **Tests:** JS suite: 652 pass / 0 fail / 32 skipped (PostgreSQL suites
-  run in CI); Rust 62 pass / 0 fail.
+- **Tests:** JS suite: 653 pass / 0 fail / 32 skipped (PostgreSQL suites
+  run in CI); Rust 65 pass / 0 fail.
 - **Real testnet evidence** (operator-run, separate from simulation):
   100-payment operator run, an SDP 7.2.0 disbursement at ledger 6434451,
   and an x402 settlement at ledger 6443840.
@@ -171,7 +177,7 @@ claim-by-claim record. Primary docs: [QUICKSTART.md](QUICKSTART.md) ·
 [ARCHITECTURE.md](ARCHITECTURE.md) · [DEMO.md](DEMO.md) ·
 [INTEGRATION.md](INTEGRATION.md).
 
-> **Canonical test count (26 Dec 2026, anchor `ca8580a`, `npm test` re-run): JS 652 pass / 0 fail / 32 skipped; Rust 65 pass / 0 fail.** Any other count anywhere in this repo is a dated historical checkpoint, labelled historical — not the current result.
+> **Canonical test count (26 Dec 2026, anchor `a0f0d8f`, `npm test` re-run): JS 653 pass / 0 fail / 32 skipped; Rust 65 pass / 0 fail.** Any other count anywhere in this repo is a dated historical checkpoint, labelled historical — not the current result.
 
 **Signing authorization, in short:** A. In-memory unsigned authorization
 is single-process only. B. File-backed signed authorization and file

@@ -5,7 +5,7 @@ status: current
 commit: c3318c1
 timestamp: 2026-12-26T21:25:00Z
 reproduction: node scripts/docs-consistency.mjs
-result: JS 652 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
+result: JS 653 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
