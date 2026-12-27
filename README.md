@@ -4,10 +4,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 648008f
+commit: 807128a
 timestamp: 2026-12-25T20:40:00Z
 reproduction: npm ci && npm run judge:path && npm test && node scripts/docs-consistency.mjs
-result: synchronized to anchor 648008f; JS 624 pass / 0 fail / 31 skipped operator-run; pilot 0, no independent reviewer
+result: synchronized to anchor 807128a; JS 645 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
@@ -25,9 +25,9 @@ duplicate blocked, uncertain outcome held, settlement verified.
 No PostgreSQL, no Rust, no installation beyond `npm ci` — the judge demo
 runs the JavaScript engines only; Rust is the authoritative decision
 specification bound to them by parity/differential tests, and is not
-invoked by the demo (see ARCHITECTURE.md, "Execution paths"). Demo A–E is one command: `npm run demo:ae` (safe, duplicate, UNKNOWN, proof, tampered — SIMULATION, real engines). Innovation demo is one command: `npm run demo:channels` — Cross-Channel Payment Intent Protection: the same payout through three channels gets one ALLOW, two DUPLICATE, changed amount CONFLICT, timeout UNKNOWN, proof-carrying receipts (SIMULATION, real engine; [docs/INNOVATION-DIFFERENTIATION.md](docs/INNOVATION-DIFFERENTIATION.md)). Canonical proof is one command: `npm run proof` (offline; see [docs/PROOF-MATRIX.md](docs/PROOF-MATRIX.md)). Full validation is one command: `npm run validate:full` (docs gate + counted JS/Rust suites + verifier + demo). Specialist scripts remain for engineering; judges need only these two. If Horizon
+invoked by the demo (see ARCHITECTURE.md, "Execution paths"). Demo A–E is one command: `npm run demo:ae` (safe, duplicate, UNKNOWN, proof, tampered — SIMULATION, real engines). Canonical proof is one command: `npm run proof` (offline; see [docs/PROOF-MATRIX.md](docs/PROOF-MATRIX.md)). Full validation is one command: `npm run validate:full` (docs gate + counted JS/Rust suites + verifier + demo). Specialist scripts remain for engineering; judges need only these two. If Horizon
 cannot be reached the run says `HORIZON_UNAVAILABLE_STALE` and treats
-the outcome as unverified — never as a pass.
+the outcome as unverified — never as a pass. Innovation demo is one command: `npm run demo:channels` — Cross-Channel Payment Intent Protection: the same payout through three channels gets one ALLOW, two DUPLICATE, changed amount CONFLICT, timeout UNKNOWN, proof-carrying receipts (SIMULATION, real engine; [docs/INNOVATION-DIFFERENTIATION.md](docs/INNOVATION-DIFFERENTIATION.md)).
 
 ## The problem
 
@@ -98,7 +98,7 @@ labelled SIMULATION, not real transactions.*
 
 ## Proof and honest status
 
-- **Tests:** JS suite: 624 pass / 0 fail / 31 skipped (PostgreSQL suites
+- **Tests:** JS suite: 645 pass / 0 fail / 32 skipped (PostgreSQL suites
   run in CI); Rust 62 pass / 0 fail.
 - **Real testnet evidence** (operator-run, separate from simulation):
   100-payment operator run, an SDP 7.2.0 disbursement at ledger 6434451,
@@ -171,7 +171,7 @@ claim-by-claim record. Primary docs: [QUICKSTART.md](QUICKSTART.md) ·
 [ARCHITECTURE.md](ARCHITECTURE.md) · [DEMO.md](DEMO.md) ·
 [INTEGRATION.md](INTEGRATION.md).
 
-> **Canonical test count (26 Dec 2026, anchor `648008f`, `npm test` re-run): JS 624 pass / 0 fail / 31 skipped; Rust 62 pass / 0 fail.** Any other count anywhere in this repo is a dated historical checkpoint, labelled historical — not the current result.
+> **Canonical test count (26 Dec 2026, anchor `807128a`, `npm test` re-run): JS 645 pass / 0 fail / 32 skipped; Rust 62 pass / 0 fail.** Any other count anywhere in this repo is a dated historical checkpoint, labelled historical — not the current result.
 
 **Signing authorization, in short:** A. In-memory unsigned authorization
 is single-process only. B. File-backed signed authorization and file

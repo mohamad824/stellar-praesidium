@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 648008f
+commit: 807128a
 timestamp: 2026-12-26T10:20:00Z
 reproduction: npm ci && npm run demo:60 && npm run validate:full
-result: synchronized to anchor 648008f; JS 624 pass / 0 fail / 31 skipped operator-run; pilot 0, no independent reviewer
+result: synchronized to anchor 807128a; JS 645 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
@@ -65,7 +65,7 @@ verify-settlement.
 
 | Category | Score | Basis |
 |---|---|---|
-| Code Quality | 9.0 | JS 624 pass / 0 fail / 31 skipped, Rust 62, semantic docs gate |
+| Code Quality | 9.0 | JS 645 pass / 0 fail / 32 skipped, Rust 62, semantic docs gate |
 | Innovation | 8.5 | Assurance layer around execution, not a new chain/token |
 | Working Product | 9.0 | Testnet evidence re-verified live; demo reproducible offline |
 | Security | 9.0 | Fail-closed gates, replay/idempotency, PostgreSQL atomicity in CI |

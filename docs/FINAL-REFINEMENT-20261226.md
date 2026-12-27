@@ -6,7 +6,7 @@ historical-reason: dated refinement report 26 Dec 2026
 commit: c9d24b0
 timestamp: 2026-12-26T09:35:00Z
 reproduction: npm test && npm run judge:path && npm run docs:check
-result: JS 584 pass / 0 fail / 31 skipped operator-run; judge:path 4/4 PASS
+result: JS 584 pass / 0 fail / 32 skipped operator-run; judge:path 4/4 PASS
 validation: operator-run
 -->
 

@@ -2,7 +2,7 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 648008f
+commit: 807128a
 timestamp: 2026-12-27T00:00:00Z
 reproduction: read docs/MARKET-NEED-EVIDENCE.md
 result: scorecard; pilot 0, WTP unmeasured, Market Fit 5.5

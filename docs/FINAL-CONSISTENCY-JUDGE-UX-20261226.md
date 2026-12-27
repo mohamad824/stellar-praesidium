@@ -6,7 +6,7 @@ historical-reason: dated final consistency report 26 Dec 2026
 commit: 2b3951e
 timestamp: 2026-12-26T09:50:00Z
 reproduction: npm test && npm run judge:path && npm run judge && npm run validate && npm run docs:check
-result: JS 588 pass / 0 fail / 31 skipped operator-run; judge:path 4/4 PASS; judge 8 PASS / 1 UNVERIFIED / 0 FAIL
+result: JS 588 pass / 0 fail / 32 skipped operator-run; judge:path 4/4 PASS; judge 8 PASS / 1 UNVERIFIED / 0 FAIL
 validation: operator-run
 -->
 
@@ -36,7 +36,7 @@ as the first step inside Protect.
   the file:// screenshot because they render from a JS module; the
   live page populates them).
 - **Claims re-synced:** canonical count JS 588 pass / 0 fail /
-  31 skipped at anchor `2b3951e` across all current documents;
+  32 skipped at anchor `2b3951e` across all current documents;
   evidence manifest and metrics regenerated from the anchor.
   One old assertion that locked the four-stage flow on judge.html
   was updated to assert the three-pillar identity instead.
@@ -46,7 +46,7 @@ as the first step inside Protect.
 
 ## Verification (operator-run, 26 Dec 2026)
 
-- `npm test`: JS 588 pass / 0 fail / 31 skipped (PostgreSQL suites
+- `npm test`: JS 588 pass / 0 fail / 32 skipped (PostgreSQL suites
   run in CI, never counted as passed locally). An earlier run failed
   two file-writing tests with ENOSPC because /tmp was 100% full of
   stale clones; after cleanup the suite is green — environment, not

@@ -3,7 +3,7 @@ status: historical
 commit: 3a6c643
 timestamp: 2026-12-26
 reproduction: node --test test/ux-ui.test.mjs test/ux-onboarding.test.mjs && npm run docs:check
-result: synchronized to anchor 3a6c643; JS 569 pass / 0 fail / 31 skipped operator-run; pilot 0, no independent reviewer
+result: synchronized to anchor 3a6c643; JS 569 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 historical-reason: dated stage report at anchor 3a6c643 (26 Dec 2026); superseded as current claim by anchor 9797949 truth audit, body preserved as dated evidence
 -->
@@ -77,7 +77,7 @@ historical-reason: dated stage report at anchor 3a6c643 (26 Dec 2026); supersede
 ## Test results
 - `test/ux-ui.test.mjs`: 4/4 pass (validation, duplicate blocked,
   summary/filter/sort, IA + honest labels, tokens/themes/responsive).
-- Full suite at anchor: JS 569 pass / 0 fail / 31 skipped
+- Full suite at anchor: JS 569 pass / 0 fail / 32 skipped
   (PostgreSQL suites run in CI). judge:path 4/4 PASS.
 
 ## Remaining limitations

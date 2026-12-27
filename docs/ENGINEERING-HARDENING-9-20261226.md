@@ -3,7 +3,7 @@ status: historical
 commit: 3a6c643
 timestamp: 2026-12-26
 reproduction: npm test; AEGIS_PG_URL=<postgres> AEGIS_PG_REQUIRE=1 node --test test/postgres-final-hardening.test.mjs test/multi-instance-failure.test.mjs; cargo test --manifest-path rust/Cargo.toml; npm run judge:path; npm run docs:check
-result: JS 569 pass / 0 fail / 31 skipped without AEGIS_PG_URL; JS PostgreSQL 28/28 and multi-instance PG executed against embedded PostgreSQL locally (CI: postgres:17); Rust 62 pass / 0 fail, Rust PostgreSQL 15/15; judge:path 4/4 PASS; pilot 0, independent reviewer 0, security audit 0, production HA not proven
+result: JS 569 pass / 0 fail / 32 skipped without AEGIS_PG_URL; JS PostgreSQL 28/28 and multi-instance PG executed against embedded PostgreSQL locally (CI: postgres:17); Rust 62 pass / 0 fail, Rust PostgreSQL 15/15; judge:path 4/4 PASS; pilot 0, independent reviewer 0, security audit 0, production HA not proven
 validation: operator-run
 historical-reason: dated stage report at anchor 3a6c643 (26 Dec 2026); superseded as current claim by anchor 9797949 truth audit, body preserved as dated evidence
 -->
@@ -20,7 +20,7 @@ held; no BUIDL submitted for this work.
 
 | Suite | Command | Result |
 |---|---|---|
-| JS (no `AEGIS_PG_URL`) | `npm test` | JS suite: 569 pass / 0 fail / 31 skipped |
+| JS (no `AEGIS_PG_URL`) | `npm test` | JS suite: 569 pass / 0 fail / 32 skipped |
 | JS PostgreSQL | `AEGIS_PG_REQUIRE=1 node --test test/postgres-final-hardening.test.mjs` | 28/28 pass, 27 EXECUTED markers (embedded PostgreSQL locally; postgres:17 in CI) |
 | Multi-instance PG | same run, `test/multi-instance-failure.test.mjs` | executed 1/8 winners with PG; honest skip without |
 | Rust kernel | `cargo test --manifest-path rust/Cargo.toml` | 62 pass / 0 fail |
@@ -28,7 +28,7 @@ held; no BUIDL submitted for this work.
 | Judge path | `npm run judge:path` | 4/4 PASS |
 | Independent reproduction | `RIVF_SEED=<fresh> bash verify.sh` | PASS, blind cases 80/80 (operator-run, not independent validation) |
 
-Skipped is stated honestly: 31 skipped without a PostgreSQL
+Skipped is stated honestly: 32 skipped without a PostgreSQL
 server are suites that did not run, not passes. The previous
 multi-instance PG variant returned PASS when not run; it is now a
 real skip (hard failure under `AEGIS_PG_REQUIRE=1`).

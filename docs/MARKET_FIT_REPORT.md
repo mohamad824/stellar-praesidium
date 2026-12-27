@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 648008f
+commit: 807128a
 timestamp: 2026-12-25T20:40:00Z
 reproduction: npm ci && npm run pilot
-result: synchronized to anchor 648008f; JS 624 pass / 0 fail / 31 skipped operator-run; pilot 0, no independent reviewer, no customer validation claimed
+result: synchronized to anchor 807128a; JS 645 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer, no customer validation claimed
 validation: operator-run
 -->
 
@@ -27,7 +27,7 @@ Pilot 0. Market score is capped by that, not by code. Next proof that
 matters is one external operator running the pilot kit and publishing
 the result — not another feature.
 
-At anchor `648008f` (operator-run): JS suite: 624 pass / 0 fail / 31 skipped, Rust 62 pass / 0 fail. The pilot kit now carries an
+At anchor `807128a` (operator-run): JS suite: 645 pass / 0 fail / 32 skipped, Rust 62 pass / 0 fail. The pilot kit now carries an
 onboarding checklist, structured feedback, and operator-reported
 integration-time measurement (docs/PILOT-KIT.md) — instrumentation
 for the first pilot, not pilot evidence: pilot 0, independent

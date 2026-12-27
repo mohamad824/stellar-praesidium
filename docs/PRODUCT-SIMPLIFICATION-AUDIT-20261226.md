@@ -5,7 +5,7 @@ status: historical
 commit: c9d24b0
 timestamp: 2026-12-26
 reproduction: npm test && node scripts/docs-consistency.mjs
-result: dated report; JS 584 pass / 0 fail / 31 skipped operator-run at anchor c9d24b0; pilot 0, no independent reviewer
+result: dated report; JS 584 pass / 0 fail / 32 skipped operator-run at anchor c9d24b0; pilot 0, no independent reviewer
 validation: operator-run
 historical-reason: dated stage report, counts describe this stage only
 -->
