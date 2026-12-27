@@ -83,12 +83,12 @@ footer{margin-top:40px;color:var(--mut);font-size:13.5px;line-height:1.7;border-
 <header class="topnav"><div class="wrap">
 <a class="brand" href="index.html"><span class="mark" aria-hidden="true">P</span>Stellar Praesidium</a>
 <nav aria-label="Primary">
-<a href="dashboard.html#overview">Overview</a>
 <a href="dashboard.html#protect">Protect</a>
 <a href="dashboard.html#recovery">Recover</a>
 <a href="dashboard.html#payment-evidence">Evidence</a>
+<details class="nav-advanced"><summary>More</summary>
+<a href="dashboard.html#overview">Overview</a>
 <a href="dashboard.html#guided-demo">Guided Demo</a>
-<details class="nav-advanced"><summary>Technical Details</summary>
 <a href="dashboard.html#verify">Verify</a>
 <a href="dashboard.html#integrations">Integrations</a>
 <a href="dashboard.html#security">Security</a>
@@ -182,6 +182,8 @@ runs the same story offline in 4 stages (payment succeeds → duplicate rejected
 UNKNOWN resolved without reissue → failure repaired), exit 0 only on 4/4 PASS.
 One-page briefing: <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/JUDGE-GUIDE.md">docs/JUDGE-GUIDE.md</a>.</p>
 
+<h2>Optional extras — outside the judge flow</h2>
+<p class="sub">The core product is Protect, Recover, Verify above. What follows is retained supporting detail, not needed to judge Praesidium.</p>
 <h2>What landed in P0 + P1 (25 Dec 2026)</h2>
 <p class="sub">Operator-run, test-covered, labelled honestly — none of this is a
 pilot, an audit, or production traffic.</p>

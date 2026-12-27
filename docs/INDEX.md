@@ -46,6 +46,8 @@ Optional, still plain language: [../compare.html](../compare.html)
   (MPP mapping, autopilot/firewall/failover — not headline).
   Local reservation is not network-wide exactly-once. Pilot
   operators 0.
+  OPTIONAL and EXPERIMENTAL items sit outside the judge flow:
+  retained integrations, never headline claims.
 
 ### Layer 3 — Evidence: examination, not required reading
 
@@ -67,6 +69,7 @@ Optional, still plain language: [../compare.html](../compare.html)
 | Test evidence / counts | PROOF-MATRIX.md + ../TEST-RESULTS.md | Raw JSON in this directory |
 | Market fit | MARKET-FIT.md (+ MARKET-NEED-EVIDENCE.md sources) | Verdict in MARKET-FIT-VERDICT.md |
 | Claims and limits | ../CLAIMS.md | Reports cite it |
+| Core vs optional classification | INDEX.md (this file) | README summarises, never reclassifies |
 
 If two documents disagree, the authoritative source wins and the
 docs-consistency gate fails until they agree.

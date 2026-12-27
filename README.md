@@ -35,8 +35,10 @@ The core innovation is **Cross-Channel Payment Intent Protection**: one business
 2. **RECOVER — Recover uncertain payments.** Checks an uncertain payment before another attempt; never resends blindly.
 3. **VERIFY — Verify payment settlement.** Evidence anyone can check, from Stellar ledger records.
 
-## How it works
+## Core product vs optional extras
+The product is the three pillars — **PROTECT, RECOVER, VERIFY**. Secondary items (SDP adapter, x402, Soroban anchor, ROI, pilot kit, benchmarks, MPP) are **optional, outside the judge flow**: retained integrations, never headline claims. Authoritative classification: [docs/INDEX.md](docs/INDEX.md).
 
+## How it works
 **VALIDATE → PROTECT → RECOVER → VERIFY** — four steps, three pillars; VALIDATE is step 1 inside PROTECT, not a fourth pillar.
 
 - **VALIDATE + PROTECT** — check the payment is safe, reserve it once; repeats are blocked before signing.

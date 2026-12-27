@@ -1,19 +1,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-// Final consistency 26 Dec 2026: one product, three pillars, four-item nav everywhere.
+// Strategic simplification 27 Dec 2026: primary nav is the three pillars only.
 const pages = ['index.html','start.html','compare.html','dashboard.html','evidence.html','judge.html','live.html','verify.html'];
-test('every HTML page: primary nav Overview/Protect/Recover/Evidence, rest technical', () => {
+test('every HTML page: primary nav Protect/Recover/Evidence only, rest under More', () => {
   for (const f of pages) {
     const s = readFileSync(f, 'utf8');
     const m = s.match(/<nav aria-label="Primary"[^>]*>([\s\S]*?)<\/nav>/);
     assert.ok(m, `${f} has primary nav`);
     const primary = m[1].split('<details')[0];
-    for (const x of ['>Overview<','>Protect<','>Recover<','>Evidence<','>Guided Demo<'])
+    for (const x of ['>Protect<','>Recover<','>Evidence<'])
       assert.ok(primary.includes(x), `${f} primary ${x}`);
-    for (const x of ['>Verify<','>Payments<','>Integrations<','>Settings<','>Documentation<'])
+    for (const x of ['>Overview<','>Guided Demo<','>Verify<','>Payments<','>Integrations<','>Settings<','>Documentation<'])
       assert.ok(!primary.includes(x), `${f} primary must not contain ${x}`);
-    assert.match(m[1], /Technical Details/, `${f} technical`);
+    assert.match(m[1], />More</, `${f} secondary under More`);
   }
 });
 test('judge/evidence/live: VALIDATE is inside Protect, not a pillar', () => {

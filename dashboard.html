@@ -8,12 +8,12 @@
 <header class="topnav"><div class="wrap">
 <a class="brand" href="index.html"><span class="mark" aria-hidden="true">P</span>Stellar Praesidium</a>
 <nav aria-label="Primary">
-<a href="#overview" aria-current="page">Overview</a>
 <a href="#protect">Protect</a>
 <a href="#recovery">Recover</a>
 <a href="#payment-evidence">Evidence</a>
+<details class="nav-advanced"><summary>More</summary>
+<a href="#overview" aria-current="page">Overview</a>
 <a href="#guided-demo">Guided Demo</a>
-<details class="nav-advanced"><summary>Technical Details</summary>
 <a href="#verify">Verify</a>
 <a href="#integrations">Integrations</a>
 <a href="#security">Security</a>
@@ -128,6 +128,7 @@ workflow held the disposable testnet key, signed, and submitted.</p></details>
 cross-channel guard (<code>npm run demo:marketplace-1000</code>). Numbers below
 are that run's measured decisions — simulation accounting, not customer
 data and not claimed savings. Pilot 0, independent reviewer 0.</p>
+<p class="hint"><b>Marketplace operations, simply:</b> what is safe, what was blocked, and what needs attention today.</p>
 <div class="grid kpis" aria-label="Marketplace demo exposure">
 <div class="card"><h3>Permitted exposure</h3><p class="value">54,100 USDC</p><p class="hint">1,000 ALLOW — one execution per seller obligation.</p></div>
 <div class="card"><h3>Duplicate attempts blocked</h3><p class="value">140 · 7,040 USDC</p><p class="hint">Worker and manual retries stopped before signing.</p></div>
@@ -237,6 +238,8 @@ transaction succeeded on testnet; matching it to a payout still requires checkin
 <div id="horizon-result" aria-live="polite"></div>
 </div></section>
 
+<h2>Optional tools — outside the judge flow</h2>
+<p class="hint">Backend connection, integrations, security settings: retained for operators who want them. The product above — Protect, Recover, Evidence — is complete without this section.</p>
 <section aria-labelledby="backend-h" id="backend"><h2 id="backend-h">Connect a real backend <span class="env testnet">REAL BACKEND</span></h2>
 <div class="card">
 <p>The tables above are simulation. If you run the Praesidium REST backend

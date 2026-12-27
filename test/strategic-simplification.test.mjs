@@ -8,7 +8,7 @@ test('three primary actions lead every judge surface', () => {
     const s = read(f);
     for (const a of ['Protect a payout', 'Recover a payment', 'Verify settlement'])
       assert.ok(s.includes(a), `${f} leads with "${a}"`);
-    assert.ok(s.includes('Advanced details') || s.includes('Technical Details'), `${f} hides optional detail`);
+    assert.ok(s.includes('Advanced details') || s.includes('>More<'), `${f} hides optional detail`);
   }
 });
 
@@ -27,4 +27,8 @@ test('feature classification authoritative and honest', () => {
   assert.match(d, /[Pp]ilot\s+operators 0/);
   assert.ok(d.includes('not network-wide exactly-once'));
   assert.ok(read('docs/INDEX.md').includes('Feature classification'));
+  assert.ok(d.includes('outside the judge flow'), 'optional outside judge flow');
+  assert.ok(read('README.md').includes('Core product vs optional extras'));
+  assert.ok(read('dashboard.html').includes('Optional tools — outside the judge flow'));
+  assert.ok(read('dashboard.html').includes('what needs attention today'));
 });
