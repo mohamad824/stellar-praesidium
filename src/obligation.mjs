@@ -414,10 +414,40 @@ export class PraesidiumClient {
               ? 'FAILED' : 'UNVERIFIED',
             outcome: a.outcome, reasonCode: a.reasonCode,
             ledgerRef: a.ledgerRef };
+        // Already settled under this exact ledger reference: the
+        // settlement transition committed earlier, so VERIFIED is
+        // backed by committed state (idempotent re-verification).
+        // A different hash/ledger never inherits that status.
+        const g = rec?.guardRecord;
+        if (g?.state === 'SETTLED'
+            && g.txHash === a.ledgerRef.hash
+            && g.ledger === a.ledgerRef.ledger)
+          return { status: 'VERIFIED', outcome: a.outcome,
+            reasonCode: 'ALREADY_SETTLED_COMMITTED',
+            ledgerRef: a.ledgerRef, transition: null };
         const r = this.resolveUnknown(id, evidence, opts);
-        const done = transition => ({ status: 'VERIFIED',
-          outcome: a.outcome, reasonCode: a.reasonCode,
-          ledgerRef: a.ledgerRef, transition });
+        // VERIFIED only after the settlement transition commits:
+        // the store must report ok + SETTLED + CONFIRMED_SUCCESS
+        // with a receipt bound to this ledger reference. A store
+        // failure (STORE_UNAVAILABLE) or a refused transition is
+        // fail-closed UNVERIFIED, never VERIFIED.
+        const done = res => {
+          const t = res?.transition;
+          const committed = t?.ok === true && t.state === 'SETTLED'
+            && t.recoveryOutcome === 'CONFIRMED_SUCCESS'
+            && t.receipt?.ledgerRef?.hash === a.ledgerRef.hash
+            && t.receipt?.ledgerRef?.ledger === a.ledgerRef.ledger;
+          if (committed)
+            return { status: 'VERIFIED', outcome: a.outcome,
+              reasonCode: a.reasonCode, ledgerRef: a.ledgerRef,
+              transition: t };
+          return { status: 'UNVERIFIED', outcome: a.outcome,
+            code: res?.code ?? 'SETTLEMENT_TRANSITION_NOT_COMMITTED',
+            reasonCode: res?.code ?? t?.reasonCode
+              ?? 'SETTLEMENT_TRANSITION_NOT_COMMITTED',
+            ledgerRef: a.ledgerRef, transition: t ?? null,
+            ...(res?.detail ? { detail: res.detail } : {}) };
+        };
         return r && typeof r.then === 'function'
           ? r.then(done) : done(r);
       };
