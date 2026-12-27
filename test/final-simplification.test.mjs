@@ -29,7 +29,7 @@ test('README judge order: problem, scenario, benefits, workflow, demo, evidence'
   const idx=order.map(s=>r.indexOf(s));
   assert.ok(idx.every(i=>i>=0),order.join(','));
   assert.deepEqual(idx,[...idx].sort((a,b)=>a-b),'README sections in judge priority order');
-  assert.ok(r.split('\n').length<=110,'README scannable in 30 seconds');
+  assert.ok(r.split('\n').length<=95,'README scannable in 30 seconds');
   const five=r.slice(r.indexOf('## Read only these five'),r.indexOf('Everything else'));
   for(const f of ['JUDGE-GUIDE.md','QUICKSTART.md','PROOF-MATRIX.md','MARKET-FIT.md','INDEX.md'])
     assert.ok(five.includes(f),f);
