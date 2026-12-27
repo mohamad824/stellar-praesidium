@@ -1,0 +1,32 @@
+# ROI Validation — every unmeasured number is an ASSUMPTION
+
+<!-- docs-consistency: v1
+status: current
+commit: b1bf07b
+timestamp: 2026-12-27
+reproduction: node scripts/roi-model.mjs
+result: illustrative ROI scenarios, zero measured savings; pilot 0, independent reviewer 0
+validation: operator-run
+-->
+
+Praesidium has measured **no** customer savings (pilot 0). Model:
+`scripts/roi-model.mjs`, all inputs editable. Variables: monthly
+payouts, average payout, UNKNOWN rate, blind-retry duplicate rate,
+manual minutes/incident, ops cost/hour, recovery rate — all
+ASSUMPTION until an operator supplies measured values.
+
+| Scenario (ASSUMPTION) | Uncertain/mo | Duplicates avoided/mo | Total avoided/mo |
+|---|---:|---:|---:|
+| Zero-benefit (UNKNOWN rate 0) | 0 | 0 | $0.00 |
+| Low: 5,000 payouts, $40 avg, 0.2% UNKNOWN | 10 | 0.80 | $98.67 |
+| Base: 20,000, $75, 0.5% UNKNOWN | 100 | 18.00 | $2,925.00 |
+| High: 100,000, $120, 1% UNKNOWN | 1,000 | 285.00 | $69,825.00 |
+
+Break-even (ASSUMPTION): at base inputs each uncertain payout is
+worth 0.9 x (0.2 x $75 + 0.5h x $35) = $29.25 avoided; against an
+assumed $500/mo implementation+run cost, break-even is ~17 uncertain
+payouts/mo, i.e. an UNKNOWN rate of ~0.085% at 20,000 payouts/mo.
+Sensitivity: value is linear in UNKNOWN rate, payout size, and
+duplicate rate — halve any one and the base case halves; at UNKNOWN
+rate 0 the value is exactly $0. These are estimates to test in a
+pilot, never actual savings.

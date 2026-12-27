@@ -1,0 +1,33 @@
+# Cross-Channel Problem Evidence — A-F comparative test
+
+<!-- docs-consistency: v1
+status: current
+commit: b1bf07b
+timestamp: 2026-12-27
+reproduction: npm run demo:operator-need -- --json
+result: A-F three-arm comparison, SIMULATION; pilot 0, independent reviewer 0
+validation: operator-run
+-->
+
+**SIMULATION.** Real Praesidium engine, deterministic fixtures,
+in-memory store (one process). Baseline arms modelled from documented
+semantics above; SDP not run. No duplicate payment occurred.
+
+One obligation (seller-1048, 250 USDC): A API · B worker retry, new
+request ID · C recovery process · D second instance · E manual
+resubmission after timeout · F amount changed to 500.
+
+| Arm | Accepted claims | Duplicate accepted | Conflict detected | UNKNOWN held |
+|---|---:|---:|---|---|
+| No guard (modelled) | 6 | 4 | no | no |
+| Standard idempotency, key per request (modelled) | 6 | 4 | no | no |
+| Praesidium (real engine) | 1 | 0 | yes (F) | yes (B-E) |
+
+Fairness control: standard idempotency with the SAME key reused
+replays safely, and one obligation-derived key persisted across all
+channels would also block B-E — that is building this intent layer
+by hand. Praesidium false ALLOW 0, false DUPLICATE 0 (next month's
+obligation ALLOWs), settled exactly once from bound ledger evidence,
+receipt chain verifies. Cross-instance scope is proven separately
+by `npm run demo:postgres:channels` (shared PostgreSQL), not by this
+one-process demo.

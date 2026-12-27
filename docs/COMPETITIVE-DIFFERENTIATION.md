@@ -25,3 +25,20 @@ Differentiation = pre-execution validation + duplicate protection + execution
 controls + UNKNOWN recovery + ledger-backed verification + verifiable receipts,
 with no custody. Weaknesses: pilot 0, reviewer 0, testnet only, no consumer
 surface. Field sampling basis: COMPETITIVE-ANALYSIS.md (23 Dec 2026, ~95 builds).
+
+## Operator-need differentiation (27 Dec 2026, A-F test)
+
+| Capability | Existing infrastructure (documented) | Praesidium |
+|---|---|---|
+| Transaction construction/signing/submission | SDK, wallet, SDP do this | does not sign or submit |
+| Replay of the same transaction | protocol sequence + Horizon | not claimed as ours |
+| Disbursement tracking in one tenant | SDP, credited | complements, sits beside |
+| Business-obligation identity across channels | only if operator persists one obligation key everywhere | implemented (tenant+obligation, canonical payload) |
+| Payload conflict on same obligation | same-key parameter check (Stripe-style) | CONFLICT with changed fields, any channel |
+| UNKNOWN recovery policy | client polling by hash (Horizon docs) | fail-closed hold, evidence-bound recovery |
+| Proof-carrying decision receipts | not in SDK/Horizon/SDP scope | hash-chained, independently verifiable |
+
+Verdict: complement, not duplication — and demand NOT VALIDATED
+(pilot 0, interviews 0). Evidence: OPERATOR-NEED-VALIDATION.md,
+CROSS-CHANNEL-PROBLEM-EVIDENCE.md, MARKET-FIT-VERDICT.md;
+reproduce with `npm run demo:operator-need`.

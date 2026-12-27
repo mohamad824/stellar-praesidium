@@ -75,7 +75,8 @@
     "proof": "node scripts/proof.mjs",
     "demo:ae": "node scripts/demo-ae.mjs",
     "demo:channels": "node scripts/demo-three-channels.mjs",
-    "demo:postgres:channels": "node scripts/demo-postgres-cross-instance.mjs"
+    "demo:postgres:channels": "node scripts/demo-postgres-cross-instance.mjs",
+    "demo:operator-need": "node scripts/operator-need-comparison.mjs"
   },
   "engines": {
     "node": ">=22.13.0"
