@@ -35,3 +35,5 @@ test network, no real money) · **INDEPENDENTLY VERIFIED** (none yet) ·
 | PostgreSQL concurrency | CI postgres suites (32 skipped locally) | exactly one winner | CI | Shared DB, not production HA proof |
 | Multi-instance behavior | CI two-VM 16/16 | duplicate=0, lost sync-acked=0 | CI | Manual promote; no orchestrator proof |
 | Testnet verification | docs/TESTNET-EVIDENCE-10.json, SDP ledger 6434451, x402 ledger 6443840 | hashes/ledgers recorded, Horizon-checkable | TESTNET, operator-run | Not independently reproduced; pilot 0 |
+
+| Batch safety gate / timeline / reconciliation / exception queue / audit export | Implemented + unit-tested (`test/batch-assurance.test.mjs`) | SIMULATION/CI only; no pilot, no independent validation |

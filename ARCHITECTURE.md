@@ -228,3 +228,7 @@ docs/INNOVATION-DIFFERENTIATION.md, docs/TECHNICAL-REFERENCE.md,
 docs/RECEIPT-VERIFICATION.md, docs/INNOVATION-DIFFERENTIATION.md.
 
 Signing scope (A/B/C): A. In-memory unsigned authorization is single-process only. B. File-backed signed authorization and the file burn registry are cross-process on one host/shared filesystem, not multi-host. C. PostgreSQL-backed signed authorization and the PostgreSQL burn registry are shared across hosts using the same PostgreSQL database; this is not proof of production HA.
+
+## Batch assurance (inside the pillars)
+
+`src/batch-assurance.mjs` reuses canonical obligation identity and validation: batch safety gate (PROTECT), evidence timeline + exception queue (RECOVER), exact reconciliation + audit export (VERIFY). No new pillar, no signing/submission.

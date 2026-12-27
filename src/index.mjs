@@ -44,3 +44,10 @@ export { verifyEvidence, buildEvidenceBundle, VERIFIER_STATUSES } from './verifi
 // Safety scope: deployment mode + store capability branding.
 export { DEPLOYMENT_MODES, resolveDeploymentMode, permissiveWarnings, assertProductionDeployment, parseEnvBoolean, isProductionEnv } from './deployment-mode.mjs';
 export { capabilityOf, isBrandedPersistent, isBrandedAsync, isPostgresShared, CAPABILITY_SCOPES } from './capability.mjs';
+// Batch assurance inside the pillars: PROTECT gate, RECOVER timeline
+// + exception queue, VERIFY reconciliation + audit export.
+export { BATCH_ENTRY_RESULTS, TIMELINE_STATUSES,
+  RECONCILIATION_STATUSES, EXCEPTION_DECISIONS, validateBatchSafety,
+  buildEvidenceTimeline, reconcileBatch, ExceptionQueue,
+  exportAuditEvidence, verifyAuditEvidence }
+  from './batch-assurance.mjs';

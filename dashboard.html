@@ -117,6 +117,10 @@ workflow held the disposable testnet key, signed, and submitted.</p></details>
 <div class="stage" data-stage="verify"><div class="n">3</div><h3>Verify Settlement</h3><p>Prove settlement with verifiable Stellar ledger evidence and a signed receipt anyone can check.</p></div>
 </div></section>
 
+<section aria-labelledby="batch"><h2 id="batch">Batch payouts, same three pillars <span class="env">SIMULATION</span></h2>
+<p class="hint">One operational workflow: import a payout batch → review safety results (<b>READY / BLOCKED / REVIEW</b>, blocked payments shown first with reasons) → inspect protected obligations → monitor unresolved (UNKNOWN) payments, never blindly resent → reconcile against ledger settlements → export verified evidence (JSON + CSV). Batch safety is PROTECT, the evidence timeline and exception queue are RECOVER, reconciliation and audit export are VERIFY — no extra product, no extra dashboard.</p>
+</section>
+
 <section aria-labelledby="pay" id="protect"><h2 id="pay">Protect Payments — try a payment safely <span class="env">SIMULATION</span></h2>
 <form id="pay-form" novalidate>
 <label class="f" for="recipient">Recipient Stellar address</label>

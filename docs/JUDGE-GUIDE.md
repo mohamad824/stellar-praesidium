@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 256002d
+commit: 18aca80
 timestamp: 2026-12-26T08:32:00Z
 reproduction: npm run demo:60
-result: synchronized to anchor 256002d; JS 714 pass / 0 fail / 34 skipped operator-run; pilot 0, no independent reviewer
+result: synchronized to anchor 18aca80; JS 722 pass / 0 fail / 34 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
@@ -56,8 +56,9 @@ Why trust the decisions? JavaScript runs the product; the same rules written ind
 
 | Category | What it covers |
 |---|---|
-| Proven (operator-run) | JS 714 pass / 0 fail / 34 skipped (PostgreSQL suites in CI), Rust 65 pass; real testnet: 100-payment operator run, SDP 7.2.0 disbursement at ledger 6434451, x402 settlement at ledger 6443840 |
+| Proven (operator-run) | JS 722 pass / 0 fail / 34 skipped (PostgreSQL suites in CI), Rust 65 pass; real testnet: 100-payment operator run, SDP 7.2.0 disbursement at ledger 6434451, x402 settlement at ledger 6443840 |
 | Simulated (labelled) | Dashboard demo data, the 500-payment scenario, browser-flow fixtures, fault injection |
 | Not yet validated | Pilot operator 0, independent reviewer 0, security audit 0, willingness-to-pay not measured, not production-ready, shared PostgreSQL is not proof of production HA |
 
 Deprecated extras (x402, ROI, analytics, benchmarks, MPP) are archived outside the product ([REMOVAL-REPORT.md](REMOVAL-REPORT.md)); the product is PROTECT, RECOVER, VERIFY ([RETAINED-CORE.md](RETAINED-CORE.md)). Technical detail: [INDEX.md](INDEX.md) · [../ARCHITECTURE.md](../ARCHITECTURE.md) · [../SECURITY.md](../SECURITY.md) · [../CLAIMS.md](../CLAIMS.md).
+

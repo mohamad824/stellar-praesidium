@@ -14,7 +14,7 @@ const commit = (() => { try { return execSync('git rev-parse HEAD', { encoding: 
 // labels below are ASSERTED against the actual suite output, not
 // merely printed. A drifted count fails validation even when every
 // test passes, so docs/anchor claims cannot cite unmeasured numbers.
-const EXPECTED_JS = { pass: 714, fail: 0, skipped: 34 };
+const EXPECTED_JS = { pass: 722, fail: 0, skipped: 34 };
 const runCounted = (label, cmd, parse, expected) => {
   let out = '';
   try { out = execSync(cmd, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
@@ -51,7 +51,7 @@ const results = [
   // say so.
   ...(process.env.PRAESIDIUM_PG_URL
     ? [run('JS suite (PRAESIDIUM_PG_URL set: PostgreSQL suites executed, count assertion skipped)', 'npm test')]
-    : [runCounted('JS suite (expect 714 pass / 0 fail / 34 skipped without PRAESIDIUM_PG_URL; PostgreSQL suites run in CI)',
+    : [runCounted('JS suite (expect 722 pass / 0 fail / 34 skipped without PRAESIDIUM_PG_URL; PostgreSQL suites run in CI)',
         'npm test', parseNodeTest, EXPECTED_JS)]),
   runCounted('Rust kernel (expect 65 pass / 0 fail)', 'cargo test --manifest-path rust/Cargo.toml',
     parseCargo, { pass: 65, fail: 0 }),

@@ -4,10 +4,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 256002d
+commit: 18aca80
 timestamp: 2026-12-25T20:40:00Z
 reproduction: npm ci && npm run demo:60 && npm test && node scripts/docs-consistency.mjs
-result: synchronized to anchor 256002d; JS 714 pass / 0 fail / 34 skipped operator-run; pilot 0, no independent reviewer
+result: synchronized to anchor 18aca80; JS 722 pass / 0 fail / 34 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
@@ -43,7 +43,7 @@ The product is the three pillars — **PROTECT, RECOVER, VERIFY**. All other sur
 
 - **PROTECT** — check the payment is valid and safe, reserve it once; repeats are blocked before signing.
 - **RECOVER** — investigate an unclear outcome from Stellar records; never resend blindly.
-- **VERIFY** — prove the outcome with ledger evidence anyone can check.
+- **VERIFY** — prove the outcome with ledger evidence anyone can check. **Batch payouts, same pillars:** safety gate READY/BLOCKED/REVIEW (PROTECT), evidence timeline + exception queue (RECOVER), exact stroop reconciliation + JSON/CSV audit export (VERIFY) — `src/batch-assurance.mjs`, unit-tested, not independently validated.
 
 ![Praesidium dashboard, simulation data labelled](docs/ux/after-dashboard-1280.png)
 
@@ -61,7 +61,7 @@ JavaScript runs what judges touch; Rust is the same decision rules written indep
 
 ## Proof and honest status
 
-- **Tests (anchor `256002d`):** JS suite: 714 pass / 0 fail / 34 skipped (PostgreSQL suites run in CI); Rust 65 pass / 0 fail. Claim-by-claim: [docs/PROOF-MATRIX.md](docs/PROOF-MATRIX.md).
+- **Tests (anchor `18aca80`):** JS suite: 722 pass / 0 fail / 34 skipped (PostgreSQL suites run in CI); Rust 65 pass / 0 fail. Claim-by-claim: [docs/PROOF-MATRIX.md](docs/PROOF-MATRIX.md).
 - **REAL TESTNET** (real Stellar test network, run by the operator, not a simulation): a 100-payment run and an SDP disbursement at ledger 6434451. Older secondary history (archived, not part of the product): an x402 settlement at ledger 6443840. SIMULATION proves no real payment settled; CI proves no adoption; PRODUCTION use: none yet.
 - **Not yet validated:** pilot 0, independent reviewer 0, security audit 0, willingness-to-pay not measured. Not production-ready; shared PostgreSQL is not proof of production HA. Market evidence: [docs/MARKET-NEED-EVIDENCE.md](docs/MARKET-NEED-EVIDENCE.md), [docs/MARKET-FIT.md](docs/MARKET-FIT.md).
 - **Who can approve signing, in plain terms:** approval can be kept in memory (one program only), in a file (one computer), or in a shared database (several computers). The exact scopes: A. In-memory unsigned authorization is single-process only. B. File-backed signed authorization and the file burn registry are cross-process on one host/shared filesystem, not multi-host. C. PostgreSQL-backed signed authorization and the PostgreSQL burn registry are shared across hosts using the same PostgreSQL database; not proof of production HA.
@@ -91,3 +91,4 @@ Everything else is archive/reference material; you do not need it to judge the p
 ## Technical documentation
 
 [ARCHITECTURE.md](ARCHITECTURE.md) · [SECURITY.md](SECURITY.md) · [INTEGRATION.md](INTEGRATION.md) · [docs/TECHNICAL-REFERENCE.md](docs/TECHNICAL-REFERENCE.md)
+

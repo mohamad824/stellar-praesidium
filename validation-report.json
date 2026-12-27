@@ -1,8 +1,8 @@
 {
   "kind": "stellar-praesidium/validation-run",
-  "commit": "256002d30c303f2e3006e6e17e1d93a4b467e6ad",
+  "commit": "18aca80b51aca8b7c011fe63369d2217e8c509a8",
   "commitMeaning": "commit is the exact HEAD this run executed on (the code anchor when run at the anchor). Documentation HEAD may later be a docs-only sync commit citing this anchor; the counts in this report belong to commit, not to any later docs commit.",
-  "at": "2026-12-27T23:35:37.650Z",
+  "at": "2026-12-28T00:02:48.907Z",
   "reviewer": "UNSET — set PRAESIDIUM_REVIEWER to your name/handle before publishing",
   "independent": false,
   "note": "Independent only if run and published by someone other than the author. Publish pass or fail with this file.",
@@ -21,27 +21,21 @@
       ]
     },
     {
-      "label": "JS suite (expect 714 pass / 0 fail / 34 skipped without PRAESIDIUM_PG_URL; PostgreSQL suites run in CI)",
+      "label": "JS suite (expect 722 pass / 0 fail / 34 skipped without PRAESIDIUM_PG_URL; PostgreSQL suites run in CI)",
       "cmd": "npm test",
-      "ok": true,
+      "ok": false,
       "tail": [
-        "ℹ pass 714",
-        "ℹ fail 0",
-        "ℹ cancelled 0",
-        "ℹ skipped 34",
-        "ℹ todo 0",
-        "ℹ duration_ms 97250.717276"
-      ],
-      "actual": {
-        "pass": 714,
-        "fail": 0,
-        "skipped": 34
-      },
-      "expected": {
-        "pass": 714,
-        "fail": 0,
-        "skipped": 34
-      }
+        "      at Test.postRun (node:internal/test_runner/test:1542:19)",
+        "      at Test.run (node:internal/test_runner/test:1467:12)",
+        "      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {",
+        "    generatedMessage: true,",
+        "    code: 'ERR_ASSERTION',",
+        "    actual: [ 'evidence manifest: docs/INDEPENDENT-VALIDATION.json sha256 mismatch (artifact changed since manifest; stale) — regenerate: node scripts/evidence-manifest.mjs --generate' ],",
+        "    expected: [],",
+        "    operator: 'deepStrictEqual',",
+        "    diff: 'simple'",
+        "  }"
+      ]
     },
     {
       "label": "Rust kernel (expect 65 pass / 0 fail)",

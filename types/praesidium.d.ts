@@ -144,3 +144,13 @@ export function verifyReceipt(...args: any[]): any;
 export function verifySettlement(...args: any[]): any;
 export function verifySignedReceipt(...args: any[]): any;
 export function verifySigningAuthorization(...args: any[]): any;
+export const BATCH_ENTRY_RESULTS: readonly string[];
+export const TIMELINE_STATUSES: readonly string[];
+export const RECONCILIATION_STATUSES: readonly string[];
+export const EXCEPTION_DECISIONS: readonly string[];
+export function validateBatchSafety(...args: any[]): any;
+export function buildEvidenceTimeline(...args: any[]): any;
+export function reconcileBatch(...args: any[]): any;
+export class ExceptionQueue { constructor(...args: any[]); [key: string]: any; }
+export function exportAuditEvidence(...args: any[]): any;
+export function verifyAuditEvidence(...args: any[]): any;
