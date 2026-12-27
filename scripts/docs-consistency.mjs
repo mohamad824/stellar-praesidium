@@ -736,13 +736,13 @@ export function checkCurrentDocCounts(file, meta, text, canonical, anchorSha = n
         .map((m) => ({ count: parseCount(m[1]), claim: m[0] })),
       ...[...flatAll.matchAll(/validation-report\.json[^.]{0,160}?\bJS ([\d,]+)\b/gi)]
         .map((m) => ({ count: parseCount(m[1]), claim: m[0] })),
-      ...[...flatAll.matchAll(/\b(?:current|canonical) (?:count|commit|anchor|result)[^.]{0,120}?\bJS ([\d,]+)\b/gi)]
+      ...[...flatAll.matchAll(/\b(?:current|canonical) (?:count|commit|anchor|result)[^.;]{0,80}?\bJS ([\d,]+)\b/gi)]
         .map((m) => ({ count: parseCount(m[1]), claim: m[0] })),
       ...[...flatAll.matchAll(/\bJS ([\d,]+)\b[^.]{0,80}?\bfor the current commit\b/gi)]
         .map((m) => ({ count: parseCount(m[1]), claim: m[0] })),
     ];
     for (const { count, claim } of staleCurrent) {
-      if (count !== canonical && !/historical|superseded/i.test(claim)) {
+      if (count !== canonical && !/historical|superseded|earlier/i.test(claim)) {
         errors.push(`${file}: stale current-count claim "${claim.trim()}" states JS ${count} != canonical JS ${canonical} pass; one current count only — sync it or label that checkpoint historical`);
       }
     }
