@@ -28,6 +28,8 @@ one group, so this map cannot silently drift.
 - `npm run demo:channels` — `node scripts/demo-three-channels.mjs`
 - `npm run demo:operator-need` — `node scripts/operator-need-comparison.mjs`
 - `npm run demo:ecosystem` — `node scripts/demo-ecosystem.mjs` (real SDK unsigned preparation, external signer boundary, nothing signed/submitted)
+- `npm run demo:ecosystem-90` — `node scripts/demo-ecosystem-90.mjs` (SIMULATION: 1,000 obligations, three channels, evidence passport, before/after)
+- `npm run experiment:necessity` — fair-baseline necessity experiment (SIMULATION, machine-readable JSON)
 - `npm run demo:marketplace-1000` — `node scripts/demo-marketplace-1000.mjs` (SIMULATION: 1,000 seller payouts through the real cross-channel guard; risk dashboard, exposure, recovery queue)
 - `npm run demo:e2e-external` — `node scripts/demo-e2e-external.mjs` (REAL TESTNET: separate external operator process holds disposable keys, SDK-prepares/signs/submits; Praesidium holds no keys, never signs/submits; distinct consecutive valid sequences per channel, duplicates blocked before signing, unguarded control arm executes both alternatives, response-loss-after-submission held UNKNOWN (not a network-failure test), settlement proven from Horizon; evidence `docs/e2e-external-workflow-evidence.json`)
 - `npm run demo:postgres:channels` — `node scripts/demo-postgres-cross-instance.mjs` (real PostgreSQL required; exits 2 NOT RUN without one, never a substituted simulation)

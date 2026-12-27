@@ -116,3 +116,13 @@ export { INTENT_DECISIONS, INTENT_STATES, RECOVERY_OUTCOMES,
   FileIntentStore, CrossChannelIntentGuard, amountStroops }
   from './cross-channel-intent.mjs';
 export { POLICY_PROFILES, getPolicyProfile, analyzeExposure, buildRiskDashboard, buildRecoveryQueue, buildMarketplaceDemo1000 } from './marketplace-risk.mjs';
+// Payment Obligation Standard + assurance SDK facade + evidence
+// passport + interoperability events + SDP reference adapter
+// (reference only; no partnership or native-integration claim).
+export { OBLIGATION_SCHEMA, PASSPORT_FORMAT, EVENT_FORMAT,
+  OBLIGATION_LIFECYCLE, RECOVERY_DECISIONS, SDK_ERROR_CODES,
+  createObligation, validateObligation, amendObligation,
+  recoveryDecision, createAssuranceEvent, AssuranceEventLog,
+  exportEvidencePassport, verifyEvidencePassport, PraesidiumClient,
+  createSdpReferenceAdapter, runNecessityExperiment }
+  from './obligation.mjs';

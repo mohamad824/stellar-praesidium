@@ -62,7 +62,9 @@
     "demo:operator-need": "node scripts/operator-need-comparison.mjs",
     "demo:ecosystem": "node scripts/demo-ecosystem.mjs",
     "demo:e2e-external": "node scripts/demo-e2e-external.mjs",
-    "demo:marketplace-1000": "node scripts/demo-marketplace-1000.mjs"
+    "demo:marketplace-1000": "node scripts/demo-marketplace-1000.mjs",
+    "demo:ecosystem-90": "node scripts/demo-ecosystem-90.mjs",
+    "experiment:necessity": "node -e \"import('./src/obligation.mjs').then(m=>console.log(JSON.stringify(m.runNecessityExperiment(),null,2)))\""
   },
   "engines": {
     "node": ">=22.13.0"

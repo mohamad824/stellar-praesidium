@@ -62,3 +62,14 @@ exits 2 NOT RUN without `SDP_BASE_URL`.
 
 SDP internals are not modified. SDP keeps disbursement creation,
 channel accounts, retry, and submission.
+
+## Obligation-level reference adapter (27 Dec 2026)
+
+`createSdpReferenceAdapter()` in `src/obligation.mjs` sits *around* a
+disbursement obligation: it maps a real SDP Payment JSON to a
+canonical obligation, authorizes exactly one execution claim across
+channels, and observes outcomes without ever trusting SDP status
+alone — SDP `SUCCESS` without ledger evidence is `UNVERIFIED`, and
+settlement is only `VERIFIED` through ledger evidence. This is a
+reference adapter with documented assumptions, **not** an official
+partnership or native SDP integration.

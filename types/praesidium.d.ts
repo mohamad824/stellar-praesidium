@@ -703,4 +703,44 @@ declare module 'stellar-praesidium/top5' {
         facts: ThreatFact[]; riskScore: null;
         confidence: 'deterministic-rule'; recommendedAction: string;
       };
+
+  // Payment Obligation Standard + assurance SDK (src/obligation.mjs).
+  interface ObligationInput {
+    tenantId: string; applicationId?: string;
+    businessReference: string; payer: string; beneficiary: string;
+    asset: string; amount: string; network?: 'testnet' | 'public';
+    memo?: string; expiresAtMs?: number | null; policyVersion?: string;
+  }
+  interface Obligation extends AnyRecord {
+    schema: string; id: string; tenantId: string;
+    businessReference: string; payer: string; beneficiary: string;
+    asset: string; amountStroops: string; status: string;
+    version: number; payloadHash: string; obligationHash: string;
+  }
+  export function createObligation(input: ObligationInput,
+    opts?: AnyRecord): { ok: boolean; obligation?: Obligation;
+      code?: string; errors?: string[] };
+  export function validateObligation(o: Obligation,
+    opts?: AnyRecord): { ok: boolean; errors?: string[] };
+  export function amendObligation(o: Obligation, changes: AnyRecord,
+    opts?: AnyRecord): AnyRecord;
+  export function recoveryDecision(record: AnyRecord,
+    evidence?: AnyRecord): { decision: string; retryAllowed: boolean;
+      outcome: string; reasonCode: string };
+  export class PraesidiumClient {
+    constructor(opts?: AnyRecord);
+    createObligation(input: ObligationInput, opts?: AnyRecord): AnyRecord;
+    validateObligation(id: string, opts?: AnyRecord): AnyRecord;
+    authorizeAttempt(id: string, opts?: AnyRecord): AnyRecord;
+    recordSubmission(id: string, opts: AnyRecord): AnyRecord;
+    resolveUnknown(id: string, evidence?: AnyRecord,
+      opts?: AnyRecord): AnyRecord;
+    verifySettlement(id: string, evidence?: AnyRecord,
+      opts?: AnyRecord): AnyRecord;
+    getAssuranceRecord(id: string): AnyRecord | null;
+    exportPassport(id: string, opts?: AnyRecord): AnyRecord | null;
+  }
+  export function verifyEvidencePassport(passport: AnyRecord):
+    { ok: boolean; settlementProven?: boolean; detail?: string };
+  export function runNecessityExperiment(): AnyRecord;
 }
