@@ -64,6 +64,8 @@
     "demo:e2e-external": "node scripts/demo-e2e-external.mjs",
     "demo:marketplace-1000": "node scripts/demo-marketplace-1000.mjs",
     "demo:ecosystem-90": "node scripts/demo-ecosystem-90.mjs",
+    "demo:stellar-integration": "node scripts/demo-stellar-integration.mjs",
+    "verify:passport": "node scripts/verify-passport.mjs",
     "experiment:necessity": "node -e \"import('./src/obligation.mjs').then(m=>console.log(JSON.stringify(m.runNecessityExperiment(),null,2)))\""
   },
   "engines": {

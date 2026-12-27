@@ -126,3 +126,8 @@ export { OBLIGATION_SCHEMA, PASSPORT_FORMAT, EVENT_FORMAT,
   exportEvidencePassport, verifyEvidencePassport, PraesidiumClient,
   createSdpReferenceAdapter, runNecessityExperiment }
   from './obligation.mjs';
+// Unified obligation persistence: registry + claim + receipts in one
+// atomic store (memory / single-host file / PostgreSQL-shared).
+export { MemoryObligationStore, FileObligationStore,
+  PostgresObligationStore, POSTGRES_OBLIGATION_SCHEMA_SQL }
+  from './obligation-store.mjs';

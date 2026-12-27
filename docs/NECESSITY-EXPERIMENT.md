@@ -28,3 +28,22 @@ SLO. Limitations: synthetic workload, single process; measures
 decision scope, not customer savings, incident rates, or ROI.
 Cross-instance scope is proven separately with the PostgreSQL store
 (`demo:postgres:channels`, runs in CI).
+
+## Four approaches (master upgrade)
+
+The same workload is also run against stronger baselines, each
+implemented at its normal capability (`approaches` in the JSON):
+
+| Approach | Duplicate obligations accepted | Conflict | UNKNOWN recovery | Settlement verification | Evidence passport |
+|---|---|---|---|---|---|
+| A. Request-level idempotency | 4 | no | none | no | no |
+| B. Shared-database business idempotency (unique tenant+business reference, atomic, payload check) | **0** | yes | blocked but unresolved | no | no |
+| C. Queue-level deduplication | 5 | no | none | no | no |
+| D. Praesidium | **0** | yes | held, then ledger-resolved | yes | yes |
+
+Acknowledged plainly: **baseline B already prevents duplicate
+obligations** and detects payload conflict. Praesidium's measured
+value beyond B is the UNKNOWN lifecycle with fail-closed recovery,
+ledger-bound settlement verification, and portable evidence — not
+duplicate prevention alone. Queue deduplication (C) only covers
+queued redelivery; direct API/manual paths bypass it.

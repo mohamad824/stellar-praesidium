@@ -727,8 +727,16 @@ declare module 'stellar-praesidium/top5' {
   export function recoveryDecision(record: AnyRecord,
     evidence?: AnyRecord): { decision: string; retryAllowed: boolean;
       outcome: string; reasonCode: string };
+  export class MemoryObligationStore { constructor(); }
+  export class FileObligationStore { constructor(file: string); }
+  export class PostgresObligationStore {
+    constructor(client: AnyRecord, opts?: AnyRecord);
+    init(): Promise<PostgresObligationStore>;
+  }
   export class PraesidiumClient {
-    constructor(opts?: AnyRecord);
+    constructor(opts?: { store?: AnyRecord });
+    static create(opts?: { store?: AnyRecord }):
+      Promise<PraesidiumClient>;
     createObligation(input: ObligationInput, opts?: AnyRecord): AnyRecord;
     validateObligation(id: string, opts?: AnyRecord): AnyRecord;
     authorizeAttempt(id: string, opts?: AnyRecord): AnyRecord;

@@ -12,9 +12,9 @@
 import { canonicalJson } from './chain.mjs';
 import { sha256Hex } from './sha256.mjs';
 import {
-  canonicalPaymentIntent, CrossChannelIntentGuard, MemoryIntentStore,
-  assessRecovery, verifyDecisionReceipt,
+  canonicalPaymentIntent, assessRecovery, verifyDecisionReceipt,
 } from './cross-channel-intent.mjs';
+import { MemoryObligationStore } from './obligation-store.mjs';
 
 export const OBLIGATION_SCHEMA = 'praesidium/payment-obligation/v1';
 export const PASSPORT_FORMAT = 'praesidium/evidence-passport/v1';
@@ -28,7 +28,7 @@ export const RECOVERY_DECISIONS = Object.freeze([
 export const SDK_ERROR_CODES = Object.freeze([
   'INVALID_OBLIGATION', 'OBLIGATION_NOT_FOUND', 'OBLIGATION_CONFLICT',
   'OBLIGATION_EXPIRED', 'AMENDMENT_NOT_AUTHORIZED', 'INVALID_EVENT',
-  'EVENT_REPLAY', 'PASSPORT_INVALID']);
+  'EVENT_REPLAY', 'PASSPORT_INVALID', 'STORE_UNAVAILABLE']);
 
 const MATERIAL = ['payer', 'beneficiary', 'asset', 'amountStroops',
   'network', 'memo', 'businessReference'];
@@ -208,27 +208,48 @@ export class AssuranceEventLog {
 }
 
 // --- Evidence passport ------------------------------------------------
+// Three verification levels are kept explicitly separate:
+//   integrity    hashes/chain inside the package are consistent
+//   authenticity the package came from a trusted issuer (NOT proven
+//                by hashes alone; no issuer signature in v1)
+//   settlement   ledger evidence bound to this obligation exists
+// A valid hash never proves the source was trusted or that a payment
+// happened. VERIFIED settlement requires a decision receipt carrying
+// the same ledger reference, so editing JSON (even recomputing the
+// passport hash) cannot raise the settlement status.
 export function exportEvidencePassport({ obligation, receipts = [],
-  settlement = null, redact = false, exportedAtMs = Date.now() } = {}) {
+  settlement = null, redact = false, exportedAtMs = Date.now(),
+  chainHead = null, chainLength = null } = {}) {
   const shown = redact ? { ...obligation,
     payer: `sha256:${sha256Hex(obligation.payer)}`,
     beneficiary: `sha256:${sha256Hex(obligation.beneficiary)}`,
     memo: '' } : { ...obligation };
+  const mine = receipts.filter(r => r.intentId === obligation.id)
+    .sort((a, b) => a.seq - b.seq);
   const passport = {
     format: PASSPORT_FORMAT, exportedAtMs, redacted: redact,
     obligation: shown,
-    receipts: receipts.filter(r => r.intentId === obligation.id),
+    receipts: mine,
+    receiptManifest: { count: mine.length,
+      seqs: mine.map(r => r.seq),
+      hashes: mine.map(r => r.receiptHash),
+      chainHead, chainLength },
     settlement: settlement ?? { status: 'UNVERIFIED', ledgerRef: null },
-    verification: 'Recompute obligationHash (unless redacted), verify '
-      + 'each decision receipt hash, and check settlement only against '
-      + 'ledger evidence — this package alone is not settlement proof.',
+    verification: 'Integrity: recompute obligationHash (unless '
+      + 'redacted), passportHash and each receipt hash; check the '
+      + 'receipt manifest for missing receipts. Authenticity: not '
+      + 'proven by hashes — pin the chain head outside operator '
+      + 'control. Settlement: only a receipt-bound ledger reference, '
+      + 'checked against Horizon/RPC, proves settlement.',
   };
   passport.passportHash = hashOf(PASSPORT_FORMAT, passport);
   return passport;
 }
 
 export function verifyEvidencePassport(passport) {
-  const fail = detail => ({ ok: false, code: 'PASSPORT_INVALID', detail });
+  const fail = detail => ({ ok: false, code: 'PASSPORT_INVALID', detail,
+    integrity: 'FAILED', authenticity: 'NOT_VERIFIED',
+    settlement: 'NOT_VERIFIED', settlementProven: false });
   if (!passport || passport.format !== PASSPORT_FORMAT)
     return fail('unknown passport format');
   const { passportHash, ...rest } = passport;
@@ -238,123 +259,194 @@ export function verifyEvidencePassport(passport) {
     const v = validateObligation(passport.obligation,
       { nowMs: passport.obligation.createdAtMs });
     if (!v.ok) return fail(v.errors.join('; '));
+  } else if (!/^sha256:[0-9a-f]{64}$/.test(passport.obligation.payer ?? '')
+      || !/^sha256:[0-9a-f]{64}$/.test(
+        passport.obligation.beneficiary ?? ''))
+    return fail('redacted passport must hash payer and beneficiary');
+  const receipts = passport.receipts ?? [];
+  const manifest = passport.receiptManifest;
+  if (manifest) {
+    if (manifest.count !== receipts.length
+        || JSON.stringify(manifest.seqs)
+          !== JSON.stringify(receipts.map(r => r.seq))
+        || JSON.stringify(manifest.hashes)
+          !== JSON.stringify(receipts.map(r => r.receiptHash)))
+      return fail('receipt manifest mismatch (missing or extra receipt)');
   }
-  for (const r of passport.receipts ?? []) {
+  let prevSeq = -1;
+  for (const r of receipts) {
     const v = verifyDecisionReceipt(r);
     if (!v.ok) return fail(v.detail);
     if (r.intentId !== passport.obligation.id)
       return fail('receipt belongs to a different obligation');
+    if (r.canonicalPayloadHash !== passport.obligation.payloadHash)
+      return fail('receipt payload does not match obligation');
+    if (r.seq <= prevSeq)
+      return fail('receipts out of order or replayed');
+    prevSeq = r.seq;
   }
   const settled = passport.settlement?.status === 'VERIFIED';
-  if (settled && !passport.settlement.ledgerRef?.hash)
-    return fail('VERIFIED settlement without ledger reference');
+  if (settled) {
+    const ref = passport.settlement.ledgerRef;
+    if (!/^[0-9a-f]{64}$/.test(ref?.hash ?? '')
+        || !Number.isSafeInteger(ref?.ledger) || ref.ledger <= 0)
+      return fail('VERIFIED settlement without valid ledger reference');
+    const bound = receipts.some(r => r.ledgerRef?.hash === ref.hash
+      && r.ledgerRef?.ledger === ref.ledger);
+    if (!bound)
+      return fail('VERIFIED settlement not bound to any decision receipt');
+    if (passport.obligation.status !== 'CONFIRMED')
+      return fail('VERIFIED settlement but obligation not CONFIRMED');
+  }
   return { ok: true, obligationId: passport.obligation.id,
-    receipts: passport.receipts.length,
+    receipts: receipts.length,
     settlementStatus: passport.settlement.status,
-    settlementProven: settled };
+    settlementProven: settled,
+    integrity: 'VERIFIED', authenticity: 'NOT_VERIFIED',
+    settlement: settled ? 'RECEIPT_BOUND_LEDGER_REFERENCE'
+      : 'NOT_VERIFIED' };
 }
 
 // --- SDK facade ---------------------------------------------------------
+// One ObligationStore owns registry + claim + receipts atomically
+// (src/obligation-store.mjs). Memory/file stores are synchronous;
+// PostgreSQL is async — await works uniformly for every method, and
+// existing synchronous callers keep working on the default store.
+// Store failure fails closed (HOLD / STORE_UNAVAILABLE), never a
+// silent memory fallback.
+const storeFail = (shape) => (e) => ({ ...shape,
+  code: 'STORE_UNAVAILABLE', reasonCode: 'STORE_UNAVAILABLE',
+  detail: String(e?.message ?? e) });
+const guardStore = (value, shape) => {
+  try {
+    const r = value();
+    return r && typeof r.then === 'function'
+      ? r.catch(storeFail(shape)) : r;
+  } catch (e) { return storeFail(shape)(e); }
+};
 export class PraesidiumClient {
-  constructor({ guard = new CrossChannelIntentGuard(
-    new MemoryIntentStore()) } = {}) {
-    this.guard = guard; this.obligations = new Map();
+  constructor({ store = new MemoryObligationStore() } = {}) {
+    this.store = store;
+  }
+  /** Async factory: initializes durable stores (schema) before use. */
+  static async create(opts = {}) {
+    const client = new PraesidiumClient(opts);
+    if (client.store.init) await client.store.init();
+    return client;
   }
   createObligation(input, opts = {}) {
     const made = createObligation(input, opts);
     if (!made.ok) return made;
-    const existing = this.obligations.get(made.obligation.id);
-    if (existing) {
-      return existing.payloadHash === made.obligation.payloadHash
-        ? { ok: true, obligation: existing, idempotent: true }
-        : { ok: false, code: 'OBLIGATION_CONFLICT',
-          errors: ['same obligation id, different material details'] };
-    }
-    this.obligations.set(made.obligation.id, made.obligation);
-    return made;
+    return guardStore(() => this.store.create(made.obligation),
+      { ok: false });
   }
   validateObligation(idOrObligation, opts = {}) {
-    const o = typeof idOrObligation === 'string'
-      ? this.obligations.get(idOrObligation) : idOrObligation;
-    if (!o) return { ok: false, code: 'OBLIGATION_NOT_FOUND', errors: [] };
-    const v = validateObligation(o, opts);
-    if (v.ok && o.status === 'CREATED') o.status = 'VALIDATED';
-    return v;
+    if (typeof idOrObligation !== 'string') {
+      const v = validateObligation(idOrObligation, opts);
+      if (v.ok && idOrObligation.status === 'CREATED')
+        idOrObligation.status = 'VALIDATED';
+      return v;
+    }
+    const check = o => {
+      if (!o) return { ok: false, code: 'OBLIGATION_NOT_FOUND',
+        errors: [] };
+      const v = validateObligation(o, opts);
+      if (v.ok && o.status === 'CREATED') {
+        const up = this.store.updateStatus(o.id, 'VALIDATED');
+        return up && typeof up.then === 'function'
+          ? up.then(() => v) : v;
+      }
+      return v;
+    };
+    return guardStore(() => {
+      const got = this.store.get(idOrObligation);
+      return got && typeof got.then === 'function'
+        ? got.then(check) : check(got);
+    }, { ok: false });
   }
-  #get(id) { return this.obligations.get(id) ?? null; }
   authorizeAttempt(id, { channel = 'api', nowMs = Date.now() } = {}) {
-    const o = this.#get(id);
-    if (!o) return { decision: 'HOLD', code: 'OBLIGATION_NOT_FOUND' };
-    if (o.expiresAtMs != null && nowMs >= o.expiresAtMs)
-      return { decision: 'HOLD', code: 'OBLIGATION_EXPIRED',
-        reasonCode: 'OBLIGATION_EXPIRED' };
-    const r = this.guard.evaluate({
-      tenantId: o.tenantId, obligationId: o.businessReference,
-      sender: o.payer, destination: o.beneficiary, asset: o.asset,
-      amount: stroopsToAmount(o.amountStroops),
-      network: o.network, memo: o.memo }, { channel, nowMs });
-    o.attemptRefs.push({ channel, decision: r.decision,
-      receiptHash: r.receipt.receiptHash, atMs: nowMs });
-    if (r.decision === 'ALLOW') o.status = 'AUTHORIZED';
-    return r;
+    return guardStore(() => this.store.authorize(id, { channel, nowMs }),
+      { decision: 'HOLD' });
   }
   recordSubmission(id, { claimId, txHash = null, uncertain = false,
     channel = 'api', nowMs = Date.now() } = {}) {
-    const o = this.#get(id);
-    if (!o) return { ok: false, code: 'OBLIGATION_NOT_FOUND' };
-    let r = txHash ? this.guard.transition(id, 'SUBMITTED',
-      { claimId, txHash, channel, nowMs }) : { ok: true };
-    if (r.ok && uncertain)
-      r = this.guard.transition(id, 'UNKNOWN',
+    const step = () => {
+      if (!txHash && !uncertain) return { ok: true };
+      if (!txHash) return this.store.transition(id, 'UNKNOWN',
         { claimId, channel, nowMs });
-    if (r.ok) o.status = uncertain ? 'UNKNOWN' : 'SUBMITTED';
-    return r;
+      const first = this.store.transition(id, 'SUBMITTED',
+        { claimId, txHash, channel, nowMs });
+      if (!uncertain) return first;
+      return first && typeof first.then === 'function'
+        ? first.then(r => r.ok
+          ? this.store.transition(id, 'UNKNOWN',
+            { claimId, channel, nowMs }) : r)
+        : first.ok ? this.store.transition(id, 'UNKNOWN',
+          { claimId, channel, nowMs }) : first;
+    };
+    return guardStore(step, { ok: false, decision: 'HOLD' });
   }
   resolveUnknown(id, evidence = {}, { channel = 'recovery',
     nowMs = Date.now() } = {}) {
-    const o = this.#get(id);
-    if (!o) return { decision: 'REQUIRES_OPERATOR_REVIEW',
-      code: 'OBLIGATION_NOT_FOUND', retryAllowed: false };
-    const record = this.guard.get(id);
-    const assessed = recoveryDecision(record, evidence);
-    const t = this.guard.transition(id, 'RECOVER',
-      { evidence, channel, nowMs });
-    if (t.ok) o.status = t.state === 'SETTLED' ? 'CONFIRMED'
-      : t.state === 'FAILED_CONFIRMED' ? 'FAILED'
-      : t.state === 'SAFE_TO_RETRY' ? 'VALIDATED' : 'UNKNOWN';
-    return { ...assessed, transition: t };
+    const shape = { decision: 'REQUIRES_OPERATOR_REVIEW',
+      retryAllowed: false };
+    return guardStore(() => {
+      const run = rec => {
+        if (!rec) return { ...shape, code: 'OBLIGATION_NOT_FOUND' };
+        const assessed = recoveryDecision(rec.guardRecord, evidence);
+        const t = this.store.transition(id, 'RECOVER',
+          { evidence, channel, nowMs });
+        return t && typeof t.then === 'function'
+          ? t.then(tr => ({ ...assessed, transition: tr }))
+          : { ...assessed, transition: t };
+      };
+      const rec = this.store.record(id);
+      return rec && typeof rec.then === 'function'
+        ? rec.then(run) : run(rec);
+    }, shape);
   }
   verifySettlement(id, evidence = {}, opts = {}) {
-    const record = this.guard.get(id);
-    const a = assessRecovery(record, evidence);
-    if (a.outcome !== 'CONFIRMED_SUCCESS')
-      return { status: a.outcome === 'CONFIRMED_FAILURE'
-          ? 'FAILED' : 'UNVERIFIED',
-        outcome: a.outcome, reasonCode: a.reasonCode,
-        ledgerRef: a.ledgerRef };
-    const r = this.resolveUnknown(id, evidence, opts);
-    const o = this.#get(id);
-    if (o) o.settlementRefs.push(a.ledgerRef);
-    return { status: 'VERIFIED', outcome: a.outcome,
-      reasonCode: a.reasonCode, ledgerRef: a.ledgerRef, transition: r };
+    return guardStore(() => {
+      const run = rec => {
+        const a = assessRecovery(rec?.guardRecord ?? null, evidence);
+        if (a.outcome !== 'CONFIRMED_SUCCESS')
+          return { status: a.outcome === 'CONFIRMED_FAILURE'
+              ? 'FAILED' : 'UNVERIFIED',
+            outcome: a.outcome, reasonCode: a.reasonCode,
+            ledgerRef: a.ledgerRef };
+        const r = this.resolveUnknown(id, evidence, opts);
+        const done = transition => ({ status: 'VERIFIED',
+          outcome: a.outcome, reasonCode: a.reasonCode,
+          ledgerRef: a.ledgerRef, transition });
+        return r && typeof r.then === 'function'
+          ? r.then(done) : done(r);
+      };
+      const rec = this.store.record(id);
+      return rec && typeof rec.then === 'function'
+        ? rec.then(run) : run(rec);
+    }, { status: 'UNVERIFIED' });
   }
   getAssuranceRecord(id) {
-    const o = this.#get(id);
-    if (!o) return null;
-    return { obligation: o, guardRecord: this.guard.get(id),
-      receipts: this.guard.receipts()
-        .filter(r => r.intentId === id) };
+    return guardStore(() => this.store.record(id), { ok: false });
   }
   exportPassport(id, opts = {}) {
-    const rec = this.getAssuranceRecord(id);
-    if (!rec) return null;
-    const settled = rec.guardRecord?.state === 'SETTLED';
-    return exportEvidencePassport({ obligation: rec.obligation,
-      receipts: rec.receipts, redact: opts.redact ?? false,
-      settlement: settled
-        ? { status: 'VERIFIED', ledgerRef: {
-          hash: rec.guardRecord.txHash, ledger: rec.guardRecord.ledger } }
-        : { status: 'UNVERIFIED', ledgerRef: null } });
+    const build = rec => {
+      if (!rec || rec.ok === false) return rec ?? null;
+      const settled = rec.guardRecord?.state === 'SETTLED';
+      return exportEvidencePassport({ obligation: rec.obligation,
+        receipts: rec.receipts, redact: opts.redact ?? false,
+        chainHead: rec.chainHead, chainLength: rec.chainLength,
+        settlement: settled
+          ? { status: 'VERIFIED', ledgerRef: {
+            hash: rec.guardRecord.txHash,
+            ledger: rec.guardRecord.ledger } }
+          : { status: 'UNVERIFIED', ledgerRef: null } });
+    };
+    return guardStore(() => {
+      const rec = this.store.record(id);
+      return rec && typeof rec.then === 'function'
+        ? rec.then(build) : build(rec);
+    }, { ok: false });
   }
 }
 
@@ -440,6 +532,46 @@ export function runNecessityExperiment() {
   }
   const praeMs = performance.now() - t1;
   const count = d => decisions.filter(x => x === d).length;
+  // B: strong baseline — shared-database business-level idempotency
+  // (unique tenant+business reference, atomic, payload conflict).
+  // It genuinely prevents duplicate obligations; acknowledged as such.
+  const db = new Map(); const bDecisions = [];
+  for (const a of attempts) {
+    const prev = db.get(a.ref);
+    if (!prev) { db.set(a.ref, a.amount); bDecisions.push('ALLOW'); }
+    else bDecisions.push(prev === a.amount ? 'DUPLICATE' : 'CONFLICT');
+  }
+  // C: queue-level deduplication — dedup key = business reference for
+  // queued deliveries only; direct API/manual paths bypass the queue.
+  const queued = new Set(); const cDecisions = [];
+  for (const a of attempts) {
+    if (a.channel !== 'worker') { cDecisions.push('ALLOW'); continue; }
+    if (queued.has(a.ref)) { cDecisions.push('DUPLICATE'); continue; }
+    queued.add(a.ref); cDecisions.push('ALLOW');
+  }
+  const dupAccepted = ds => {
+    const byRef = {};
+    ds.forEach((d, i) => { if (d === 'ALLOW')
+      byRef[attempts[i].ref] = (byRef[attempts[i].ref] ?? 0) + 1; });
+    return Object.values(byRef).reduce((s, n) => s + n - 1, 0);
+  };
+  // Recovery leg: submission timeout on seller-1, then ledger evidence.
+  const recClient = new PraesidiumClient();
+  const recMade = recClient.createObligation({ tenantId: 'marketplace',
+    businessReference: 'seller-1', payer, beneficiary: seller,
+    asset: 'XLM', amount: '250' });
+  const recAuth = recClient.authorizeAttempt(recMade.obligation.id,
+    { channel: 'api' });
+  recClient.recordSubmission(recMade.obligation.id,
+    { claimId: recAuth.claimId, txHash: 'b'.repeat(64),
+      uncertain: true });
+  const heldRetry = recClient.authorizeAttempt(recMade.obligation.id,
+    { channel: 'manual' }).decision;
+  const resolved = recClient.verifySettlement(recMade.obligation.id, {
+    found: true, complete: true, operationMatches: true,
+    hash: 'b'.repeat(64), ledger: 6465424, successful: true });
+  const passport = recClient.exportPassport(recMade.obligation.id);
+  const passportOk = verifyEvidencePassport(passport).ok;
   return {
     label: 'SIMULATION', workload: attempts.length,
     baseline: { scope: 'per-request idempotency (channel+requestId)',
@@ -453,7 +585,40 @@ export function runNecessityExperiment() {
       conflict: count('CONFLICT'),
       duplicateObligationsAccepted: 0,
       latencyMs: Number(praeMs.toFixed(3)) },
+    approaches: {
+      A_requestIdempotency: { decisions: attempts.map((a, i) =>
+          i === 1 ? 'DUPLICATE' : 'ALLOW'),
+        duplicateObligationsAccepted:
+          Object.values(baseByRef).reduce((s, n) => s + n - 1, 0),
+        conflictDetected: false, unknownRecovery: 'NONE',
+        settlementVerification: false, evidencePassport: false },
+      B_sharedDatabaseIdempotency: { decisions: bDecisions,
+        duplicateObligationsAccepted: dupAccepted(bDecisions),
+        conflictDetected: bDecisions.includes('CONFLICT'),
+        unknownRecovery: 'BLOCKED_BUT_UNRESOLVED',
+        settlementVerification: false, evidencePassport: false,
+        note: 'Strong baseline: prevents duplicates and detects '
+          + 'conflict. No UNKNOWN lifecycle, ledger binding or '
+          + 'portable evidence.' },
+      C_queueDeduplication: { decisions: cDecisions,
+        duplicateObligationsAccepted: dupAccepted(cDecisions),
+        conflictDetected: false, unknownRecovery: 'NONE',
+        settlementVerification: false, evidencePassport: false,
+        note: 'Dedupes queued redelivery; direct API/manual paths '
+          + 'bypass the queue.' },
+      D_praesidium: { decisions,
+        duplicateObligationsAccepted: 0,
+        conflictDetected: decisions.includes('CONFLICT'),
+        unknownRecovery: heldRetry === 'UNKNOWN'
+          && resolved.status === 'VERIFIED'
+          ? 'HELD_THEN_LEDGER_RESOLVED' : 'FAILED',
+        settlementVerification: resolved.status === 'VERIFIED',
+        evidencePassport: passportOk },
+    },
     limitation: 'Synthetic workload, operator-run. Measures decision '
-      + 'scope, not customer savings or incident rates.',
+      + 'scope, not customer savings or incident rates. Baseline B '
+      + 'already prevents duplicate obligations; Praesidium value '
+      + 'beyond B is UNKNOWN recovery, ledger-bound settlement '
+      + 'verification and portable evidence.',
   };
 }

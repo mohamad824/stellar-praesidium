@@ -73,3 +73,27 @@ Starters: `examples/starters/` (marketplace, payroll, remittance —
 one core). Coordination scope stays honest per store: memory = one
 process, file = one host, PostgreSQL = shared database across
 instances; none of that is proof of production HA.
+
+## Persistence (unified ObligationStore)
+
+One store owns the obligation registry, the execution claim and the
+decision-receipt chain in a single atomic section — there is no
+split where the guard is durable but the registry is process-local.
+
+```js
+import { PraesidiumClient, PostgresObligationStore }
+  from 'stellar-praesidium';
+const client = await PraesidiumClient.create({
+  store: new PostgresObligationStore(pool) });
+const { obligation } = await client.createObligation(input);
+const authorization = await client.authorizeAttempt(obligation.id);
+```
+
+Scopes, honestly: `MemoryObligationStore` = one process;
+`FileObligationStore` = one host (lockfile + atomic rename, restart
+keeps UNKNOWN/SUBMITTED/CONFIRMED/FAILED); `PostgresObligationStore`
+= shared database across instances (advisory locks, primary keys,
+unique tenant+business reference, obligation+claim+receipt in one
+transaction). Store failure fails closed (`HOLD` /
+`STORE_UNAVAILABLE`) — never a silent memory fallback, never a
+fabricated ALLOW. None of this is proof of production HA.

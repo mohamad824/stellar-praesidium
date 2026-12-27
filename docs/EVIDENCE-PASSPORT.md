@@ -26,3 +26,18 @@ Honesty rule: a passport is **not proof of settlement** unless its
 settlement status is `VERIFIED` with a ledger reference — and even
 then the ledger, not the package, is the evidence. Simulation
 passports say `UNVERIFIED`.
+
+## Verification levels (kept separate)
+
+- **Integrity** — passport/obligation/receipt hashes and the receipt
+  manifest (count, seqs, hashes, chain head/length) are consistent;
+  missing or extra receipts are detected.
+- **Authenticity** — NOT proven by hashes. A valid hash does not
+  prove the source was trusted; pin the chain head outside operator
+  control for that.
+- **Settlement** — `VERIFIED` requires a decision receipt carrying
+  the same ledger reference and a `CONFIRMED` obligation, so editing
+  JSON (even recomputing the passport hash) cannot raise the status.
+
+Standalone check without any Praesidium instance:
+`npm run verify:passport -- passport.json`.
