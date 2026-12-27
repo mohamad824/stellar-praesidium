@@ -2,7 +2,7 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 82a3761
+commit: ca8580a
 timestamp: 2026-12-26
 reproduction: npm ci && npm run judge:path && npm test && node scripts/docs-consistency.mjs
 result: technical detail moved from README 26 Dec 2026; JS 652 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
@@ -19,7 +19,7 @@ Component names from earlier standalone builds appear below only as
 historical engineering provenance. The product surface is one name:
 **Stellar Praesidium** — VALIDATE, PROTECT, RECOVER, VERIFY.
 
-> **Canonical test count (26 Dec 2026, anchor `82a3761`, `npm test` re-run): JS 652 pass / 0 fail / 32 skipped; Rust 65 pass / 0 fail.** Any other count anywhere in this repo is a dated historical checkpoint, labelled historical — not the current result.
+> **Canonical test count (26 Dec 2026, anchor `ca8580a`, `npm test` re-run): JS 652 pass / 0 fail / 32 skipped; Rust 65 pass / 0 fail.** Any other count anywhere in this repo is a dated historical checkpoint, labelled historical — not the current result.
 
 **The one demo — one problem, one flow, one proof:**
 *Problem:* a marketplace payout times out; the operator cannot tell whether

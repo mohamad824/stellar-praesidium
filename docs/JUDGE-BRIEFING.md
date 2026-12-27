@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 82a3761
+commit: ca8580a
 timestamp: 2026-12-25T20:40:00Z
 reproduction: npm run judge:path (plus paths in body)
-result: synchronized to anchor 82a3761; JS 652 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
+result: synchronized to anchor ca8580a; JS 652 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
@@ -21,7 +21,7 @@ JS suite: 652 pass / 0 fail / 32 skipped (PostgreSQL suites run in CI).
 Rust 62 pass / 0 fail; Rust↔JS parity 10,000 vectors; PostgreSQL races
 8/32/100/200 clients in CI (PostgreSQL multi-process races, separate
 from the in-process concurrency ladder 1/8/32/100/200). Anchor
-`82a3761`. Canonical workflow:
+`ca8580a`. Canonical workflow:
 VALIDATE → PROTECT → RECOVER → VERIFY
 (authorize/execute-handoff/monitor-reconcile are stages inside
 PROTECT/RECOVER, not a second headline). Pilot kit now carries structured feedback +

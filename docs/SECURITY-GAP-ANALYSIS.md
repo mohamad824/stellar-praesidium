@@ -2,14 +2,14 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 82a3761
+commit: ca8580a
 timestamp: 2026-12-26T03:05:00Z
 reproduction: npm ci && npm test && node scripts/docs-consistency.mjs
-result: synchronized to anchor 82a3761; JS 652 pass / 0 fail / 32 skipped operator-run; no security audit, pilot 0, independent reviewer 0
+result: synchronized to anchor ca8580a; JS 652 pass / 0 fail / 32 skipped operator-run; no security audit, pilot 0, independent reviewer 0
 validation: operator-run
 -->
 
-Synchronized 26 Dec 2026 to `82a3761`. JS 652 pass / 0 fail / 31
+Synchronized 26 Dec 2026 to `ca8580a`. JS 652 pass / 0 fail / 31
 skipped (operator-run, re-run 26 Dec 2026; skipped are
 PostgreSQL/environment-gated suites that execute in CI, never
 counted as passed). Rust 62 pass / 0 fail.

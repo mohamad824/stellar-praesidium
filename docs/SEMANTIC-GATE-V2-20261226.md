@@ -2,16 +2,16 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 82a3761
+commit: ca8580a
 timestamp: 2026-12-26
 reproduction: npm run docs:check && npm test && npm run judge:path && npm run validate
-result: semantic gate V2 at anchor 82a3761; JS 652 pass / 0 fail / 32 skipped, Rust 65 pass / 0 fail, judge:path 4/4 PASS, validate 5/5 PASS, docs gate 198 checked 0 failed; pilot 0, independent reviewer 0, not production-ready
+result: semantic gate V2 at anchor ca8580a; JS 652 pass / 0 fail / 32 skipped, Rust 65 pass / 0 fail, judge:path 4/4 PASS, validate 5/5 PASS, docs gate 198 checked 0 failed; pilot 0, independent reviewer 0, not production-ready
 validation: operator-run
 -->
 
 Operator-run. Pilot 0, independent reviewer 0, no security audit,
 not production-ready. Video held; BUIDL not submitted. Baseline
-HEAD `c3beb39`, product anchor `82a3761` (gate tooling and docs
+HEAD `c3beb39`, product anchor `ca8580a` (gate tooling and docs
 only; anchor and JS count unchanged).
 
 ## Canonical truth enforced

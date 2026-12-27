@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 82a3761
+commit: ca8580a
 timestamp: 2026-12-27T05:16:00+07:00
 reproduction: npm run validate && node scripts/docs-consistency.mjs
-result: synchronized to anchor 82a3761; JS 652 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
+result: synchronized to anchor ca8580a; JS 652 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
@@ -20,11 +20,11 @@ Horizon/RPC, SDP, wallets, and signers; it does not replace them.
 Count lineage: JS **613** at product anchor `d95f266` (docs sync
 `a0be576`) → JS **616** at `c3318c1` → JS **618** at `399adfe` →
 JS **620** at `5c7db4f` → JS **622** at `e314eea` → **JS 652 at
-current anchor `82a3761`**. 613 is superseded history,
+current anchor `ca8580a`**. 613 is superseded history,
 not a competing current result.
 
 Fresh canonical validation, run on the exact final HEAD before this
-document (anchor `82a3761`):
+document (anchor `ca8580a`):
 
 - `npm run validate` exit 0 — judge:path 4/4 PASS, JS **652 pass /
   0 fail / 32 skipped** (skipped = PostgreSQL/environment-gated

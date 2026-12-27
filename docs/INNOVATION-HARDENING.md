@@ -2,7 +2,7 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 82a3761
+commit: ca8580a
 timestamp: 2026-12-27T07:50:00+07:00
 reproduction: npm run demo:postgres:channels && node --test test/intent-differential.test.mjs test/cross-channel-intent.test.mjs && cargo test --manifest-path rust/Cargo.toml --test intent_differential
 result: innovation hardening; pilot 0, no independent reviewer
