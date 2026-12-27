@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: da23468
+commit: 13e7f13
 timestamp: 2026-12-26
 reproduction: npm run operator -- payouts.csv --sender G... --out operator-out
-result: operator CLI shipped at anchor da23468; JS 709 pass / 0 fail / 34 skipped operator-run; pilot 0, no independent reviewer
+result: operator CLI shipped at anchor 13e7f13; JS 715 pass / 0 fail / 34 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 

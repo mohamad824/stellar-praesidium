@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: da23468
+commit: 13e7f13
 timestamp: 2026-12-25T20:40:00Z
 reproduction: npm run judge:path && npm run demo && node scripts/docs-consistency.mjs
-result: synchronized to anchor da23468; JS 709 pass / 0 fail / 34 skipped operator-run; pilot 0, no independent reviewer
+result: synchronized to anchor 13e7f13; JS 715 pass / 0 fail / 34 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
@@ -13,7 +13,7 @@ validation: operator-run
 
 Version 0.2.0 · Repo: https://github.com/mohamad824/stellar-praesidium ·
 Demo: https://mohamad824.github.io/stellar-praesidium/
-JS suite: 709 pass / 0 fail / 34 skipped (PostgreSQL suites run in CI).
+JS suite: 715 pass / 0 fail / 34 skipped (PostgreSQL suites run in CI).
 
 Judge one-pager: [`docs/JUDGE-GUIDE.md`](docs/JUDGE-GUIDE.md).
 Video held by Zul; everything below is runnable without it.
@@ -26,7 +26,37 @@ critical-path benchmark table (`npm run bench -- --write`,
 docs/BENCHMARKS.md, operator-run), the 12-scenario simulator, real
 testnet evidence, and the verification portal.
 
-## Judge path: 4 stages, one run (start here)
+## Judge sequence: 60–90 seconds, one obligation (start here)
+
+One marketplace payout obligation, three channels, in order —
+**ALLOW → DUPLICATE → CONFLICT → UNKNOWN → ledger proof → SETTLED**:
+
+```sh
+npm ci
+npm run demo:channels          # SIMULATION: API ALLOW, worker-retry
+                               # DUPLICATE, changed amount CONFLICT,
+                               # response lost -> UNKNOWN held,
+                               # ledger evidence -> SETTLED once.
+                               # Memory store = single-process only.
+npm run demo:postgres:channels # REAL POSTGRESQL (local/CI): independent
+                               # API/worker/recovery processes, one
+                               # shared DB, concurrent duplicate +
+                               # conflict, atomic claim+receipt.
+npm run demo:e2e-external      # REAL TESTNET (operator-run): unsigned
+                               # SDK txs from an external process, only
+                               # the ALLOW reaches the external signer,
+                               # Horizon evidence (sender, destination,
+                               # asset, exact-stroops amount, memo,
+                               # ledger, operation) -> SETTLED once.
+```
+
+Labels are never mixed: SIMULATION ≠ PostgreSQL coordination ≠
+REAL TESTNET; all are OPERATOR-RUN and NOT INDEPENDENTLY VALIDATED
+(pilot 0, independent reviewer 0). Praesidium is non-custodial and
+complements SDK/Horizon/SDP/wallet/signer — it holds no keys and
+never signs or submits; only the external operator workflow does.
+
+## Judge path: 4 stages, one run
 
 ```sh
 npm ci
