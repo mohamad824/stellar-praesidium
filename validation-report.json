@@ -1,8 +1,8 @@
 {
   "kind": "stellar-aegis/validation-run",
-  "commit": "bf5e78f062ab522ec31f438a83d5fd77fc94fad9",
+  "commit": "ec2a7c25ddf28c9e5bf0ad03576bef53fd2c32a3",
   "commitMeaning": "commit is the exact HEAD this run executed on (the code anchor when run at the anchor). Documentation HEAD may later be a docs-only sync commit citing this anchor; the counts in this report belong to commit, not to any later docs commit.",
-  "at": "2026-12-27T08:18:37.414Z",
+  "at": "2026-12-27T08:24:34.540Z",
   "reviewer": "UNSET — set AEGIS_REVIEWER to your name/handle before publishing",
   "independent": false,
   "note": "Independent only if run and published by someone other than the author. Publish pass or fail with this file.",
@@ -30,7 +30,7 @@
         "ℹ cancelled 0",
         "ℹ skipped 32",
         "ℹ todo 0",
-        "ℹ duration_ms 89688.917636"
+        "ℹ duration_ms 90328.161287"
       ],
       "actual": {
         "pass": 659,
