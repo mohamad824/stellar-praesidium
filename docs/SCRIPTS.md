@@ -25,7 +25,6 @@ one group, so this map cannot silently drift.
 - `npm run demo` — `node bin/praesidium.mjs demo`
 - `npm run why:praesidium` — `node scripts/why-praesidium.mjs`
 - `npm run proof` — `node scripts/proof.mjs`
-- `npm run demo:ae` — `node scripts/demo-ae.mjs`
 - `npm run demo:channels` — `node scripts/demo-three-channels.mjs`
 - `npm run demo:operator-need` — `node scripts/operator-need-comparison.mjs`
 - `npm run demo:ecosystem` — `node scripts/demo-ecosystem.mjs` (real SDK unsigned preparation, external signer boundary, nothing signed/submitted)
@@ -41,33 +40,20 @@ one group, so this map cannot silently drift.
 - `npm run validate:judge` — `node scripts/judge-60.mjs`
 - `npm run reproduce:one` — `bash verify.sh`
 - `npm run demo:judge` — `node demo/judge-demo.mjs`
-- `npm run demo:core` — `node scripts/core-workflow-demo.mjs`
-- `npm run demo:60-7` — `node scripts/demo-60-7.mjs`
-- `npm run demo:a-g` — `node scripts/demo-a-g.mjs`
-- `npm run demo:market-fit` — `node scripts/market-fit-demo.mjs`
 - `npm run bench` — `node bin/praesidium.mjs benchmark`
 - `npm run bench:check` — `node bin/praesidium.mjs benchmark --quick --check`
 - `npm run bench:v2` — `node demo/bench-v2.mjs`
-- `npm run bench:critical` — `node scripts/benchmark-critical.mjs`
-- `npm run bench:scale` — `node scripts/benchmark-scale.mjs`
 - `npm run bench:cpu` — `node scripts/benchmark-cpu.mjs`
 - `npm run bench:network` — `node scripts/benchmark-network.mjs`
 - `npm run evidence:metrics` — `node scripts/evidence-metrics.mjs`
 - `npm run evidence:manifest` — `node scripts/evidence-manifest.mjs --generate`
 - `npm run evidence:verify` — `node scripts/evidence-manifest.mjs --verify`
-- `npm run compare:ecosystem` — `node scripts/comparative-validation.mjs`
 - `npm run wtp:analyze` — `node scripts/wtp-analyze.mjs`
-- `npm run readiness:gate` — `node scripts/readiness-gate.mjs`
-- `npm run readiness:final` — `node scripts/final-readiness.mjs`
-- `npm run validate:top5` — `node scripts/top5-validation.mjs`
-- `npm run judge:ready9` — `node scripts/judge-ready-9.mjs --write`
 - `npm run report:e2e` — `node scripts/stellar-e2e-report.mjs --write`
 - `npm run outcomes` — `node demo/distributed2-outcomes.mjs`
 
 ## Security — fuzz, mutation, adversarial, parity
 
-- `npm run mutation` — `node scripts/mutation-test.mjs`
-- `npm run adversarial:exceptional` — `node scripts/adversarial-exceptional.mjs`
 - `npm run verify:differential` — `node scripts/differential-verification.mjs`
 - `npm run validate:independent` — `node scripts/independent-validation.mjs`
 - `npm run verify:receipt-standalone` — `node scripts/verify-receipt-standalone.mjs`
@@ -86,14 +72,12 @@ one group, so this map cannot silently drift.
 - `npm run pilot` — `node scripts/pilot.mjs`
 - `npm run pilot:self-service` — `node scripts/self-service-pilot.mjs`
 - `npm run pilot:testnet` — `node scripts/testnet-pilot.mjs`
-- `npm run pilot:validation` — `node scripts/pilot-validation.mjs`
 - `npm run verify:pilot` — `node scripts/verify-pilot-evidence.mjs`
 - `npm run pilot:sim` — `node scripts/operator-pilot-sim.mjs`
 - `npm run operator:100` — `node scripts/operator-100-testnet.mjs`
 - `npm run operator` — `node scripts/operator-batch.mjs`
 - `npm run dual:live` — `node scripts/dual-horizon-live.mjs`
 - `npm run demo:e2e-testnet` — `node scripts/judge-testnet-e2e.mjs`
-- `npm run verify:e2e` — `node scripts/verify-judge-e2e.mjs`
 - `npm run sdp:smoke` — `node scripts/sdp-live-smoke.mjs`
 - `npm run test:postgres:docker` — `node scripts/pg-docker.mjs`
 - `npm run setup:guided` — `node scripts/guided-setup.mjs`

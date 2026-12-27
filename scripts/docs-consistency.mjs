@@ -1025,32 +1025,6 @@ export function checkIndependentValidationPackage(root, { anchor } = {}) {
   return errors;
 }
 
-// Evidence freshness (26 Dec 2026): generated evidence must not
-// predate the script that generates it. JUDGE-READY-9-RESULTS.json
-// once carried a timestamp from before the crash/restart fix in
-// scripts/judge-ready-9.mjs, so it did not prove the fixed script
-// had ever been re-run. generatedAt must be >= the last commit
-// touching the generator script; otherwise regenerate with
-// `npm run judge:ready9 -- --write` and commit the fresh JSON.
-export function checkJudgeReadyFreshness(jsonText, scriptCommitIso) {
-  const errors = [];
-  let data;
-  try { data = JSON.parse(jsonText); }
-  catch (e) { return [`docs/JUDGE-READY-9-RESULTS.json: invalid JSON (${e.message})`]; }
-  const generatedAt = Date.parse(data.generatedAt ?? '');
-  if (!Number.isFinite(generatedAt))
-    errors.push('docs/JUDGE-READY-9-RESULTS.json: generatedAt missing/invalid; regenerate with npm run judge:ready9 -- --write');
-  const scriptAt = Date.parse(scriptCommitIso ?? '');
-  if (!Number.isFinite(scriptAt))
-    errors.push('docs/JUDGE-READY-9-RESULTS.json: cannot determine last commit time of scripts/judge-ready-9.mjs (shallow clone?); failing closed');
-  if (Number.isFinite(generatedAt) && Number.isFinite(scriptAt) && generatedAt < scriptAt)
-    errors.push(`docs/JUDGE-READY-9-RESULTS.json: generatedAt ${data.generatedAt} predates scripts/judge-ready-9.mjs last change ${scriptCommitIso}; stale evidence does not prove the current script ran — regenerate with npm run judge:ready9 -- --write`);
-  if (data.pass !== true)
-    errors.push('docs/JUDGE-READY-9-RESULTS.json: pass is not true');
-  return errors;
-}
-
-
 // Truth-audit surfaces (26 Dec 2026): documents that duplicate the
 // signing/burn scope claim must carry the exact A/B/C form, and
 // living no-header documents + evidence JSON are scanned for the
@@ -1209,19 +1183,6 @@ export function runSyncChecks(root, { anchor, syncDocs = SYNC_DOCS } = {}) {
         errors.push(`docs/EVIDENCE-METRICS.json: blindCases "${blindClaim}" != derived ${adv.blindTotal}/${adv.blindTotal} per seed; regenerate metrics`);
     }
     results.push({ file: 'docs/EVIDENCE-METRICS.json', outcome: errors.length ? 'fail' : 'pass', errors, via: 'sync' });
-  }
-  const judgeReadyPath = join(root, 'docs/JUDGE-READY-9-RESULTS.json');
-  if (existsSync(judgeReadyPath)) {
-    let scriptCommitIso = null;
-    try {
-      scriptCommitIso = execFileSync('git',
-        ['log', '-1', '--format=%cI', '--', 'scripts/judge-ready-9.mjs'],
-        { cwd: root, encoding: 'utf8' }).trim() || null;
-    } catch { scriptCommitIso = null; }
-    const errors = checkJudgeReadyFreshness(
-      readFileSync(judgeReadyPath, 'utf8'), scriptCommitIso);
-    results.push({ file: 'docs/JUDGE-READY-9-RESULTS.json',
-      outcome: errors.length ? 'fail' : 'pass', errors, via: 'sync' });
   }
   if (process.env.PRAESIDIUM_JS_RESULT_FILE) {
     let errors = [];

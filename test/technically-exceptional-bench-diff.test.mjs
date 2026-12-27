@@ -11,86 +11,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  runBenchmark, buildWorkload, DEFAULT_SIZES,
-} from '../scripts/benchmark-scale.mjs';
-import {
   runDifferential, sdpHashFromDocs, SDP_TESTNET_LEDGER,
 } from '../scripts/differential-verification.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-
-test('bench workload is deterministic and SDP-shaped', () => {
-  const a = buildWorkload(100);
-  const b = buildWorkload(100);
-  assert.deepEqual(a, b);
-  assert.equal(a.length, 100);
-  assert.equal(new Set(a.map(p => p.id)).size, 100);
-  const statuses = {};
-  for (const p of a) statuses[p.status] = (statuses[p.status] || 0) + 1;
-  assert.deepEqual(statuses, { SUCCESS: 90, PENDING: 5, FAILED: 5 });
-  for (const p of a) {
-    assert.match(p.amount, /^\d+\.\d{7}$/);
-    assert.equal(p.asset.code, 'USDC');
-    assert.match(p.receiver_wallet.stellar_address, /^G[A-Z2-7]{55}$/);
-    if (p.status === 'SUCCESS')
-      assert.match(p.stellar_transaction_id, /^[0-9a-f]{64}$/);
-  }
-  assert.deepEqual(DEFAULT_SIZES, [1, 10, 100, 500, 1000]);
-});
-
-test('bench:scale report: SIMULATION baseline, both paths, percentiles, recovery', () => {
-  const report = runBenchmark({ sizes: [1, 10, 100],
-    targetInstructions: 300 });
-  assert.equal(report.kind, 'stellar-praesidium/performance-benchmark/v1');
-  assert.equal(report.evidenceType, 'SIMULATION');
-  assert.match(report.disclaimer, /NOT a measurement of\s+a real SDP/);
-  assert.match(report.disclaimer, /no claim about SDP/);
-  assert.ok(report.environment.commit);
-  assert.match(report.environment.node, /^v\d+/);
-  assert.ok(report.environment.cpu);
-  assert.ok(report.environment.totalMemBytes > 0);
-  assert.ok(report.environment.timestamp);
-  assert.match(report.environment.reproductionCommand, /bench:scale/);
-  assert.equal(report.results.length, 3);
-  for (const r of report.results) {
-    for (const m of [r.baseline, r.praesidium]) {
-      assert.equal(m.workloadSize, r.workloadSize);
-      assert.ok(m.processed >= 300);
-      assert.equal(m.errors, 0);
-      assert.equal(m.errorRate, 0);
-      assert.ok(m.throughputPerSec > 0);
-      const { p50, p95, p99, samples } = m.perInstructionMs;
-      assert.ok(samples >= 3);
-      assert.ok(p50 > 0 && p50 <= p95 && p95 <= p99,
-        `percentiles ordered: ${p50} <= ${p95} <= ${p99}`);
-      assert.equal(typeof m.rssDeltaBytes, 'number');
-    }
-    // Same workload both paths: outcome counts cover every instruction.
-    const sum = o => Object.values(o).reduce((x, y) => x + y, 0);
-    assert.equal(sum(r.baseline.outcomes), r.baseline.processed);
-    assert.equal(sum(r.praesidium.outcomes), r.praesidium.processed);
-    assert.equal(r.praesidium.duplicatesBlocked, 0);
-    // UNKNOWN recovery: all resolve to SETTLED_VERIFIED locally.
-    assert.equal(r.recovery.unknownCount, r.workloadSize);
-    assert.equal(r.recovery.resolvedSettledVerified, r.workloadSize);
-    assert.ok(r.recovery.totalRecoveryMs >= 0);
-  }
-});
-
-test('bench:scale CLI --json --write --out writes raw JSON report', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'praesidium-bench-'));
-  const out = join(dir, 'PERFORMANCE-BENCHMARK.json');
-  const stdout = execFileSync(process.execPath,
-    [join(ROOT, 'scripts/benchmark-scale.mjs'),
-      '--sizes', '1,10', '--target', '100', '--json',
-      '--write', '--out', out],
-    { encoding: 'utf8', timeout: 60_000 });
-  const fromStdout = JSON.parse(stdout);
-  const fromFile = JSON.parse(readFileSync(out, 'utf8'));
-  assert.equal(fromStdout.kind, fromFile.kind);
-  assert.equal(fromFile.results.length, 2);
-  assert.equal(fromFile.evidenceType, 'SIMULATION');
-});
 
 test('verify:differential: no unclassified mismatch, honest classifications', async () => {
   const report = await runDifferential(); // no network by default

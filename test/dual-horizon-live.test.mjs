@@ -55,7 +55,6 @@ test('judge testnet E2E evidence: four stages, hashes, pilot 0', () => {
   assert.equal(e.pilot, 0);
   assert.equal(e.independentReviewer, 0);
   assert.equal(e.verdict, 'PASS');
-  assert.equal(e.judgeVerifyOneLine, 'node scripts/verify-judge-e2e.mjs');
   assert.deepEqual(e.stages.map(s => s.stage), [1, 2, 3, 4]);
   const [s1, s2, s3, s4] = e.stages;
   assert.match(s1.tx.hash, HASH_RE);

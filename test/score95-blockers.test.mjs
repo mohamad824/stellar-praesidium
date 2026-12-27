@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { mapSdpPayment, classifySdpOutcome, createSdpAdapter }
   from '../src/ecosystem.mjs';
 import { analyzeWtp } from '../scripts/wtp-analyze.mjs';
-import { readinessGate } from '../scripts/readiness-gate.mjs';
 
 // Shape copied from upstream SDP source schema
 // (stellar-disbursement-platform-backend@1766011,
@@ -60,14 +59,3 @@ test('WTP analyzer refuses to invent willingness to pay', () => {
   assert.match(r.caveat, /not payment/);
 });
 
-test('readiness gate stays pilot-ready, not production-ready', () => {
-  const g = readinessGate();
-  assert.match(g.verdict, /PILOT-READY \(TESTNET\)/);
-  assert.deepEqual(g.unmetProduction.sort(), [
-    'independent-review', 'mainnet-operation', 'real-operator-pilot',
-    'sdp-external-tenant', 'willingness-to-pay']);
-  const full = readinessGate({ realOperatorPilot: true,
-    independentReview: true, sdpExternalTenant: true,
-    paidCustomer: true, mainnetOperation: true });
-  assert.equal(full.verdict, 'PRODUCTION-READY');
-});

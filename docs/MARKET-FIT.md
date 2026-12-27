@@ -4,7 +4,7 @@
 status: current
 commit: 269fdfd
 timestamp: 2026-12-25T20:36:00Z
-reproduction: npm run demo:core && npm run demo:market-fit
+reproduction: npm run demo:operator-need
 result: market-fit status with ROI sensitivity over labelled assumptions only; pilot 0, no independent reviewer, willingness-to-pay unmeasured
 validation: operator-run
 -->

@@ -28,7 +28,6 @@
 // those zeros through the normal docs-sync process.
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { execSync } from 'node:child_process';
-import { runDemoAG } from './demo-a-g.mjs';
 
 const root = new URL('../', import.meta.url);
 const readJson = p => JSON.parse(readFileSync(new URL(p, root), 'utf8'));
@@ -66,7 +65,6 @@ export async function buildValidationResults({
 } = {}) {
   const companion = readJson('docs/INDEPENDENT-VALIDATION.json');
   const pilotMetrics = maybeJson('docs/PILOT-METRICS.json');
-  const bench = maybeJson('docs/BENCHMARKS-CRITICAL.json');
   const distributed = maybeJson('docs/DISTRIBUTED-RELIABILITY.json');
   const errors = checkHonestyInvariants({ companion, pilotMetrics });
   if (errors.length)
@@ -76,29 +74,20 @@ export async function buildValidationResults({
   const jsExpected = Number(validateSrc.match(/expect (\d+) pass/)?.[1]);
   const workflows = readdirSync(new URL('.github/workflows/', root))
     .filter(f => f.endsWith('.yml')).sort();
-  const demo = await runDemoAG(); // offline SIMULATION, in-process
   let commit = 'unknown';
   try { commit = execSync('git rev-parse HEAD', { encoding: 'utf8' }).trim(); }
   catch { /* recorded unknown */ }
   return {
     kind: 'stellar-praesidium/validation-results',
     generatedAt: new Date().toISOString(), commit, runner,
-    note: 'Aggregated from committed evidence + one offline demo A-G '
-      + 're-run. Author/CI evidence is not external validation; '
+    note: 'Aggregated from committed evidence. Author/CI evidence is not external validation; '
       + 'external, pilot, and production stay NOT_PROVEN until real '
       + 'evidence exists. Publish pass or fail.',
     categories: {
       author: { status: 'PROVEN_OPERATOR_RUN',
         jsSuiteExpectedPass: jsExpected,
-        demoAG: { ok: demo.ok, label: demo.label,
-          outcomes: demo.rows.map(r => `${r.id}:${r.outcome}`) },
-        benchmarkCritical: bench ? {
-          at: bench.environment.at, commit: bench.environment.commit,
-          workloads: bench.results.map(r => r.name),
-          allZeroErrors: bench.results.every(r => r.errors === 0),
-        } : null,
         evidence: ['TEST-RESULTS.md', 'docs/INDEPENDENT-VALIDATION.json',
-          'docs/BENCHMARKS-CRITICAL.json', 'npm run demo:a-g'] },
+          'npm run proof'] },
       ci: { status: 'WORKFLOWS_PRESENT_GREEN_VERIFIED_ON_GITHUB',
         workflows, workflowCount: workflows.length,
         note: 'This aggregator does not assert a green run; check '

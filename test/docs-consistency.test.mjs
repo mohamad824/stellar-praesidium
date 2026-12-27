@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ROOT_REPORTS, checkCurrentDocCounts, checkJudgeReadyFreshness, checkRealSuiteCount, checkReport, checkSemanticClaims, checkSyncDoc, checkSyncJson, checkValidationReport, canonicalRustCount, isAnchorPath, parseHeader, runGate } from '../scripts/docs-consistency.mjs';
+import { ROOT_REPORTS, checkCurrentDocCounts, checkRealSuiteCount, checkReport, checkSemanticClaims, checkSyncDoc, checkSyncJson, checkValidationReport, canonicalRustCount, isAnchorPath, parseHeader, runGate } from '../scripts/docs-consistency.mjs';
 
 const NOW = new Date('2026-12-25T12:00:00Z');
 
@@ -439,12 +439,4 @@ test('parseHeader rejects unknown/duplicate fields; checkReport rejects bad enum
   }, { now: NOW, isAncestor: () => true });
   assert.match(errors.join(' '), /status must be/);
   assert.match(errors.join(' '), /validation must be/);
-  // Evidence freshness: JSON older than its generator script is stale.
-  const stale = checkJudgeReadyFreshness(
-    JSON.stringify({ generatedAt: '2026-12-26T02:09:28.845Z', pass: true }),
-    '2026-12-26T02:11:34+00:00');
-  assert.match(stale.join(' '), /predates scripts\/judge-ready-9\.mjs/);
-  assert.deepEqual(checkJudgeReadyFreshness(
-    JSON.stringify({ generatedAt: '2026-12-26T02:41:06.732Z', pass: true }),
-    '2026-12-26T02:11:34+00:00'), []);
 });

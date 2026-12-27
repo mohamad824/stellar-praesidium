@@ -121,26 +121,6 @@ node scripts/verify-judge-e2e.mjs   # exit 0 = 7/7 hashes dual-corroborated
 node scripts/dual-horizon-live.mjs  # testnet SDF+Tatum, mainnet SDF+LOBSTR+Tatum
 ```
 
-## Final judge demo: one flow, 7 steps (`demo:60-7`)
-
-```sh
-npm run demo:60-7              # offline SIMULATION
-npm run demo:60-7 -- --testnet # + read-only TESTNET anchor read-back
-npm run demo:60-7 -- --json    # machine-readable flow/phases/verdict
-```
-
-One story, canonical workflow **VALIDATE → PROTECT → RECOVER →
-VERIFY**: **PROBLEM** (replayed payout / UNKNOWN outcome
-double-pays if retried blindly) → **PROTECT** (GO + reserved
-once, duplicate BLOCKED) → **RECOVER** (UNKNOWN held, blind
-retry/reissue REFUSED) → **VERIFY / SETTLEMENT_PROOF** (reservation-bound
-ledger evidence settles, wrong-amount evidence rejected, sealed
-receipt VERIFIED, tampered receipt REJECTED). All seven steps are
-labelled **SIMULATION** (fixture evidence; nothing signed,
-submitted, or settled); the optional **TESTNET** read-back
-verifies the existing anchor tx only and explicitly does not
-prove settlement of the demo payment. Report:
-`docs/WHY-PRAESIDIUM-SCENARIO.md`.
 
 ## Other demo surfaces
 
