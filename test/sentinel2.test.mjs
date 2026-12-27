@@ -7,7 +7,7 @@ import {
   evaluateSentinel, evaluateSentinel2, explainSentinel2,
   SentinelDetectionHistory, verifySentinelDetectionHistory,
   SENTINEL2_RULES, DEFAULT_SENTINEL2_POLICY,
-} from '../src/sentinel.mjs';
+} from '../src/internal/sentinel.mjs';
 import { sealReceipt } from '../src/evidence-receipt.mjs';
 
 const NOW = 1766534400000;

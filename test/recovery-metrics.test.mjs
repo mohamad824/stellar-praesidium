@@ -7,8 +7,8 @@ import {
   computeRecoveryMetrics, measureRecoveryMetrics, measureFaultScenario,
   runReconciliationBenchmark, formatRecoveryMetricsMarkdown,
   metricsFromScenarioResult, percentile, RECOVERY_METRICS_SCOPE,
-} from '../src/recovery-metrics.mjs';
-import { runFaultSuite, FAULT_SCENARIO_NAMES } from '../src/fault-injection.mjs';
+} from '../src/internal/recovery-metrics.mjs';
+import { runFaultSuite, FAULT_SCENARIO_NAMES } from '../src/internal/fault-injection.mjs';
 
 test('recovery metrics: full suite measured, labelled simulation, sane values', () => {
   const report = measureRecoveryMetrics({ seeds: ['metrics-1'] });

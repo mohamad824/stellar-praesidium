@@ -40,11 +40,9 @@ export { validateAssurance, assetIntelligence, Lifecycle, LIFECYCLE_STATES, life
 export { appendEntry, verifyChain, exportChain, importAndVerifyChain, canonicalJson, GENESIS_HASH } from './chain.mjs';
 export { RecoveryMachine, RECOVERY_MACHINE_STATES } from './recovery-machine.mjs';
 export { fetchHorizonSettlement, settleReservationFromLedger, explorerTxUrl, HORIZON_URLS } from './ledger-settlement.mjs';
-export { runSimulator } from './simulator12.mjs';
 export { verifyEvidence, buildEvidenceBundle, VERIFIER_STATUSES } from './verifier.mjs';
 export { aggregateRisk } from './assurance.mjs';
 export { sha256Hex } from './sha256.mjs';
-export { inspectTransaction, transactionFingerprint, preSigningDecision, evaluateFirewall, evaluateFirewallAsync, detectThreats, issueCertificate, verifyCertificate, multiNodeSimulation, redTeamScenarios, DECISIONS } from './top5.mjs';
 // P0 authenticated surfaces: Ed25519-signed certificates, approvals,
 // policies (keys held outside the repo; verification pins public keys).
 export { generateOperatorKeyPair, ed25519PublicKeyHex, operatorPrivateKeyFromEnv, signOperatorPayload, verifyOperatorPayload, issueSignedCertificate, verifySignedCertificate, issueApproval, verifyApproval, verifyApprovalAsync, operatorKeyIdOf, ApprovalReplayRegistry, signPolicy, verifySignedPolicy, policyDigestOf } from './operator-auth.mjs';
@@ -55,20 +53,9 @@ export { KEY_ROLES, KEY_REGISTRY_DOMAIN, KEY_POSSESSION_DOMAIN, operatorKeyId, k
 // Persistent recovery + file replay registry live outside
 // this entry (Node fs): src/persistent-recovery.mjs
 //   (PersistentRecoveryAutopilot, FileApprovalReplayRegistry).
-// Elite engineering: Sentinel, Proof Network (Merkle), Recovery Intelligence, fault injection.
-export { Sentinel, evaluateSentinel, explainSentinel, SENTINEL_DECISIONS, SENTINEL_RULES } from './sentinel.mjs';
-export { buildProofBatch, getProof, verifyProof, exportProofBatch, importAndVerifyProof, ProofNetworkRegistry, PROOF_STATUSES } from './proof-network.mjs';
-export { runFaultSuite, FAULT_SCENARIOS } from './fault-injection.mjs';
 // V2 surfaces (previously module-only, now part of the public API):
 // Sentinel 2.0 + labelled outcomes, Proof Network public packages +
-// staged verification, distributed recovery metrics + Distributed 2.0
 // sweep, independent verifier, claim-consistency gate.
-export { evaluateSentinel2, explainSentinel2, SentinelDetectionHistory, verifySentinelDetectionHistory, SENTINEL2_RULES, DEFAULT_SENTINEL2_POLICY } from './sentinel.mjs';
-export { runSentinelOutcomes, formatSentinelOutcomesMarkdown, SENTINEL_OUTCOME_CLASSES } from './sentinel-outcomes.mjs';
-export { exportPublicVerificationPackage, verifyPublicVerificationPackage, verifyPublicVerificationPackageAsync, verifyPublicVerificationPackageStaged, verifyPublicVerificationPackageStagedAsync, publicVerificationSigningMessage, PROOF_STAGES, AEGIS_SOROBAN_TESTNET_ANCHOR } from './proof-network.mjs';
-export { measureRecoveryMetrics, computeRecoveryMetrics, formatRecoveryMetricsMarkdown } from './recovery-metrics.mjs';
-export { runDistributed2Sweep, classifyDistributedOutcome, formatDistributed2Markdown, DISTRIBUTED2_OUTCOMES } from './distributed2.mjs';
-export { verifyIndependentBundle, buildExampleBundles, INDEPENDENT_FORMAT } from './independent-verifier.mjs';
 export { checkClaimConsistency, CLAIM_DOCS } from './claim-consistency.mjs';
 export { validateApiKey, assertRestExposure, validateTenants } from './rest.mjs';
 // P1 dual-Horizon corroboration (two independent ledger sources,
@@ -84,7 +71,6 @@ export { fetchLedgerEvidenceWithFallback, createEvidenceCache, STALE_CACHE_LABEL
 export { createStructuredLogger, formatLogLine, attachPoolErrorHandler } from './observability.mjs';
 export { OPERATOR_RISK_CLASSES, parsePayoutCsv, classifyOperatorBatch, signWebhookPayload, verifyWebhookSignature, deliverWebhook, samplePayoutCsv } from './operator.mjs';
 
-export { MARKET_FIT_POSITIONING, buildMarketFitDemo, formatMarketFitDemo } from './market-fit.mjs';
 // Ecosystem-native assurance layer: policy-as-code, cross-system
 // idempotency, independent reconciliation, verifiable receipts,
 // execution authorization gate, SDP-shaped adapter (mapping-and-local
@@ -133,5 +119,3 @@ export { MemoryObligationStore, FileObligationStore,
   PostgresObligationStore, POSTGRES_OBLIGATION_SCHEMA_SQL }
   from './obligation-store.mjs';
 // Commercial/ROI deprecated from public API (archived module, secondary docs).
-export { PILOT_DATASET_LABEL, normalizeDatasetRow, parsePilotDatasetCsv, runPilotDataset, verifyPilotDatasetReport, formatPilotDatasetMarkdown } from './pilot-dataset.mjs';
-export { ENTERPRISE_ROLES, ENTERPRISE_ACTIONS, ENTERPRISE_READINESS, authorizeEnterpriseAction, retentionDecision, applyRetentionPolicy } from './enterprise.mjs';

@@ -20,8 +20,9 @@
 // dry-run controls PASS, 1 = controls FAIL, 2 = invalid input/refusal.
 import { writeFileSync, existsSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
-import { DuplicateGuard, MemoryGuardStore, reservePlan, runSimulator,
+import { DuplicateGuard, MemoryGuardStore, reservePlan,
   validateDestination, validateIssuer } from '../src/index.mjs';
+import { runSimulator } from '../src/internal/simulator12.mjs';
 
 const t0 = performance.now();
 const argv = process.argv.slice(2);

@@ -11,7 +11,7 @@ import {
   DEMO_RECIPIENT, validateBackendUrl, renderBackendPaymentsHtml,
   validatePaymentInput, isValidStellarAddress,
 } from '../assets/payment-demo.mjs';
-import { AutomatedFailoverController } from '../src/auto-failover.mjs';
+import { AutomatedFailoverController } from '../src/internal/auto-failover.mjs';
 import { FencingAuthority } from '../src/recovery-intelligence.mjs';
 
 const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');

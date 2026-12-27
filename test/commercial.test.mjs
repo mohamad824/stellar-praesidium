@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PRICING_TIERS, PRICING_STATUS, calculateRoi, commercialAnalytics, prioritizedRecoveryQueue, auditReportCsv, auditReportJson, pilotMetrics, unitEconomics } from '../src/commercial.mjs';
+import { PRICING_TIERS, PRICING_STATUS, calculateRoi, commercialAnalytics, prioritizedRecoveryQueue, auditReportCsv, auditReportJson, pilotMetrics, unitEconomics } from '../src/internal/commercial.mjs';
 
 test('pricing tiers are labelled hypotheses, not validated demand', () => {
   assert.deepEqual(PRICING_TIERS.map((t) => t.id), ['starter', 'growth', 'enterprise']);

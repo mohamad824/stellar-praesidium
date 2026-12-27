@@ -11,7 +11,7 @@ validation: operator-run
 
 
 No measured customers, CAC, or willingness-to-pay. Model:
-`unitEconomics()` and `calculateRoi()` in `src/commercial.mjs`; ROI
+`unitEconomics()` and `calculateRoi()` in `src/internal/commercial.mjs`; ROI
 scenarios in [ROI-VALIDATION.md](ROI-VALIDATION.md) (zero-benefit $0 first).
 
 Scenarios (ASSUMPTION): conservative 5 Growth customers, base 25,

@@ -9,7 +9,7 @@ import {
   exportPublicVerificationPackage, verifyPublicVerificationPackage,
   verifyPublicVerificationPackageAsync, publicVerificationSigningMessage,
   AEGIS_SOROBAN_TESTNET_ANCHOR, PUBLIC_VERIFICATION_PACKAGE_FORMAT,
-} from '../src/proof-network.mjs';
+} from '../src/internal/proof-network.mjs';
 
 const receipts = [
   { paymentId: 'pay-1', status: 'VERIFIED', amount: '5.0000000',

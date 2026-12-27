@@ -12,7 +12,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import * as S from '@stellar/stellar-sdk';
-import { inspectTransaction, evaluateFirewall, evaluateFirewallAsync } from '../src/top5.mjs';
+import { inspectTransaction, evaluateFirewall, evaluateFirewallAsync } from '../src/internal/top5.mjs';
 import { normalizePaymentInstruction, evaluatePolicy, evaluatePolicyAsync }
   from '../src/ecosystem.mjs';
 import { brandCapability } from '../src/capability.mjs';

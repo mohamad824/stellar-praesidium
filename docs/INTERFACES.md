@@ -167,7 +167,7 @@ import of both entry points is regression-tested
 
 ### TypeScript declarations (`types/praesidium.d.ts`, `ts/example.ts`)
 
-Hand-written declarations for `stellar-praesidium` and `stellar-praesidium/top5`
+Hand-written declarations for `stellar-praesidium` only (legacy `./top5` subpath removed in final cleanup)
 (164 declared exports at last count), checked by `npm run typecheck`
 (`tsc --noEmit`, strict). Declarations type the JS transport surface
 only and must never override Rust verdicts. Open record shapes use index
@@ -350,15 +350,15 @@ schema creation is idempotent and advisory-lock serialized.
 All exported from `src/index.mjs` and declared in `types/praesidium.d.ts`:
 
 - `runDistributed2Sweep(opts)` / `classifyDistributedOutcome(result)` /
-  `formatDistributed2Markdown(report)` (`src/distributed2.mjs`):
+  `formatDistributed2Markdown(report)` (`src/internal/distributed2.mjs`):
   deterministic sweep, outcome RECOVERED/HELD_SAFE/VIOLATION per run,
   invariant gate in `report.ok`. Simulation-labelled in every report.
 - `runSentinelOutcomes({variantsPerClass})` /
   `formatSentinelOutcomesMarkdown(report)`
-  (`src/sentinel-outcomes.mjs`): labelled corpus confusion counts;
+  (`src/internal/sentinel-outcomes.mjs`): labelled corpus confusion counts;
   `falseAllow` is the gated dangerous error.
 - `verifyPublicVerificationPackageStaged(json, opts)` /
-  `...StagedAsync` / `PROOF_STAGES` (`src/proof-network.mjs`):
+  `...StagedAsync` / `PROOF_STAGES` (`src/internal/proof-network.mjs`):
   8 stages, `anchored`/`trustLevel` never upgrade an unanchored or
   signature-unverified package.
 - `validateApiKey(apiKey)` (`src/rest.mjs`): throws on a

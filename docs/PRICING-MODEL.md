@@ -11,7 +11,7 @@ validation: operator-run
 
 
 No customer has agreed to pay; every price is a hypothesis to test in a
-pilot. Source of truth in code: `PRICING_TIERS` in `src/commercial.mjs`.
+pilot. Source of truth in code: `PRICING_TIERS` in `src/internal/commercial.mjs`.
 
 | Tier | Audience | Price hypothesis | Obligation limit/mo |
 |---|---|---:|---:|

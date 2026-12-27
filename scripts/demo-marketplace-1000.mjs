@@ -3,7 +3,7 @@
 // cross-channel guard. SIMULATION — nothing signed/submitted/settled.
 import * as S from '@stellar/stellar-sdk';
 import { createHash } from 'node:crypto';
-import { buildMarketplaceDemo1000 } from '../src/marketplace-risk.mjs';
+import { buildMarketplaceDemo1000 } from '../src/internal/marketplace-risk.mjs';
 const key = (label) => S.StrKey.encodeEd25519PublicKey(
   createHash('sha256').update(label).digest());
 const demo = buildMarketplaceDemo1000({

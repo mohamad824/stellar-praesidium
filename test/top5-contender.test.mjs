@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as S from '@stellar/stellar-sdk';
 import { inspectTransaction, preSigningDecision, evaluateFirewall, detectThreats,
   RecoveryAutopilot, issueCertificate, verifyCertificate, multiNodeSimulation,
-  redTeamScenarios } from '../src/top5.mjs';
+  redTeamScenarios } from '../src/internal/top5.mjs';
 import { generateOperatorKeyPair, issueApproval, policyDigestOf }
   from '../src/operator-auth.mjs';
 

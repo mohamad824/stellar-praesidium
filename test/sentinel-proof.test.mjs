@@ -6,12 +6,12 @@ import test from 'node:test'; import assert from 'node:assert/strict';
 import {
   evaluateSentinel, explainSentinel, sentinelEvidenceRecord, Sentinel,
   amountToStroops, SENTINEL_RULES,
-} from '../src/sentinel.mjs';
+} from '../src/internal/sentinel.mjs';
 import {
   buildProofBatch, getProof, verifyProof, exportProofBatch, exportProof,
   importAndVerifyProofBatch, importAndVerifyProof, payloadDigest,
   ProofNetworkRegistry,
-} from '../src/proof-network.mjs';
+} from '../src/internal/proof-network.mjs';
 
 const NOW = 1766534400000;
 // Valid StrKey account addresses (SDK-generated fixtures).

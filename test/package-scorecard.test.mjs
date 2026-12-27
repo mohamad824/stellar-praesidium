@@ -10,15 +10,16 @@ import { readFileSync } from 'node:fs';
 const pkg = JSON.parse(readFileSync(
   new URL('../package.json', import.meta.url), 'utf8'));
 
-test('exports map resolves main, top5 subpath and types', async () => {
+test('exports map resolves main and types; legacy top5 removed', async () => {
   assert.equal(pkg.exports['.'].default, './src/index.mjs');
-  assert.equal(pkg.exports['./top5'].default, './src/top5.mjs');
+  assert.equal(pkg.exports['./top5'], undefined);
+  assert.ok(pkg.files.includes('!src/internal'));
   assert.equal(pkg.exports['.'].types, './types/praesidium.d.ts');
   assert.equal(pkg.types, 'types/praesidium.d.ts');
   const main = await import('stellar-praesidium');
   assert.equal(typeof main.PraesidiumClient, 'function');
-  const top5 = await import('stellar-praesidium/top5');
-  assert.equal(typeof top5.inspectTransaction, 'function');
+  assert.equal(main.inspectTransaction, undefined);
+  assert.equal(main.evaluateSentinel, undefined);
 });
 
 test('files whitelist ships runtime only, not tests or evidence bulk', () => {

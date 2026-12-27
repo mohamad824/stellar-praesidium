@@ -1,9 +1,9 @@
 // Payment Failure Simulator — 12 deterministic scenarios.
 // Each: Input -> Detection -> Decision -> Remediation -> Evidence.
 // SIMULATION with fixed fixtures; never presented as live/testnet proof.
-import { validateAssurance, Lifecycle } from './assurance.mjs';
-import { appendEntry, verifyChain } from './chain.mjs';
-import { RecoveryMachine } from './recovery-machine.mjs';
+import { validateAssurance, Lifecycle } from '../assurance.mjs';
+import { appendEntry, verifyChain } from '../chain.mjs';
+import { RecoveryMachine } from '../recovery-machine.mjs';
 
 const S = 'G' + 'A'.repeat(55), D = 'G' + 'B'.repeat(55), ISS = 'G' + 'C'.repeat(55);
 // Use real valid StrKeys generated deterministically in tests/demo via SDK;

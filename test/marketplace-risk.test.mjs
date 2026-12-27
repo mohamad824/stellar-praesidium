@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import {
   POLICY_PROFILES, getPolicyProfile, analyzeExposure,
   buildRiskDashboard, buildRecoveryQueue, buildMarketplaceDemo1000,
-} from '../src/marketplace-risk.mjs';
+} from '../src/internal/marketplace-risk.mjs';
 
 const key = (label) => S.StrKey.encodeEd25519PublicKey(
   createHash('sha256').update(label).digest());

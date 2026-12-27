@@ -22,12 +22,12 @@
 //                        (recomputed here, not copied from the sim)
 //   reconciliationAccuracy classified correctly vs ground truth in a
 //                        seeded benchmark, incl. dangerous false reissues
-import { canonicalJson, sha256Hex } from './chain.mjs';
+import { canonicalJson, sha256Hex } from '../chain.mjs';
 import {
   FAULT_SCENARIO_NAMES, auditTrace, createSeededRandom,
   runFaultScenario, runFaultSuite,
 } from './fault-injection.mjs';
-import { reconcileAfterFailover } from './recovery-intelligence.mjs';
+import { reconcileAfterFailover } from '../recovery-intelligence.mjs';
 
 export const RECOVERY_METRICS_FORMAT = 'stellar-aegis/recovery-metrics/v1';
 export const RECOVERY_METRICS_SCOPE =

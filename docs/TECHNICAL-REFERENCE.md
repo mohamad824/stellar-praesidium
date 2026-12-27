@@ -5,7 +5,7 @@ status: current
 commit: 11e798f
 timestamp: 2026-12-26
 reproduction: npm ci && npm run judge:path && npm test && node scripts/docs-consistency.mjs
-result: technical detail moved from README 26 Dec 2026; JS 715 pass / 0 fail / 34 skipped operator-run; pilot 0, no independent reviewer
+result: technical detail moved from README 26 Dec 2026; JS 712 pass / 0 fail / 34 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
@@ -24,7 +24,7 @@ Component names from earlier standalone builds appear below only as
 historical engineering provenance. The product surface is one name:
 **Stellar Praesidium** — VALIDATE, PROTECT, RECOVER, VERIFY.
 
-> **Canonical test count (26 Dec 2026, anchor `11e798f`, `npm test` re-run): JS 715 pass / 0 fail / 34 skipped; Rust 65 pass / 0 fail.** Any other count anywhere in this repo is a dated historical checkpoint, labelled historical — not the current result.
+> **Canonical test count (26 Dec 2026, anchor `11e798f`, `npm test` re-run): JS 712 pass / 0 fail / 34 skipped; Rust 65 pass / 0 fail.** Any other count anywhere in this repo is a dated historical checkpoint, labelled historical — not the current result.
 
 **The one demo — one problem, one flow, one proof:**
 *Problem:* a marketplace payout times out; the operator cannot tell whether
@@ -196,7 +196,7 @@ Account/Horizon evidence there is labelled **local simulation**
 submitted, or settled on any network); the real testnet
 counterparts (S1, S4/S10, S6/S7, S3) are referenced, not contacted:
 `docs/TESTNET-EVIDENCE-10.json` (a slow Horizon in live paths degrades
-to `HORIZON_UNAVAILABLE_STALE`, never to substituted data). Current headline: JS suite: 715 pass / 0 fail / 34 skipped
+to `HORIZON_UNAVAILABLE_STALE`, never to substituted data). Current headline: JS suite: 712 pass / 0 fail / 34 skipped
 (PostgreSQL suites skip locally without a server and run in CI).
 
 `npm run judge` (`scripts/judge-60.mjs`) runs the 9-scenario judge
@@ -538,7 +538,7 @@ Operator-run only: pilot 0, independent reviewer 0, not production-ready.
   risks incl. async-replication data-loss window) and
   docs/INDEPENDENT-VALIDATION.md and machine-readable
   docs/INDEPENDENT-VALIDATION.json — **no independent reviewer yet**.
-  Latest operator-run results: JS suite: 715 pass / 0 fail / 34 skipped
+  Latest operator-run results: JS suite: 712 pass / 0 fail / 34 skipped
   locally (PostgreSQL suites skip without a server; see
   TEST-RESULTS.md), Rust kernel 65/65 (57/57 at `f6191f9` is historical), fmt/clippy clean;
   PostgreSQL
@@ -546,7 +546,7 @@ Operator-run only: pilot 0, independent reviewer 0, not production-ready.
   (TEST-RESULTS.md). Reviewer package ready for an independent
   party — one command after clone + `npm ci`:
   `AEGIS_REVIEWER="<your name/handle>" npm run validate` (expected:
-  judge:path 4/4 PASS, JS suite: 715 pass / 0 fail / 34 skipped,
+  judge:path 4/4 PASS, JS suite: 712 pass / 0 fail / 34 skipped,
   Rust 65 pass / 0 fail, exit 0, `validation-report.json` written);
   fill in docs/REVIEWER-RESULT-TEMPLATE.md and follow its
   publication checklist, pass or fail. Independent reviewer
@@ -571,7 +571,7 @@ classifying both adapters mapping-only with fixture E2E composition
 workflow: VALIDATE → PROTECT → RECOVER → VERIFY
 (authorize/execute-handoff/monitor-reconcile are stages inside
 PROTECT/RECOVER, not a second headline). Evidence numbers: JS suite:
-715 pass / 0 fail / 34 skipped, Rust 65 pass / 0 fail, Rust↔JS parity
+712 pass / 0 fail / 34 skipped, Rust 65 pass / 0 fail, Rust↔JS parity
 10,000 vectors, PostgreSQL races 8/32/100/200 clients in CI.
 
 ## Relation to the two submitted entries
@@ -630,7 +630,7 @@ Out-of-band signing bypassing Praesidium cannot be prevented
   with ephemeral testnet accounts; hashes verified on Horizon.
   Simulation parts labelled. Soroban anchor deployed on testnet: `docs/SOROBAN-ANCHOR.md` (contract `CACBB7KUJKL4H35I62ZIMQ6UGHADGXKEC7RNZSMH2EQ5RS4BHMQ77UGB`).
 - **Simulator + dashboard**: 12 deterministic scenarios
-  (`src/simulator12.mjs`), `index.html` judge path, `verify.html`.
+  (`src/internal/simulator12.mjs`), `index.html` judge path, `verify.html`.
 - Docs: `../DEMO.md`, `../TEST-RESULTS.md`, `BENCHMARKS.md`. Honest limits unchanged: pilot 0, no
   independent reviewer/audit, traction 0/0, not production-ready,
   PG evidence is one-server CI simulation plus the two-VM chaos
@@ -640,7 +640,7 @@ Out-of-band signing bypassing Praesidium cannot be prevented
 
 ## Distributed 2.0, Sentinel outcomes, Proof stages (25 Dec 2026)
 
-- **Distributed 2.0** (`src/distributed2.mjs`,
+- **Distributed 2.0** (`src/internal/distributed2.mjs`,
   `node demo/distributed2-outcomes.mjs`): sweep of 180 fault runs
   (5 seeds × 3/5/7 nodes × 20/50 payouts × 6 scenarios) with a
   per-run invariant gate, not averages: RECOVERED 150, HELD_SAFE 30
@@ -650,7 +650,7 @@ Out-of-band signing bypassing Praesidium cannot be prevented
   false reissues. Deterministic single-host simulation, logical
   clock — not multi-host proof. Report:
   docs/TECHNICAL-REFERENCE.md.
-- **Sentinel outcomes** (`src/sentinel-outcomes.mjs`): labelled
+- **Sentinel outcomes** (`src/internal/sentinel-outcomes.mjs`): labelled
   corpus, 180 cases (18 classes × 10 variants): **false ALLOW 0**,
   attack HOLD 90/90, unassessable held 40/40, benign ALLOW 50/50
   (false HOLD 0). A legitimate payroll burst after a quiet baseline

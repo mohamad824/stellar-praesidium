@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { verifyLedgerEvidence } from '../scripts/demo-e2e-external.mjs';
 import { assessRecovery, CrossChannelIntentGuard,
   MemoryIntentStore } from '../src/cross-channel-intent.mjs';
-import { runPilotDataset } from '../src/pilot-dataset.mjs';
+import { runPilotDataset } from '../src/internal/pilot-dataset.mjs';
 import * as S from '@stellar/stellar-sdk';
 const enc = b => S.StrKey.encodeEd25519PublicKey(Buffer.alloc(32, b));
 

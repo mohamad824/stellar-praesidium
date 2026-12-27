@@ -39,16 +39,16 @@ import { validateAssurance } from '../src/assurance.mjs';
 import { DuplicateGuard, MemoryGuardStore, reservePlan }
   from '../src/engines/guard.mjs';
 import { buildUnsigned, verifyBeforeSigning } from '../src/engines/planner.mjs';
-import { evaluateSentinel } from '../src/sentinel.mjs';
+import { evaluateSentinel } from '../src/internal/sentinel.mjs';
 import { RecoveryAutopilot, issueCertificate, verifyCertificate }
-  from '../src/top5.mjs';
+  from '../src/internal/top5.mjs';
 import { RecoveryMachine } from '../src/recovery-machine.mjs';
 import { generateOperatorKeyPair } from '../src/operator-auth.mjs';
 import { fetchHorizonSettlement } from '../src/ledger-settlement.mjs';
 import { sealReceipt, verifyReceipt } from '../src/evidence-receipt.mjs';
 import { buildEvidenceBundle, verifyEvidence } from '../src/verifier.mjs';
 import { buildProofBatch, getProof, verifyProof, ProofNetworkRegistry }
-  from '../src/proof-network.mjs';
+  from '../src/internal/proof-network.mjs';
 import { analyzeStaleReservations, reconcileAfterFailover }
   from '../src/recovery-intelligence.mjs';
 import { fetchWithTimeout, HORIZON_UNAVAILABLE_LABEL } from '../src/horizon.mjs';

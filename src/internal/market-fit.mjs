@@ -3,8 +3,8 @@
 // payout scenario. SIMULATED evidence only: this module never signs,
 // submits, or claims a settlement. Real testnet evidence lives in
 // docs/OPERATOR-100-TESTNET-20261225.md and live.html.
-import { classifyOperatorBatch } from './operator.mjs';
-import { sha256Hex } from './sha256.mjs';
+import { classifyOperatorBatch } from '../operator.mjs';
+import { sha256Hex } from '../sha256.mjs';
 
 export const MARKET_FIT_POSITIONING = {
   headline: 'Never Lose Track of a Stellar Payout.',

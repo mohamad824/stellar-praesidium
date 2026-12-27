@@ -7,7 +7,7 @@
 // labels, never absolute timings (shared-runner variance).
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { runBenchmarks, formatBenchmarkMarkdown, summarize,
-  checkBenchmarks, BENCH_P95_CEILINGS_MS } from '../src/benchmark.mjs';
+  checkBenchmarks, BENCH_P95_CEILINGS_MS } from '../src/internal/benchmark.mjs';
 
 test('summarize reports p50/p95/p99 + throughput', () => {
   const s = summarize([10, 20, 30, 40, 100], 100);

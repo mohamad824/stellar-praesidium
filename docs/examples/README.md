@@ -1,7 +1,7 @@
 # Independent-verifier example bundles
 
 Generated from code (`buildExampleBundles()` in
-`src/independent-verifier.mjs`); regenerate with:
+`src/internal/independent-verifier.mjs`); regenerate with:
 
 ```sh
 node bin/praesidium-independent-verify.mjs --write-examples docs/examples

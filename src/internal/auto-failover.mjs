@@ -27,7 +27,7 @@
 // that environment. Split-brain safety rests on every writer
 // honouring fencing tokens — a writer that ignores them is
 // outside this guarantee.
-import { FencingAuthority, planFailover } from './recovery-intelligence.mjs';
+import { FencingAuthority, planFailover } from '../recovery-intelligence.mjs';
 
 export class AutomatedFailoverController {
   constructor({

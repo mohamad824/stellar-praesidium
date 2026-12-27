@@ -13,8 +13,8 @@
 // simulation, not money saved for anyone. Pilot 0, independent
 // reviewer 0, not production-ready. Praesidium never signs/submits.
 import { CrossChannelIntentGuard, MemoryIntentStore, amountStroops }
-  from './cross-channel-intent.mjs';
-import { sha256Hex } from './sha256.mjs';
+  from '../cross-channel-intent.mjs';
+import { sha256Hex } from '../sha256.mjs';
 
 // --- Policy profiles -------------------------------------------------
 // A profile is operator-chosen guardrails, not a risk model: caps and

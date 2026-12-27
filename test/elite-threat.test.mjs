@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import * as S from '@stellar/stellar-sdk';
 import { inspectTransaction, preSigningDecision, detectThreats,
   analyzeOperationThreats, detectTransactionThreats, normalizeOperation,
-  ACCOUNT_FLAG_NAMES } from '../src/top5.mjs';
+  ACCOUNT_FLAG_NAMES } from '../src/internal/top5.mjs';
 
 const SRC = S.Keypair.fromRawEd25519Seed(Buffer.alloc(32, 1)).publicKey();
 const OTHER = S.Keypair.fromRawEd25519Seed(Buffer.alloc(32, 2)).publicKey();

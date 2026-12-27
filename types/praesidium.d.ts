@@ -1,7 +1,5 @@
 // TypeScript declarations for the Stellar Praesidium public JS API:
 //   'stellar-praesidium'       -> src/index.mjs
-//   'stellar-praesidium/top5'  -> src/top5.mjs (incl. Soroban/account
-//                            threat detection)
 // Declarations only: the Rust kernel (rust/, aegis-kernel) remains
 // the decision authority; this layer types the JS transport surface
 // and must never override Rust verdicts. Shapes with an index
@@ -74,7 +72,7 @@ declare namespace StellarAegis {
     remediation?: string; [key: string]: unknown;
   }
 
-  // ---- top5: transaction intelligence + threat detection ----
+  // Transaction envelope shapes (internal inspection detail).
   interface TransactionIntent {
     networkPassphrase?: string; source?: string;
     sequence?: string | number; maxFeeStroops?: string | number;
@@ -315,7 +313,6 @@ declare module 'stellar-praesidium' {
   export function runFlow(input: AnyRecord): AnyRecord;
   export function feeBumpQuote(originalEnvelopeXdr: string, opts?: { requestedFeeStroops?: number; replacingQueued?: boolean }): AnyRecord;
   export function buildFeeBumpXdr(originalEnvelopeXdr: string, feeSource: string, newFeeStroops: number, opts?: AnyRecord): string;
-  export function runSimulator(opts?: { sender?: string; destination?: string; issuer?: string; nowMs?: number }): AnyRecord;
 
   // Integrations
   export function assertNoSecret(value: unknown, where?: string): void;
@@ -460,106 +457,6 @@ declare module 'stellar-praesidium' {
   export function buildEvidenceBundle(receipts: Receipt[], opts?: { network?: string; exportedAtMs?: number }): AnyRecord;
   export function sha256Hex(data: string | Uint8Array): string;
 
-  // Top-5 surface re-exported from src/top5.mjs (see module below
-  // for the full top5-only surface, incl. threat detection).
-  export const DECISIONS: Decision[];
-  export function inspectTransaction(xdr: string | null, opts?: {
-    networkPassphrase?: string;
-    intent?: TransactionIntent | null;
-    policy?: FirewallPolicy | null;
-    currentLedger?: number | null; nowMs?: number;
-  }): Inspection;
-  export function transactionFingerprint(info: StellarAegis.InspectionInfo, networkPassphrase: string): string;
-  export function preSigningDecision(input?: {
-    inspection?: Inspection | null; policy?: FirewallPolicy | null;
-    alreadyExecuted?: boolean | null; evidenceValid?: boolean | null;
-  }): { decision: Decision; reasons: string[] };
-  export function evaluateFirewall(policy: FirewallPolicy, inspection: Inspection, opts?: {
-    recentPayments?: number[]; nowMs?: number; approvals?: AnyRecord[];
-      signedPolicy?: AnyRecord | null;
-      trustedPolicySigners?: Record<string, string> | null;
-      trustedApprovers?: Record<string, string> | null;
-      approvalReplayRegistry?: { has(a: AnyRecord): boolean; record(a: AnyRecord): boolean } | null;
-  }): { decision: Decision; reasons: string[] };
-  export function detectThreats(events?: StellarAegis.ThreatEvent[]): {
-    riskScore: number;
-    findings: Array<{ code: string; severity: string;
-      basis?: 'fact' | 'heuristic'; evidence: string }>;
-    severity: string; confidence: 'deterministic-rule';
-    recommendedAction: string;
-  };
-  export class RecoveryAutopilot {
-    constructor(opts?: { lookup?: (hash: string) => Promise<AnyRecord | null>; audit?: AnyRecord[] });
-    track(id: string, payment: { hash: string; [key: string]: unknown }): void;
-    reconcile(id: string): Promise<{ state: string; action: string; reasons: string[] }>;
-  }
-  export function issueCertificate(input: {
-    txHash: string; network: string; ledger: number;
-    reservationId: string; asset: string; amount: string;
-    destination: string; status: string; evidenceHash: string;
-    expiresAtMs?: number | null;
-  }, options: { signer: { issuerId: string; privateKey: string | AnyRecord } }): StellarAegis.Certificate;
-  export function verifyCertificate(
-    cert: StellarAegis.Certificate | AnyRecord,
-    options?: { trustedIssuers?: Record<string, string> | null; nowMs?: number }):
-    { result: 'VERIFIED' | 'INVALID'; reasons: string[] };
-  export function multiNodeSimulation(opts?: { requests?: number; nodes?: number; partition?: boolean }): Promise<AnyRecord>;
-  export function redTeamScenarios(): Array<{ id: string; attack: string; surface: string; expected: string }>;
-
-  // V2: Sentinel 2.0 + labelled outcomes. Decisions are three-valued
-  // and fail-closed; a risk score never upgrades a decision.
-  export type SentinelDecision = 'ALLOW' | 'HOLD' | 'UNKNOWN';
-  export const SENTINEL_DECISIONS: readonly SentinelDecision[];
-  export const SENTINEL_RULES: readonly AnyRecord[];
-  export const SENTINEL2_RULES: readonly AnyRecord[];
-  export const DEFAULT_SENTINEL2_POLICY: Readonly<AnyRecord>;
-  export function evaluateSentinel(events: AnyRecord[], opts?: AnyRecord): AnyRecord & { decision: SentinelDecision };
-  export function explainSentinel(result: AnyRecord): string;
-  export function evaluateSentinel2(events: AnyRecord[], opts?: AnyRecord): AnyRecord & { decision: SentinelDecision; riskScore: number };
-  export function explainSentinel2(result: AnyRecord): string;
-  export class Sentinel {
-    constructor(policy?: AnyRecord);
-    readonly size: number;
-    observe(event: AnyRecord, opts?: AnyRecord): AnyRecord;
-    snapshot(): string;
-    static restore(json: string): AnyRecord;
-  }
-  export class SentinelDetectionHistory {
-    constructor();
-    readonly length: number;
-    readonly head: string | null;
-    evaluateAndRecord(events: AnyRecord[], opts?: AnyRecord): AnyRecord;
-    record(result: AnyRecord, opts?: AnyRecord): AnyRecord;
-    export(): string;
-    verify(opts?: AnyRecord): AnyRecord;
-    static import(json: string, opts?: AnyRecord): AnyRecord;
-  }
-  export function verifySentinelDetectionHistory(json: string, opts?: AnyRecord): AnyRecord;
-  export const SENTINEL_OUTCOME_CLASSES: readonly AnyRecord[];
-  export function runSentinelOutcomes(opts?: { variantsPerClass?: number }): AnyRecord & { falseAllow: number; falseHold: number; digest: string };
-  export function formatSentinelOutcomesMarkdown(report: AnyRecord): string;
-
-  // V2: Proof Network (Merkle) + public packages + staged verification.
-  // A digest seal is tamper-evidence, not a signature; VERIFIED without
-  // an expected root/digest is internally-consistent only (unanchored).
-  export const PROOF_STATUSES: readonly string[];
-  export const PROOF_STAGES: readonly string[];
-  export const AEGIS_SOROBAN_TESTNET_ANCHOR: Readonly<AnyRecord>;
-  export function buildProofBatch(items: AnyRecord[], opts?: AnyRecord): AnyRecord;
-  export function getProof(batch: AnyRecord, index: number): AnyRecord;
-  export function verifyProof(proof: AnyRecord, opts?: AnyRecord): AnyRecord;
-  export function exportProofBatch(batch: AnyRecord, opts?: AnyRecord): AnyRecord;
-  export function importAndVerifyProof(json: string | AnyRecord, opts?: AnyRecord): AnyRecord;
-  export class ProofNetworkRegistry {
-    constructor(opts?: AnyRecord);
-    [key: string]: unknown;
-  }
-  export function exportPublicVerificationPackage(batch: AnyRecord, opts?: AnyRecord): AnyRecord;
-  export function verifyPublicVerificationPackage(json: string | AnyRecord, opts?: AnyRecord): AnyRecord;
-  export function verifyPublicVerificationPackageAsync(json: string | AnyRecord, opts?: AnyRecord): Promise<AnyRecord>;
-  export function verifyPublicVerificationPackageStaged(json: string | AnyRecord, opts?: AnyRecord): AnyRecord & { anchored: boolean; stages: AnyRecord[] };
-  export function verifyPublicVerificationPackageStagedAsync(json: string | AnyRecord, opts?: AnyRecord): Promise<AnyRecord>;
-  export function publicVerificationSigningMessage(bundleDigest: string): string;
 
   // V2: Recovery Intelligence + Distributed 2.0 (single-host simulation).
   export const FAILOVER_VERDICTS: readonly string[];
@@ -581,19 +478,7 @@ declare module 'stellar-praesidium' {
   export function buildRecoveryEvidence(assessment: AnyRecord, opts?: AnyRecord): AnyRecord;
   export function verifyRecoveryEvidence(bundle: AnyRecord): AnyRecord;
   export const FAULT_SCENARIOS: readonly AnyRecord[];
-  export function runFaultSuite(opts?: AnyRecord): AnyRecord;
-  export function measureRecoveryMetrics(opts?: AnyRecord): AnyRecord;
-  export function computeRecoveryMetrics(results: AnyRecord[]): AnyRecord;
-  export function runReconciliationBenchmark(opts?: AnyRecord): AnyRecord;
-  export function formatRecoveryMetricsMarkdown(report: AnyRecord): string;
-  export function runDistributed2Sweep(opts?: AnyRecord): AnyRecord & { ok: boolean; totalRuns: number; digest: string };
-  export function classifyDistributedOutcome(result: AnyRecord): { outcome: string; reasons: string[] };
-  export function formatDistributed2Markdown(report: AnyRecord): string;
 
-  // Independent verifier (node:crypto only) + claim-consistency gate.
-  export const INDEPENDENT_FORMAT: string;
-  export function verifyIndependentBundle(input: unknown, opts?: AnyRecord): AnyRecord;
-  export function buildExampleBundles(): AnyRecord;
   export const CLAIM_DOCS: readonly string[];
   export function checkClaimConsistency(docs: Record<string, string>): { ok: boolean; errors: string[]; headlines: AnyRecord };
   /** Throws on a present-but-invalid apiKey instead of disabling auth. */
@@ -606,155 +491,3 @@ declare module 'stellar-praesidium' {
   export function attachPoolErrorHandler(client: unknown, logger?: ((fields: AnyRecord) => void) | null): boolean;
 }
 
-declare module 'stellar-praesidium/top5' {
-  type AnyRecord = StellarAegis.AnyRecord;
-  export type Decision = StellarAegis.Decision;
-  export type Inspection = StellarAegis.Inspection;
-  export type InspectionInfo = StellarAegis.InspectionInfo;
-  export type NormalizedOperation = StellarAegis.NormalizedOperation;
-  export type AuthEntryInfo = StellarAegis.AuthEntryInfo;
-  export type TransactionIntent = StellarAegis.TransactionIntent;
-  export type FirewallPolicy = StellarAegis.FirewallPolicy;
-  export type ThreatFinding = StellarAegis.ThreatFinding;
-  export type ThreatFact = StellarAegis.ThreatFact;
-  export type ThreatReport = StellarAegis.ThreatReport;
-  export type ThreatEvent = StellarAegis.ThreatEvent;
-  export type Certificate = StellarAegis.Certificate;
-
-  export const DECISIONS: Decision[];
-  /** Account flag bit -> name (1 AUTH_REQUIRED, 2 AUTH_REVOCABLE,
-   *  4 AUTH_IMMUTABLE, 8 AUTH_CLAWBACK_ENABLED). */
-  export const ACCOUNT_FLAG_NAMES: Readonly<Record<number, string>>;
-
-  export function inspectTransaction(xdr: string | null, opts?: {
-    networkPassphrase?: string;
-    intent?: TransactionIntent | null;
-    policy?: FirewallPolicy | null;
-    currentLedger?: number | null; nowMs?: number;
-  }): Inspection;
-  export function transactionFingerprint(
-    info: InspectionInfo, networkPassphrase: string): string;
-  export function preSigningDecision(input?: {
-    inspection?: Inspection | null; policy?: FirewallPolicy | null;
-    alreadyExecuted?: boolean | null; evidenceValid?: boolean | null;
-  }): { decision: Decision; reasons: string[] };
-  export function evaluateFirewall(
-    policy: FirewallPolicy, inspection: Inspection, opts?: {
-      recentPayments?: number[]; nowMs?: number; approvals?: AnyRecord[];
-      signedPolicy?: AnyRecord | null;
-      trustedPolicySigners?: Record<string, string> | null;
-      trustedApprovers?: Record<string, string> | null;
-      approvalReplayRegistry?: { has(a: AnyRecord): boolean; record(a: AnyRecord): boolean } | null;
-    }): { decision: Decision; reasons: string[] };
-  export function detectThreats(events?: ThreatEvent[]): {
-    riskScore: number;
-    findings: Array<{ code: string; severity: string;
-      basis?: 'fact' | 'heuristic'; evidence: string }>;
-    severity: string; confidence: 'deterministic-rule';
-    recommendedAction: string;
-  };
-  export class RecoveryAutopilot {
-    constructor(opts?: {
-      lookup?: (hash: string) => Promise<AnyRecord | null>;
-      audit?: AnyRecord[] });
-    track(id: string,
-      payment: { hash: string; [key: string]: unknown }): void;
-    reconcile(id: string): Promise<{
-      state: string; action: string; reasons: string[] }>;
-  }
-  export function issueCertificate(input: {
-    txHash: string; network: string; ledger: number;
-    reservationId: string; asset: string; amount: string;
-    destination: string; status: string; evidenceHash: string;
-    expiresAtMs?: number | null;
-  }, options: { signer: { issuerId: string; privateKey: string | AnyRecord } }): Certificate;
-  export function verifyCertificate(
-    cert: Certificate | AnyRecord,
-    options?: { trustedIssuers?: Record<string, string> | null; nowMs?: number }): {
-      result: 'VERIFIED' | 'INVALID'; reasons: string[] };
-  export function multiNodeSimulation(opts?: {
-    requests?: number; nodes?: number; partition?: boolean;
-  }): Promise<AnyRecord>;
-  export function redTeamScenarios(): Array<{
-    id: string; attack: string; surface: string; expected: string }>;
-
-  // Soroban / account threat detection (deterministic;
-  // facts vs heuristics labelled per finding).
-  export function normalizeOperation(
-    op: AnyRecord, txSource?: string | null): NormalizedOperation;
-  export function analyzeOperationThreats(
-    operations?: NormalizedOperation[], opts?: {
-      source?: string | null;
-      intent?: TransactionIntent | null;
-      policy?: FirewallPolicy | null;
-      currentLedger?: number | null;
-    }): ThreatReport;
-  export function detectTransactionThreats(
-    xdr: string | null, opts?: {
-      networkPassphrase?: string;
-      intent?: TransactionIntent | null;
-      policy?: FirewallPolicy | null;
-      currentLedger?: number | null; nowMs?: number;
-    }): (ThreatReport & {
-        ok: boolean; inspectionFindings: string[];
-        fingerprint: string;
-      }) | {
-        ok: false; decision: Decision; findings: string[];
-        facts: ThreatFact[]; riskScore: null;
-        confidence: 'deterministic-rule'; recommendedAction: string;
-      };
-
-  // Payment Obligation Standard + assurance SDK (src/obligation.mjs).
-  interface ObligationInput {
-    tenantId: string; applicationId?: string;
-    businessReference: string; payer: string; beneficiary: string;
-    asset: string; amount: string; network?: 'testnet' | 'public';
-    memo?: string; expiresAtMs?: number | null; policyVersion?: string;
-  }
-  interface Obligation extends AnyRecord {
-    schema: string; id: string; tenantId: string;
-    businessReference: string; payer: string; beneficiary: string;
-    asset: string; amountStroops: string; status: string;
-    version: number; payloadHash: string; obligationHash: string;
-  }
-  export function createObligation(input: ObligationInput,
-    opts?: AnyRecord): { ok: boolean; obligation?: Obligation;
-      code?: string; errors?: string[] };
-  export function validateObligation(o: Obligation,
-    opts?: AnyRecord): { ok: boolean; errors?: string[] };
-  export function amendObligation(o: Obligation, changes: AnyRecord,
-    opts?: AnyRecord): AnyRecord;
-  export function recoveryDecision(record: AnyRecord,
-    evidence?: AnyRecord): { decision: string; retryAllowed: boolean;
-      outcome: string; reasonCode: string };
-  export class MemoryObligationStore { constructor(); }
-  export class FileObligationStore { constructor(file: string); }
-  export class PostgresObligationStore {
-    constructor(client: AnyRecord, opts?: AnyRecord);
-    init(): Promise<PostgresObligationStore>;
-  }
-  export class PraesidiumClient {
-    constructor(opts?: { store?: AnyRecord });
-    static create(opts?: { store?: AnyRecord }):
-      Promise<PraesidiumClient>;
-    createObligation(input: ObligationInput, opts?: AnyRecord): AnyRecord;
-    validateObligation(id: string, opts?: AnyRecord): AnyRecord;
-    authorizeAttempt(id: string, opts?: AnyRecord): AnyRecord;
-    recordSubmission(id: string, opts: AnyRecord): AnyRecord;
-    resolveUnknown(id: string, evidence?: AnyRecord,
-      opts?: AnyRecord): AnyRecord;
-    verifySettlement(id: string, evidence?: AnyRecord,
-      opts?: AnyRecord): AnyRecord;
-    verifySettlementOnLedger(id: string, hash: string,
-      opts?: AnyRecord): Promise<AnyRecord>;
-    getAssuranceRecord(id: string): AnyRecord | null;
-    exportPassport(id: string, opts?: AnyRecord): AnyRecord | null;
-  }
-  export function verifyEvidencePassport(passport: AnyRecord):
-    { ok: boolean; settlementProven?: boolean; detail?: string };
-  export function verifyEvidencePassportOnLedger(
-    passport: AnyRecord, opts?: AnyRecord): Promise<AnyRecord>;
-  export const SETTLEMENT_ASSURANCE: readonly string[];
-  export const AUTHENTICITY_UNVERIFIED: string;
-  export function runNecessityExperiment(): AnyRecord;
-}

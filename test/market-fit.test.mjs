@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import * as S from '@stellar/stellar-sdk';
-import { buildMarketFitDemo, formatMarketFitDemo, MARKET_FIT_POSITIONING } from '../src/market-fit.mjs';
+import { buildMarketFitDemo, formatMarketFitDemo, MARKET_FIT_POSITIONING } from '../src/internal/market-fit.mjs';
 
 const key = (label) => S.Keypair.fromRawEd25519Seed(
   createHash('sha256').update(label).digest()).publicKey();

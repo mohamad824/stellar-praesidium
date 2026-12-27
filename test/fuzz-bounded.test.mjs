@@ -20,7 +20,7 @@ import { verifyChain, importAndVerifyChain, appendEntry } from '../src/chain.mjs
 import { validatePaymentInput } from '../src/validate.mjs';
 import { verifySettlement } from '../src/engines/settlement.mjs';
 import { verifyEvidence } from '../src/verifier.mjs';
-import { verifyIndependentBundle } from '../src/independent-verifier.mjs';
+import { verifyIndependentBundle } from '../src/internal/independent-verifier.mjs';
 
 const SEEDS = { xdr: 0xAE615, receipt: 0xBEC17, api: 0xA91, misc: 0xC0FFEE };
 let executions = 0;

@@ -1,7 +1,10 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["ES2022", "DOM"],
+    "lib": [
+      "ES2022",
+      "DOM"
+    ],
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "strict": true,
@@ -10,9 +13,13 @@
     "forceConsistentCasingInFileNames": true,
     "types": [],
     "paths": {
-      "stellar-praesidium": ["./types/praesidium.d.ts"],
-      "stellar-praesidium/top5": ["./types/praesidium.d.ts"]
+      "stellar-praesidium": [
+        "./types/praesidium.d.ts"
+      ]
     }
   },
-  "include": ["types/**/*.d.ts", "ts/**/*.ts"]
+  "include": [
+    "types/**/*.d.ts",
+    "ts/**/*.ts"
+  ]
 }

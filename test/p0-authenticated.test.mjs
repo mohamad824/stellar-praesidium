@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import * as S from '@stellar/stellar-sdk';
 import { inspectTransaction, evaluateFirewall, issueCertificate,
-  verifyCertificate } from '../src/top5.mjs';
+  verifyCertificate } from '../src/internal/top5.mjs';
 import { generateOperatorKeyPair, issueApproval, verifyApproval,
   signPolicy, verifySignedPolicy, policyDigestOf,
   ApprovalReplayRegistry, operatorPrivateKeyFromEnv }

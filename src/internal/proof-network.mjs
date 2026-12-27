@@ -28,8 +28,8 @@
 // channel (published/anchored); this module never claims otherwise.
 // Pure JS, deterministic: identical items + metadata -> identical
 // roots and proof ids, in Node and in the browser. No Date.now().
-import { sha256Hex } from './sha256.mjs';
-import { canonicalJson } from './chain.mjs';
+import { sha256Hex } from '../sha256.mjs';
+import { canonicalJson } from '../chain.mjs';
 
 export const PROOF_BATCH_FORMAT = 'stellar-aegis/proof-network/batch/v1';
 export const PROOF_FORMAT = 'stellar-aegis/proof-network/proof/v1';

@@ -15,9 +15,9 @@
 // duplicateLossProbability assumption in the ROI engine. Pilot count
 // stays 0 until a real operator gates a real payout. No custody, no
 // keys (secret keys in rows are refused), nothing signed/submitted.
-import { PraesidiumClient } from './obligation.mjs';
-import { sha256Hex } from './sha256.mjs';
-import { stroopsExact } from './engines/guard.mjs';
+import { PraesidiumClient } from '../obligation.mjs';
+import { sha256Hex } from '../sha256.mjs';
+import { stroopsExact } from '../engines/guard.mjs';
 
 export const PILOT_DATASET_LABEL =
   'OPERATOR-SUPPLIED DATA replay (before vs after Praesidium guard); '

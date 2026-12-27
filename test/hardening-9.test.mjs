@@ -38,7 +38,7 @@ import {
   ExecutionAuthorizationGate,
 } from '../src/ecosystem.mjs';
 import { evaluateFirewall, evaluateFirewallAsync, inspectTransaction }
-  from '../src/top5.mjs';
+  from '../src/internal/top5.mjs';
 import { createRestHandler, createAegisServer } from '../src/rest.mjs';
 import {
   parseEnvBoolean, isProductionEnv, resolveDeploymentMode,
@@ -56,7 +56,7 @@ import { RecoveryMachine, RECOVERY_TRANSITIONS }
   from '../src/recovery-machine.mjs';
 import { SubmissionTracker } from '../src/engines/submission-state.mjs';
 import { verifyEvidence } from '../src/verifier.mjs';
-import { verifyIndependentBundle } from '../src/independent-verifier.mjs';
+import { verifyIndependentBundle } from '../src/internal/independent-verifier.mjs';
 import { verifyChain, appendEntry } from '../src/chain.mjs';
 import { verifyWebhookSignature, signWebhookPayload }
   from '../src/operator.mjs';

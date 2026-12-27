@@ -2,7 +2,7 @@ import test from 'node:test'; import assert from 'node:assert/strict';
 import { evaluatePolicy, normalizePaymentInstruction } from '../src/ecosystem.mjs';
 import { issueApproval, signPolicy, generateOperatorKeyPair, ed25519PublicKeyHex, policyDigestOf } from '../src/operator-auth.mjs';
 import { signReceipt, verifySignedReceipt, sealReceipt } from '../src/evidence-receipt.mjs';
-import { stroopsExactTop5 } from '../src/top5.mjs';
+import { stroopsExactTop5 } from '../src/internal/top5.mjs';
 import { analyzeBatch } from '../src/batch.mjs';
 
 const ins = () => normalizePaymentInstruction({ sender:'GS', destination:'GD', asset:'XLM', amount:'10', network:'testnet', idempotencyKey:'k1' });

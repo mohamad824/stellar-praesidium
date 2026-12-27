@@ -21,7 +21,7 @@ HA, SLA, pilot, or customer is claimed.
 
 ## Enterprise controls that function (27 Dec 2026)
 
-Functioning today (`ENTERPRISE_READINESS` in `src/enterprise.mjs`):
+Functioning today (`ENTERPRISE_READINESS` in `src/internal/enterprise.mjs`):
 REST tenant/API-key auth fail-closed; role-based access
 viewer/operator/admin with separation of duties (operator investigates
 UNKNOWN, only admin approves retry/policy/retention/access; unknown

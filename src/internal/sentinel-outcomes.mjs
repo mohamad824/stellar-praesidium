@@ -20,7 +20,7 @@
 // the paired attack class is concentrated on one recipient at far
 // larger amounts and must still HOLD. A burst mimicking the payroll
 // shape inside the exemption caps is the declared residual risk.
-import { canonicalJson, sha256Hex } from './chain.mjs';
+import { canonicalJson, sha256Hex } from '../chain.mjs';
 import { evaluateSentinel2 } from './sentinel.mjs';
 
 export const SENTINEL_OUTCOMES_FORMAT = 'stellar-aegis/sentinel-outcomes/v1';

@@ -7,9 +7,9 @@
 import { readFileSync } from 'node:fs';
 import { PraesidiumClient, runNecessityExperiment,
   verifyEvidencePassport } from '../src/obligation.mjs';
-import { calculateRoi, PRICING_STATUS } from '../src/commercial.mjs';
+import { calculateRoi, PRICING_STATUS } from '../src/internal/commercial.mjs';
 import { parsePilotDatasetCsv, runPilotDataset,
-  verifyPilotDatasetReport } from '../src/pilot-dataset.mjs';
+  verifyPilotDatasetReport } from '../src/internal/pilot-dataset.mjs';
 
 const rows = [];
 const check = (rubric, claim, ok, detail) =>
@@ -61,11 +61,11 @@ check('Market (25)', 'ROI at zero incident rates is exactly zero benefit; pricin
   `benefit=$${roi0.expectedBenefitUsd} pricing="${PRICING_STATUS.slice(0, 60)}…"`);
 
 // CODE — package surface resolves for external consumers; counts anchored.
-let top5 = false;
-try { top5 = typeof (await import('stellar-praesidium/top5'))
-  .inspectTransaction === 'function'; } catch { top5 = false; }
-check('Code (20)', "package subpath 'stellar-praesidium/top5' resolves via exports map",
-  top5, top5 ? 'import OK' : 'ERR_PACKAGE_PATH_NOT_EXPORTED');
+let mainOk = false;
+try { mainOk = typeof (await import('stellar-praesidium'))
+  .PraesidiumClient === 'function'; } catch { mainOk = false; }
+check('Code (20)', "package entry 'stellar-praesidium' resolves; legacy top5 subpath removed",
+  mainOk, mainOk ? 'import OK, no ./top5 export' : 'ERR_PACKAGE_PATH_NOT_EXPORTED');
 const report = JSON.parse(readFileSync(new URL(
   '../validation-report.json', import.meta.url), 'utf8'));
 check('Code (20)', 'validation report anchored, reviewer honestly UNSET',

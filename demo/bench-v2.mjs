@@ -21,13 +21,13 @@ import { execSync } from 'node:child_process';
 import { writeFile, readFile } from 'node:fs/promises';
 import * as S from '@stellar/stellar-sdk';
 import { validateAssurance } from '../src/assurance.mjs';
-import { evaluateSentinel, evaluateSentinel2 } from '../src/sentinel.mjs';
+import { evaluateSentinel, evaluateSentinel2 } from '../src/internal/sentinel.mjs';
 import { sealReceipt, verifyReceipt } from '../src/evidence-receipt.mjs';
 import { buildProofBatch, getProof, verifyProof,
   exportPublicVerificationPackage,
-  verifyPublicVerificationPackageStaged } from '../src/proof-network.mjs';
-import { runDistributed2Sweep } from '../src/distributed2.mjs';
-import { runSentinelOutcomes } from '../src/sentinel-outcomes.mjs';
+  verifyPublicVerificationPackageStaged } from '../src/internal/proof-network.mjs';
+import { runDistributed2Sweep } from '../src/internal/distributed2.mjs';
+import { runSentinelOutcomes } from '../src/internal/sentinel-outcomes.mjs';
 import {
   assessFailoverSafety, planFailover, reconcileAfterFailover,
   buildRecoveryEvidence, verifyRecoveryEvidence,

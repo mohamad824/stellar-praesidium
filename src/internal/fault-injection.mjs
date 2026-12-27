@@ -14,11 +14,11 @@
 // settled nor explicitly held / intents), consistencyViolations
 // (audited from the trace: duplicate settlement, two writers in one
 // epoch, unsafe promotion, settled-without-reservation, lost commit).
-import { canonicalJson, sha256Hex } from './chain.mjs';
+import { canonicalJson, sha256Hex } from '../chain.mjs';
 import {
   FencingAuthority, assessFailoverSafety, planFailover,
   analyzeStaleReservations, reconcileAfterFailover, buildRecoveryEvidence,
-} from './recovery-intelligence.mjs';
+} from '../recovery-intelligence.mjs';
 
 export const FAULT_SCENARIOS = [
   { name: 'primary_crash', description: 'primary crashes with one submitted-but-unacked payout; fence, reconcile the unknown against the ledger, promote a complete standby' },

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Independent security verification CLI — recomputes everything from
 // the bundle bytes with no production-engine imports (see
-// src/independent-verifier.mjs). No network, no trust in the exporter.
+// src/internal/independent-verifier.mjs). No network, no trust in the exporter.
 //
 // Usage:
 //   node bin/praesidium-independent-verify.mjs <bundle.json>
@@ -16,7 +16,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { verifyIndependentBundle, buildExampleBundles }
-  from '../src/independent-verifier.mjs';
+  from '../src/internal/independent-verifier.mjs';
 
 const args = process.argv.slice(2);
 const flag = name => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null; };

@@ -5,7 +5,7 @@ status: current
 commit: 11e798f
 timestamp: 2026-12-26T11:23:00Z
 reproduction: npm run demo:60 && npm test && node scripts/docs-consistency.mjs
-result: JS 715 pass / 0 fail / 34 skipped operator-run; pilot 0, no independent reviewer
+result: JS 712 pass / 0 fail / 34 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
@@ -76,7 +76,7 @@ one group, so this map cannot silently drift.
 - `npm run verify:testnet-anchor` — `bash scripts/verify-testnet-anchor.sh`
 - `npm run pilot` — `node scripts/pilot.mjs`
 - `npm run pilot:self-service` — `node scripts/self-service-pilot.mjs`
-- `npm run pilot:dataset` — `node scripts/pilot-dataset.mjs` (operator dataset before/after replay, hash-sealed report)
+- `node scripts/pilot-dataset.mjs` — internal tooling only (operator dataset before/after replay, hash-sealed report); not a product surface
 - `npm run pilot:testnet` — `node scripts/testnet-pilot.mjs`
 - `npm run verify:pilot` — `node scripts/verify-pilot-evidence.mjs`
 - `node scripts/operator-pilot-sim.mjs` — optional, no npm alias

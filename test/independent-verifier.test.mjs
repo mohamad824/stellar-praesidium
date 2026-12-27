@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { verifyIndependentBundle, buildExampleBundles,
   independentCanonicalJson, independentSha256Hex,
   recomputeChainEntryHash, recomputeReceiptDigest,
-  parseStroopsIndependent } from '../src/independent-verifier.mjs';
+  parseStroopsIndependent } from '../src/internal/independent-verifier.mjs';
 import { appendEntry, verifyChain } from '../src/chain.mjs';
 import { sealReceipt, verifyReceipt } from '../src/evidence-receipt.mjs';
 import { verifyEvidence } from '../src/verifier.mjs';
@@ -31,7 +31,7 @@ const valid = () => clone(examples['valid-bundle']);
 
 test('independent verifier imports no production engine', () => {
   const source = readFileSync(
-    new URL('../src/independent-verifier.mjs', import.meta.url), 'utf8');
+    new URL('../src/internal/independent-verifier.mjs', import.meta.url), 'utf8');
   const imports = [...source.matchAll(/^import .* from '([^']+)';/gm)]
     .map(m => m[1]);
   assert.deepEqual(imports, ['node:crypto']);

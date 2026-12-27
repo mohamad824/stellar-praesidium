@@ -11,15 +11,15 @@ import {
 import {
   runDistributed2Sweep, classifyDistributedOutcome,
   formatDistributed2Markdown,
-} from '../src/distributed2.mjs';
+} from '../src/internal/distributed2.mjs';
 import { runSentinelOutcomes, formatSentinelOutcomesMarkdown }
-  from '../src/sentinel-outcomes.mjs';
+  from '../src/internal/sentinel-outcomes.mjs';
 import {
   buildProofBatch, exportPublicVerificationPackage,
   verifyPublicVerificationPackage, verifyPublicVerificationPackageStaged,
   verifyPublicVerificationPackageStagedAsync, PROOF_STAGES,
   publicVerificationSigningMessage,
-} from '../src/proof-network.mjs';
+} from '../src/internal/proof-network.mjs';
 import { checkClaimConsistency, CLAIM_DOCS }
   from '../src/claim-consistency.mjs';
 import * as api from '../src/index.mjs';
@@ -298,11 +298,13 @@ test('claim consistency: real docs pass, drift and upgrades fail', () => {
   assert.equal(checkClaimConsistency({}).ok, false);
 });
 
-test('public API exports the V2 surfaces', () => {
+test('public API no longer exports internal V2 surfaces', () => {
   for (const name of ['evaluateSentinel2', 'runSentinelOutcomes',
     'verifyPublicVerificationPackageStaged',
     'verifyPublicVerificationPackageStagedAsync', 'runDistributed2Sweep',
-    'measureRecoveryMetrics', 'verifyIndependentBundle',
-    'checkClaimConsistency', 'validateApiKey', 'PROOF_STAGES'])
-    assert.equal(typeof api[name], name === 'PROOF_STAGES' ? 'object' : 'function', name);
+    'measureRecoveryMetrics', 'verifyIndependentBundle', 'PROOF_STAGES'])
+    assert.equal(api[name], undefined, name);
+  // Core-adjacent gates stay public.
+  assert.equal(typeof api.checkClaimConsistency, 'function');
+  assert.equal(typeof api.validateApiKey, 'function');
 });

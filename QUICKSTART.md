@@ -5,7 +5,7 @@ status: current
 commit: 11e798f
 timestamp: 2026-12-26T10:10:00Z
 reproduction: npm ci && npm run judge:path && npm test
-result: synchronized to anchor 11e798f; JS 715 pass / 0 fail / 34 skipped operator-run; pilot 0, no independent reviewer
+result: synchronized to anchor 11e798f; JS 712 pass / 0 fail / 34 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
@@ -59,7 +59,7 @@ Replay your own payout attempts before/after the guard and get a
 hash-sealed report you can check:
 
 ```bash
-npm run pilot:dataset -- --csv docs/examples/pilot-dataset-sample.csv
+node scripts/pilot-dataset.mjs --csv docs/examples/pilot-dataset-sample.csv  # internal tooling, not product API
 npm run judge:scorecard   # every rubric claim, checked live, offline
 ```
 

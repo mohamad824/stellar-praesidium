@@ -5,14 +5,14 @@
 // AI. Missing security-critical input never becomes ALLOW.
 import * as S from '@stellar/stellar-sdk';
 import { createHash, randomUUID } from 'node:crypto';
-import { canonicalJson } from './chain.mjs';
+import { canonicalJson } from '../chain.mjs';
 import { resolveDeploymentMode, permissiveWarnings, emitWarnings }
-  from './deployment-mode.mjs';
+  from '../deployment-mode.mjs';
 import { issueSignedCertificate, verifySignedCertificate,
   verifyApproval, verifySignedPolicy, policyDigestOf }
-  from './operator-auth.mjs';
+  from '../operator-auth.mjs';
 import { brandCapability, capabilityOf, isBrandedPersistent,
-  isBrandedAsync, isPostgresShared, isThenable, discardThenable } from './capability.mjs';
+  isBrandedAsync, isPostgresShared, isThenable, discardThenable } from '../capability.mjs';
 
 const sha256 = s => createHash('sha256').update(s).digest('hex');
 // Exact stroop arithmetic (BigInt, 7 decimals) — never floats in

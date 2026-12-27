@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { runEliteDemo, ELITE_FIXTURE } from '../demo/elite-demo.mjs';
-import { verifyCertificate } from '../src/top5.mjs';
+import { verifyCertificate } from '../src/internal/top5.mjs';
 
 test('elite demo: firewall BLOCK -> autopilot repair + approval -> ALLOW -> certificate -> verifier -> tamper rejected', async () => {
   const r = await runEliteDemo();

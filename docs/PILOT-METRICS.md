@@ -10,7 +10,7 @@ validation: operator-run
 -->
 
 
-Computed by `pilotMetrics()` in `src/commercial.mjs`: duplicate attempts
+Computed by `pilotMetrics()` in `src/internal/commercial.mjs`: duplicate attempts
 detected, false-positive rate, mean UNKNOWN resolution minutes, manual
 interventions. Financial impact uses `calculateRoi()` with operator
 inputs labelled ASSUMPTION. Success criteria are agreed before the pilot;

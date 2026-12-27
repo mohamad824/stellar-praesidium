@@ -6,7 +6,7 @@ import { appendEntry, verifyChain, exportChain, importAndVerifyChain } from '../
 import { RecoveryMachine } from '../src/recovery-machine.mjs';
 import { fetchHorizonSettlement } from '../src/ledger-settlement.mjs';
 import { SqliteChainStore, PostgresChainStore } from '../src/hashchain-store.mjs';
-import { runSimulator } from '../src/simulator12.mjs';
+import { runSimulator } from '../src/internal/simulator12.mjs';
 
 const kp = () => S.Keypair.random().publicKey();
 const snd = kp(), dst = kp(), iss = kp(), now = 1766534400000;

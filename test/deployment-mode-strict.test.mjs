@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as S from '@stellar/stellar-sdk';
-import { inspectTransaction, evaluateFirewall } from '../src/top5.mjs';
+import { inspectTransaction, evaluateFirewall } from '../src/internal/top5.mjs';
 import { normalizePaymentInstruction, evaluatePolicy }
   from '../src/ecosystem.mjs';
 import { resolveDeploymentMode } from '../src/deployment-mode.mjs';

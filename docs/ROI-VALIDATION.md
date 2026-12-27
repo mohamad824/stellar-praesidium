@@ -40,7 +40,7 @@ pilot, never actual savings.
 
 ## ROI engine v2 — four separate quantities (27 Dec 2026)
 
-`calculateRoi()` (`src/commercial.mjs`) never conflates: **exposure**
+`calculateRoi()` (`src/internal/commercial.mjs`) never conflates: **exposure**
 (gross duplicate value at risk), **expected loss** (exposure × editable
 `duplicateLossProbability`, default 0.5), **realized loss**
 (operator-observed only; `null` = NOT MEASURED, never derived, never

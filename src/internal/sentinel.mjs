@@ -34,10 +34,10 @@
 // PROPOSED -> EXECUTED -> VERIFIED and gain a transaction hash. That is
 // not a conflict. Changing the immutable economic fields (sender,
 // destination, asset, amount, memo, idempotency key) under one id is.
-import { sha256Hex } from './sha256.mjs';
-import { canonicalJson } from './chain.mjs';
-import { addressKind, validateAssetLabel, KNOWN_NETWORK_PASSPHRASES } from './validate.mjs';
-import { verifyReceipt } from './evidence-receipt.mjs';
+import { sha256Hex } from '../sha256.mjs';
+import { canonicalJson } from '../chain.mjs';
+import { addressKind, validateAssetLabel, KNOWN_NETWORK_PASSPHRASES } from '../validate.mjs';
+import { verifyReceipt } from '../evidence-receipt.mjs';
 
 export const SENTINEL_DECISIONS = Object.freeze(['ALLOW', 'HOLD', 'UNKNOWN']);
 export const SENTINEL_FORMAT = 'stellar-aegis/sentinel-evidence/v1';

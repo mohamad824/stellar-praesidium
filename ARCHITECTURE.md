@@ -78,7 +78,7 @@ operator payout (+ idempotency key)
 Surfaces: SDK `src/index.mjs`, CLI `bin/praesidium.mjs`, MCP stdio
 `bin/praesidium-mcp.mjs` (read/decision tools only), REST `src/rest.mjs`
 (decision/read only, no sign/submit route), demo `src/demo.mjs`
-(simulated fixtures, labelled), benchmarks `src/benchmark.mjs`
+(simulated fixtures, labelled), benchmarks `src/internal/benchmark.mjs`
 (local, not production capacity).
 
 ## Execution paths — exactly what runs where

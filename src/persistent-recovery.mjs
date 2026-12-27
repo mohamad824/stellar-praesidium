@@ -1,7 +1,7 @@
 // Persistent Recovery Autopilot (P0-3, 25 Dec 2026) + file-backed
 // approval replay registry.
 //
-// Gap closed: RecoveryAutopilot (src/top5.mjs) kept cases in an
+// Gap closed: RecoveryAutopilot (src/internal/top5.mjs) kept cases in an
 // in-memory Map — a process restart silently forgot every UNKNOWN
 // payment, which is exactly when a blind reissue becomes tempting.
 // RecoveryMachine / PostgresRecoveryRepository already persisted the

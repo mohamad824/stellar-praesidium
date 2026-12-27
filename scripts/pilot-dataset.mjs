@@ -15,7 +15,7 @@
 // 2 = invalid input / refusal.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { parsePilotDatasetCsv, runPilotDataset,
-  formatPilotDatasetMarkdown } from '../src/pilot-dataset.mjs';
+  formatPilotDatasetMarkdown } from '../src/internal/pilot-dataset.mjs';
 
 const argv = process.argv.slice(2);
 const arg = (name) => {

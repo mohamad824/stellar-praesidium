@@ -13,7 +13,7 @@ import {
 import {
   FAULT_SCENARIO_NAMES, createSeededRandom, auditTrace,
   runFaultScenario, runFaultSuite,
-} from '../src/fault-injection.mjs';
+} from '../src/internal/fault-injection.mjs';
 
 const NOW = 1_000_000;
 // A promotable 5-node cluster: primary down+fenced, quorum reachable,

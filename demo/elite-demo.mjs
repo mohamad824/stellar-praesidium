@@ -1,8 +1,8 @@
 // Elite demo — the three signature capabilities in ONE flow:
 //
-//   1. Payment Firewall        (src/top5.mjs evaluateFirewall)
-//   2. Recovery Autopilot      (src/top5.mjs RecoveryAutopilot)
-//   3. Proof-of-Payment Cert.  (src/top5.mjs issue/verifyCertificate)
+//   1. Payment Firewall        (src/internal/top5.mjs evaluateFirewall)
+//   2. Recovery Autopilot      (src/internal/top5.mjs RecoveryAutopilot)
+//   3. Proof-of-Payment Cert.  (src/internal/top5.mjs issue/verifyCertificate)
 //
 // Flow: payment prepared -> destination-substituted envelope BLOCKED by
 // the firewall -> autopilot holds (never blind-retries) and emits a
@@ -20,7 +20,7 @@
 import * as S from '@stellar/stellar-sdk';
 import { inspectTransaction, preSigningDecision, evaluateFirewall,
   detectThreats, RecoveryAutopilot, issueCertificate,
-  verifyCertificate } from '../src/top5.mjs';
+  verifyCertificate } from '../src/internal/top5.mjs';
 import { buildUnsigned } from '../src/engines/planner.mjs';
 import { DuplicateGuard, MemoryGuardStore } from '../src/engines/guard.mjs';
 import { sealReceipt } from '../src/evidence-receipt.mjs';

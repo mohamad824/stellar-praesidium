@@ -18,7 +18,7 @@
 // logical clock, exercising the real decision code. This is not a
 // multi-host deployment, not partition/failover proof on real
 // machines, and its millisecond values are simulated logical time.
-import { canonicalJson, sha256Hex } from './chain.mjs';
+import { canonicalJson, sha256Hex } from '../chain.mjs';
 import { FAULT_SCENARIO_NAMES, runFaultSuite } from './fault-injection.mjs';
 import {
   computeRecoveryMetrics, runReconciliationBenchmark,

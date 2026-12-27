@@ -5,9 +5,9 @@
 import { writeFile } from 'node:fs/promises';
 import { execSync } from 'node:child_process';
 import { runDistributed2Sweep, formatDistributed2Markdown }
-  from '../src/distributed2.mjs';
+  from '../src/internal/distributed2.mjs';
 import { runSentinelOutcomes, formatSentinelOutcomesMarkdown }
-  from '../src/sentinel-outcomes.mjs';
+  from '../src/internal/sentinel-outcomes.mjs';
 
 const sweep = runDistributed2Sweep();
 const outcomes = runSentinelOutcomes();

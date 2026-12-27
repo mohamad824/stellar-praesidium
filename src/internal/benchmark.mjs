@@ -29,24 +29,24 @@ import { cpus, platform, arch, totalmem, release, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import * as S from '@stellar/stellar-sdk';
 import { DuplicateGuard, MemoryGuardStore, reservePlan }
-  from './engines/guard.mjs';
-import { reconcile } from './engines/reconciler.mjs';
-import { analyzeBatch } from './batch.mjs';
+  from '../engines/guard.mjs';
+import { reconcile } from '../engines/reconciler.mjs';
+import { analyzeBatch } from '../batch.mjs';
 import { recoveryPlan, buildUnsigned, verifyBeforeSigning }
-  from './engines/planner.mjs';
-import { sealReceipt, verifyReceipt } from './evidence-receipt.mjs';
-import { validateAssurance } from './assurance.mjs';
+  from '../engines/planner.mjs';
+import { sealReceipt, verifyReceipt } from '../evidence-receipt.mjs';
+import { validateAssurance } from '../assurance.mjs';
 import { generateOperatorKeyPair, issueSignedCertificate,
   verifySignedCertificate, issueApproval, verifyApproval,
   signPolicy, verifySignedPolicy, policyDigestOf }
-  from './operator-auth.mjs';
-import { consumeSigningAuthorization } from './signing-gate.mjs';
+  from '../operator-auth.mjs';
+import { consumeSigningAuthorization } from '../signing-gate.mjs';
 import { FileSigningBurnRegistry, MemorySigningBurnRegistry }
-  from './shared-registry.mjs';
-import { PersistentRecoveryAutopilot } from './persistent-recovery.mjs';
-import { fetchDualLedgerEvidence } from './dual-horizon.mjs';
-import { createRestHandler } from './rest.mjs';
-import { buildEvidenceBundle, verifyEvidence } from './verifier.mjs';
+  from '../shared-registry.mjs';
+import { PersistentRecoveryAutopilot } from '../persistent-recovery.mjs';
+import { fetchDualLedgerEvidence } from '../dual-horizon.mjs';
+import { createRestHandler } from '../rest.mjs';
+import { buildEvidenceBundle, verifyEvidence } from '../verifier.mjs';
 
 const address = i => S.StrKey.encodeEd25519PublicKey(
   createHash('sha256').update(`aegis-bench-${i}`).digest());

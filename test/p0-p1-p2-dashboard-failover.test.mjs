@@ -9,7 +9,7 @@ import {
 import { createRestHandler, createAegisServer } from '../src/rest.mjs';
 import { DuplicateGuard, MemoryGuardStore } from '../src/engines/guard.mjs';
 import { FencingAuthority } from '../src/recovery-intelligence.mjs';
-import { AutomatedFailoverController } from '../src/auto-failover.mjs';
+import { AutomatedFailoverController } from '../src/internal/auto-failover.mjs';
 
 const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const dashboard = read('dashboard.html');

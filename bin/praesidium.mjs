@@ -72,7 +72,7 @@ else if (cmd === 'benchmark') {
   // --check exits 1 if a loose p95 regression ceiling or a
   // correctness check (race winner / verified count) fails.
   const { runBenchmarks, formatBenchmarkMarkdown, checkBenchmarks } =
-    await import('../src/benchmark.mjs');
+    await import('../src/internal/benchmark.mjs');
   const result = await runBenchmarks({ quick: args.includes('--quick') });
   const markdown = formatBenchmarkMarkdown(result);
   const outIdx = args.indexOf('--out');

@@ -74,7 +74,7 @@ For the primary segment, the operator surface is four views —
 obligation identity (API, worker retry, and manual retry are the
 same payout, not three payments):
 
-- **Risk dashboard + exposure analytics** (`src/marketplace-risk.mjs`):
+- **Risk dashboard + exposure analytics** (`src/internal/marketplace-risk.mjs`):
   permitted exposure, duplicate attempts blocked, at-risk amount
   (UNKNOWN + CONFLICT) with share in basis points, per-channel and
   per-decision breakdowns. Arithmetic over supplied attempts only;

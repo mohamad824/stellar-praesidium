@@ -8,7 +8,7 @@ import * as sdk from '../src/index.mjs';
 import { runDemo } from '../src/demo.mjs';
 import { createAegisServer, createRestHandler, REST_ROUTES } from '../src/rest.mjs';
 import { handleMcpRequest, MCP_TOOLS } from '../src/integrations.mjs';
-import { runBenchmarks, formatBenchmarkMarkdown } from '../src/benchmark.mjs';
+import { runBenchmarks, formatBenchmarkMarkdown } from '../src/internal/benchmark.mjs';
 
 test('demo: validate→reserve→uncertain/failure→recovery→human auth→evidence→verifier, no fabricated success', async () => {
   const lines = [];

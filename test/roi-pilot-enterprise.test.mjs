@@ -3,11 +3,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { calculateRoi, roiSensitivity } from '../src/commercial.mjs';
+import { calculateRoi, roiSensitivity } from '../src/internal/commercial.mjs';
 import { parsePilotDatasetCsv, runPilotDataset,
-  verifyPilotDatasetReport } from '../src/pilot-dataset.mjs';
+  verifyPilotDatasetReport } from '../src/internal/pilot-dataset.mjs';
 import { authorizeEnterpriseAction, retentionDecision,
-  applyRetentionPolicy, ENTERPRISE_READINESS } from '../src/enterprise.mjs';
+  applyRetentionPolicy, ENTERPRISE_READINESS } from '../src/internal/enterprise.mjs';
 import { signWebhookPayload, verifyWebhookSignature }
   from '../src/operator.mjs';
 
