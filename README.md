@@ -4,18 +4,18 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 5a5711f
+commit: 0b17759
 timestamp: 2026-12-25T20:40:00Z
 reproduction: npm ci && npm run judge:path && npm test && node scripts/docs-consistency.mjs
-result: synchronized to anchor 5a5711f; JS 670 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
+result: synchronized to anchor 0b17759; JS 673 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
 **Stellar Praesidium — Cross-Channel Payment Intent Protection** prevents the same business payment from being executed twice across different channels, helps operators safely investigate uncertain outcomes, and provides verifiable settlement evidence.
 
-Payment assurance infrastructure for marketplace payout operators. It prevents duplicate payouts, safely recovers uncertain payment outcomes, and provides verifiable settlement evidence on Stellar. A non-custodial payment assurance layer that complements Stellar infrastructure — alongside SDKs, wallets, signers, Horizon/RPC, and disbursement systems, replacing none; not a payment processor, wallet, or custodian: no keys held, never signs or submits. Proof: `npm run demo:ecosystem`.
-
 [Live demo](https://mohamad824.github.io/stellar-praesidium/) · [Judge guide](docs/JUDGE-GUIDE.md) · [Plain-language guide](https://mohamad824.github.io/stellar-praesidium/start.html)
+
+Payment assurance infrastructure for marketplace payout operators. It prevents duplicate payouts, safely recovers uncertain payment outcomes, and provides verifiable settlement evidence on Stellar. A non-custodial payment assurance layer that complements Stellar infrastructure, replacing none of it; not a payment processor, wallet, or custodian: no keys, never signs or submits.
 
 ## Judge path — 60 seconds
 
@@ -59,7 +59,7 @@ JavaScript runs what judges touch; Rust is the same decision rules written indep
 
 ## Proof and honest status
 
-- **Tests (anchor `5a5711f`):** JS suite: 670 pass / 0 fail / 32 skipped (PostgreSQL suites run in CI); Rust 65 pass / 0 fail. Claim-by-claim: [docs/PROOF-MATRIX.md](docs/PROOF-MATRIX.md).
+- **Tests (anchor `0b17759`):** JS suite: 673 pass / 0 fail / 32 skipped (PostgreSQL suites run in CI); Rust 65 pass / 0 fail. Claim-by-claim: [docs/PROOF-MATRIX.md](docs/PROOF-MATRIX.md).
 - **REAL TESTNET** (operator-run, not simulation): 100-payment run, SDP disbursement at ledger 6434451, x402 settlement at ledger 6443840. **SIMULATION** proves no real payment settled; **CI** proves no adoption; **PRODUCTION**: nothing yet.
 - **Not yet validated:** pilot 0, independent reviewer 0, security audit 0, willingness-to-pay not measured. Not production-ready; shared PostgreSQL is not proof of production HA. Market evidence: [docs/MARKET-NEED-EVIDENCE.md](docs/MARKET-NEED-EVIDENCE.md), [docs/MARKET-FIT.md](docs/MARKET-FIT.md).
 - **Signing scope:** A. In-memory unsigned authorization is single-process only. B. File-backed signed authorization and the file burn registry are cross-process on one host/shared filesystem, not multi-host. C. PostgreSQL-backed signed authorization and the PostgreSQL burn registry are shared across hosts using the same PostgreSQL database; not proof of production HA.
