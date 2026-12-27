@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: baf0600
+commit: e7722a8
 timestamp: 2026-12-27
 reproduction: node scripts/docs-consistency.mjs
-result: documentation navigation index at anchor baf0600; JS 713 pass / 0 fail / 34 skipped operator-run; pilot 0, no independent reviewer
+result: documentation navigation index at anchor e7722a8; JS 713 pass / 0 fail / 34 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
@@ -40,9 +40,14 @@ Optional, still plain language: [../compare.html](../compare.html)
 - Innovation: [INNOVATION-DIFFERENTIATION.md](INNOVATION-DIFFERENTIATION.md) · [INNOVATION-HARDENING.md](INNOVATION-HARDENING.md) · [WHY-PRAESIDIUM-SCENARIO.md](WHY-PRAESIDIUM-SCENARIO.md)
 - Feature classification (pruning audit 27 Dec 2026, authoritative):
   CORE = cross-channel intent, UNKNOWN recovery, settlement verification, receipts (PROTECT/RECOVER/VERIFY).
-  SUPPORTING = Rust–JS parity, PostgreSQL atomic coordination, signed
-  policy/authorization gates, Horizon fallback, Evidence Passport, SDP
-  reference adapter. DEPRECATED/ARCHIVED (removed from UI, public API and npm scripts;
+  SUPPORTING (implementation details inside the pillars, never
+  separate product modules or marketing features) = Rust–JS parity
+  as internal testing only,
+  PostgreSQL atomic coordination, signed policy/authorization as an
+  internal PROTECT security mechanism, Horizon fallback as a
+  RECOVER/VERIFY implementation detail, Evidence Passport as the
+  standard VERIFY receipt export format, SDP adapter as a minimal
+  compatibility integration example (not a new payment system). DEPRECATED/ARCHIVED (removed from UI, public API and npm scripts;
   evidence retained in-repo) = x402, Soroban anchor, marketplace
   analytics, ROI calculator, benchmarks, MPP mapping, autopilot,
   auto-failover demos. See REMOVAL-REPORT.md / RETAINED-CORE.md.

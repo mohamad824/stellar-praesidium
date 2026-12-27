@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: baf0600
+commit: e7722a8
 timestamp: 2026-12-26T08:32:00Z
 reproduction: npm run judge:path
-result: synchronized to anchor baf0600; JS 713 pass / 0 fail / 34 skipped operator-run; pilot 0, no independent reviewer
+result: synchronized to anchor e7722a8; JS 713 pass / 0 fail / 34 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
@@ -41,9 +41,11 @@ Workflow: **VALIDATE → PROTECT → RECOVER → VERIFY** (four steps, three pil
 
 ## What makes it different? (15 seconds)
 
-The core innovation is **Cross-Channel Payment Intent Protection**: one business obligation, exactly one execution claim, whichever channel asks. Stellar sees each attempt as a new valid transaction; SDP tracks only its own tenant record; a wallet signs a duplicate as easily as the original. Praesidium recognises the same obligation across all of them: ALLOW once, DUPLICATE before signing, CONFLICT if the payload changed, HOLD / UNKNOWN when unprovable — every decision with a verifiable receipt. It complements the SDK, Horizon/RPC, SDP, wallets, and signers; it replaces none of them ([compare.html](../compare.html), or `node scripts/why-praesidium.mjs`).
+The core innovation is **Cross-Channel Payment Intent Protection**: one business obligation, exactly one execution claim, whichever channel asks. Stellar sees each attempt as a new valid transaction; SDP tracks only its own tenant record; a wallet signs a duplicate as easily as the original. Praesidium recognises the same obligation across all of them: ALLOW once, DUPLICATE before signing, CONFLICT if the payload changed, HOLD / UNKNOWN when unprovable — every decision with a verifiable receipt. It complements the SDK, Horizon/RPC, SDP, wallets, and signers; it replaces none of them.
 
-Why trust the decisions? The product runs in JavaScript. The same rules are also written independently in Rust — a rulebook and a referee. The two never call each other; instead, identical test cases are fed to both, and the build fails unless every decision matches exactly. Detail lives in the technical reference, not here.
+**Compare, in short:** SDK builds, Horizon/RPC submits and reads, SDP disburses, wallet/signer authorizes — none recognises two channels meaning the same payout. That recognition is Praesidium.
+
+Why trust the decisions? JavaScript runs the product; the same rules written independently in Rust are internal testing only (a rulebook and a referee), not a product feature — the two never call each other, and identical cases must decide identically or the build fails.
 
 ## How can I verify the demo?
 

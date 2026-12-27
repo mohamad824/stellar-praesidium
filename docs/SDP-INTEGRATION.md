@@ -9,7 +9,9 @@ result: SDP adapter tested against actual SDP 7.2.0 testnet deployment 25 Dec 20
 validation: operator-run
 -->
 
-Status: **optional adapter, mapping-and-local-engine, tested
+Status: **minimal compatibility integration example — not a new
+payment system and not a replacement for SDP; optional adapter,
+mapping-and-local-engine, tested
 against an actual SDP deployment** — SDP 7.2.0 run operator-local
 on testnet 25 Dec 2026 (official image binary extracted without a
 Docker daemon + embedded PostgreSQL; tenant provisioned, real

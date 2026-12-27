@@ -1,4 +1,8 @@
-# Evidence Passport — portable assurance record
+# Evidence Passport — standard VERIFY receipt export format
+
+The Evidence Passport is not a standalone product feature; it is
+the standard export format for VERIFY receipts, so a settlement
+record can be checked outside the original instance.
 
 <!-- docs-consistency: v1
 status: current
