@@ -4,10 +4,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 84b303a
+commit: a9f0948
 timestamp: 2026-12-25T20:40:00Z
 reproduction: npm ci && npm run judge:path && npm test && node scripts/docs-consistency.mjs
-result: synchronized to anchor 84b303a; JS 691 pass / 0 fail / 34 skipped operator-run; pilot 0, no independent reviewer
+result: synchronized to anchor a9f0948; JS 691 pass / 0 fail / 34 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
@@ -61,7 +61,7 @@ JavaScript runs what judges touch; Rust is the same decision rules written indep
 
 ## Proof and honest status
 
-- **Tests (anchor `84b303a`):** JS suite: 691 pass / 0 fail / 34 skipped (PostgreSQL suites run in CI); Rust 65 pass / 0 fail. Claim-by-claim: [docs/PROOF-MATRIX.md](docs/PROOF-MATRIX.md).
+- **Tests (anchor `a9f0948`):** JS suite: 691 pass / 0 fail / 34 skipped (PostgreSQL suites run in CI); Rust 65 pass / 0 fail. Claim-by-claim: [docs/PROOF-MATRIX.md](docs/PROOF-MATRIX.md).
 - **REAL TESTNET** (operator-run, not simulation): 100-payment run, SDP disbursement at ledger 6434451, x402 settlement at ledger 6443840. **SIMULATION** proves no real payment settled; **CI** proves no adoption; **PRODUCTION**: nothing yet.
 - **Not yet validated:** pilot 0, independent reviewer 0, security audit 0, willingness-to-pay not measured. Not production-ready; shared PostgreSQL is not proof of production HA. Market evidence: [docs/MARKET-NEED-EVIDENCE.md](docs/MARKET-NEED-EVIDENCE.md), [docs/MARKET-FIT.md](docs/MARKET-FIT.md).
 - **Who can approve signing, in plain terms:** approval can be kept in memory (one program only), in a file (one computer), or in a shared database (several computers). The exact scopes: A. In-memory unsigned authorization is single-process only. B. File-backed signed authorization and the file burn registry are cross-process on one host/shared filesystem, not multi-host. C. PostgreSQL-backed signed authorization and the PostgreSQL burn registry are shared across hosts using the same PostgreSQL database; not proof of production HA.
