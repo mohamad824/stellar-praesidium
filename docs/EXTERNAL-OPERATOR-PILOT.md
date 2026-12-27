@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: a0f0d8f
+commit: b1bf07b
 timestamp: 2026-12-25T12:27:00Z
 reproduction: npm run pilot -- --help; node scripts/readiness-gate.mjs
-result: pilot NOT COMPLETED: external operator count 0; package self-serve ready; JS 653 pass
+result: pilot NOT COMPLETED: external operator count 0; package self-serve ready; JS 656 pass
 validation: operator-run
 -->
 

@@ -2,15 +2,15 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: a0f0d8f
+commit: b1bf07b
 timestamp: 2026-12-26T10:10:00Z
 reproduction: npm test && npm run bench:critical && node scripts/market-evidence.mjs
-result: synchronized to anchor a0f0d8f; JS 653 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
+result: synchronized to anchor b1bf07b; JS 656 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
 Operator-run audit of the actual repository at HEAD `b3913f4`
-(anchor `a0f0d8f`). Not an independent audit. Pilot operators: 0.
+(anchor `b1bf07b`). Not an independent audit. Pilot operators: 0.
 Independent reviewers: 0. Security audits: 0.
 
 ## Findings and remediation this pass

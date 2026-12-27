@@ -2,7 +2,7 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: a0f0d8f
+commit: b1bf07b
 timestamp: 2026-12-27T08:57:00+07:00
 reproduction: node --test test/strategic-simplification.test.mjs && npm run demo:60
 result: strategic simplification; pilot 0, no independent reviewer

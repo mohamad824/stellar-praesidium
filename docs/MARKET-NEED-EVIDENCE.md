@@ -2,7 +2,7 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: a0f0d8f
+commit: b1bf07b
 timestamp: 2026-12-26T12:30:00Z
 reproduction: open each source URL below; npm test
 result: public-source market-need evidence with explicit non-claims; pilot 0, no independent reviewer, willingness-to-pay unmeasured
