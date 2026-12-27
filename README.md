@@ -4,14 +4,14 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 6a694c7
+commit: c0c508c
 timestamp: 2026-12-25T20:40:00Z
 reproduction: npm ci && npm run judge:path && npm test && node scripts/docs-consistency.mjs
-result: synchronized to anchor 6a694c7; JS 665 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
+result: synchronized to anchor c0c508c; JS 668 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
-**Stellar Praesidium — Cross-Channel Payment Intent Protection.** Praesidium prevents the same business payment from being executed twice across different channels, helps operators safely investigate uncertain outcomes, and provides verifiable settlement evidence. It is not a payment processor, wallet, or custodian, and it does not replace Stellar infrastructure.
+**Stellar Praesidium — Cross-Channel Payment Intent Protection.** Praesidium prevents the same business payment from being executed twice across different channels, helps operators safely investigate uncertain outcomes, and provides verifiable settlement evidence. Payment assurance infrastructure for marketplace payout operators. It prevents duplicate payouts, safely recovers uncertain payment outcomes, and provides verifiable settlement evidence on Stellar. It is not a payment processor, wallet, or custodian.
 
 **Try it:** [Live demo](https://mohamad824.github.io/stellar-praesidium/) ·
 [Plain-language guide](https://mohamad824.github.io/stellar-praesidium/start.html) ·
@@ -26,13 +26,13 @@ Everything in Praesidium serves one idea: **one business obligation gets exactly
 
 ## Judge path — 60 seconds
 
-One command, offline: `npm run demo:60` — duplicate blocked, uncertain
+One command, offline: `npm run demo:60` (alias `npm run judge:path`; `npm run judge` also works) — duplicate blocked, uncertain
 outcome held, settlement verified (SIMULATION, real engines; exit 0 only
 on 4/4 PASS). Innovation demo: `npm run demo:channels`. Canonical proof:
 `npm run proof` ([docs/PROOF-MATRIX.md](docs/PROOF-MATRIX.md)). Full
 validation: `npm run validate:full`. If Horizon cannot be reached the
 run says `HORIZON_UNAVAILABLE_STALE` and treats the outcome as
-unverified — never as a pass.
+unverified — never as a pass. No PostgreSQL, no Rust, no installation beyond `npm ci` — the demo runs the JavaScript engines only; Rust is the authoritative decision specification, not invoked by the demo.
 
 ## The problem
 
@@ -103,7 +103,7 @@ labelled SIMULATION, not real transactions.*
 
 ## Proof and honest status
 
-- **Tests:** JS suite: 665 pass / 0 fail / 32 skipped (PostgreSQL suites
+- **Tests:** JS suite: 668 pass / 0 fail / 32 skipped (PostgreSQL suites
   run in CI); Rust 65 pass / 0 fail.
 - **Real testnet evidence** (operator-run, separate from simulation):
   100-payment operator run, an SDP 7.2.0 disbursement at ledger 6434451,
@@ -167,7 +167,7 @@ claim-by-claim record. Primary docs: [QUICKSTART.md](QUICKSTART.md) ·
 [ARCHITECTURE.md](ARCHITECTURE.md) · [DEMO.md](DEMO.md) ·
 [INTEGRATION.md](INTEGRATION.md).
 
-> **Canonical test count (26 Dec 2026, anchor `6a694c7`, `npm test` re-run): JS 665 pass / 0 fail / 32 skipped; Rust 65 pass / 0 fail.** Any other count anywhere in this repo is a dated historical checkpoint, labelled historical — not the current result.
+> **Canonical test count (26 Dec 2026, anchor `c0c508c`, `npm test` re-run): JS 668 pass / 0 fail / 32 skipped; Rust 65 pass / 0 fail.** Any other count anywhere in this repo is a dated historical checkpoint, labelled historical — not the current result.
 
 **Signing authorization, in short:** A. In-memory unsigned authorization
 is single-process only. B. File-backed signed authorization and file

@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 6a694c7
+commit: c0c508c
 timestamp: 2026-12-26T11:23:00Z
 reproduction: npm run demo:60 && npm test && node scripts/docs-consistency.mjs
-result: JS 665 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
+result: JS 668 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
@@ -42,7 +42,7 @@ validation: operator-run
    production HA. No claim was upgraded.
 
 ## Tests (actual, operator-run)
-- JS suite: 665 pass / 0 fail / 32 skipped (602 + 3 new regression tests
+- JS suite: 668 pass / 0 fail / 32 skipped (602 + 3 new regression tests
   in test/final-remediation.test.mjs; two older assertions updated to the
   new two-CTA hero, documented in-test).
 - judge:path 4/4 PASS offline; docs gate and full validation in CI.

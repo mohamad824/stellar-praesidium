@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 6a694c7
+commit: c0c508c
 timestamp: 2026-12-26T10:58:00Z
 reproduction: npm run judge:path && node scripts/roi-model.mjs
-result: synchronized to anchor 6a694c7; JS 665 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
+result: synchronized to anchor c0c508c; JS 668 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
@@ -68,7 +68,7 @@ An operator evaluates without custody: self-service testnet pilot
 
 ## Evidence summary (operator-run, reproducible)
 
-- JS **665 pass / 0 fail / 32 skipped** (PostgreSQL suites run in CI,
+- JS **668 pass / 0 fail / 32 skipped** (PostgreSQL suites run in CI,
   never counted as passed locally), Rust 62 pass, judge:path 4/4.
 - PostgreSQL multi-process races, property invariants, Rust/JS parity,
   adversarial and mutation suites — all operator-run self-testing,

@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 6a694c7
+commit: c0c508c
 timestamp: 2026-12-26
 reproduction: node scripts/docs-consistency.mjs
-result: documentation navigation index at anchor 6a694c7; JS 665 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
+result: documentation navigation index at anchor c0c508c; JS 668 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
@@ -49,7 +49,7 @@ reports: [FINAL-SIMPLIFICATION.md](FINAL-SIMPLIFICATION.md) ·
 [MARKET-FIT-VERDICT.md](MARKET-FIT-VERDICT.md) ·
 [SHADOW-PILOT-PACKAGE.md](SHADOW-PILOT-PACKAGE.md) ·
 [INNOVATION-HARDENING.md](INNOVATION-HARDENING.md) ·
-[COMPETITION-GRADE-FINAL.md](COMPETITION-GRADE-FINAL.md).
+[COMPETITION-GRADE-FINAL.md](COMPETITION-GRADE-FINAL.md) · [STRATEGIC-SIMPLIFICATION.md](STRATEGIC-SIMPLIFICATION.md).
 
 ### One authoritative source per topic (redundancy rule)
 
