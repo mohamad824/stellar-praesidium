@@ -29,6 +29,22 @@ pre{background:#0a0f24;border:1px solid var(--line);border-radius:10px;padding:1
 
 <h1>Stellar Praesidium</h1>
 <p class="tag">Stellar Praesidium protects marketplace payouts against duplicate payments, uncertain settlement outcomes, and unsafe recovery.</p>
+<section class="card" aria-label="Core innovation"><h2 style="margin-top:0">The core innovation: Cross-Channel Payment Intent Protection</h2>
+<p>Everything else in Praesidium exists to serve this one idea: <b>one business obligation gets exactly one execution claim — no matter which
+channel asks.</b> The same seller payout can arrive through an API, a
+worker retry, a recovery process, a second app instance, or a manual
+re-send. Stellar sees each attempt as a new, valid transaction; SDP
+tracks only its own tenant record; a wallet signs a duplicate as easily
+as the original. Praesidium recognises all of them as the <i>same
+obligation</i> and answers deterministically — <b>ALLOW</b> once,
+<b>DUPLICATE</b> before signing, <b>CONFLICT</b> if the amount,
+recipient, or asset changed under the same obligation, <b>HOLD /
+UNKNOWN</b> when the outcome cannot be proven — with a verifiable
+receipt for every decision. PROTECT, RECOVER, and VERIFY below are the
+three faces of this single mechanism, not three separate features.
+Reproduce it: <code>npm run demo:channels</code> (SIMULATION, real
+engine) and <code>npm run demo:postgres:channels</code> (independent
+processes, one shared PostgreSQL; NOT RUN without a database).</p></section>
 <p><b>Who needs it:</b> marketplace payout operators paying many sellers
 on Stellar. <b>The financial problem it prevents:</b> an operator cannot
 safely retry a payment when its outcome is uncertain — retrying can pay
@@ -242,4 +258,35 @@ docs/FINAL-READINESS-REPORT.md.</li>
 <li>A receipt is not proof of payment — the ledger transaction is;
 verify hashes on Horizon/explorer.</li>
 </ul>
+<section><h2>Why Rust <i>and</i> JavaScript? (plain language)</h2>
+<p>Think of it as a rulebook and a referee. <b>JavaScript is the
+referee on the field</b>: it runs the product judges touch — demo, API,
+dashboard, PostgreSQL coordination, Horizon checks. <b>Rust is the
+rulebook written twice</b>: the same decision rules (what counts as the
+same obligation, when to ALLOW / DUPLICATE / CONFLICT / HOLD, when a
+retry is safe) implemented independently in a stricter language. The
+two never call each other while the product runs — instead, identical
+test fixtures are fed to both, and CI fails unless every decision and
+receipt hash matches byte-for-byte. So a bug in one implementation
+cannot quietly become the product's behaviour: the other implementation
+catches it. That is the whole reason for two languages — not speed,
+not fashion: <b>two independent readings of the same rules, forced to
+agree</b>.</p></section>
+<section><h2>Why operators need this — evidence, honestly bounded</h2>
+<p><b>No customers, no pilot, no willingness-to-pay signal yet — pilot
+operators 0.</b> What <i>is</i> checkable today, from public sources:
+bulk payouts on Stellar already run at scale (SDP partners processed
+<b>$4.2M year-to-date, +50% quarter-over-quarter</b>, SDF Q3 2025 — the
+workflow exists and grows; it does not prove those operators feel this
+pain); duplicate/erroneous disbursement is a measured operations error
+class (<b>APQC median 1.5%</b> of disbursements in conventional
+accounts payable — adjacent benchmark, not a Stellar rate); and
+payout-class failures are visible on Stellar mainnet itself
+(<b>94–205 per 5,000-transaction window</b> scanned 23–25 Dec 2026 —
+real recipients unpaid, UNKNOWN frequency not measurable from failure
+counts). Together: the payout volume is real, the duplicate-error class
+is real, and failed payouts on Stellar are real. What remains unproven
+is exactly what a pilot would measure — incident rate and cost for a
+specific operator. Sources and non-claims:
+<a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/MARKET-NEED-EVIDENCE.md">docs/MARKET-NEED-EVIDENCE.md</a>.</p></section>
 <section><h2>Proof at a glance</h2><p>Reproduce: <code>npm run proof</code> (offline SIMULATION fixtures, real engines) · <code>npm run why:praesidium</code> · <code>npm run validate</code>. Rust/JS parity and PostgreSQL results: validation-report.json (operator-run). Testnet evidence: recorded hashes/ledgers, Horizon-checkable.</p><p>Validation status, as-is: pilot operators 0 · independent reviewers 0 · external reproductions 0 · security audits 0 · production deployments 0.</p></section></main></body></html>
