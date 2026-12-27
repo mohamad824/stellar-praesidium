@@ -11,7 +11,7 @@ result: synchronized to anchor 6a694c7; JS 665 pass / 0 fail / 32 skipped operat
 validation: operator-run
 -->
 
-Payment assurance infrastructure for marketplace payout operators. It prevents duplicate payouts, safely recovers uncertain payment outcomes, and provides verifiable settlement evidence on Stellar.
+**Stellar Praesidium — Cross-Channel Payment Intent Protection.** Praesidium prevents the same business payment from being executed twice across different channels, helps operators safely investigate uncertain outcomes, and provides verifiable settlement evidence. It is not a payment processor, wallet, or custodian, and it does not replace Stellar infrastructure.
 
 **Try it:** [Live demo](https://mohamad824.github.io/stellar-praesidium/) ·
 [Plain-language guide](https://mohamad824.github.io/stellar-praesidium/start.html) ·
@@ -26,14 +26,13 @@ Everything in Praesidium serves one idea: **one business obligation gets exactly
 
 ## Judge path — 60 seconds
 
-`npm run demo:60` (alias `npm run judge:path`) runs the whole story offline in under a minute:
-duplicate blocked, uncertain outcome held, settlement verified.
-No PostgreSQL, no Rust, no installation beyond `npm ci` — the judge demo
-runs the JavaScript engines only; Rust is the authoritative decision
-specification bound to them by parity/differential tests, and is not
-invoked by the demo (see ARCHITECTURE.md, "Execution paths"). Demo A–E is one command: `npm run demo:ae` (safe, duplicate, UNKNOWN, proof, tampered — SIMULATION, real engines). Canonical proof is one command: `npm run proof` (offline; see [docs/PROOF-MATRIX.md](docs/PROOF-MATRIX.md)). Full validation is one command: `npm run validate:full` (docs gate + counted JS/Rust suites + verifier + demo). Specialist scripts remain for engineering; judges need only these two. If Horizon
-cannot be reached the run says `HORIZON_UNAVAILABLE_STALE` and treats
-the outcome as unverified — never as a pass. Innovation demo is one command: `npm run demo:channels`; cross-instance proof with independent processes sharing one PostgreSQL: `npm run demo:postgres:channels` (NOT RUN without a database, executed in CI; [docs/INNOVATION-HARDENING.md](docs/INNOVATION-HARDENING.md)) — Cross-Channel Payment Intent Protection: the same payout through three channels gets one ALLOW, two DUPLICATE, changed amount CONFLICT, timeout UNKNOWN, proof-carrying receipts (SIMULATION, real engine; [docs/INNOVATION-DIFFERENTIATION.md](docs/INNOVATION-DIFFERENTIATION.md)).
+One command, offline: `npm run demo:60` — duplicate blocked, uncertain
+outcome held, settlement verified (SIMULATION, real engines; exit 0 only
+on 4/4 PASS). Innovation demo: `npm run demo:channels`. Canonical proof:
+`npm run proof` ([docs/PROOF-MATRIX.md](docs/PROOF-MATRIX.md)). Full
+validation: `npm run validate:full`. If Horizon cannot be reached the
+run says `HORIZON_UNAVAILABLE_STALE` and treats the outcome as
+unverified — never as a pass.
 
 ## The problem
 
@@ -62,11 +61,11 @@ still run disbursement and signing, and the operator still approves.
 
 ## The solution — three benefits
 
-1. **Prevent duplicate payments** — the same payout cannot be processed twice.
-2. **Recover uncertain payments** — an unclear outcome is investigated
-   from Stellar records, never resent blindly.
-3. **Verify payment settlement** — settlement is proven with evidence
-   from the Stellar ledger that anyone can check.
+1. **PROTECT — Prevent duplicate payments.** The same payout cannot be processed twice.
+2. **RECOVER — Recover uncertain payments.** An unclear outcome is
+   investigated from Stellar records, never resent blindly.
+3. **VERIFY — Verify payment settlement.** Settlement is proven with
+   Stellar ledger evidence anyone can check.
 
 Praesidium sits beside the Stellar SDK, Horizon/RPC, SDP, wallets, and
 signers. It replaces none of them, holds no keys, and never signs or submits.
@@ -133,25 +132,17 @@ duplicate-disbursement benchmark, mainnet failure scan, operator-run
 |---|---|
 | Idempotency | Preventing the same payment from being sent twice |
 | UNKNOWN outcome | The payment result cannot yet be confirmed |
-| Replay protection | Preventing an old payment request from being reused |
 | Ledger-backed evidence | Proof based on Stellar ledger records |
 | Settlement verification | Confirming the payment was actually recorded |
 | Fail-closed | The system refuses to continue when safety is unproven |
-| Multi-operator | Several staff can use the system in a coordinated way |
-| PostgreSQL shared registry | Shared storage recording each payment's protection status |
 
 ## See the difference yourself
 
-Do not take the positioning on faith. Open the
-[interactive comparison](https://mohamad824.github.io/stellar-praesidium/compare.html):
-the same payout times out three ways — SDP alone, Horizon alone, and
-SDP + Praesidium — and you step through what each one can and cannot
-tell the operator. It is labelled SIMULATION; no real money moves.
-Or run the same incident against the real engines:
-`npm run why:praesidium` — SDK+Horizon+SDP alone leaves a second valid
-payment buildable after the timeout; with Praesidium the duplicate is
-blocked before signing, UNKNOWN is held without resending, and only
-ledger evidence bound to the reservation settles it
+Open the [interactive comparison](https://mohamad824.github.io/stellar-praesidium/compare.html)
+(SIMULATION), or run `npm run why:praesidium`: SDK+Horizon+SDP alone
+leaves a second valid payment buildable after a timeout; with
+Praesidium the duplicate is blocked before signing, UNKNOWN is held,
+and only ledger evidence bound to the reservation settles it
 ([scenario record](docs/WHY-PRAESIDIUM-SCENARIO.md)).
 
 ## Read only these five
@@ -161,7 +152,6 @@ ledger evidence bound to the reservation settles it
 3. [Plain-language guide](start.html) — onboarding without jargon.
 4. [Security model](SECURITY.md) — what is protected, and what is not claimed.
 5. [Claims record](CLAIMS.md) — every claim with its evidence and limits.
-6. [Competition-grade final](docs/COMPETITION-GRADE-FINAL.md) — honest scorecard, market hierarchy, remaining weaknesses.
 
 Everything else — audits, dated reports, benchmarks, market notes — is
 archive/reference material indexed in [docs/INDEX.md](docs/INDEX.md).

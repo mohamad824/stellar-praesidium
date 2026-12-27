@@ -18,17 +18,18 @@ Layer 2 and 3. Nothing is deleted — dated reports remain as evidence.
 
 ### Layer 1 — Essential: judge and new user (5 minutes, plain language)
 
-Essential five: [../README.md](../README.md) · [QUICKSTART.md](QUICKSTART.md) · [JUDGE-GUIDE.md](JUDGE-GUIDE.md) · [PROOF-MATRIX.md](PROOF-MATRIX.md) · [MARKET-FIT.md](MARKET-FIT.md). Everything below in this layer is optional depth.
+Read only these five:
 
-1. [JUDGE-GUIDE.md](JUDGE-GUIDE.md) — the whole product in 60 seconds.
-   [TOP5-JUDGE-PACKAGE.md](TOP5-JUDGE-PACKAGE.md) — differentiation, labelled ROI, evidence, odds.
-   [FINAL-TOP5-READINESS.md](FINAL-TOP5-READINESS.md) — submission package: gap closure, honest status, 60-second verify.
-   [FINAL-COMPETITION-READINESS.md](FINAL-COMPETITION-READINESS.md) — canonical validation, E2E proof, differentiation, quality gate.
-   [PROOF-MATRIX.md](PROOF-MATRIX.md) — every claim, test, environment, limitation. [MARKET-FIT-SCORECARD.md](MARKET-FIT-SCORECARD.md) — honest zeros. [OPERATOR-DISCOVERY.md](OPERATOR-DISCOVERY.md) — interview package, 0 done. [COMPETITION-GRADE-FINAL.md](COMPETITION-GRADE-FINAL.md) — honest 8.4/10 scorecard, demo A–E, market hierarchy A–F. [INNOVATION-DIFFERENTIATION.md](INNOVATION-DIFFERENTIATION.md) — cross-channel payment intent protection, three-channel demo, scoped coordination. [INNOVATION-HARDENING.md](INNOVATION-HARDENING.md) — PostgreSQL cross-instance proof, Rust–JS differential fixtures, capability matrix, trust boundary. [STRATEGIC-SIMPLIFICATION.md](STRATEGIC-SIMPLIFICATION.md) — one workflow, three primary actions, feature classification. [OPERATOR-NEED-VALIDATION.md](OPERATOR-NEED-VALIDATION.md) — sourced problem evidence, demand NOT VALIDATED. [CROSS-CHANNEL-PROBLEM-EVIDENCE.md](CROSS-CHANNEL-PROBLEM-EVIDENCE.md) — A-F three-arm test. [OPERATOR-INTERVIEW-KIT.md](OPERATOR-INTERVIEW-KIT.md) — 0 interviews. [ROI-VALIDATION.md](ROI-VALIDATION.md) — assumption-labelled ROI. [MARKET-FIT-VERDICT.md](MARKET-FIT-VERDICT.md) — PARTIALLY VALIDATED problem, NOT VALIDATED demand. [SHADOW-PILOT-PACKAGE.md](SHADOW-PILOT-PACKAGE.md) — send-ready shadow pilot ask, not sent, pilot 0. [JUDGE-READY-SIMPLIFICATION.md](JUDGE-READY-SIMPLIFICATION.md) — before/after simplification report.
-2. [../compare.html](../compare.html) — interactive Praesidium vs SDP vs Horizon demo (SIMULATION).
-3. [../start.html](../start.html) — plain-language onboarding.
-4. [../SECURITY.md](../SECURITY.md) — security model and non-claims.
-5. [../CLAIMS.md](../CLAIMS.md) — every claim with evidence and limits.
+1. [../README.md](../README.md) — what it is, the problem, the demo.
+2. [JUDGE-GUIDE.md](JUDGE-GUIDE.md) — the whole product in 60 seconds.
+3. [QUICKSTART.md](QUICKSTART.md) — run it yourself.
+4. [PROOF-MATRIX.md](PROOF-MATRIX.md) — every claim, test, limitation.
+5. [MARKET-FIT.md](MARKET-FIT.md) — who needs it, honest status (pilot 0).
+
+Optional, still plain language: [../compare.html](../compare.html)
+(interactive comparison, SIMULATION) · [../start.html](../start.html) ·
+[../SECURITY.md](../SECURITY.md) · [../CLAIMS.md](../CLAIMS.md).
+Everything else is Layer 2 or 3 — not required reading.
 
 ### Layer 2 — Technical: developer / operator (build, run, integrate)
 
@@ -42,7 +43,13 @@ Essential five: [../README.md](../README.md) · [QUICKSTART.md](QUICKSTART.md) �
 
 Everything below is dated reports, audits, benchmarks, and market notes
 kept as evidence records — not current claims and not required to judge
-the product. Historical snapshots stay labelled historical.
+the product. Historical snapshots stay labelled historical. Recent
+reports: [FINAL-SIMPLIFICATION.md](FINAL-SIMPLIFICATION.md) ·
+[JUDGE-READY-SIMPLIFICATION.md](JUDGE-READY-SIMPLIFICATION.md) ·
+[MARKET-FIT-VERDICT.md](MARKET-FIT-VERDICT.md) ·
+[SHADOW-PILOT-PACKAGE.md](SHADOW-PILOT-PACKAGE.md) ·
+[INNOVATION-HARDENING.md](INNOVATION-HARDENING.md) ·
+[COMPETITION-GRADE-FINAL.md](COMPETITION-GRADE-FINAL.md).
 
 ### One authoritative source per topic (redundancy rule)
 
