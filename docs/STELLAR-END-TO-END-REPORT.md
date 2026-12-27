@@ -1,4 +1,4 @@
-# Stellar End-to-End Report — VALIDATE → PROTECT → RECOVER → VERIFY
+# Stellar End-to-End Report — PROTECT → RECOVER → VERIFY
 
 <!-- docs-consistency: v1
 status: current

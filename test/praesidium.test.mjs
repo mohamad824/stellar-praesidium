@@ -16,11 +16,11 @@ test('receipt menyatakan no custody/no keys', () => { const r = receipt({}); ass
 
 test('struktur Zul: Payment Assurance Infrastructure, empat modul', () => {
   assert.equal(POSITIONING, 'Payment Assurance Infrastructure');
-  assert.match(MODULES.validate, /Aegis Validate — GateCheck engine/);
+  assert.match(MODULES.validate, /Praesidium Protect — validity check \(GateCheck engine\)/);
   assert.match(MODULES.execute, /unsigned handoff/);
   assert.match(MODULES.execute, /never self-executes/);
-  assert.match(MODULES.recover, /Aegis Recover — SettleBack engine/);
-  assert.match(MODULES.verify, /Aegis Verify — cryptographic evidence/);
+  assert.match(MODULES.recover, /Praesidium Recover — SettleBack engine/);
+  assert.match(MODULES.verify, /Praesidium Verify — cryptographic evidence/);
   const r = receipt({}); assert.equal(r.positioning, POSITIONING);
 });
 

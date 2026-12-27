@@ -457,7 +457,7 @@ export function evaluateSentinel(events, options = {}) {
         const kind = addressKind(addr);
         if (isSecretLike(addr))
           add('INVALID_ADDRESS', [r.index],
-            `Event ${r.index}: ${field} is a secret seed (S...); keys never enter Aegis. Rotate it if it was shared.`,
+            `Event ${r.index}: ${field} is a secret seed (S...); keys never enter Praesidium. Rotate it if it was shared.`,
             { field, address: '[redacted secret seed]', eventId: r.id });
         else if (!kind || kind === 'contract')
           add('INVALID_ADDRESS', [r.index],

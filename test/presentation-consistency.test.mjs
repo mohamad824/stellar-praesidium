@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runDemoScenario } from '../assets/payment-demo.mjs';
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
-const W = 'VALIDATE → PROTECT → RECOVER → VERIFY';
+const W = 'PROTECT → RECOVER → VERIFY';
 
-test('four-step workflow identical on README, judge, dashboard, demo; not a fourth pillar', () => {
+test('three-pillar workflow identical on README, judge, dashboard, demo; VALIDATE inside PROTECT', () => {
   for (const f of ['README.md', 'judge.html', 'dashboard.html', 'DEMO.md', 'index.html']) {
     const t = read(f);
     assert.ok(t.includes(W), `${f} states the canonical workflow`);
-    assert.ok(t.includes('not a fourth pillar'), `${f} keeps three pillars`);
+    assert.ok(!t.includes('VALIDATE → PROTECT'), `${f} does not present VALIDATE as a separate stage`);
   }
 });
 

@@ -57,11 +57,10 @@ resent, then ledger evidence verified settlement.</p>
 <div class="card"><div class="label">Last verification</div><div class="value">VERIFIED</div><p class="hint">Simulation evidence; recorded testnet proof below</p></div>
 <div class="card"><div class="label">Custody</div><div class="value">None</div><p class="hint">External wallet signs and submits</p></div>
 </div>
-<div class="stages" aria-label="Four payment stages">
-<div class="stage done"><div class="n">1</div><h3>VALIDATE</h3><p>Check whether the payment is valid.</p></div>
-<div class="stage done"><div class="n">2</div><h3>PROTECT</h3><p>Prevent duplicate execution across channels.</p></div>
-<div class="stage done"><div class="n">3</div><h3>RECOVER</h3><p>Handle uncertain outcomes safely.</p></div>
-<div class="stage done"><div class="n">4</div><h3>VERIFY</h3><p>Confirm settlement using Stellar ledger evidence.</p></div>
+<div class="stages" aria-label="Three pillars">
+<div class="stage done"><div class="n">1</div><h3>PROTECT</h3><p>Check the payment is valid, then prevent duplicate execution across channels.</p></div>
+<div class="stage done"><div class="n">2</div><h3>RECOVER</h3><p>Handle uncertain outcomes safely.</p></div>
+<div class="stage done"><div class="n">3</div><h3>VERIFY</h3><p>Confirm settlement using Stellar ledger evidence.</p></div>
 </div>
 <h3>What each channel tried</h3><p class="hint"><b>DUPLICATE RISK</b> is the unprotected model: equivalent attempts could execute. It is not UNKNOWN; UNKNOWN is reserved for a submitted payment whose settlement is unconfirmed.</p>
 <div class="channel-flow">
@@ -111,7 +110,7 @@ workflow held the disposable testnet key, signed, and submitted.</p></details>
 </section>
 
 <section aria-labelledby="wf"><h2 id="wf">How every payment flows</h2>
-<p class="hint"><b>Workflow (four steps, three pillars): VALIDATE → PROTECT → RECOVER → VERIFY</b> — VALIDATE is step 1 inside the PROTECT pillar, not a fourth pillar. Evidence classes: SIMULATION (labelled demo, no real payment) · CI (automated suites, not production readiness) · REAL TESTNET (operator-run, hash-checkable) · PRODUCTION (none yet, pilot 0).</p>
+<p class="hint"><b>Three pillars: PROTECT → RECOVER → VERIFY</b> — checking a payment is valid is the first part of PROTECT. Evidence classes: SIMULATION (labelled demo, no real payment) · CI (automated suites, not production readiness) · REAL TESTNET (operator-run, hash-checkable) · PRODUCTION (none yet, pilot 0).</p>
 <div class="stages" id="stages">
 <div class="stage active" data-stage="protect"><div class="n">1</div><h3>Protect Payments</h3><p>Check the payment is safe, then reserve it once — a duplicate is blocked before signing, with the reason shown.</p></div>
 <div class="stage" data-stage="recover"><div class="n">2</div><h3>Recover Payments</h3><p>Investigate uncertain outcomes from ledger evidence. An UNKNOWN payment is never blindly resent.</p></div>
@@ -144,7 +143,7 @@ workflow held the disposable testnet key, signed, and submitted.</p></details>
 </section>
 
 <section aria-labelledby="scenario-h" id="scenario"><h2 id="scenario-h">Guided scenario: one payout, start to evidence <span class="env">SIMULATION</span></h2>
-<p class="lede">One transaction, end to end: payout <code>seller-1048-june</code> (250.00 USDC) through VALIDATE → PROTECT → RECOVER → VERIFY, including a typo'd-address attempt and an UNKNOWN outcome, ending in checkable settlement evidence. Every step is simulated and
+<p class="lede">One transaction, end to end: payout <code>seller-1048-june</code> (250.00 USDC) through PROTECT → RECOVER → VERIFY, including a typo'd-address attempt and an UNKNOWN outcome, ending in checkable settlement evidence. Every step is simulated and
 labelled; the address checksum check inside it is real.</p>
 <ol class="lede"><li>A payout request arrives.</li><li>The same business payment is retried through another channel.</li><li>Praesidium detects the duplicate — <b>DUPLICATE BLOCKED</b>.</li><li>A changed payment amount triggers <b>CONFLICT DETECTED</b>.</li><li>An uncertain outcome is held — <b>NEEDS INVESTIGATION</b>, never resent blindly.</li><li>Ledger evidence confirms settlement — <b>VERIFIED</b>.</li></ol>
 <button class="btn" type="button" id="run-scenario">Run guided demo scenario</button>

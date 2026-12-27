@@ -65,7 +65,7 @@ test('P2 recovery simulation: 100-payment atomic failure, 3 missing accounts', (
   const re = plan.steps.find(s => s.action === 'sender_reissues_payments');
   assert.equal(re.payments.length, 97);
 });
-test('P3 wallet adapter: live gate authorization required, wallet signs once, Aegis never submits', async () => {
+test('P3 wallet adapter: live gate authorization required, wallet signs once, Praesidium never submits', async () => {
   const { buildUnsigned, verifyBeforeSigning } = await import('../src/engines/planner.mjs');
   const S = await import('@stellar/stellar-sdk');
   const w = walletAdapter({ signTransaction: async x => 'signed:' + x });

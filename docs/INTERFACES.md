@@ -326,7 +326,7 @@ schema creation is idempotent and advisory-lock serialized.
 - **Environment interface:** `AEGIS_API_KEY` (REST token), `PORT`,
   `AEGIS_PG_URL` + `AEGIS_PG_REQUIRE` (tests/CI; require = missing URL is
   a hard failure, never a silent skip), `PRAESIDIUM_REVIEWER` (validation report reviewer name; legacy
-  `AEGIS_REVIEWER` still accepted as fallback), anchor vars above. No other env configuration; no config
+  anchor vars above. No other env configuration; no config
   files.
 
 ## 8b. V2 outcome/stage interfaces (25 Dec 2026)

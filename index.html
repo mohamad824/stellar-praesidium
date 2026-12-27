@@ -147,7 +147,7 @@ and the live demo. Prevented, attempted, failed, and confirmed are never mixed.<
 <div class="card"><span class="k">Outcome</span><h3>492 confirmed · 2 failed · 1 UNKNOWN</h3><p>One UNKNOWN recovered by hash; one still awaits ledger proof. No blind retry.</p></div>
 <div class="card"><span class="k">Reconciliation</span><h3>500 accounted for</h3><p>492 + 2 + 1 = 495 attempted; 5 prevented; 500 total. Exposure (simulated): 4,920 USDC confirmed, 50 prevented, 10 duplicate rejected, 10 UNKNOWN unproven, 20 failed — accounting, not claimed savings. Recovery: UNKNOWN investigated by hash, never blind-retried; batch receipt re-hashes offline (integrity only).</p></div>
 </div>
-<p class="flow-note">Workflow (four steps, three pillars): <b>VALIDATE → PROTECT → RECOVER → VERIFY</b> — VALIDATE is step 1 inside the PROTECT pillar, not a fourth pillar.
+<p class="flow-note">Three pillars: <b>PROTECT → RECOVER → VERIFY</b> — the validity check below is the first part of PROTECT.
 Developer quickstart (10 minutes): <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/QUICKSTART.md">QUICKSTART.md</a> ·
 Market-fit report: <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/MARKET-FIT.md">docs/MARKET-FIT.md</a></p></details>
 
@@ -157,15 +157,15 @@ Market-fit report: <a href="https://github.com/mohamad824/stellar-praesidium/blo
 the same code the test suite exercises). Every verdict below is computed from
 scenario inputs at click time, never hardcoded. Account evidence here is a
 labelled simulation fixture; real testnet evidence is one button further down.</p>
-<button id="btn-flow">▶ Run Validate → Protect → Recover → Verify</button>
+<button id="btn-flow">▶ Run Protect → Recover → Verify</button>
 <button class="alt" onclick="location.href='live.html'">Live end-to-end testnet: connect Freighter or one-click disposable</button>
 <div class="flow" id="flow">
  <section class="stage" id="stage-validate"><div class="n">1</div>
-  <h3>Validate</h3><p>Deterministic GO / RISKY / WILL_FAIL / UNVERIFIED with reason
+  <h3>Protect — validity check</h3><p>Deterministic GO / RISKY / WILL_FAIL / UNVERIFIED with reason
   codes and remediation, before anything is signed. GO is not a guarantee.</p>
   <div class="verdict" aria-live="polite">waiting…</div></section>
  <section class="stage" id="stage-execute"><div class="n">2</div>
-  <h3>Protect</h3><p>Exactly-once reservation + final gate + one-time signing
+  <h3>Protect — one execution claim</h3><p>Exactly-once reservation + final gate + one-time signing
   authorization (in-process only — it binds this validated envelope
   inside the gate process). The same payout presented again is rejected as a duplicate;
   the operator and their signer live outside Praesidium and are not controlled

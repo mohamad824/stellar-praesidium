@@ -11,7 +11,7 @@
 //! * the final gate before signing (`verify_before_signing`),
 //! * failure diagnosis classification and the recovery decision,
 //! * staged recovery repair verification (plan != proof),
-//! * Aegis Verify receipts (canonical serialization, SHA-256 integrity,
+//! * Praesidium Verify receipts (canonical serialization, SHA-256 integrity,
 //!   replay detection),
 //! * fee-bump replace-by-fee pricing,
 //! * explicit submission states (NOT_SUBMITTED/SUBMITTED/PENDING/

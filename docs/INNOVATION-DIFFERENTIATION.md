@@ -15,8 +15,8 @@ validation: operator-run
 
 Three values only: **PROTECT** (one obligation, one execution claim) ·
 **RECOVER** (uncertain outcomes resolved from evidence) · **VERIFY**
-(proof-carrying decision receipts). Workflow VALIDATE → PROTECT →
-RECOVER → VERIFY; VALIDATE is step 1 inside PROTECT.
+(proof-carrying decision receipts). Workflow PROTECT → RECOVER → VERIFY;
+validity checking is the first part of PROTECT.
 
 ## The innovation
 

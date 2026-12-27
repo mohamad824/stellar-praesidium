@@ -514,7 +514,7 @@ export function createRestHandler(opts = {}) {
       const message = String(e?.message || e);
       if (/secret key refused/.test(message)) {
         return reply(400, { ok: false,
-          error: 'secret key refused — keys never enter Aegis' });
+          error: 'secret key refused — keys never enter Praesidium' });
       }
       if (/nesting too deep/.test(message)) {
         return reply(400, { ok: false, error: 'request body nesting too deep' });

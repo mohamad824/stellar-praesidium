@@ -39,9 +39,9 @@ The core innovation is **Cross-Channel Payment Intent Protection**: one business
 The product is the three pillars — **PROTECT, RECOVER, VERIFY**. All other surfaces (x402, Soroban anchor, ROI, analytics, benchmarks, MPP, autopilot, failover) is **deprecated/archived outside the product** — see [docs/REMOVAL-REPORT.md](docs/REMOVAL-REPORT.md) and [docs/RETAINED-CORE.md](docs/RETAINED-CORE.md). Authoritative classification: [docs/INDEX.md](docs/INDEX.md).
 
 ## How it works
-**VALIDATE → PROTECT → RECOVER → VERIFY** — four steps, three pillars; VALIDATE is step 1 inside PROTECT, not a fourth pillar.
+**PROTECT → RECOVER → VERIFY** — three pillars. Checking a payment is valid is the first part of PROTECT, not a separate pillar.
 
-- **VALIDATE + PROTECT** — check the payment is safe, reserve it once; repeats are blocked before signing.
+- **PROTECT** — check the payment is valid and safe, reserve it once; repeats are blocked before signing.
 - **RECOVER** — investigate an unclear outcome from Stellar records; never resend blindly.
 - **VERIFY** — prove the outcome with ledger evidence anyone can check.
 

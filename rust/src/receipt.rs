@@ -1,4 +1,4 @@
-//! Aegis Verify payment receipts: deterministic canonical serialization,
+//! Praesidium Verify payment receipts: deterministic canonical serialization,
 //! SHA-256 integrity, replay detection and cross-record consistency.
 //!
 //! The Rust core has zero mandatory external dependencies, so SHA-256 is

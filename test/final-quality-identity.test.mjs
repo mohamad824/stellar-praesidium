@@ -60,5 +60,5 @@ test('one product identity: CLAIMS headline and feature inventory pillars', () =
     'settlement verification', 'receipts', 'CORE', 'SUPPORTING']) {
     assert.ok(inv.includes(cap), cap);
   }
-  assert.match(inv, /four steps, three pillars/);
+  assert.match(inv, /three pillars; checking a payment is valid is the first part of PROTECT/);
 });

@@ -156,7 +156,7 @@ export async function runEliteDemo({ log = () => {} } = {}) {
     alreadyExecuted: false, evidenceValid: true });
   check(gateAllow.decision === 'ALLOW', 'pre-signing gate must ALLOW repaired payment');
   step('approval_and_revalidation',
-    `without approval: REAPPROVAL_REQUIRED; Ed25519-signed approval by ${approval.approverId} (ephemeral demo key) -> firewall ALLOW + gate ALLOW; still unsigned, human signer is outside Aegis`,
+    `without approval: REAPPROVAL_REQUIRED; Ed25519-signed approval by ${approval.approverId} (ephemeral demo key) -> firewall ALLOW + gate ALLOW; still unsigned, human signer is outside Praesidium`,
     { withoutApproval: withoutApproval.decision,
       firewall: firewallAllow.decision, gate: gateAllow.decision });
 
@@ -241,7 +241,7 @@ export async function runEliteDemo({ log = () => {} } = {}) {
     { certTamper: tamperedCert.result, bundleTamper: tamperedVerdict.status });
 
   const result = {
-    demo: 'stellar-aegis elite (firewall + autopilot + certificate)',
+    demo: 'stellar-praesidium elite (firewall + autopilot + certificate)',
     simulated: true, live: false, networkContacted: false,
     signed: false, submitted: false, settled: false,
     networkLabel: 'testnet passphrase, offline simulation — not a testnet transaction',

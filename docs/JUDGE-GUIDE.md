@@ -33,9 +33,9 @@ Sources and what they do not prove: [MARKET-FIT.md](MARKET-FIT.md), [MARKET-NEED
 
 ## How does it work? (15 seconds)
 
-Workflow: **VALIDATE → PROTECT → RECOVER → VERIFY** (four steps, three pillars; VALIDATE is step 1 inside PROTECT, not a fourth pillar).
+Workflow: **PROTECT → RECOVER → VERIFY**. Checking a payment is valid is the first part of PROTECT.
 
-1. **PROTECT** — stops the same payment from being processed twice.
+1. **PROTECT** — checks the payment is valid, then stops the same payment from being processed twice.
 2. **RECOVER** — checks an uncertain payment before allowing another attempt.
 3. **VERIFY** — provides evidence that a payment settled, from Stellar ledger records.
 

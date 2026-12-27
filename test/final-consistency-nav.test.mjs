@@ -17,11 +17,11 @@ test('every HTML page: primary nav Protect/Recover/Evidence only, rest under Mor
   }
 });
 test('judge/evidence/live: VALIDATE is inside Protect, not a pillar', () => {
-  // 27 Dec 2026: four workflow steps identical everywhere, explicitly
-  // not a fourth pillar; evidence/live keep three-pillar framing.
+  // 28 Dec 2026: three pillars identical everywhere; validity check
+  // is the first part of PROTECT, never a separate stage.
   const j = readFileSync('judge.html','utf8');
-  assert.ok(j.includes('VALIDATE → PROTECT → RECOVER → VERIFY'));
-  assert.ok(j.includes('not a fourth pillar'));
+  assert.ok(j.includes('PROTECT → RECOVER → VERIFY') && !j.includes('VALIDATE → PROTECT'));
+  assert.ok(j.includes('checking a payment is valid is the first part of PROTECT'));
   for (const f of ['evidence.html','live.html']) {
     const s = readFileSync(f, 'utf8');
     assert.ok(!s.includes('Four stages') && !s.includes('four stages'), f);

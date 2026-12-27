@@ -4,11 +4,11 @@
 
 GateCheck + SettleBack = Stellar Praesidium. One closed loop, one receipt:
 Stellar Praesidium protects marketplace payouts against duplicate payments, uncertain settlement outcomes, and unsafe recovery.
-User-facing stages: VALIDATE (check payments before execution) →
-PROTECT (prevent duplicate and unauthorized payment execution; unsigned
-handoff) → RECOVER (resolve uncertain and failed payments safely) →
-VERIFY (prove payment outcomes with verifiable evidence). Internal
-modules below map into these four stages; internal names are unchanged. Praesidium sits
+Three pillars: PROTECT (check payments before execution, prevent
+duplicate and unauthorized payment execution; unsigned handoff) →
+RECOVER (resolve uncertain and failed payments safely) → VERIFY (prove
+payment outcomes with verifiable evidence). Internal
+modules below map into these three pillars; internal names are unchanged. Praesidium sits
 beside SDP, wallets and x402 facilitators; it does not replace them.
 No custody, no keys, no signing, no submission anywhere in Praesidium.
 
@@ -16,7 +16,7 @@ No custody, no keys, no signing, no submission anywhere in Praesidium.
 claims it once so no channel can pay it again, investigates unclear
 results instead of resending, and keeps proof anyone can re-check.
 The operator's own wallet still signs and sends the payment.
-Everything below is the engineering detail behind those four steps.
+Everything below is the engineering detail behind those three pillars.
 
 Status: customer pilot 0, no independent reviewer/audit, traction 0
 (see [CLAIMS.md](CLAIMS.md)). This document describes the design as
@@ -27,7 +27,7 @@ built and tested, including its honest boundaries.
 ```mermaid
 flowchart TD
     OP[Operator / PSP / SDP / x402 facilitator] -->|payout + stable idempotency key| VAL
-    subgraph AEGIS[Stellar Praesidium — no custody, no keys]
+    subgraph PRAESIDIUM[Stellar Praesidium — no custody, no keys]
         VAL[Praesidium Validate<br/>GateCheck engine<br/>GO / RISKY / WILL FAIL + unsigned repair]
         RES[Duplicate Guard reservation<br/>sender + idempotency_key<br/>PostgreSQL UNIQUE arbiter]
         GATE[Final gate verifyBeforeSigning<br/>sequence freshness + simulation<br/>+ reservation binding + XDR binding]

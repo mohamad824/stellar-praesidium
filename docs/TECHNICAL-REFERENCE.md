@@ -568,7 +568,7 @@ feedback + operator-reported integration-time measurement (pilot 0, no
 feedback or timing data yet — docs/PILOT-KIT.md), and an MPP/x402 audit
 classifying both adapters mapping-only with fixture E2E composition
 (simulation-only; no facilitator/peer interop claimed). Canonical
-workflow: VALIDATE → PROTECT → RECOVER → VERIFY
+workflow: PROTECT → RECOVER → VERIFY
 (authorize/execute-handoff/monitor-reconcile are stages inside
 PROTECT/RECOVER, not a second headline). Evidence numbers: JS suite:
 713 pass / 0 fail / 34 skipped, Rust 65 pass / 0 fail, Rust↔JS parity

@@ -14,7 +14,7 @@
 // Every scenario runs the REAL production engines in src/ (assurance,
 // guard, sentinel, planner/signing-gate, recovery autopilot + machine,
 // ledger settlement, evidence receipt, verifier, proof network,
-// certificate). Nothing here is a mock of Aegis logic.
+// certificate). Nothing here is a mock of Praesidium logic.
 //
 // HONEST LABELS, per scenario:
 //   1-8  offline, deterministic fixture evidence (labelled simulated
@@ -259,7 +259,7 @@ function scenario4(ctx) {
     `untouched XDR must pass the gate, got "${control.warning}"`);
   return 'modified-xdr(destination+amount)=DO_NOT_SIGN authorization=none '
     + 'xdrBinding=unbound control-xdr=READY_FOR_HUMAN_SIGNING '
-    + '(unsigned handoff; Aegis never signs)';
+    + '(unsigned handoff; Praesidium never signs)';
 }
 
 // 5. UNKNOWN outcome: held, never blind-retried or blind-reissued.
@@ -561,7 +561,7 @@ export async function runJudgeDemo({
     + `${counts.FAIL} FAIL in ${(totalMs / 1000).toFixed(2)}s `
     + '(judge window 3min). Pilot 0, reviewer 0, traction 0 — '
     + 'this proves controls compose, not market adoption.');
-  return { demo: 'stellar-aegis judge demo (9 scenarios)', ok, counts,
+  return { demo: 'stellar-praesidium judge demo (9 scenarios)', ok, counts,
     totalMs: Math.round(totalMs * 10) / 10, scenarios,
     anchor: ANCHOR_REFERENCE,
     signed: false, submitted: false, settled: false,

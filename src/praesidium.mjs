@@ -1,12 +1,12 @@
 // STELLAR PRAESIDIUM — Payment Assurance Infrastructure
 // Secure Every Payment. Recover Every Failure.
 // GateCheck + SettleBack = Stellar Praesidium
-//   Validate — GateCheck engine (preflight verdict + unsigned repair)
+//   Protect — validity check (GateCheck engine) + duplicate prevention
 //   Execute — payment execution as UNSIGNED HANDOFF to the operator
-//     signer: reservation + final gate. Aegis never signs, never submits,
+//     signer: reservation + final gate. Praesidium never signs, never submits,
 //     holds no keys; it does not execute payments itself.
-//   Aegis Recover — SettleBack engine (diagnosis + recovery + reconciliation)
-//   Aegis Verify — cryptographic evidence receipt
+//   Recover — SettleBack engine (diagnosis + recovery + reconciliation)
+//   Verify — cryptographic evidence receipt
 // Execution truth: this JS layer runs the production engines and the
 // Horizon/XDR transport; it does NOT invoke the Rust kernel at runtime.
 // The Rust kernel (rust/, aegis-kernel) is the authoritative decision
@@ -22,10 +22,10 @@ import { fetchTx, sequencesFor } from './horizon.mjs';
 export const TAGLINE = 'Secure Every Payment. Recover Every Failure.';
 export const POSITIONING = 'Payment Assurance Infrastructure';
 export const MODULES = {
-  validate: 'Aegis Validate — GateCheck engine',
-  execute: 'Aegis Execute — payment execution as unsigned handoff to operator signer (no custody, no keys, never self-executes)',
-  recover: 'Aegis Recover — SettleBack engine',
-  verify: 'Aegis Verify — cryptographic evidence',
+  validate: 'Praesidium Protect — validity check (GateCheck engine)',
+  execute: 'Praesidium Execute — payment execution as unsigned handoff to operator signer (no custody, no keys, never self-executes)',
+  recover: 'Praesidium Recover — SettleBack engine',
+  verify: 'Praesidium Verify — cryptographic evidence',
 };
 export const STAGES = ['preflight','verdict','repair','reserve','final_gate','monitor','diagnose','recover','reconcile','receipt'];
 // Stage 1-3 (prevent): recipient check -> GO/RISKY/WILL FAIL -> unsigned repair.

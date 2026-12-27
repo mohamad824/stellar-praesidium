@@ -107,7 +107,7 @@ fn demo() {
         "fee bump replacing queued 1-op/100-stroop tx: required {} stroops",
         q.required_fee_stroops
     );
-    println!("custody: none · keys: never enter Aegis · execution: none — unsigned XDR, human signer outside Aegis");
+    println!("custody: none · keys: never enter Praesidium · execution: none — unsigned XDR, human signer outside Praesidium");
 }
 
 const USAGE: &str = "usage: aegis-kernel [demo|--version|verify-evidence <path|-> \

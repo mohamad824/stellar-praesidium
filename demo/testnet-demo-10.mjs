@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // OPERATOR testnet demo, 10 scenarios (Fase 8) — NOT product code.
-// Aegis never holds keys/signs/submits; this script plays the operator
+// Praesidium never holds keys/signs/submits; this script plays the operator
 // with ephemeral testnet-only keypairs (never stored), receives the
-// unsigned handoff, signs/submits OUTSIDE Aegis, then Aegis verifies
+// unsigned handoff, signs/submits OUTSIDE Praesidium, then Praesidium verifies
 // settlement from Horizon and binds it to a reservationId.
 // Real vs simulation vs fault-injection is labelled per scenario.
 // Output: docs/TESTNET-EVIDENCE-10.json (new file; old evidence kept).
@@ -22,7 +22,7 @@ const server = new S.Horizon.Server(H);
 const sender = S.Keypair.random(), dest = S.Keypair.random(),
   issuer = S.Keypair.random(), noTrust = S.Keypair.random();
 const out = { network: 'testnet', generatedAt: new Date().toISOString(),
-  note: 'Ephemeral testnet accounts; operator signing outside Aegis; '
+  note: 'Ephemeral testnet accounts; operator signing outside Praesidium; '
     + 'secrets never stored. kind labels separate real testnet txs from '
     + 'simulation and fault injection; no mocks.',
   accounts: { sender: sender.publicKey(), destination: dest.publicKey(),
@@ -64,7 +64,7 @@ async function buildUnsigned(sourcePub, ops, memo, timeoutSec = 300) {
   for (const op of ops) b = b.addOperation(op);
   return b.addMemo(S.Memo.text(memo)).setTimeout(timeoutSec).build().toXDR();
 }
-// Operator step (outside Aegis): sign + submit.
+// Operator step (outside Praesidium): sign + submit.
 async function operatorSignSubmit(xdr, kp) {
   const tx = S.TransactionBuilder.fromXDR(xdr, S.Networks.TESTNET);
   tx.sign(kp);

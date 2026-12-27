@@ -6,9 +6,9 @@ const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const dash = read('dashboard.html'); const css = read('assets/praesidium.css'); const home = read('index.html');
 const evidence = JSON.parse(read('docs/e2e-external-workflow-evidence.json'));
 
-test('one payout overview, four stages, channel decisions in business language', () => {
+test('one payout overview, three pillars, channel decisions in business language', () => {
   for (const x of ['Protect one payout from duplicate execution.','seller-1048-june','250.00 USDC',
-    'Execution attempts','Permitted executions','Last verification','VALIDATE','PROTECT','RECOVER','VERIFY',
+    'Execution attempts','Permitted executions','Last verification','PROTECT','RECOVER','VERIFY',
     'API','Worker Retry','Manual Retry','ALLOW','DUPLICATE','CONFLICT','UNKNOWN','SETTLED',
     'UNKNOWN is neither failed nor settled']) assert.ok(dash.includes(x), x);
   for (const status of ['ALLOW','DUPLICATE','DUPLICATE_RISK','CONFLICT','UNKNOWN','SETTLED'])

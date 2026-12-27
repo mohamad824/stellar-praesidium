@@ -19,8 +19,8 @@ Judge one-pager: [`docs/JUDGE-GUIDE.md`](docs/JUDGE-GUIDE.md).
 Video held by Zul; everything below is runnable without it.
 
 Browser: https://mohamad824.github.io/stellar-praesidium/ opens with
-a 60-second VALIDATE → PROTECT → RECOVER → VERIFY flow
-(duplicate rejected in PROTECT, UNKNOWN held in RECOVER) — four workflow steps, three pillars (VALIDATE is step 1 inside PROTECT, not a fourth pillar), the same workflow stated in README, judge.html, and dashboard.html computed live by the production engine in the
+a 60-second PROTECT → RECOVER → VERIFY flow
+(duplicate rejected in PROTECT, UNKNOWN held in RECOVER) — three pillars (validity checking is the first part of PROTECT), the same workflow stated in README, judge.html, and dashboard.html computed live by the production engine in the
 page (simulation fixtures labelled), followed by P0/P1 cards, the
 critical-path benchmark table (`node scripts/benchmark.mjs cpu --write`,
 docs/BENCHMARKS.md, operator-run), the 12-scenario simulator, real

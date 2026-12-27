@@ -177,7 +177,7 @@ test('REST errors: internal exception text/stack never reaches the client (CodeQ
   const refused = await handle({ method: 'POST', path: '/v1/validate',
     body: { destination: secret, amount: '1', shapeOnly: true } });
   assert.equal(refused.status, 400);
-  assert.equal(refused.body.error, 'secret key refused — keys never enter Aegis');
+  assert.equal(refused.body.error, 'secret key refused — keys never enter Praesidium');
   assert.ok(!JSON.stringify(refused.body).includes(secret));
 
   let deep = {}; let cursor = deep;

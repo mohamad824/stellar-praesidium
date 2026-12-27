@@ -12,9 +12,9 @@ test('three primary actions lead every judge surface', () => {
   }
 });
 
-test('one workflow, four plain-language functions on the judge page', () => {
+test('one workflow, three pillars on the judge page', () => {
   const j = read('judge.html');
-  assert.ok(j.includes('VALIDATE → PROTECT → RECOVER → VERIFY'));
+  assert.ok(j.includes('PROTECT → RECOVER → VERIFY') && !j.includes('VALIDATE → PROTECT'));
   for (const q of ['valid and safe to process', 'block duplicate',
     'never blindly resend', 'checkable Stellar ledger evidence'])
     assert.ok(j.includes(q), `judge.html defines: ${q}`);

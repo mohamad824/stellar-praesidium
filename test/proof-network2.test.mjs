@@ -1,7 +1,7 @@
 // Proof Network 2.0: self-contained public verification package,
 // offline verify (no network/DB), honest digest-vs-signature labelling,
 // Soroban testnet anchor reference with derived relation, real Ed25519
-// signature verification (external signer; Aegis holds no keys).
+// signature verification (external signer; Praesidium holds no keys).
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign } from 'node:crypto';
 import {

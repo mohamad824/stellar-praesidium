@@ -15,7 +15,7 @@ import { NETWORK } from './horizon.mjs';
 const SECRET_RE = /^S[A-Z2-7]{55}$/;
 export function assertNoSecret(value, where = 'input') {
   if (typeof value === 'string' && SECRET_RE.test(value.trim()))
-    throw new Error(`${where}: secret key refused — keys never enter Aegis`);
+    throw new Error(`${where}: secret key refused — keys never enter Praesidium`);
   return value;
 }
 
@@ -142,7 +142,7 @@ export function handleMcpRequest(req = {}) {
     if (req.method === 'tools/call') {
       const { name, arguments: a = {} } = req.params || {};
       if (/(^|[^A-Z2-7])S[A-Z2-7]{55}([^A-Z2-7]|$)/.test(JSON.stringify(a)))
-        return fail(-32602, 'secret key refused — keys never enter Aegis');
+        return fail(-32602, 'secret key refused — keys never enter Praesidium');
       let out;
       if (name === 'aegis_recovery_plan') out = recoveryPlan(a.diagnosis, { sequences: a.sequences || {} });
       else if (name === 'aegis_validate_sequences') out = validatePlanSequences(a.plan, a.currentSequences || {});

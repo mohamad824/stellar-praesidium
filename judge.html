@@ -56,17 +56,11 @@ whether a payment actually settled, and provides verifiable evidence.
 It <b>complements</b> Stellar infrastructure (SDK, Horizon/RPC, SDP,
 wallets, signers) and replaces none of it: it
 <b>never holds keys, never signs, never submits, never custodies</b>.</p>
+<p><b>Three pillars: PROTECT → RECOVER → VERIFY</b> — checking a payment is valid is the first part of PROTECT.</p>
 <div class="stages" aria-label="Three pillars">
-<div class="stage"><b>1 · PROTECT</b><p>One business obligation, one execution claim. Validate first, then prevent duplicate and unauthorized payment execution.</p></div>
-<div class="stage"><b>2 · RECOVER</b><p>Never blindly retry an uncertain payment. Resolve UNKNOWN outcomes from ledger evidence.</p></div>
-<div class="stage"><b>3 · VERIFY</b><p>Every payment decision has verifiable evidence — proof-carrying receipts, ledger-backed settlement.</p></div>
-</div>
-<p><b>Workflow (four steps, three pillars): VALIDATE → PROTECT → RECOVER → VERIFY</b> — VALIDATE is step 1 inside the PROTECT pillar, not a fourth pillar.</p>
-<div class="stages" aria-label="One workflow, four functions">
-<div class="stage"><b>VALIDATE</b><p>Is this payment request valid and safe to process?</p></div>
-<div class="stage"><b>PROTECT</b><p>Reserve the payment intent once; block duplicate execution across channels.</p></div>
-<div class="stage"><b>RECOVER</b><p>Investigate an uncertain outcome; never blindly resend.</p></div>
-<div class="stage"><b>VERIFY</b><p>Prove the final outcome with checkable Stellar ledger evidence.</p></div>
+<div class="stage"><b>1 · PROTECT</b><p>Is this payment valid and safe to process? Then one business obligation gets one execution claim — block duplicate execution across channels.</p></div>
+<div class="stage"><b>2 · RECOVER</b><p>Investigate an uncertain outcome; never blindly resend. Resolve UNKNOWN outcomes from ledger evidence.</p></div>
+<div class="stage"><b>3 · VERIFY</b><p>Prove the final outcome with checkable Stellar ledger evidence — proof-carrying receipts, ledger-backed settlement.</p></div>
 </div>
 <p><b>Three primary actions:</b> <a href="dashboard.html#protect">Protect a payout</a> ·
 <a href="dashboard.html#recovery">Recover a payment</a> ·

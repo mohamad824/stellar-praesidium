@@ -68,7 +68,7 @@ export function validateDestination(destination, { allowMuxed = true, allowContr
   const a = destination.trim();
   if (a !== destination) return fail(['destination must not contain surrounding whitespace']);
   const kind = addressKind(a);
-  if (kind === 'secret') return fail(['destination is a secret seed (S...) — keys never enter Aegis; use the G... public address']);
+  if (kind === 'secret') return fail(['destination is a secret seed (S...) — keys never enter Praesidium; use the G... public address']);
   if (kind === 'account') return pass({ kind, destination: a });
   if (kind === 'muxed') {
     return allowMuxed ? pass({ kind, destination: a })
@@ -87,7 +87,7 @@ export function validateIssuer(issuer) {
   if (!isStr(issuer)) return fail(['asset issuer is required for a non-native asset']);
   const a = issuer.trim();
   const kind = addressKind(a);
-  if (kind === 'secret') return fail(['asset issuer is a secret seed (S...) — keys never enter Aegis']);
+  if (kind === 'secret') return fail(['asset issuer is a secret seed (S...) — keys never enter Praesidium']);
   if (kind === 'account') return pass({ kind, issuer: a });
   if (kind) return fail([`asset issuer must be a G... account address, got a ${kind} address`]);
   return fail([`asset issuer "${a.slice(0, 12)}…" is not a valid Stellar account address (StrKey checksum failed)`]);

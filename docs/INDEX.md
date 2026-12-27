@@ -12,9 +12,8 @@ validation: operator-run
 Consolidated 27 Dec 2026: 186 dated/duplicate reports were removed
 (git history retains them). What remains is the essential set, the
 technical reference, and the evidence that proves current claims.
-Workflow everywhere: **VALIDATE → PROTECT → RECOVER → VERIFY**
-(four steps, three pillars; VALIDATE is step 1 inside PROTECT, not a
-fourth pillar).
+Workflow everywhere: **PROTECT → RECOVER → VERIFY**
+(three pillars; checking a payment is valid is the first part of PROTECT).
 
 ### Layer 1 — Essential: judge and new user (5 minutes, plain language)
 

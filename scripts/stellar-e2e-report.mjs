@@ -38,7 +38,7 @@ export function buildE2eReport({ head = null, now = new Date() } = {}) {
     return execSync('git rev-parse --short HEAD', { encoding: 'utf8' }).trim();
   } catch { return 'unknown'; } })();
   const lines = [];
-  lines.push('# Stellar End-to-End Report — VALIDATE → PROTECT → RECOVER → VERIFY');
+  lines.push('# Stellar End-to-End Report — PROTECT → RECOVER → VERIFY');
   lines.push('');
   lines.push('<!-- docs-consistency: v1');
   lines.push('status: current');

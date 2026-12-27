@@ -92,7 +92,7 @@ test('e2e report: every hash printed exists in a source evidence file', () => {
   for (const s of scenarios) if (s.hash) assert.ok(md.includes(s.hash), s.name);
   assert.ok(md.includes(sdp.payment.stellarTransactionId));
   assert.ok(md.includes(registry.contractId));
-  assert.match(md, /VALIDATE → PROTECT → RECOVER → VERIFY/);
+  assert.match(md, /PROTECT → RECOVER → VERIFY/);
   assert.match(md, /Pilot 0, independent/);
   assert.match(md, /What this does not prove/);
   // No 64-hex hash in the report that is absent from all sources.
@@ -127,10 +127,9 @@ test('judge surfaces: 30-second story, three pillars, honest limits consistent',
       assert.ok(text.includes(v), `${f} missing ${v}`);
     assert.match(text, /pilot 0/i, f);
   }
-  // 27 Dec 2026: four workflow steps stated identically everywhere,
-  // explicitly not a fourth pillar (Zul presentation consistency).
-  assert.ok(read('judge.html').includes('VALIDATE → PROTECT → RECOVER → VERIFY'));
-  assert.ok(read('judge.html').includes('not a fourth pillar'));
+  // 28 Dec 2026: three pillars stated identically; VALIDATE is inside PROTECT.
+  assert.ok(read('judge.html').includes('PROTECT → RECOVER → VERIFY'));
+  assert.ok(!read('judge.html').includes('VALIDATE → PROTECT'));
   const readme = read('README.md');
   for (const v of ['PROTECT', 'RECOVER', 'VERIFY']) assert.ok(readme.includes(v), `README missing ${v}`);
   assert.match(readme, /pilot 0/i);
