@@ -2,7 +2,7 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 8e58093
+commit: 08f7587
 timestamp: 2026-12-27T09:59:00+07:00
 reproduction: node --test test/judge-ready-simplification.test.mjs && npm run demo:60
 result: judge-ready simplification; pilot 0, no independent reviewer

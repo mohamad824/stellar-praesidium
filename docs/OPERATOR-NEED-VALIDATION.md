@@ -2,7 +2,7 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 8e58093
+commit: 08f7587
 timestamp: 2026-12-27
 reproduction: npm run demo:operator-need
 result: operator-need A-F comparison; demand NOT VALIDATED; pilot 0, independent reviewer 0

@@ -2,7 +2,7 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 8e58093
+commit: 08f7587
 timestamp: 2026-12-27
 reproduction: node scripts/roi-model.mjs
 result: illustrative ROI scenarios, zero measured savings; pilot 0, independent reviewer 0
