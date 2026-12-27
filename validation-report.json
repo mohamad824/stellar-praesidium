@@ -1,9 +1,9 @@
 {
   "kind": "stellar-praesidium/validation-run",
-  "commit": "e7722a86da62860be54b02d4630341d018dd0dc0",
+  "commit": "59706300d0c79c582c558902e8beea54d33cd295",
   "commitMeaning": "commit is the exact HEAD this run executed on (the code anchor when run at the anchor). Documentation HEAD may later be a docs-only sync commit citing this anchor; the counts in this report belong to commit, not to any later docs commit.",
-  "at": "2026-12-27T23:00:41.737Z",
-  "reviewer": "UNSET — set PRAESIDIUM_REVIEWER to your name/handle before publishing (legacy AEGIS_REVIEWER still accepted)",
+  "at": "2026-12-27T23:12:09.968Z",
+  "reviewer": "UNSET — set PRAESIDIUM_REVIEWER to your name/handle before publishing",
   "independent": false,
   "note": "Independent only if run and published by someone other than the author. Publish pass or fail with this file.",
   "results": [
@@ -30,7 +30,7 @@
         "ℹ cancelled 0",
         "ℹ skipped 34",
         "ℹ todo 0",
-        "ℹ duration_ms 98113.537301"
+        "ℹ duration_ms 100036.238929"
       ],
       "actual": {
         "pass": 713,
