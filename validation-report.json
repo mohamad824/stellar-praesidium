@@ -1,8 +1,8 @@
 {
   "kind": "stellar-praesidium/validation-run",
-  "commit": "59706300d0c79c582c558902e8beea54d33cd295",
+  "commit": "49d8550c1c1f1086eff61d592ad157dcef3036fb",
   "commitMeaning": "commit is the exact HEAD this run executed on (the code anchor when run at the anchor). Documentation HEAD may later be a docs-only sync commit citing this anchor; the counts in this report belong to commit, not to any later docs commit.",
-  "at": "2026-12-27T23:12:09.968Z",
+  "at": "2026-12-27T23:23:36.477Z",
   "reviewer": "UNSET — set PRAESIDIUM_REVIEWER to your name/handle before publishing",
   "independent": false,
   "note": "Independent only if run and published by someone other than the author. Publish pass or fail with this file.",
@@ -21,24 +21,24 @@
       ]
     },
     {
-      "label": "JS suite (expect 713 pass / 0 fail / 34 skipped without AEGIS_PG_URL; PostgreSQL suites run in CI)",
+      "label": "JS suite (expect 714 pass / 0 fail / 34 skipped without PRAESIDIUM_PG_URL; PostgreSQL suites run in CI)",
       "cmd": "npm test",
       "ok": true,
       "tail": [
-        "ℹ pass 713",
+        "ℹ pass 714",
         "ℹ fail 0",
         "ℹ cancelled 0",
         "ℹ skipped 34",
         "ℹ todo 0",
-        "ℹ duration_ms 100036.238929"
+        "ℹ duration_ms 97123.908373"
       ],
       "actual": {
-        "pass": 713,
+        "pass": 714,
         "fail": 0,
         "skipped": 34
       },
       "expected": {
-        "pass": 713,
+        "pass": 714,
         "fail": 0,
         "skipped": 34
       }
@@ -84,7 +84,7 @@
       "tail": [
         "[4] failure: diagnosed op_no_trust (paymentNoTrust) from result XDR",
         "[5] recovery: unsigned recovery plan: recipient_adds_trustline → sender_reissues_payments",
-        "[6] human_auth: unauthorized proposal rejected (true); authorized → REPAIR_PROPOSED → REPAIR_EXECUTED_BY_OPERATOR → REISSUE_ELIGIBLE → REISSUE_PROPOSED; signing remains with the human signer outside Aegis",
+        "[6] human_auth: unauthorized proposal rejected (true); authorized → REPAIR_PROPOSED → REPAIR_EXECUTED_BY_OPERATOR → REISSUE_ELIGIBLE → REISSUE_PROPOSED; signing remains with the human signer outside Praesidium",
         "[7] evidence: reconciliation=missing (unknown, not settled); receipt sealed status=UNKNOWN, recoveryOutcome=planned_not_proven",
         "[8] independent_verifier: receipt integrity ok=true; tampered copy rejected=true; replay rejected=true; settlement proven=false (correctly not claimed)",
         "Done. Final recovery state REISSUE_PROPOSED; settled=false (nothing was signed or submitted)."
