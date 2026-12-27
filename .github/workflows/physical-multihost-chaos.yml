@@ -89,7 +89,7 @@ jobs:
             2>&1 | tee physical-chaos-evidence/primary.log
       - name: Upload primary evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: physical-chaos-primary-attempt-${{ github.run_attempt }}
           path: physical-chaos-evidence/
@@ -145,7 +145,7 @@ jobs:
             2>&1 | tee physical-chaos-evidence/standby.log
       - name: Upload standby evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: physical-chaos-standby-attempt-${{ github.run_attempt }}
           path: physical-chaos-evidence/
@@ -181,7 +181,7 @@ jobs:
           grep -Fq 'PHYSICAL-MULTIHOST-CHAOS VERDICT PASS' verdict.log
       - name: Upload verdict
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: physical-chaos-verdict-attempt-${{ github.run_attempt }}
           path: |
