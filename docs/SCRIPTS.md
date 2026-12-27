@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: a9f0948
+commit: c6942b9
 timestamp: 2026-12-26T11:23:00Z
 reproduction: npm run demo:60 && npm test && node scripts/docs-consistency.mjs
-result: JS 691 pass / 0 fail / 34 skipped operator-run; pilot 0, no independent reviewer
+result: JS 694 pass / 0 fail / 34 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
@@ -43,24 +43,24 @@ one group, so this map cannot silently drift.
 - `npm run docs:check` — `node scripts/docs-consistency.mjs`
 - `npm run validate` — `node scripts/validate.mjs`
 - `npm run reproduce:one` — `bash verify.sh`
-- `npm run demo:judge` — `node demo/judge-demo.mjs`
+- `node demo/judge-demo.mjs` — optional, no npm alias
 - `npm run bench` — `node bin/praesidium.mjs benchmark`
 - `npm run bench:check` — `node bin/praesidium.mjs benchmark --quick --check`
 - `node demo/bench-v2.mjs` — benchmark evidence generator (optional, no npm alias)
-- `npm run bench:cpu` — `node scripts/benchmark.mjs cpu`
-- `npm run bench:network` — `node scripts/benchmark.mjs network`
-- `npm run evidence:metrics` — `node scripts/evidence-metrics.mjs`
-- `npm run evidence:manifest` — `node scripts/evidence-manifest.mjs --generate`
+- `node scripts/benchmark.mjs cpu` — optional, no npm alias
+- `node scripts/benchmark.mjs network` — optional, no npm alias
+- `node scripts/evidence-metrics.mjs` — optional, no npm alias
+- `node scripts/evidence-manifest.mjs --generate` — optional, no npm alias
 - `npm run evidence:verify` — `node scripts/evidence-manifest.mjs --verify`
-- `npm run wtp:analyze` — `node scripts/wtp-analyze.mjs`
-- `npm run report:e2e` — `node scripts/stellar-e2e-report.mjs --write`
+- `node scripts/wtp-analyze.mjs` — optional, no npm alias
+- `node scripts/stellar-e2e-report.mjs --write` — optional, no npm alias
 - `node demo/distributed2-outcomes.mjs` — distributed outcomes sweep (optional, no npm alias)
 
 ## Security — fuzz, mutation, adversarial, parity
 
 - `npm run verify:differential` — `node scripts/differential-verification.mjs`
 - `npm run validate:independent` — `node scripts/independent-validation.mjs`
-- `npm run verify:receipt-standalone` — `node scripts/verify-receipt-standalone.mjs`
+- `node scripts/verify-receipt-standalone.mjs` — optional, no npm alias
 - `npm run verify:registry` — `node scripts/verify-evidence-registry.mjs`
 - `npm run ceremony:key` — `node scripts/key-rotation-ceremony.mjs`
 - `npm run ceremony:verify` — `node scripts/key-rotation-ceremony.mjs --verify docs/key-ceremony-evidence-20261225.json`
@@ -70,14 +70,14 @@ one group, so this map cannot silently drift.
 - `npm run chaos:multihost` — `node scripts/multihost-chaos.mjs`
 - `npm run chaos:netns` — `node scripts/netns-multihost-chaos.mjs`
 - `npm run reliability:distributed` — `node scripts/distributed-reliability.mjs`
-- `npm run bench:postgres` — `node scripts/benchmark.mjs postgres`
+- `node scripts/benchmark.mjs postgres` — optional, no npm alias
 - `npm run deploy:testnet` — `bash scripts/deploy-testnet.sh`
 - `npm run verify:testnet-anchor` — `bash scripts/verify-testnet-anchor.sh`
 - `npm run pilot` — `node scripts/pilot.mjs`
 - `npm run pilot:self-service` — `node scripts/self-service-pilot.mjs`
 - `npm run pilot:testnet` — `node scripts/testnet-pilot.mjs`
 - `npm run verify:pilot` — `node scripts/verify-pilot-evidence.mjs`
-- `npm run pilot:sim` — `node scripts/operator-pilot-sim.mjs`
+- `node scripts/operator-pilot-sim.mjs` — optional, no npm alias
 - `npm run operator:100` — `node scripts/operator-100-testnet.mjs`
 - `npm run operator` — `node scripts/operator-batch.mjs`
 - `npm run dual:live` — `node scripts/dual-horizon-live.mjs`

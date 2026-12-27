@@ -111,7 +111,7 @@ footer{margin-top:40px;color:var(--mut);font-size:13.5px;line-height:1.7;border-
 <p class="lede">Prevent duplicate payouts, safely investigate uncertain outcomes, and verify settlement — without holding funds or signing transactions.</p>
 <p><button onclick="location.href='dashboard.html#guided-demo'">Try the Demo</button><button class="alt" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">How It Works</button></p>
 <div class="chips">
-<span class="chip">JS suite: <b>691 pass / 0 fail / 34 skipped</b> (PostgreSQL suites run in CI)</span>
+<span class="chip">JS suite: <b>694 pass / 0 fail / 34 skipped</b> (PostgreSQL suites run in CI)</span>
 <span class="chip">Pilot <b>0</b> · independent reviewer <b>0</b> · not production-ready</span>
 <span class="chip"><a href="https://github.com/mohamad824/stellar-praesidium">GitHub repo</a></span>
 </div>
@@ -182,6 +182,7 @@ runs the same story offline in 4 stages (payment succeeds → duplicate rejected
 UNKNOWN resolved without reissue → failure repaired), exit 0 only on 4/4 PASS.
 One-page briefing: <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/JUDGE-GUIDE.md">docs/JUDGE-GUIDE.md</a>.</p>
 
+<details id="advanced"><summary><b>Advanced — optional integrations and extras (outside the judge flow)</b></summary>
 <h2>Optional extras — outside the judge flow</h2>
 <p class="sub">The core product is Protect, Recover, Verify above. What follows is retained supporting detail, not needed to judge Praesidium.</p>
 <h2>What landed in P0 + P1 (25 Dec 2026)</h2>
@@ -238,6 +239,7 @@ verification portal, and a live Horizon read.</p>
 <button class="alt" id="btn-live">Live Horizon check</button>
 <div id="out" aria-live="polite"><pre>Judge path: `npm run judge:path` (4 stages, one offline run: payment succeeds → duplicate rejected → UNKNOWN resolved without reissue → failure repaired; local simulation labelled, testnet evidence referenced not contacted) — or in the browser: run the 60-second flow above → run the simulator → open testnet evidence → verify in the portal → tamper one character and watch it fail.</pre></div>
 
+</details>
 <h2>Trust &amp; limitations</h2>
 <div class="honest"><b>Non-custodial: no private keys held, nothing signed or submitted for you. Pilot 0 · independent reviewer 0 · not production-ready · not audited.</b> Testnet only; no mainnet deployment and no
 live funds move in any demo. Simulations are labelled where they run; anything
