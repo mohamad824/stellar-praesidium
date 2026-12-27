@@ -41,3 +41,19 @@ adds exactly that assurance layer, without custody, keys, signing, or
 submission. Pilot 0, independent reviewer 0, no security audit yet,
 willingness-to-pay not measured; not production-ready, shared
 PostgreSQL is not proof of production HA.
+
+## The concrete gap, tool by tool
+
+| Tool | Already solves | Concrete moment it does not solve | Praesidium fills |
+|---|---|---|---|
+| Stellar SDK | Builds/signs/submits a correct transaction; sequence numbers stop replay of the *same* transaction | A retry is a **new** valid transaction; the SDK has no memory of the business reference | Reserves the payout once under its reference before signing; second build blocked pre-signature |
+| Horizon | Authoritative ledger reads by hash/account/operation | Read-only, hash-first; after a timeout the hash may be lost; it cannot reserve, block, or forbid a resend | Investigates evidence bound to the reserved intent; UNKNOWN held, missing evidence never becomes PASS |
+| SDP | Bulk disbursement with its own records inside one tenant | Retry escaping that one record — second batch, manual wallet, another channel after an uncertain outcome | Cross-channel reservation keyed to the reference; blind resend forbidden outside SDP's own records too |
+| Wallet / signer | Key custody and signing what is presented | Signs a duplicate as happily as the original; sees a transaction, not the business fact | Only a fingerprint-bound unsigned transaction that passed the duplicate gate reaches the signer; Praesidium holds no keys |
+
+Judge-facing version with a step-through incident: `compare.html#gap`
+and `compare.html#tryit`; the 30-second plain-language case is on
+`judge.html` ("One seller, one timeout"). Baseline behaviour is
+modelled from documented capabilities — SDP itself is not run in the
+scenario and its in-tenant tracking is credited. Pilot 0, independent
+reviewer 0, no security audit yet.

@@ -18,4 +18,19 @@ test('compare page answers why with reproducible command', () => {
   assert.match(html, /already use the Stellar SDK, Horizon, and SDP/);
   assert.match(html, /npm run why:praesidium/);
   assert.match(html, /SIMULATION/);
+  // Concrete per-tool gap: SDK, Horizon, SDP and wallet each named with
+  // the moment they do not solve and the Praesidium fill.
+  for (const tool of ['Stellar SDK', 'Horizon', 'SDP', 'Wallet / signer']) {
+    assert.match(html, new RegExp(tool.replace('/', '\\/')));
+  }
+  assert.match(html, /The concrete gap, tool by tool/);
+  assert.match(html, /none of them reserves one payout across channels/);
+  assert.match(html, /blocked before signing/);
+  // Judge page tells the duplicate + UNKNOWN case in plain language,
+  // no technical documentation needed.
+  const judge = readFileSync(new URL('../judge.html', import.meta.url), 'utf8');
+  assert.match(judge, /One seller, one timeout/);
+  assert.match(judge, /250 USDC/);
+  assert.match(judge, /paid twice/);
+  assert.match(judge, /compare\.html#gap/);
 });

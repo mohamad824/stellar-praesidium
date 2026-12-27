@@ -41,6 +41,39 @@ without resending, and settle only on ledger evidence bound to the
 reservation. Real testnet counterparts are labelled separately below.</p>
 </section>
 
+<section aria-labelledby="gap"><h2 id="gap">The concrete gap, tool by tool</h2>
+<p class="lede">Each tool below is good at its own job. The gap is not inside any
+one of them — it is the moment between them, when a payout's outcome is
+uncertain and somebody is about to pay again.</p>
+<div class="tablewrap"><table>
+<thead><tr><th scope="col">Tool</th><th scope="col">What it already solves</th><th scope="col">The concrete moment it does not solve</th><th scope="col">How Praesidium fills exactly that gap</th></tr></thead>
+<tbody>
+<tr><th scope="row">Stellar SDK</th>
+<td>Builds, signs and submits a correct transaction; sequence numbers stop the <i>same</i> transaction being replayed.</td>
+<td>A retry is a <b>new</b> transaction with a new sequence number — perfectly valid, even if the first one already paid the seller. The SDK has no memory of your business reference "seller-1048, June payout".</td>
+<td>Reserves the payout once under its business reference <b>before signing</b>; a second build for the same reference is blocked before any signature exists.</td></tr>
+<tr><th scope="row">Horizon</th>
+<td>The authoritative read API: what reached the ledger, by transaction hash, account or operation.</td>
+<td>Read-only and hash-first. After a timeout the operator may not even have the hash, and Horizon cannot reserve, block, decide or forbid a resend — it only answers questions.</td>
+<td>Investigates Horizon evidence <b>bound to the reserved intent</b> (sender, destination, asset, amount), holds the outcome UNKNOWN while evidence is missing, and never lets missing evidence become a PASS.</td></tr>
+<tr><th scope="row">SDP</th>
+<td>Bulk disbursement with its own payment records inside one tenant — sending many payouts well.</td>
+<td>The retry that escapes that one record: a second batch, a manual wallet payment, or another channel after an uncertain outcome. SDP's tracking does not follow the payout outside SDP.</td>
+<td>One cross-channel reservation keyed to the payout reference, checked whichever channel retries; UNKNOWN recovery forbids the blind resend SDP alone cannot forbid outside its own records.</td></tr>
+<tr><th scope="row">Wallet / signer</th>
+<td>Holds keys and signs what the operator presents — custody and approval.</td>
+<td>Signs a duplicate as happily as the original: it sees a transaction, not the business fact "this seller was already paid for June".</td>
+<td>Hands the signer only an unsigned, fingerprint-bound transaction that passed the duplicate gate; any altered or second transaction for the same reference is refused before signing. Praesidium never holds keys itself.</td></tr>
+</tbody></table></div>
+<p>Net: SDK sends, Horizon records, SDP disburses, the wallet signs —
+<b>none of them reserves one payout across channels or forbids the blind
+retry after a timeout</b>. That assurance layer is Praesidium, proven by
+<code>npm run why:praesidium</code> above and stepped through below.
+Baseline behaviour is modelled from documented capabilities; SDP itself
+is not run in the scenario, and its in-tenant tracking is credited, not
+denied.</p>
+</section>
+
 <section aria-labelledby="tryit"><h2 id="tryit">Try it: the same payout times out, three ways</h2>
 <p class="lede"><span class="badge">SIMULATION</span> One marketplace payout of 250 USDC to a seller.
 The network times out — did she get paid? Step through the incident and watch what

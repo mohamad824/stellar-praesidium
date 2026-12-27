@@ -44,6 +44,29 @@ wallets, signers) and replaces none of it: it
 <div class="stage"><b>3 · VERIFY</b><p>Prove payment outcomes with verifiable, ledger-backed evidence.</p></div>
 </div>
 <p><b>Workflow (four steps, three pillars): VALIDATE → PROTECT → RECOVER → VERIFY</b> — VALIDATE is step 1 inside the PROTECT pillar, not a fourth pillar.</p>
+<section><h2>One seller, one timeout — the whole product in 30 seconds</h2>
+<p><span class="warn">SIMULATION</span> A marketplace owes a seller
+<b>250 USDC</b>. The payout is sent — and the network times out. Nobody
+knows whether she was paid. That uncertainty is called
+<b>UNKNOWN</b>, and it is where marketplaces lose money:</p>
+<ol>
+<li><b>Pay again?</b> If the first payment landed, she is paid twice.
+The Stellar SDK will happily build that second payment — to the
+network it is a brand-new, valid transaction.</li>
+<li><b>Wait?</b> If the first payment never landed, the seller is
+stranded and support tickets pile up. Horizon can only answer if you
+already know the transaction hash — the timeout took it.</li>
+<li><b>With Praesidium:</b> the payout was reserved once, before
+signing, under its reference. The retry — through any channel — is
+<b>blocked before signing</b>. The outcome stays UNKNOWN, blind resend
+is refused, and ledger evidence bound to that exact payout settles the
+question: paid, exactly once, with a receipt anyone can verify.</li>
+</ol>
+<p>Step through this incident tool by tool — what the SDK, Horizon,
+SDP and a wallet each cannot solve, and what Praesidium adds:
+<a href="compare.html#gap">compare.html — the concrete gap</a> ·
+<a href="compare.html#tryit">try the timeout, three ways</a>.
+Reproduce it offline: <code>npm run why:praesidium</code>.</p></section>
 <p><b>Evidence classes:</b> SIMULATION = labelled local fixtures, proves no real payment · CI = automated suites incl. PostgreSQL, not production readiness · REAL TESTNET = operator-run hashes checkable on Horizon, not mainnet/customers · PRODUCTION = none yet, pilot 0, no production HA claimed. Market need and financial impact with sources and non-claims: <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/MARKET-NEED-EVIDENCE.md">docs/MARKET-NEED-EVIDENCE.md</a>.</p>
 <p><b>Three primary actions:</b> <a href="dashboard.html#protect">Check a payment</a> ·
 <a href="dashboard.html#recovery">Protect and recover a payout</a> ·
