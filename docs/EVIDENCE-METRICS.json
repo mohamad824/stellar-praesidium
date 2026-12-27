@@ -1,7 +1,7 @@
 {
   "kind": "stellar-praesidium/evidence-metrics/v1",
   "generatedBy": "node scripts/evidence-metrics.mjs",
-  "anchorCommit": "799c653",
+  "anchorCommit": "baf0600",
   "anchorMeaning": "anchorCommit is the code anchor: the product commit whose code the counts were measured on. Documentation HEAD may be a later docs-only sync commit that cites this anchor; counts belong to the anchor, not to the docs commit.",
   "validation": "operator-run",
   "pilot": 0,
@@ -9,7 +9,7 @@
   "categories": {
     "unitAndIntegration": {
       "jsSuite": {
-        "pass": 712,
+        "pass": 713,
         "fail": 0,
         "skipped": 34,
         "note": "skipped = PostgreSQL suites without a local server; they run in CI"
@@ -22,7 +22,7 @@
       "differentialVectors": 100000
     },
     "simulation": {
-      "marketFitDemo": "500 marketplace sellers / 5,000 USDC, SIMULATED, npm run demo:market-fit",
+      "marketFitDemo": "500 marketplace sellers / 5,000 USDC, SIMULATED, node scripts/demo-marketplace-1000.mjs",
       "adversarialSuites": "11/11 suites, 88 checks (independent-validation/)",
       "blindCases": "80/80 per seed (RIVF_SEED of reviewer's choice)"
     },
