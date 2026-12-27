@@ -22,6 +22,7 @@ one group, so this map cannot silently drift.
 - `npm run judge:path` — `node scripts/judge-path.mjs`
 - `npm run validate:full` — `node scripts/docs-consistency.mjs && node scripts/validate.mjs`
 - `npm run judge` — `node scripts/judge-60.mjs`
+- `npm run judge:scorecard` — `node scripts/judge-scorecard.mjs` (one command: each rubric dimension mapped to a check that runs offline; honest limits printed, no scores assigned)
 - `npm run demo` — `node bin/praesidium.mjs demo`
 - `npm run why:praesidium` — `node scripts/why-praesidium.mjs`
 - `npm run proof` — `node scripts/proof.mjs`

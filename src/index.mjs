@@ -1,6 +1,8 @@
-// Stellar SettleBack — Autonomous Payment Recovery & Reconciliation
-// Infrastructure. Independent layer beside SDP/wallets/x402 facilitators,
-// not a replacement for SDP. Individual + mass scope, same six engines.
+// Stellar Praesidium — Payment Assurance Infrastructure for Stellar
+// applications. Protect one payout obligation from duplicate execution,
+// recover UNKNOWN outcomes safely, verify settlement from ledger
+// evidence. Complements SDK/Horizon/RPC/SDP/wallets/signers; replaces
+// none of them. Non-custodial: no keys, never signs, never submits.
 export { HORIZON, NETWORK, HORIZON_TIMEOUT_MS, HORIZON_UNAVAILABLE_LABEL, fetchWithTimeout, probeHorizon, fetchTx, fetchAccount, sequencesFor, fetchAccountStates, fetchAccountEvidence } from './horizon.mjs';
 export { classifyTxStatus, detectTx, detectRetryStorms } from './engines/detector.mjs';
 export { classify, failureFamily, isPayoutRelevantRaw, payoutBreakdown, PAYOUT_FAMILIES, PAYOUT_CLASSES, PAYOUT_DEFINITION, EXPLAIN, decodeResultCodes, diagnoseTx, scanRecent } from './engines/root-cause.mjs';

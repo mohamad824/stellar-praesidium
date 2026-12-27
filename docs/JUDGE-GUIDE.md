@@ -48,7 +48,7 @@ Why trust the decisions? The product runs in JavaScript. The same rules are also
 ## How can I verify the demo?
 
 - **Browser, no install:** [live demo](https://mohamad824.github.io/stellar-praesidium/) (60-second flow), then the [dashboard](https://mohamad824.github.io/stellar-praesidium/dashboard.html) (demo data labelled SIMULATION).
-- **Terminal:** `npm ci && npm run demo:60` — offline, exit 0 only on 4/4 PASS. Innovation: `npm run demo:channels` (one obligation, three channels, one ALLOW); independent processes sharing one PostgreSQL: `npm run demo:postgres:channels` (NOT RUN without a database, executed in CI). Claims and evidence: [PROOF-MATRIX.md](PROOF-MATRIX.md).
+- **Terminal:** `npm ci && npm run demo:60` — offline, exit 0 only on 4/4 PASS. Innovation: `npm run demo:channels` (one obligation, three channels, one ALLOW); independent processes sharing one PostgreSQL: `npm run demo:postgres:channels` (NOT RUN without a database, executed in CI). Claims and evidence: [PROOF-MATRIX.md](PROOF-MATRIX.md). One command checks every rubric claim live, offline: `npm run judge:scorecard`.
 
 ## What is proven, simulated, and not yet validated?
 

@@ -1,7 +1,7 @@
 {
   "name": "stellar-praesidium",
   "version": "0.2.0",
-  "description": "Stellar Praesidium \u2014 Never Lose Track of a Stellar Payout. Payment Assurance Infrastructure for marketplace payout operators: prevent duplicate payouts, recover UNKNOWN outcomes, verify settlement with ledger-backed evidence. Secure Every Payment. Recover Every Failure. Rust decision kernel. No custody, no keys, never signs, never submits.",
+  "description": "Stellar Praesidium — Never Lose Track of a Stellar Payout. Payment Assurance Infrastructure for marketplace payout operators: prevent duplicate payouts, recover UNKNOWN outcomes, verify settlement with ledger-backed evidence. Secure Every Payment. Recover Every Failure. Rust decision kernel. No custody, no keys, never signs, never submits.",
   "type": "module",
   "bin": {
     "praesidium": "bin/praesidium.mjs"
@@ -54,7 +54,8 @@
     "demo:stellar-integration": "node scripts/demo-stellar-integration.mjs",
     "verify:passport": "node scripts/verify-passport.mjs",
     "experiment:necessity": "node -e \"import('./src/obligation.mjs').then(m=>console.log(JSON.stringify(m.runNecessityExperiment(),null,2)))\"",
-    "pilot:dataset": "node scripts/pilot-dataset.mjs"
+    "pilot:dataset": "node scripts/pilot-dataset.mjs",
+    "judge:scorecard": "node scripts/judge-scorecard.mjs"
   },
   "engines": {
     "node": ">=22.13.0"
@@ -75,11 +76,30 @@
   },
   "main": "src/index.mjs",
   "exports": {
-    ".": "./src/index.mjs"
+    ".": {
+      "types": "./types/praesidium.d.ts",
+      "default": "./src/index.mjs"
+    },
+    "./top5": {
+      "types": "./types/praesidium.d.ts",
+      "default": "./src/top5.mjs"
+    },
+    "./package.json": "./package.json"
   },
   "repository": {
     "type": "git",
     "url": "https://github.com/mohamad824/stellar-praesidium.git"
   },
-  "homepage": "https://mohamad824.github.io/stellar-praesidium/judge.html"
+  "homepage": "https://mohamad824.github.io/stellar-praesidium/judge.html",
+  "types": "types/praesidium.d.ts",
+  "files": [
+    "src",
+    "bin",
+    "types",
+    "examples",
+    "README.md",
+    "LICENSE",
+    "QUICKSTART.md",
+    "INTEGRATION.md"
+  ]
 }

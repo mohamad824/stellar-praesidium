@@ -157,10 +157,13 @@ node-postgres-like client/pool (`query(text, params)`); `pg` is a
 devDependency, not a runtime dependency — the operator supplies the
 driver and credentials.
 
-**Packaging gap (audit P2-6):** `package.json` declares no
-`exports`/`main`/`types`; `bin` exposes only `aegis`. Until fixed, the
-supported consumption is from a repo checkout / git dependency, and
-`stellar-praesidium/top5` resolves only via this repo's `tsconfig.json` paths.
+**Packaging:** `package.json` declares `main`, `types`, and an
+`exports` map for `.` and `./top5` (both with type declarations);
+`bin` exposes only `praesidium`. The `files` whitelist ships runtime
+only (`src`, `bin`, `types`, `examples`) — tests, screenshots and
+parity vectors stay in the repo, not the tarball. External-consumer
+import of both entry points is regression-tested
+(`test/package-scorecard.test.mjs`).
 
 ### TypeScript declarations (`types/praesidium.d.ts`, `ts/example.ts`)
 

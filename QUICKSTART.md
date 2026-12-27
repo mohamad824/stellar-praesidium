@@ -55,11 +55,24 @@ labelled `UNVERIFIED_STALE_CACHE` — never a fresh pass.
 
 ## 4. Evaluate as an operator (self-service)
 
+Replay your own payout attempts before/after the guard and get a
+hash-sealed report you can check:
+
+```bash
+npm run pilot:dataset -- --csv docs/examples/pilot-dataset-sample.csv
+npm run judge:scorecard   # every rubric claim, checked live, offline
+```
+
 Follow [docs/PILOT-KIT.md](docs/PILOT-KIT.md) on testnet with your own
 data. Pilot operators so far: 0 — your run would be the first, and the
 kit says exactly what to record.
 
 ## 5. Integrate
+
+```js
+import { PraesidiumClient } from 'stellar-praesidium';
+const client = new PraesidiumClient();
+```
 
 See [INTEGRATION.md](INTEGRATION.md) for where Praesidium sits beside
 SDP, wallets, Horizon/RPC, Soroban anchoring, and x402 — and where it
