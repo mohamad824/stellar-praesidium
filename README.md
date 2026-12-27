@@ -4,10 +4,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: e596a54
+commit: c43cbbc
 timestamp: 2026-12-25T20:40:00Z
 reproduction: npm ci && npm run judge:path && npm test && node scripts/docs-consistency.mjs
-result: synchronized to anchor e596a54; JS 679 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
+result: synchronized to anchor c43cbbc; JS 682 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
@@ -59,7 +59,7 @@ JavaScript runs what judges touch; Rust is the same decision rules written indep
 
 ## Proof and honest status
 
-- **Tests (anchor `e596a54`):** JS suite: 679 pass / 0 fail / 32 skipped (PostgreSQL suites run in CI); Rust 65 pass / 0 fail. Claim-by-claim: [docs/PROOF-MATRIX.md](docs/PROOF-MATRIX.md).
+- **Tests (anchor `c43cbbc`):** JS suite: 682 pass / 0 fail / 32 skipped (PostgreSQL suites run in CI); Rust 65 pass / 0 fail. Claim-by-claim: [docs/PROOF-MATRIX.md](docs/PROOF-MATRIX.md).
 - **REAL TESTNET** (operator-run, not simulation): 100-payment run, SDP disbursement at ledger 6434451, x402 settlement at ledger 6443840. **SIMULATION** proves no real payment settled; **CI** proves no adoption; **PRODUCTION**: nothing yet.
 - **Not yet validated:** pilot 0, independent reviewer 0, security audit 0, willingness-to-pay not measured. Not production-ready; shared PostgreSQL is not proof of production HA. Market evidence: [docs/MARKET-NEED-EVIDENCE.md](docs/MARKET-NEED-EVIDENCE.md), [docs/MARKET-FIT.md](docs/MARKET-FIT.md).
 - **Signing scope:** A. In-memory unsigned authorization is single-process only. B. File-backed signed authorization and the file burn registry are cross-process on one host/shared filesystem, not multi-host. C. PostgreSQL-backed signed authorization and the PostgreSQL burn registry are shared across hosts using the same PostgreSQL database; not proof of production HA.

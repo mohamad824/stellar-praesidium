@@ -1,7 +1,7 @@
 {
   "kind": "stellar-aegis/validation-run",
-  "commit": "e596a54f05dbf598851ca4432247677b31634385",
-  "at": "2026-12-27T06:37:56.845Z",
+  "commit": "c43cbbc0081f1dc13068cfdb3f7e23edc8621064",
+  "at": "2026-12-27T06:58:59.459Z",
   "reviewer": "UNSET — set AEGIS_REVIEWER to your name/handle before publishing",
   "independent": false,
   "note": "Independent only if run and published by someone other than the author. Publish pass or fail with this file.",
@@ -20,24 +20,24 @@
       ]
     },
     {
-      "label": "JS suite (expect 679 pass / 0 fail / 32 skipped without AEGIS_PG_URL; PostgreSQL suites run in CI)",
+      "label": "JS suite (expect 682 pass / 0 fail / 32 skipped without AEGIS_PG_URL; PostgreSQL suites run in CI)",
       "cmd": "npm test",
       "ok": true,
       "tail": [
-        "ℹ pass 679",
+        "ℹ pass 682",
         "ℹ fail 0",
         "ℹ cancelled 0",
         "ℹ skipped 32",
         "ℹ todo 0",
-        "ℹ duration_ms 138201.556935"
+        "ℹ duration_ms 141128.955609"
       ],
       "actual": {
-        "pass": 679,
+        "pass": 682,
         "fail": 0,
         "skipped": 32
       },
       "expected": {
-        "pass": 679,
+        "pass": 682,
         "fail": 0,
         "skipped": 32
       }
@@ -47,7 +47,7 @@
       "cmd": "cargo test --manifest-path rust/Cargo.toml",
       "ok": true,
       "tail": [
-        "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+        "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
         "",
         "",
         "running 0 tests",
