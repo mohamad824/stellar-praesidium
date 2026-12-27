@@ -2,7 +2,7 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: d18bb01
+commit: b1a0301
 timestamp: 2026-12-25T20:40:00Z
 reproduction: npm ci && npm run judge:path && npm test (full: npm run validate)
 result: JS 700 pass / 0 fail / 34 skipped locally; judge:path 4/4 PASS; no independent reproduction published yet

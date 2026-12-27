@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: d18bb01
+commit: b1a0301
 timestamp: 2026-12-25T20:40:00Z
 reproduction: npm run validate (reviewer fills this template)
-result: synchronized to anchor d18bb01; JS 700 pass / 0 fail / 34 skipped expected; template only — no independent reviewer result published yet (25 Dec 2026)
+result: synchronized to anchor b1a0301; JS 700 pass / 0 fail / 34 skipped expected; template only — no independent reviewer result published yet (25 Dec 2026)
 validation: operator-run
 -->
 
