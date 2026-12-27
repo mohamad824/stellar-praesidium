@@ -2,7 +2,7 @@
 
 <!-- docs-consistency: v1
 status: historical
-historical-reason: dated report (26 Dec 2026); counts/anchor are that stage, superseded by PG-FAILURE-IDENTITY-STRICT-20261226.md (JS 530, anchor 1f65954)
+historical-reason: dated report (26 Dec 2026); counts/anchor are that stage, superseded by INNOVATION-HARDENING.md (JS 530, anchor 1f65954)
 commit: 0233a8f
 timestamp: 2026-12-26T06:54:00+07:00
 reproduction: npm ci && npm run x402:live
@@ -12,7 +12,7 @@ validation: operator-run
 
 Classification: **REAL TESTNET, operator-run, disposable accounts.**
 This supersedes the x402 half of the 25 Dec audit
-(`docs/MPP-X402-AUDIT-20261225.md`, historical): x402 is no longer
+(`docs/X402-LIVE-TESTNET-20261226.md`, historical): x402 is no longer
 mapping-only. MPP remains mapping-only. Customer pilot 0,
 independent reviewer 0, not production, not mainnet.
 

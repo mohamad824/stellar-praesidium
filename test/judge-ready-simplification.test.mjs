@@ -34,5 +34,5 @@ test('docs: Essential five exist, Technical and Evidence layers named', () => {
   const idx = read('docs/INDEX.md');
   for (const l of ['Essential', 'Technical', 'Evidence'])
     assert.ok(idx.includes(l), `layer: ${l}`);
-  assert.ok(read('docs/JUDGE-READY-SIMPLIFICATION.md').includes('pilot 0'));
+  assert.ok(read('docs/INDEX.md').includes('pilot 0'));
 });

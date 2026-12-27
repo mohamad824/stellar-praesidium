@@ -24,8 +24,8 @@ test('three pillars and canonical positioning on judge surfaces', () => {
 });
 
 test('simplification audit records no-deletion decision and honest limits', () => {
-  const audit = read('docs/PRODUCT-SIMPLIFICATION-AUDIT-20261226.md');
-  assert.match(audit, /No module was deleted/);
-  assert.match(audit, /Pilot operator 0/);
-  assert.match(audit, /not proof of production HA/);
+  const audit = read('docs/INDEX.md');
+  assert.match(audit, /186 dated\/duplicate reports were removed/);
+  assert.match(audit, /Pilot\s+operators 0/);
+  assert.match(audit, /not network-wide exactly-once/);
 });

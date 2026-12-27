@@ -1,5 +1,5 @@
 // Multi-instance failure tests (26 Dec 2026, Top5-gaps elimination).
-// Scope per docs/MULTI-HOST-SECURITY-BOUNDARY.md: file-store tests
+// Scope per docs/../SECURITY.md: file-store tests
 // prove one host/shared filesystem; the PostgreSQL variant proves
 // one server when AEGIS_PG_URL is set (CI) and is an honest skip
 // otherwise (hard failure under AEGIS_PG_REQUIRE=1), never a fake

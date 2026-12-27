@@ -75,7 +75,7 @@ concurrent writers (UNIQUE prev_hash), restart duplicate reissue
 (in-flight → UNKNOWN), stale evidence reuse (UNVERIFIED + expiry),
 look-alike asset (registry + heuristics labelled). Residual: lying
 Horizon mirror, DB credential holder, compromised operator host.
-See docs/SECURITY-TEST-RESULTS.md.
+See TEST-RESULTS.md.
 
 ## Fase 6–11 additions
 - **Cross-language drift:** JS and Rust deciding differently is a

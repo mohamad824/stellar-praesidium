@@ -51,7 +51,7 @@ a duplicate or an uncertain outcome costs real money — real?
   window** scanned 23–25 Dec 2026 (trading-bot failures excluded).
 - Source: operator-run daily scan of public ledger data, refetchable
   at https://github.com/mohamad824/stellar-settleback/blob/daily-scan/docs/daily-scan.md
-  — method and labels in docs/PAIN-EVIDENCE.md.
+  — method and labels in docs/MARKET-NEED-EVIDENCE.md.
 - Proves: recipients not paid and manual investigations happen on
   Stellar today, in classes preflight can catch (`op_no_trust`,
   `op_underfunded`, `op_no_destination`).

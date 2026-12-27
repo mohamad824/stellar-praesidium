@@ -138,7 +138,7 @@ One product: Stellar Praesidium — PROTECT → RECOVER → VERIFY.
   UNKNOWN — uncertain is never confirmed and never reissued), diagnose
   root cause per operation, recovery plan as unsigned XDR per signer,
   reconcile expected vs on-chain one-to-one.
-- **Payment Risk Monitoring / Safe Payment Recovery / Verifiable Payment Evidence** (Sentinel / Recovery Intelligence / Proof Network in developer docs) — deterministic anomaly monitoring (HOLD/UNKNOWN), failover safety with fencing (never promote an unsafe standby), Merkle batch proofs with offline verification. See [docs/ELITE-ENGINEERING-REPORT.md](ELITE-ENGINEERING-REPORT.md) and [docs/INTERFACES.md](INTERFACES.md).
+- **Payment Risk Monitoring / Safe Payment Recovery / Verifiable Payment Evidence** (Sentinel / Recovery Intelligence / Proof Network in developer docs) — deterministic anomaly monitoring (HOLD/UNKNOWN), failover safety with fencing (never promote an unsafe standby), Merkle batch proofs with offline verification. See [docs/TECHNICAL-REFERENCE.md](TECHNICAL-REFERENCE.md) and [docs/INTERFACES.md](INTERFACES.md).
 - **Praesidium Verify** — cryptographic evidence. Receipt binding verdict, gate,
   recovery and reconciliation; every claim mapped to reproducible evidence
   in CLAIMS.md.
@@ -159,14 +159,14 @@ was tested against an actual SDP 7.2.0 deployment on testnet
 at ledger 6434451, smoke mapped 1/1 with Horizon verification; not
 a third-party tenant, not production). See
 [docs/SDP-LIVE-DEPLOYMENT-20261225.md](SDP-LIVE-DEPLOYMENT-20261225.md),
-[docs/ECOSYSTEM-COMPATIBILITY.md](ECOSYSTEM-COMPATIBILITY.md),
-[docs/MODULE-MAP.md](MODULE-MAP.md) (one architecture map),
+[docs/TECHNICAL-REFERENCE.md](TECHNICAL-REFERENCE.md),
+[docs/TECHNICAL-REFERENCE.md](TECHNICAL-REFERENCE.md) (one architecture map),
 [docs/INDEX.md](INDEX.md), and `npm run compare:ecosystem`.
 
 Version 0.2.0 · Repo: https://github.com/mohamad824/stellar-praesidium
 Demo60: https://mohamad824.github.io/stellar-praesidium/ · Evidence: https://mohamad824.github.io/stellar-praesidium/evidence.html
 
-Judges: start at the [judge page](judge.html) and the [live end-to-end testnet demo](live.html) (Freighter connect or one-click disposable; pain evidence in docs/PAIN-EVIDENCE.md, pilot 0) — problem, architecture, one-command `./verify.sh` reproduction, demo verification and honest limits.
+Judges: start at the [judge page](../judge.html) and the [live end-to-end testnet demo](../live.html) (Freighter connect or one-click disposable; pain evidence in docs/MARKET-NEED-EVIDENCE.md, pilot 0) — problem, architecture, one-command `./verify.sh` reproduction, demo verification and honest limits.
 
 ## Judge path — 60 seconds, Node only (start here)
 
@@ -231,7 +231,7 @@ unfiltered count (244) was corrected to 154 the same day; the
 correction is published with the scan. Source (public, refetchable):
 `https://github.com/mohamad824/stellar-settleback/blob/daily-scan/docs/daily-scan.md`
 and `data/daily-scan-history.json` on the same branch. Full page:
-[docs/PAIN-EVIDENCE.md](PAIN-EVIDENCE.md).
+[docs/MARKET-NEED-EVIDENCE.md](MARKET-NEED-EVIDENCE.md).
 
 ## Self-service pilot recovery check (bring your own hash)
 
@@ -252,11 +252,11 @@ mismatch is HOLD, a timeout is UNKNOWN + HOLD, and invalid hashes and
 secret keys are refused. No custody, nothing signed or submitted.
 Running it is **not** a pilot — pilot count stays 0 until a real
 operator publishes a real payout gated by Praesidium. See
-[docs/SELF-SERVICE-PILOT.md](SELF-SERVICE-PILOT.md). External
+[docs/PILOT-KIT.md](PILOT-KIT.md). External
 systems (SDP or an operator backend) integrate through the generic
 adapter in `src/external-payment-adapter.mjs` — the external system
 keeps disbursement and signing; see
-[docs/SETTLEBACK-EXTERNAL-INTEGRATION.md](SETTLEBACK-EXTERNAL-INTEGRATION.md).
+[docs/SDP-INTEGRATION.md](SDP-INTEGRATION.md).
 
 ## Reproduce in one command; publish pass, fail, or disagreement
 
@@ -302,8 +302,8 @@ flowchart LR
 ```
 
 Reports: docs/TOP5_TECHNICAL_REPORT.md · docs/MARKET_FIT_REPORT.md ·
-docs/SECURITY_MODEL.md · COMPETITIVE-ANALYSIS.md ·
-docs/INDEPENDENT-VALIDATION.md · docs/DEMO-SCRIPT.md
+docs/SECURITY_MODEL.md · COMPETITIVE-DIFFERENTIATION.md ·
+docs/INDEPENDENT-VALIDATION.md · ../DEMO.md
 
 ## Why Praesidium exists (competition positioning)
 
@@ -443,7 +443,7 @@ identity. New usage must use `praesidium`.
 Three gaps closed with real Ed25519 cryptography (`src/operator-auth.mjs`,
 `src/persistent-recovery.mjs`; regression suite
 `test/p0-authenticated.test.mjs`, 10 tests; report
-[docs/P0-AUTHENTICATED-20261225.md](P0-AUTHENTICATED-20261225.md)):
+[docs/TECHNICAL-REFERENCE.md](TECHNICAL-REFERENCE.md)):
 
 - **Signed Proof Certificate:** certificates are Ed25519-signed by an
   issuer key held **outside the repo** (vault/env; `*.pem`/`*.key`
@@ -470,7 +470,7 @@ Three gaps closed with real Ed25519 cryptography (`src/operator-auth.mjs`,
   key registry role `policy-signer`
   (`verifySignedPolicyWithKeyRegistry`). Regression suite
   `test/p1-deployment-mode.test.mjs`; gap analysis
-  [docs/SECURITY-GAP-ANALYSIS.md](../SECURITY-GAP-ANALYSIS.md).
+  [../SECURITY.md](../SECURITY.md).
 - **Persistent Recovery Autopilot:** `PersistentRecoveryAutopilot`
   persists UNKNOWN cases to an atomic, hash-chain-audited state file;
   after a restart, pending cases resume as UNKNOWN/WAIT_NO_RETRY (no
@@ -491,7 +491,7 @@ Three gaps closed with real Ed25519 cryptography (`src/operator-auth.mjs`,
   the admin key needs cold custody, the registry does not itself
   call on-chain `rotate_authorizer`, and an operator-run ceremony drill with ephemeral keys
   run 25 Dec 2026 (19/19, testnet-anchored;
-  docs/KEY-ROTATION-CEREMONY-20261225.md), not a production
+  ../SECURITY.md), not a production
   ceremony.
 
 Operator-run only: pilot 0, independent reviewer 0, not production-ready.
@@ -529,7 +529,7 @@ Operator-run only: pilot 0, independent reviewer 0, not production-ready.
   docs/INDEPENDENT-VALIDATION.md (threat model, assumptions, exact
   reproduce commands, expected results, limitations, production
   risks incl. async-replication data-loss window) and
-  docs/VALIDATION.md and machine-readable
+  docs/INDEPENDENT-VALIDATION.md and machine-readable
   docs/INDEPENDENT-VALIDATION.json — **no independent reviewer yet**.
   Latest operator-run results: JS suite: 670 pass / 0 fail / 32 skipped
   locally (PostgreSQL suites skip without a server; see
@@ -624,9 +624,7 @@ Out-of-band signing bypassing Praesidium cannot be prevented
   Simulation parts labelled. Soroban anchor deployed on testnet: `docs/SOROBAN-ANCHOR.md` (contract `CACBB7KUJKL4H35I62ZIMQ6UGHADGXKEC7RNZSMH2EQ5RS4BHMQ77UGB`).
 - **Simulator + dashboard**: 12 deterministic scenarios
   (`src/simulator12.mjs`), `index.html` judge path, `verify.html`.
-- Docs: `docs/TOP5_GAP_ANALYSIS.md`, `docs/DEMO-SCRIPT.md`,
-  `docs/SECURITY-TEST-RESULTS.md`, `docs/BENCHMARKS-TOP5.md`,
-  `docs/RUST-JS-CONTRACT.md`. Honest limits unchanged: pilot 0, no
+- Docs: `../DEMO.md`, `../TEST-RESULTS.md`, `BENCHMARKS.md`. Honest limits unchanged: pilot 0, no
   independent reviewer/audit, traction 0/0, not production-ready,
   PG evidence is one-server CI simulation plus the two-VM chaos
   run 51739053477 (verdict 16/16, anti-affinity not guaranteed),
@@ -644,7 +642,7 @@ Out-of-band signing bypassing Praesidium cannot be prevented
   consistency violations 0, reconciliation 500/500 with 0 dangerous
   false reissues. Deterministic single-host simulation, logical
   clock — not multi-host proof. Report:
-  docs/DISTRIBUTED2-SENTINEL-OUTCOMES.md.
+  docs/TECHNICAL-REFERENCE.md.
 - **Sentinel outcomes** (`src/sentinel-outcomes.mjs`): labelled
   corpus, 180 cases (18 classes × 10 variants): **false ALLOW 0**,
   attack HOLD 90/90, unassessable held 40/40, benign ALLOW 50/50
@@ -687,7 +685,7 @@ Out-of-band signing bypassing Praesidium cannot be prevented
   claim fails the test suite.
 - Benchmarks refreshed from an actual run incl. Sentinel 2.0 batch,
   outcomes corpus, staged package verification and the Distributed
-  2.0 sweep: docs/BENCHMARKS-V2.md (local decision cost on a shared
+  2.0 sweep: docs/BENCHMARKS.md (local decision cost on a shared
   VM, not capacity or an SLO).
 - Critical-path benchmarks (P2, 25 Dec 2026): one command,
   `npm run bench -- --write`, regenerates docs/BENCHMARKS.md with
@@ -749,7 +747,7 @@ Out-of-band signing bypassing Praesidium cannot be prevented
    sources must agree exactly, disagreement is UNKNOWN/UNVERIFIED,
    no single-source fallback, it corroborates the indexer view not
    consensus, tests use mock sources, live dual-source run recorded
-   operator-run (docs/DUAL-HORIZON-LIVE-20261225.md:
+   operator-run (docs/STELLAR-END-TO-END-REPORT.md:
    testnet SDF+Tatum, mainnet SDF+LOBSTR+Tatum agree; disagreement/
    unavailable fault injections fail closed UNKNOWN). Out-of-band signing cannot be prevented (no custody).
 8. **What is next?** One independent reviewer reproduction and one
@@ -778,5 +776,5 @@ Out-of-band signing bypassing Praesidium cannot be prevented
   adversarial/race/crash/audit/CodeQL/clean-clone — TEST-RESULTS.md.
 - **Fase 11 package:** this README, ARCHITECTURE/SECURITY/
   THREAT-MODEL/CLAIMS/TEST-RESULTS, `docs/INDEPENDENT-VALIDATION.md`,
-  `docs/BUIDL-DRAFT.md` (draft only — not submitted),
-  `docs/DEMO-INSTRUCTIONS.md`. Video held by Zul.
+  `docs/JUDGE-GUIDE.md` (draft only — not submitted),
+  `../DEMO.md`. Video held by Zul.

@@ -11,20 +11,20 @@ validation: operator-run
 
 Primary segment: marketplace payout operators using Stellar.
 Secondary: payroll, remittance, batch disbursement.
-Buyer/problem mapping: docs/BUYER-PROBLEM-MAPPING.md. Pilot
+Buyer/problem mapping: docs/MARKET-NEED-EVIDENCE.md. Pilot
 instrument: docs/PILOT-EVALUATION-PLAN.md.
 
 Measured so far: synthetic tests, operator-run tests, and testnet
 evidence only. Real customer pilots: **pilot 0** (outreach status:
-docs/PILOT-RECRUITMENT.md). Paid evidence: 0. Independent
+docs/SHADOW-PILOT-PACKAGE.md). Paid evidence: 0. Independent
 validation: independent reviewer 0. Product-market fit is NOT
 claimed until an operator runs a pilot and the measurements in
 the pilot plan exist. Instruments ready: operator interview
-(docs/CUSTOMER-INTERVIEW.md), pilot onboarding + success criteria
-(docs/PILOT-KIT.md, docs/PILOT-SUCCESS-METRICS.md),
-willingness-to-pay (docs/WTP-VALIDATION.md), pain evidence from
-public mainnet data (docs/PAIN-EVIDENCE.md), competitor comparison
-(docs/UPDATED-COMPETITIVE-ANALYSIS.md).
+(docs/OPERATOR-INTERVIEW-KIT.md), pilot onboarding + success criteria
+(docs/PILOT-KIT.md, docs/PILOT-EVALUATION-PLAN.md),
+willingness-to-pay (docs/ROI-VALIDATION.md), pain evidence from
+public mainnet data (docs/MARKET-NEED-EVIDENCE.md), competitor comparison
+(docs/COMPETITIVE-DIFFERENTIATION.md).
 
 ## ROI model — every input is an assumption
 

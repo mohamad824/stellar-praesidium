@@ -41,3 +41,9 @@ experienced by a named operator = **none recorded**. Untested
 assumption = marketplace operators lose money this way often enough
 to adopt/pay. Transaction failures are never counted here as
 duplicate payouts.
+
+Falsifier: if named marketplace payout operators show their existing
+single-record workflow already reserves each business obligation
+across every retry channel, or measured duplicate/UNKNOWN incident
+cost is near zero, the need claim fails and Market Fit stays 5.5
+or drops. Pilot operators 0; demand NOT VALIDATED.

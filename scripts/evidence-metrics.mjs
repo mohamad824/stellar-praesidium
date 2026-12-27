@@ -73,12 +73,12 @@ const metrics = {
       blindCases: `${blindMatch[1]}/${blindMatch[2]} per seed (RIVF_SEED of reviewer's choice)`,
     },
     testnet: {
-      operator100: '100/100 settled exactly once, docs/OPERATOR-100-TESTNET-20261225.md',
+      operator100: '100/100 settled exactly once, docs/STELLAR-END-TO-END-REPORT.md',
       sorobanAnchor: 'Evidence Registry live on Stellar Testnet, verify:registry VERIFIED',
       multiVmChaos: 'two GitHub Actions VMs, duplicate=0, lostAcked=0; anti-affinity not guaranteed, not production HA',
     },
     mainnet: {
-      evidence: 'read-only pain evidence only (docs/PAIN-EVIDENCE.md); no mainnet payment submitted',
+      evidence: 'read-only pain evidence only (docs/MARKET-NEED-EVIDENCE.md); no mainnet payment submitted',
     },
     independentValidation: {
       status: 'PARTIALLY VALIDATED; external reviewer 0; RIVF package reproducible by anyone, operator-run results only',

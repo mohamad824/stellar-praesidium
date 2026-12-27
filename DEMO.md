@@ -15,7 +15,7 @@ Version 0.2.0 · Repo: https://github.com/mohamad824/stellar-praesidium ·
 Demo: https://mohamad824.github.io/stellar-praesidium/
 JS suite: 670 pass / 0 fail / 32 skipped (PostgreSQL suites run in CI).
 
-Judge one-pager: [`docs/JUDGE-BRIEFING.md`](docs/JUDGE-BRIEFING.md).
+Judge one-pager: [`docs/JUDGE-GUIDE.md`](docs/JUDGE-GUIDE.md).
 Video held by Zul; everything below is runnable without it.
 
 Browser: https://mohamad824.github.io/stellar-praesidium/ opens with
@@ -113,7 +113,7 @@ nothing is signed, submitted, or settled, and no payment is claimed.
 One testnet path — success -> duplicate rejected -> UNKNOWN
 investigated -> recovery — settled only on dual-source (SDF +
 Tatum) proof, operator-run, pilot 0:
-[`docs/JUDGE-TESTNET-E2E-20261225.md`](docs/JUDGE-TESTNET-E2E-20261225.md).
+[`docs/STELLAR-END-TO-END-REPORT.md`](docs/STELLAR-END-TO-END-REPORT.md).
 Judge one-line refetch of every recorded hash from both sources:
 
 ```sh
@@ -140,7 +140,7 @@ labelled **SIMULATION** (fixture evidence; nothing signed,
 submitted, or settled); the optional **TESTNET** read-back
 verifies the existing anchor tx only and explicitly does not
 prove settlement of the demo payment. Report:
-`docs/PRODUCTION-FAILURE-AND-JUDGE-DEMO-20261226.md`.
+`docs/WHY-PRAESIDIUM-SCENARIO.md`.
 
 ## Other demo surfaces
 
@@ -152,7 +152,7 @@ node bin/praesidium.mjs verify docs/TESTNET-EVIDENCE-10.json
 
 Real testnet evidence (10 scenarios, hash-chained; head is the anchored
 hash): `docs/TESTNET-EVIDENCE-10.json`. Browser path and CLI
-verification: [`docs/DEMO-INSTRUCTIONS.md`](docs/DEMO-INSTRUCTIONS.md).
+verification: `docs/JUDGE-GUIDE.md`.
 
 Honest limits: pilot 0, independent reviewer 0, traction 0, no
 security audit, not production-ready; testnet only; simulations

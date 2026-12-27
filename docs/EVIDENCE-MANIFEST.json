@@ -1,7 +1,7 @@
 {
   "kind": "stellar-praesidium/evidence-manifest",
-  "generatedAt": "2026-12-27T04:18:18.020Z",
-  "generatedFromCommit": "0388e26592903264c3a4eb74533bc543588ac18a",
+  "generatedAt": "2026-12-27T04:31:53.861Z",
+  "generatedFromCommit": "bf06b3c9ae5e7bf82f927752284432fce1f1d32c",
   "validation": "operator-run",
   "pilot": 0,
   "independentReviewer": 0,
@@ -227,13 +227,13 @@
     },
     {
       "path": "docs/EVIDENCE-METRICS.json",
-      "sha256": "b9026097fd4eb9d17ddc41ed52af918b98ef8fab53b5b71a153b67dfc1ec0393",
-      "bytes": 1482,
+      "sha256": "a1d06c685fba4365336aad6ad74421df73184e3e7bfce71563687a5848b5c5fa",
+      "bytes": 1485,
       "classification": "OPERATOR-RUN",
       "validation": "operator-run",
       "commit": "0388e26",
       "commitSource": "recorded in artifact",
-      "timestamp": "2026-12-27T03:58:12+00:00",
+      "timestamp": "2026-12-27T04:18:28+00:00",
       "timestampSource": "last-touch commit time (artifact records none)",
       "environment": "generated from repo state at the anchor commit",
       "proves": "headline metrics single generated source"
@@ -292,8 +292,8 @@
     },
     {
       "path": "docs/FINAL-READINESS-REPORT.md",
-      "sha256": "b974667d7020ffb4a2c69a2cd39524287e5b92a151d821851b491e273e122a5f",
-      "bytes": 4202,
+      "sha256": "e863e3c0fd07d8622c96d9450ab4334388f55edcfcb2682b48e8f86576ad787e",
+      "bytes": 4096,
       "classification": "OPERATOR-RUN",
       "validation": "operator-run",
       "commit": "ddde501",

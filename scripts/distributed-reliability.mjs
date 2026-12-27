@@ -3,7 +3,7 @@
 //
 //   npm run reliability:distributed            print JSON
 //   npm run reliability:distributed -- --write regenerate
-//     docs/DISTRIBUTED-RELIABILITY.json + docs/DISTRIBUTED-RELIABILITY.md
+//     docs/DISTRIBUTED-RELIABILITY.json
 //
 // This script runs no chaos itself and invents no numbers: every
 // figure is copied from docs/INDEPENDENT-VALIDATION.json (the sync
@@ -32,11 +32,8 @@ export function buildDistributedReliability({ companion } = {}) {
   const lostAcked = need(/lostAcked=(\d+\/\d+)/, 'lostAcked');
   const lostSyncAcked = need(/lostSyncAcked=(\d+\/\d+)/, 'lostSyncAcked');
   const reports = [
-    'docs/PHYSICAL-MULTIHOST-CHAOS-20261225.md',
-    'docs/MULTIHOST-CHAOS-20261225.md',
-    'docs/TWO-RUNNER-CHAOS-20261225.md',
-    'docs/POSTGRESQL-CHAOS-REPORT.md',
-    'docs/DISTRIBUTED2-SENTINEL-OUTCOMES.md',
+    'docs/INNOVATION-HARDENING.md',
+    'docs/TECHNICAL-REFERENCE.md',
   ];
   for (const r of reports)
     if (!existsSync(new URL(r, root)))
@@ -59,11 +56,11 @@ export function buildDistributedReliability({ companion } = {}) {
           + 'async-replication failover can lose a committed reservation' },
       { claim: 'PostgreSQL multi-client reservation races in CI '
           + '(8/32/100/200 clients, one server)',
-        status: 'PROVEN_IN_CI', report: 'docs/POSTGRESQL-CHAOS-REPORT.md',
+        status: 'PROVEN_IN_CI', report: 'docs/INNOVATION-HARDENING.md',
         limits: 'one PostgreSQL server; not partition/failover proof' },
       { claim: 'network-namespace isolation chaos on one VM/kernel',
         status: 'PROVEN_OPERATOR_RUN',
-        report: 'docs/PHYSICAL-MULTIHOST-CHAOS-20261225.md',
+        report: 'docs/INNOVATION-HARDENING.md',
         limits: 'one VM, one kernel: boundary proof, explicitly not '
           + 'physical multi-host' },
       { claim: 'duplicate-signing burn + signed authorization '
@@ -152,9 +149,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (process.argv.includes('--write')) {
       writeFileSync(new URL('../docs/DISTRIBUTED-RELIABILITY.json',
         import.meta.url), JSON.stringify(d, null, 2) + '\n');
-      writeFileSync(new URL('../docs/DISTRIBUTED-RELIABILITY.md',
-        import.meta.url), renderDistributedMd(d));
-      console.log('wrote docs/DISTRIBUTED-RELIABILITY.json + .md');
+      console.log('wrote docs/DISTRIBUTED-RELIABILITY.json');
     } else console.log(JSON.stringify(d, null, 2));
   } catch (e) { console.error(`FAIL ${e.message}`); process.exit(1); }
 }

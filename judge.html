@@ -213,16 +213,16 @@ Testnet only, pilot 0.</li>
 <li>Operator workflow evidence: 100 actual testnet payments (1 failed
 recovered, 1 UNKNOWN resolved, 1 duplicate rejected, reconciliation
 100/100) in
-<a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/OPERATOR-100-TESTNET-20261225.md">docs/OPERATOR-100-TESTNET-20261225.md</a>;
+<a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/STELLAR-END-TO-END-REPORT.md">docs/STELLAR-END-TO-END-REPORT.md</a>;
 pain evidence from public mainnet daily-scan data (pilot 0, no users
 claimed) in
-<a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/PAIN-EVIDENCE.md">docs/PAIN-EVIDENCE.md</a>;
+<a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/MARKET-NEED-EVIDENCE.md">docs/MARKET-NEED-EVIDENCE.md</a>;
 pilot kit one command: <code>npm ci &amp;&amp; npm run pilot</code>.</li>
 <li>Live demo: <a href="https://mohamad824.github.io/stellar-praesidium/">mohamad824.github.io/stellar-praesidium</a>
 — 60-second PROTECT (validate, then duplicate rejected) → RECOVER UNKNOWN → VERIFY flow.</li>
 <li>Judge path (offline, Node): <code>npm ci &amp;&amp; npm run judge:path</code> — 4/4 PASS.</li>
 <li>Testnet anchor read-back and judge E2E evidence are linked from
-<a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/JUDGE-BRIEFING.md">docs/JUDGE-BRIEFING.md</a>.</li>
+<a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/JUDGE-GUIDE.md">docs/JUDGE-GUIDE.md</a>.</li>
 <li>Signed report check:
 <code>python3 independent-validation/verifier/independent-verifier/cli.py report independent-validation/reports/rivf-report.json --trusted-issuers independent-validation/trusted-issuers.json</code></li>
 </ul>
@@ -258,7 +258,7 @@ classification (REAL TESTNET / LOCAL INTEGRATION / SIMULATION /
 MOCK / OPERATOR-RUN — never INDEPENDENT while reviewer is 0) in
 <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/EVIDENCE-MANIFEST.json">docs/EVIDENCE-MANIFEST.json</a>;
 stale hashes fail CI. Performance numbers carry raw per-request
-samples (docs/PERFORMANCE-METHODOLOGY.md); the mapping-only baseline
+samples (docs/BENCHMARKS.md); the mapping-only baseline
 is a simulation, not SDP. Final readiness:
 docs/FINAL-READINESS-REPORT.md.</li>
 <li>A receipt is not proof of payment — the ledger transaction is;

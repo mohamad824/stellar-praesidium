@@ -217,8 +217,8 @@ tested against an operator-run local SDP 7.2.0 deployment
 (testnet SUCCESS ledger 6434451, smoke ledger-verified 1/1);
 not a third-party tenant, not production, no direct-integration
 claim beyond that run). See
-docs/ECOSYSTEM-COMPATIBILITY.md, docs/SDP-INTEGRATION.md,
-docs/IDEMPOTENCY-DESIGN.md, docs/RECONCILIATION-DESIGN.md,
-docs/RECEIPT-VERIFICATION.md, docs/COMPARATIVE-VALIDATION.md.
+docs/TECHNICAL-REFERENCE.md, docs/SDP-INTEGRATION.md,
+docs/INNOVATION-DIFFERENTIATION.md, docs/TECHNICAL-REFERENCE.md,
+docs/RECEIPT-VERIFICATION.md, docs/COMPETITIVE-DIFFERENTIATION.md.
 
 Signing scope (A/B/C): A. In-memory unsigned authorization is single-process only. B. File-backed signed authorization and the file burn registry are cross-process on one host/shared filesystem, not multi-host. C. PostgreSQL-backed signed authorization and the PostgreSQL burn registry are shared across hosts using the same PostgreSQL database; this is not proof of production HA.

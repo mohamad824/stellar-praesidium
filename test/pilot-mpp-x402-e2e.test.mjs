@@ -3,7 +3,7 @@
 // are not pilots) and MPP/x402 adapter E2E composition. The x402/MPP
 // legs use in-process fixtures only: they prove the assurance pipeline
 // composes around the mapping-only adapters, NOT wire compatibility
-// with any facilitator or MPP peer (see docs/MPP-X402-AUDIT-20261225.md).
+// with any facilitator or MPP peer (see docs/X402-LIVE-TESTNET-20261226.md).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';

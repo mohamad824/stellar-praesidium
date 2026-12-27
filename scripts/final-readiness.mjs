@@ -54,16 +54,16 @@ export function structuralChecks() {
     `customerPilot=${h.customerPilot} independentReviewer=${h.independentReviewer} securityAudit=${h.securityAudit} productionDeploymentProven=${h.productionDeploymentProven}`);
 
   for (const [file, label] of [['README.md', 'README'], ['judge.html', 'judge.html'],
-      ['docs/JUDGE-60-SECOND-DEMO.md', '60-second demo script']]) {
+      ['docs/JUDGE-GUIDE.md', '60-second judge guide']]) {
     const text = read(file);
     const verbs = ['VALIDATE', 'PROTECT', 'RECOVER', 'VERIFY']
       .every(v => text.includes(v));
     add(`${label}: VALIDATE/PROTECT/RECOVER/VERIFY + pilot 0`,
       verbs && /pilot 0/i.test(text), verbs ? 'four verbs present' : 'a verb is missing');
   }
-  for (const doc of ['docs/EVIDENCE-PROVENANCE.md', 'docs/PERFORMANCE-METHODOLOGY.md',
-      'docs/MULTI-HOST-SECURITY-BOUNDARY.md', 'docs/DISTRIBUTED-FAILURE-TESTS.md',
-      'docs/STELLAR-END-TO-END-REPORT.md', 'docs/BUYER-PROBLEM-MAPPING.md',
+  for (const doc of ['docs/EVIDENCE-PROVENANCE.md', 'docs/BENCHMARKS.md',
+      'SECURITY.md', 'docs/TECHNICAL-REFERENCE.md',
+      'docs/STELLAR-END-TO-END-REPORT.md', 'docs/MARKET-NEED-EVIDENCE.md',
       'docs/PILOT-EVALUATION-PLAN.md', 'docs/MARKET-FIT.md'])
     add(`deliverable exists: ${doc}`, existsSync(join(root, doc)), doc);
   const market = read('docs/MARKET-FIT.md');
@@ -121,7 +121,7 @@ export function buildReport({ checks, mode, head, dirty, now = new Date() }) {
     '- Independent reviewer 0; publish a reproduction or disagreement',
     '  (docs/INDEPENDENT-VALIDATION.md) to change that.',
     '- Production multi-host deployment not proven; boundary in',
-    '  docs/MULTI-HOST-SECURITY-BOUNDARY.md.',
+    '  SECURITY.md.',
     '- PostgreSQL/network benchmark sections carry their own status',
     '  labels in docs/PERFORMANCE-RESULTS.json (SKIPPED/UNVERIFIED is',
     '  a label, never substituted numbers).', '',

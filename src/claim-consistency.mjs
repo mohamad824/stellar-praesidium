@@ -17,7 +17,7 @@
 // and mutated fixtures.
 export const CLAIM_DOCS = Object.freeze([
   'README.md', 'CLAIMS.md', 'TEST-RESULTS.md',
-  'docs/COMPETITIVE-DIFFERENTIATION-V2.md',
+  'docs/COMPETITIVE-DIFFERENTIATION.md',
 ]);
 // Canonical headline marker, e.g. `JS suite: 260 pass / 0 fail / 16 skipped`.
 export const JS_HEADLINE_RE =

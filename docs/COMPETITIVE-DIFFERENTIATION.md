@@ -23,8 +23,8 @@ No competitor is claimed unable to perform a function without evidence.
 
 Differentiation = pre-execution validation + duplicate protection + execution
 controls + UNKNOWN recovery + ledger-backed verification + verifiable receipts,
-with no custody. Weaknesses: pilot 0, reviewer 0, testnet only, no consumer
-surface. Field sampling basis: COMPETITIVE-ANALYSIS.md (23 Dec 2026, ~95 builds).
+with no custody. Weaknesses: pilot 0, no independent reviewer,
+testnet only, no consumer surface, not production-ready. Field sampling basis: COMPETITIVE-DIFFERENTIATION.md (23 Dec 2026, ~95 builds).
 
 ## Operator-need differentiation (27 Dec 2026, A-F test)
 

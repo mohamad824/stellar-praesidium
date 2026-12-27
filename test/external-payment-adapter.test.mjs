@@ -1,6 +1,6 @@
 // External payment-system adapter: generic record mapping with
 // fail-closed status classification. Local adapter tests only — no
-// external tenant exists (see docs/SETTLEBACK-EXTERNAL-INTEGRATION.md).
+// external tenant exists (see docs/SDP-INTEGRATION.md).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mapExternalPaymentRecord, mapExternalPaymentRecords,

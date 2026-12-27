@@ -8,8 +8,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
 
 export const PILOT_KIT_FILES = [
-  'docs/PILOT-KIT.md', 'docs/PILOT-ONBOARDING.md',
-  'docs/PILOT-RECRUITMENT.md', 'docs/WTP-VALIDATION.md',
+  'docs/PILOT-KIT.md', 'docs/SHADOW-PILOT-PACKAGE.md',
+  'docs/OPERATOR-INTERVIEW-KIT.md', 'docs/ROI-VALIDATION.md',
   'docs/PILOT-EVALUATION-PLAN.md', 'start.html', 'dashboard.html',
   'compare.html', 'scripts/wtp-analyze.mjs',
   'scripts/self-service-pilot.mjs',
@@ -49,7 +49,7 @@ export async function marketScoreboard(root = '.') {
       timeToFirstValueDemo: ttfv,
       pilotKitComplete: kit.every(k => k.present),
       pilotKit: kit,
-      wtpInstrumentReady: existsSync(`${root}/docs/WTP-VALIDATION.md`),
+      wtpInstrumentReady: existsSync(`${root}/docs/ROI-VALIDATION.md`),
       selfServicePilotReady: existsSync(`${root}/scripts/self-service-pilot.mjs`),
     },
     honestLimit: 'Pilot 0, independent reviewer 0, no security audit, '

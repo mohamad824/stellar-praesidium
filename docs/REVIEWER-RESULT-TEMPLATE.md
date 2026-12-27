@@ -64,7 +64,7 @@ keys, no network for the suites, nothing signed or submitted.
 - [ ] Key lifecycle: `node --test test/operator-key-rotation.test.mjs`
       → operator key rotation/revocation registry (append-only
       hash-chained, pinned registry admin key, proof of
-      possession; operator-run ceremony drill with ephemeral keys run 25 Dec 2026 (19/19, testnet-anchored, docs/KEY-ROTATION-CEREMONY-20261225.md), not a production ceremony): rotation
+      possession; operator-run ceremony drill with ephemeral keys run 25 Dec 2026 (19/19, testnet-anchored, ../SECURITY.md), not a production ceremony): rotation
       preserves pre-rotation certificates, revocation refuses the
       compromise window, tampered registry fails closed
 - [ ] Signing boundary + dual-Horizon:

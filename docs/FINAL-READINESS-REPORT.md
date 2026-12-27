@@ -27,11 +27,11 @@ never independent validation.
 | judge.html: VALIDATE/PROTECT/RECOVER/VERIFY + pilot 0 | PASS | four verbs present |
 | 60-second demo script: VALIDATE/PROTECT/RECOVER/VERIFY + pilot 0 | PASS | four verbs present |
 | deliverable exists: docs/EVIDENCE-PROVENANCE.md | PASS | docs/EVIDENCE-PROVENANCE.md |
-| deliverable exists: docs/PERFORMANCE-METHODOLOGY.md | PASS | docs/PERFORMANCE-METHODOLOGY.md |
-| deliverable exists: docs/MULTI-HOST-SECURITY-BOUNDARY.md | PASS | docs/MULTI-HOST-SECURITY-BOUNDARY.md |
-| deliverable exists: docs/DISTRIBUTED-FAILURE-TESTS.md | PASS | docs/DISTRIBUTED-FAILURE-TESTS.md |
+| deliverable exists: docs/BENCHMARKS.md | PASS | docs/BENCHMARKS.md |
+| deliverable exists: ../SECURITY.md | PASS | ../SECURITY.md |
+| deliverable exists: docs/TECHNICAL-REFERENCE.md | PASS | docs/TECHNICAL-REFERENCE.md |
 | deliverable exists: docs/STELLAR-END-TO-END-REPORT.md | PASS | docs/STELLAR-END-TO-END-REPORT.md |
-| deliverable exists: docs/BUYER-PROBLEM-MAPPING.md | PASS | docs/BUYER-PROBLEM-MAPPING.md |
+| deliverable exists: docs/MARKET-NEED-EVIDENCE.md | PASS | docs/MARKET-NEED-EVIDENCE.md |
 | deliverable exists: docs/PILOT-EVALUATION-PLAN.md | PASS | docs/PILOT-EVALUATION-PLAN.md |
 | deliverable exists: docs/MARKET-FIT.md | PASS | docs/MARKET-FIT.md |
 | market-fit ROI labelled as assumptions, pilot 0 | PASS | ROI figures are labelled assumptions, not measured demand |
@@ -48,7 +48,7 @@ never independent validation.
 - Independent reviewer 0; publish a reproduction or disagreement
   (docs/INDEPENDENT-VALIDATION.md) to change that.
 - Production multi-host deployment not proven; boundary in
-  docs/MULTI-HOST-SECURITY-BOUNDARY.md.
+  ../SECURITY.md.
 - PostgreSQL/network benchmark sections carry their own status
   labels in docs/PERFORMANCE-RESULTS.json (SKIPPED/UNVERIFIED is
   a label, never substituted numbers).

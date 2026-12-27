@@ -47,9 +47,9 @@ test('aegis alias explained as deprecated shim, never active identity', () => {
   assert.match(r.stdout, /stellar-praesidium/);
   assert.match(r.stderr, /deprecated: aegis is a compatibility shim, not an active product identity; use praesidium/);
   // Current docs must teach the praesidium commands, not the shim.
-  for (const f of ['docs/BENCHMARKS.md', 'docs/VALIDATION.md', 'docs/DEMO-INSTRUCTIONS.md',
-    'docs/INTERFACES.md', 'docs/examples/README.md', 'docs/DEMO-SCRIPT.md',
-    'docs/INDEPENDENT-VALIDATION.md', 'docs/JUDGE-BRIEFING.md', 'docs/MODULE-MAP.md',
+  for (const f of ['docs/BENCHMARKS.md', 'docs/INDEPENDENT-VALIDATION.md', 'docs/../DEMO.md',
+    'docs/INTERFACES.md', 'docs/examples/README.md', 'docs/../DEMO.md',
+    'docs/INDEPENDENT-VALIDATION.md', 'docs/JUDGE-GUIDE.md', 'docs/TECHNICAL-REFERENCE.md',
     'docs/TECHNICAL-REFERENCE.md']) {
     const taught = read(f).split('\n')
       .filter((l) => !/deprecated|alias|shim/i.test(l)).join('\n');
@@ -62,14 +62,10 @@ test('one product identity: CLAIMS headline and feature inventory pillars', () =
   assert.doesNotMatch(claims, /GateCheck \+ SettleBack =/);
   assert.match(claims, /One product: Stellar Praesidium — PROTECT → RECOVER → VERIFY/);
   assert.match(claims, /Provenance note: GateCheck and SettleBack are historical/);
-  const inv = read('docs/FEATURE-INVENTORY.md');
-  for (const cap of ['Payment Policy Engine', 'Cross-System Idempotency', 'Execution Authorization',
-    'UNKNOWN Recovery', 'Ledger Reconciliation', 'Verifiable Receipt']) {
+  const inv = read('docs/INDEX.md');
+  for (const cap of ['cross-channel intent', 'UNKNOWN recovery',
+    'settlement verification', 'receipts', 'CORE', 'SUPPORTING']) {
     assert.ok(inv.includes(cap), cap);
   }
-  assert.match(inv, /\| Payment Policy Engine \(validation is Protect's first step\) \| PROTECT \|/);
-  assert.match(inv, /\| UNKNOWN Recovery \| RECOVER \|/);
-  assert.match(inv, /\| Verifiable Receipt \| VERIFY \|/);
-  assert.match(inv, /SUPPORTING \/ INTERNAL \(not product identity\)/);
-  assert.doesNotMatch(inv, /VALIDATE → PROTECT/);
+  assert.match(inv, /four steps, three pillars/);
 });

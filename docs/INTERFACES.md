@@ -14,8 +14,8 @@ Failure.** GateCheck + SettleBack = Stellar Praesidium.
 
 Versioned inventory of every interface Praesidium exposes or depends on, with
 the Rust kernel as decision authority. Companion:
-[ELITE-ENGINEERING-REPORT.md](ELITE-ENGINEERING-REPORT.md) (audit,
-exactly-once definition, STRIDE), [RUST-JS-CONTRACT.md](RUST-JS-CONTRACT.md)
+[TECHNICAL-REFERENCE.md](TECHNICAL-REFERENCE.md) (audit,
+exactly-once definition, STRIDE), [TECHNICAL-REFERENCE.md](TECHNICAL-REFERENCE.md)
 (shared semantics), [../CLAIMS.md](../CLAIMS.md). Status honesty applies
 throughout: pilot 0, independent reviewer 0, testnet evidence only, not
 production-ready. Items marked **proposed** are policy this document

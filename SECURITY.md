@@ -260,7 +260,7 @@ at `1ccd33f`, verdict PASS 16/16, standby 63/63, duplicate=0,
 lostAcked=0/18, lostSyncAcked=0/10, 3 partition cycles, fencing
 epoch 1→2 (strengthened over run 51722520659, 13/13),
 timeline 1→2, distinct boot_ids and egress IPs, PostgreSQL 16.16 on
-both runners (docs/TWO-RUNNER-CHAOS-20261225.md). Honest limits:
+both runners (docs/INNOVATION-HARDENING.md). Honest limits:
 GitHub does not guarantee chassis/AZ anti-affinity for the two
 runner VMs; one dispatch is not a production multi-server
 deployment and not partition/failover proof for an operator's own
@@ -320,7 +320,7 @@ validity window (`validFromMs`/`validUntilMs`, judged at issuance)
 and revocation (`revokedAtMs`, judged at verification), plus
 rotation/revocation/compromise windows in the operator key
 registry under role `policy-signer`. Closed gaps vs remaining
-risks: docs/SECURITY-GAP-ANALYSIS.md. Operator private keys live outside the repo (env or
+risks: SECURITY.md. Operator private keys live outside the repo (env or
 explicit argument, never logged, no default key); public keys must
 be pinned out-of-band. Key lifecycle is the operator key
 rotation/revocation registry (`src/operator-key-registry.mjs`,
@@ -339,7 +339,7 @@ needs cold custody; the registry does not itself call the on-chain
 `rotate_authorizer` (record that contract call in the same
 ceremony); operator-run ceremony drill with ephemeral keys run
 25 Dec 2026 (19/19, testnet-anchored;
-docs/KEY-ROTATION-CEREMONY-20261225.md) — mechanism + drill,
+SECURITY.md) — mechanism + drill,
 not a production ceremony, operator-run. The P0 persistent recovery autopilot
 (`src/persistent-recovery.mjs`) keeps an atomic, hash-chained state
 file: after a restart, pending cases resume UNKNOWN/WAIT_NO_RETRY
@@ -356,7 +356,7 @@ there is no silent single-source fallback. That corroborates the
 indexer view — two Horizons read the same ledger, so it is not a
 second consensus/SCP proof; the dual-source tests use mock
 sources, live dual-source run recorded operator-run
-(docs/DUAL-HORIZON-LIVE-20261225.md, read-only, fault injections
+(docs/STELLAR-END-TO-END-REPORT.md, read-only, fault injections
 labelled). Evidence proves what
 was decided and bound, not that a payment settled.
 
@@ -396,7 +396,7 @@ reproduction of our own claims is as valuable as a vulnerability:
 publish it with commands and outputs.
 
 ## TOP5 security notes
-See docs/SECURITY-TEST-RESULTS.md: confirmed/fixed defects, attack
+See TEST-RESULTS.md: confirmed/fixed defects, attack
 coverage, residual risks, untested areas. No custody/keys/auto-sign
 in product; testnet demo keys are ephemeral, operator-side, never
 committed.

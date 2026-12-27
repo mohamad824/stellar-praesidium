@@ -43,7 +43,7 @@ The v1 anchor remains deployed on Stellar testnet as
 The v2 Continuous Evidence Registry deployment, lifecycle proof
 (anchor → rotate → append → rejection proofs), and independent
 verification are documented in
-[`../../docs/CONTINUOUS-EVIDENCE-REGISTRY.md`](../../docs/CONTINUOUS-EVIDENCE-REGISTRY.md)
+[`../../docs/EVIDENCE-PROVENANCE.md`](../../docs/EVIDENCE-PROVENANCE.md)
 with machine-readable record
 [`../../docs/evidence-registry-testnet.json`](../../docs/evidence-registry-testnet.json).
 Reproduce with `node scripts/deploy-aegis-anchor.mjs --write-evidence`

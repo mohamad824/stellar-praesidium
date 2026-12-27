@@ -2,7 +2,7 @@ name: Multihost Chaos
 # Two real PostgreSQL server processes (primary + streaming standby)
 # plus app-host child processes on ONE CI runner, TCP proxies
 # injecting partitions. Not physical multi-host; see
-# docs/MULTIHOST-CHAOS-20261225.md for scope and limits.
+# docs/INNOVATION-HARDENING.md for scope and limits.
 on:
   workflow_dispatch:
   schedule: [{ cron: '23 5 * * 1' }]

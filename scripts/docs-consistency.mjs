@@ -94,12 +94,6 @@ import { verifyManifest, MANIFEST_REL } from './evidence-manifest.mjs';
 import { checkConceptClaims } from '../src/claim-consistency.mjs';
 
 export const ROOT_REPORTS = [
-  'ARCHITECTURE-REVIEW.md',
-  'AUDIT-BASELINE.md',
-  'COMPETITIVE-ADVANTAGE.md',
-  'COMPETITIVE-ANALYSIS.md',
-  'SECURITY-GAP-ANALYSIS.md',
-  'TOP-5-READINESS-REPORT.md',
   'TEST-RESULTS.md',
   // Living sync set (see SYNC_DOCS): current-status documents a
   // reviewer reads first. They were previously out of scope, which
@@ -136,17 +130,8 @@ export const SYNC_DOCS = [
     semantic: ['key-registry', 'burn', 'signing-auth', 'dual-horizon', 'two-vm', 'honest-status', 'reviewer-package'] },
   { file: 'DEMO.md', countScope: 'all', burn: false,
     semantic: ['two-vm', 'honest-status'] },
-  { file: 'docs/JUDGE-BRIEFING.md', countScope: 'all', burn: false,
-    semantic: ['key-registry', 'burn', 'signing-auth', 'dual-horizon', 'two-vm', 'honest-status'] },
   { file: 'docs/REVIEWER-RESULT-TEMPLATE.md', countScope: 'all', burn: false,
     semantic: ['key-registry', 'honest-status', 'reviewer-package'] },
-  // Competition reports (added 25 Dec 2026, anchor 5529e69): these
-  // were current-status reports outside the sync set, so they sat at
-  // 077a08e / JS 362 while the anchor moved to 666511d and 5529e69.
-  { file: 'docs/TOP5_TECHNICAL_REPORT.md', countScope: 'all', burn: true,
-    semantic: ['key-registry', 'burn', 'signing-auth', 'dual-horizon', 'two-vm', 'honest-status'] },
-  { file: 'docs/MARKET_FIT_REPORT.md', countScope: 'all', burn: false,
-    semantic: ['honest-status'] },
 ];
 export const SYNC_JSON = 'docs/INDEPENDENT-VALIDATION.json';
 
@@ -187,62 +172,7 @@ export function isAnchorPath(path) {
 // each file's own title/body and its last-touch commit; nothing here
 // upgrades their claims. TEST-RESULTS.md is a living current report
 // and is deliberately NOT exempt: it needs a real header.
-export const HISTORICAL_EXEMPTIONS = {
-  'ARCHITECTURE-REVIEW.md': {
-    status: 'historical',
-    commit: 'f63df66',
-    timestamp: '2026-12-25',
-    reproduction: 'architecture as built at base commit; judged in body, no run recorded',
-    result: 'review findings recorded in body; pilot 0, independent reviewer 0',
-    validation: 'operator-run',
-    'historical-reason': 'dated snapshot review (25 Dec 2026, base f63df66); superseded by later architecture work',
-  },
-  'AUDIT-BASELINE.md': {
-    status: 'historical',
-    commit: 'f63df66',
-    timestamp: '2026-12-25',
-    reproduction: 'numbers reproducible from repo at base commit; commands in body',
-    result: 'operator-run baseline, explicitly not an audit result; pilot/reviewer 0',
-    validation: 'operator-run',
-    'historical-reason': 'dated baseline snapshot (25 Dec 2026, base f63df66) for an outside auditor',
-  },
-  'COMPETITIVE-ADVANTAGE.md': {
-    status: 'historical',
-    commit: 'f63df66',
-    timestamp: '2026-12-25',
-    reproduction: 'field context from COMPETITIVE-ANALYSIS.md sampling (23 Dec 2026)',
-    result: 'positioning recorded in body; pilot/reviewer/traction 0',
-    validation: 'operator-run',
-    'historical-reason': 'dated snapshot (25 Dec 2026, base f63df66); living positioning is docs/COMPETITIVE-DIFFERENTIATION-V2.md',
-  },
-  'COMPETITIVE-ANALYSIS.md': {
-    status: 'historical',
-    commit: '2480274',
-    timestamp: '2026-12-23',
-    reproduction: 'field sampled 23 Dec 2026 (~95 unique builds of 791); sampling notes in body',
-    result: 'competitor categories and judge-visible weaknesses recorded in body',
-    validation: 'operator-run',
-    'historical-reason': 'dated field sampling (23 Dec 2026); no base commit stated in file, anchored to last-touch commit 2480274',
-  },
-  'SECURITY-GAP-ANALYSIS.md': {
-    status: 'historical',
-    commit: 'f63df66',
-    timestamp: '2026-12-25',
-    reproduction: 'gap analysis against SECURITY.md/THREAT-MODEL.md at base commit; no run recorded',
-    result: 'operator-assessed gaps recorded in body; no audit, pilot 0',
-    validation: 'operator-run',
-    'historical-reason': 'dated snapshot analysis (25 Dec 2026, base f63df66)',
-  },
-  'TOP-5-READINESS-REPORT.md': {
-    status: 'historical',
-    commit: '291a3b8',
-    timestamp: '2026-12-25',
-    reproduction: 'scores with evidence in body (JS 251, Rust 58, parity 5000 at writing)',
-    result: 'readiness scores /10 recorded in body; applicability 6 (pilot 0)',
-    validation: 'operator-run',
-    'historical-reason': 'dated readiness snapshot (25 Dec 2026); no base commit stated in file, anchored to last-touch commit 291a3b8; counts superseded by TEST-RESULTS.md',
-  },
-};
+export const HISTORICAL_EXEMPTIONS = {};
 
 const REQUIRED = ['status', 'commit', 'timestamp', 'reproduction', 'result', 'validation'];
 const KNOWN = new Set([...REQUIRED, 'historical-reason', 'validation-note']);
@@ -939,10 +869,6 @@ export function checkValidationReport(text, { anchor, canonical, canonicalSkippe
 export const ADVERSARIAL_SURFACES = [
   'docs/INDEPENDENT-VALIDATION.md',
   'docs/REVIEWER-RESULT-TEMPLATE.md',
-  'docs/BUIDL-DRAFT.md',
-  'docs/DEMO-SCRIPT.md',
-  'docs/EXTERNAL-REVIEW-PACKAGE.md',
-  'docs/TOP5_TECHNICAL_REPORT.md',
   'docs/EVIDENCE-METRICS.json',
   'independent-validation/RIVF.md',
   'judge.html',
@@ -1123,21 +1049,10 @@ export const TRUTH_DOCS = [
   { file: 'SECURITY.md', required: ['abc-scope', 'strict-default'] },
   { file: 'CLAIMS.md', required: ['abc-scope'] },
   { file: 'docs/INDEPENDENT-VALIDATION.md', required: ['abc-scope'] },
-  { file: 'docs/JUDGE-BRIEFING.md', required: ['abc-scope'] },
-  { file: 'docs/TOP5_TECHNICAL_REPORT.md', required: ['abc-scope'] },
-  { file: 'docs/BUIDL-DRAFT.md', required: ['abc-scope'] },
-  { file: 'docs/DEMO-SCRIPT.md', required: ['abc-scope'] },
-  { file: 'docs/MULTI-HOST-SECURITY-BOUNDARY.md', required: ['abc-scope'] },
-  { file: 'docs/FINAL-READINESS-AUDIT.md', required: ['abc-scope'] },
-  { file: 'docs/DISTRIBUTED-RELIABILITY.md', required: ['abc-scope'] },
   { file: 'docs/INTERFACES.md', required: ['abc-scope'] },
-  { file: 'docs/SECURITY-VALIDATION.md', required: ['abc-scope'] },
-  { file: 'docs/SECURITY-GAP-ANALYSIS.md', required: ['abc-scope', 'strict-default'] },
   { file: 'ARCHITECTURE.md', required: ['abc-scope'] },
   { file: 'LIMITATIONS.md', required: ['abc-scope'] },
   { file: 'THREAT-MODEL.md', required: ['abc-scope'] },
-  { file: 'docs/SECURITY_MODEL.md', required: ['abc-scope'] },
-  { file: 'docs/SECURITY-MODEL.md', required: ['abc-scope'] },
 ];
 export const TRUTH_JSON = [
   'docs/DISTRIBUTED-RELIABILITY.json',
@@ -1146,7 +1061,7 @@ export const TRUTH_JSON = [
 ];
 export const LIVING_NO_HEADER = [
   'ARCHITECTURE.md', 'DEPLOYMENT.md', 'LIMITATIONS.md',
-  'THREAT-MODEL.md', 'PRAESIDIUM-ENGINEERING-AUDIT.md',
+  'THREAT-MODEL.md',
   'independent-validation/README.md',
   'independent-validation/RIVF.md',
   'independent-validation/THREAT-MODEL.md',

@@ -48,12 +48,12 @@ authorization A/B/C, strict-mode opt-in default, and failover
 wording synchronized across the sync set; `npm run validate`
 verifier step fixed to pin the sample head externally (unanchored
 run is UNANCHORED by design). Report:
-docs/FINAL-CONSISTENCY-RELEASE-20261226.md. Pilot 0, independent
+docs/INDEX.md. Pilot 0, independent
 reviewer 0, not production-ready; video held, BUIDL not submitted.
 
 ## Production failure expansion + final judge demo — 26 Dec 2026 (current)
 
-Operator-run (docs/PRODUCTION-FAILURE-AND-JUDGE-DEMO-20261226.md):
+Operator-run (docs/WHY-PRAESIDIUM-SCENARIO.md):
 one-host multihost chaos **48/48 PASS** locally and in CI run
 51877068480 (S9 gray blackhole fail-closed, S10 thundering herd
 exactly 1/20 winner, S11 same-node SIGKILL crash recovery
@@ -106,7 +106,7 @@ measurement — pilot 0, no feedback or timing data exists yet
 (docs/PILOT-KIT.md). (3) MPP/x402 audit + fixture E2E — both
 adapters mapping-only, no wire protocol, facilitator client, or
 peer interop; fixture E2E is simulation-only
-(docs/MPP-X402-AUDIT-20261225.md). Unchanged evidence: Rust↔JS
+(docs/X402-LIVE-TESTNET-20261226.md). Unchanged evidence: Rust↔JS
 parity 10,000 vectors, PostgreSQL races 8/32/100/200 clients in
 CI, dual-Horizon and two-VM limits in the historical sections
 below. Video held by Zul; BUIDL not submitted.
@@ -121,7 +121,7 @@ at `6283e03`). Item 5: `node scripts/dual-horizon-live.mjs` PASS
 Tatum and mainnet SDF + LOBSTR + Tatum agree exactly; disagreement
 (misconfigured-network) and unavailable (wrong-port) fault
 injections fail closed UNKNOWN/UNVERIFIED, settling nothing
-(docs/DUAL-HORIZON-LIVE-20261225.md). Item 6:
+(docs/STELLAR-END-TO-END-REPORT.md). Item 6:
 `node scripts/judge-testnet-e2e.mjs` PASS 20/20 — one testnet path
 success (ledger 6431135) -> duplicate rejected (exactly one
 payment) -> UNKNOWN investigated by hash (6431138, zero reissues)
@@ -129,7 +129,7 @@ payment) -> UNKNOWN investigated by hash (6431138, zero reissues)
 every stage settled only on dual-source proof, and
 `node scripts/verify-judge-e2e.mjs` refetched all 7 recorded
 hashes from both testnet sources PASS
-(docs/JUDGE-TESTNET-E2E-20261225.md). Video held; BUIDL untouched.
+(docs/STELLAR-END-TO-END-REPORT.md). Video held; BUIDL untouched.
 
 ## Operator key rotation/revocation + reviewer package — 25 Dec 2026 (historical, superseded by the 5529e69 section above; counts below are that stage's)
 
@@ -156,8 +156,8 @@ two-VM chaos strengthened run 51739053477 (verdict 16/16,
 standby 63/63, duplicate=0, lostAcked=0/18, lostSyncAcked=0/10,
 3 partition cycles, fencing epoch 1→2; over run 51722520659
 13/13) with its stated anti-affinity limit; one-host failover-back
-38/38 (docs/MULTIHOST-STRENGTHENING-20261225.md). Pilot 0,
-independent reviewer 0; operator-run ceremony drill with ephemeral keys run 25 Dec 2026 (19/19, testnet-anchored, docs/KEY-ROTATION-CEREMONY-20261225.md), not a production ceremony.
+38/38 (docs/INNOVATION-HARDENING.md). Pilot 0,
+independent reviewer 0; operator-run ceremony drill with ephemeral keys run 25 Dec 2026 (19/19, testnet-anchored, SECURITY.md), not a production ceremony.
 
 Semantic documentation gate (25 Dec 2026, same anchor `4fbcdfa`,
 JS 344 unchanged): `SEMANTIC_CLAIMS` in
@@ -223,7 +223,7 @@ operator-run synthetic fixtures; loose-ceiling `bench:check` in the
 manual/weekly Performance workflow only) and a 60-second
 Validate → Execute → Recover → Verify live-engine flow at the top of
 the demo page. Full report:
-[docs/P2-BENCHMARK-DEMO-20261225.md](docs/P2-BENCHMARK-DEMO-20261225.md).
+[docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 Operator-run; pilot 0, independent reviewer 0.
 
 ## Historical: P1 dual Horizon / shared burn / tenants / idempotency — 25 Dec 2026 (superseded; counts below are that stage's)
@@ -235,7 +235,7 @@ Dual-Horizon corroboration (disagreement = UNKNOWN/UNVERIFIED),
 cross-process shared signing-burn registry, REST tenant isolation
 with per-tenant 429, and Idempotency-Key enforcement on
 `POST /v1/reserve`. Full report:
-[docs/P1-DUAL-SHARED-TENANT-IDEMPOTENCY-20261225.md](docs/P1-DUAL-SHARED-TENANT-IDEMPOTENCY-20261225.md).
+[docs/INNOVATION-HARDENING.md](docs/INNOVATION-HARDENING.md).
 Operator-run; pilot 0, independent reviewer 0.
 
 ## Historical: P0 authenticated surfaces — 25 Dec 2026 (superseded; counts below are that stage's)
@@ -247,7 +247,7 @@ Authenticated Approval & Policy (signed, bound, expiring,
 replay-checked across restarts; signed policies fail closed), and
 Persistent Recovery Autopilot (atomic hash-chained state file,
 UNKNOWN resumes without reissue, tamper fails closed). Full report:
-[docs/P0-AUTHENTICATED-20261225.md](docs/P0-AUTHENTICATED-20261225.md).
+[docs/TECHNICAL-REFERENCE.md](docs/TECHNICAL-REFERENCE.md).
 Operator-run; pilot 0, independent reviewer 0.
 
 ## Historical: Ultimate testing — 25 Dec 2026 (superseded; counts below are that stage's)
@@ -322,7 +322,7 @@ independent reviewer, not production-ready.
   (2,157 attempts prevented), lost 0/6,300, consistency violations 0,
   reconciliation 500/500, dangerous false reissues 0. Single-host
   simulation, logical clock — not multi-host proof.
-  docs/DISTRIBUTED2-SENTINEL-OUTCOMES.md.
+  docs/TECHNICAL-REFERENCE.md.
 - **Sentinel outcomes**: 180 labelled cases, false ALLOW 0, attack
   HOLD 90/90, unassessable held 40/40, benign ALLOW 50/50 (false
   HOLD 0; payroll burst ALLOWs via dispersed-payroll shape
@@ -341,7 +341,7 @@ independent reviewer, not production-ready.
 - **Benchmarks**: `node demo/bench-v2.mjs --write` re-run actual
   (12 workloads incl. sentinel2_batch_100, sentinel_outcomes_180,
   proof_staged_package_1024, distributed2_sweep_12) —
-  docs/BENCHMARKS-V2.md.
+  docs/BENCHMARKS.md.
 - **Claim consistency**: headline counts and honest limits gated
   across README/CLAIMS/TEST-RESULTS/competitive doc by test.
 
@@ -377,7 +377,7 @@ Reproduce: `node --test test/parity-vectors.test.mjs` and
 | Elite demo | `node demo/elite-demo.mjs` exit 0, labelled simulation |
 
 Go deliberately not added; Python is verification tooling only
-(docs/GO-PYTHON-EVALUATION.md). Pilot 0, no independent reviewer.
+(docs/TECHNICAL-REFERENCE.md). Pilot 0, no independent reviewer.
 
 ---
 ## FINAL result (historical, superseded by ELITE above) — commit `f6191f9` (merge PR #4 to main, 25 Dec 2026)
@@ -525,7 +525,7 @@ Clean-clone (workspace clone, npm ci): JS 88/88, Rust 48/48. First attempt in /t
 ## Historical: Top-5 final hardening (Fase 1–5, branch `top5-final-hardening`, 24 Dec 2026) (superseded; counts below are that stage's)
 
 Operator-run, not independent validation; pilot 0. Audit + plan:
-[docs/TOP5-FINAL-HARDENING-AUDIT.md](docs/TOP5-FINAL-HARDENING-AUDIT.md).
+[docs/INNOVATION-HARDENING.md](docs/INNOVATION-HARDENING.md).
 
 - **Fase 2 settlement:** production path is
   `markSettledVerified(reservationId, ledgerEvidence)` only (JS sync,
@@ -611,7 +611,7 @@ no independent reviewer.
 
 ## Historical: Four workstreams — 25 Dec 2026 (operator-run) (superseded; counts below are that stage's)
 
-1. **Multi-host chaos** (`node scripts/multihost-chaos.mjs`, docs/MULTIHOST-CHAOS-20261225.md): 30/30 PASS — partition, replica lag, primary SIGKILL + promote, split-brain fencing; duplicate=0, lost-sync-acked=0. Two PostgreSQL processes on ONE host — not physical multi-host.
-2. **Continuous Evidence Registry** (docs/CONTINUOUS-EVIDENCE-REGISTRY.md): aegis-anchor v2 contract tests 12/12; testnet contract CDDVQY3WGY6JFXFZIO6BYKL4J4AFJK2KMYANQCJNUF27WCUONSUOZLD7, rotation + append + public reads verified, old-authorizer/duplicate rejected (simulation). Proof instance frozen (ephemeral secrets discarded).
+1. **Multi-host chaos** (`node scripts/multihost-chaos.mjs`, docs/INNOVATION-HARDENING.md): 30/30 PASS — partition, replica lag, primary SIGKILL + promote, split-brain fencing; duplicate=0, lost-sync-acked=0. Two PostgreSQL processes on ONE host — not physical multi-host.
+2. **Continuous Evidence Registry** (docs/EVIDENCE-PROVENANCE.md): aegis-anchor v2 contract tests 12/12; testnet contract CDDVQY3WGY6JFXFZIO6BYKL4J4AFJK2KMYANQCJNUF27WCUONSUOZLD7, rotation + append + public reads verified, old-authorizer/duplicate rejected (simulation). Proof instance frozen (ephemeral secrets discarded).
 3. **Documentation Consistency Gate** (`node scripts/docs-consistency.mjs`, CI workflow): every report carries SHA/timestamp/reproduction/result/operator-run status; stale current reports rejected.
-4. **Testnet payment pilot** (`node scripts/testnet-pilot.mjs`, docs/TESTNET-PILOT-20261225.md): PASS 24/24 — happy path, duplicate rejected (exactly one payment), lost-response UNKNOWN investigated by hash, fresh-process UNKNOWN recovery, missing-trustline failure -> recovery -> corrected payment settled. Operator-run; external pilot count remains 0.
+4. **Testnet payment pilot** (`node scripts/testnet-pilot.mjs`, docs/STELLAR-END-TO-END-REPORT.md): PASS 24/24 — happy path, duplicate rejected (exactly one payment), lost-response UNKNOWN investigated by hash, fresh-process UNKNOWN recovery, missing-trustline failure -> recovery -> corrected payment settled. Operator-run; external pilot count remains 0.

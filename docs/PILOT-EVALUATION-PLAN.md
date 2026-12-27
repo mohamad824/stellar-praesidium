@@ -12,7 +12,7 @@ validation: operator-run
 Pilot 0, independent reviewer 0. This plan defines, in advance, what
 counts as a pilot and what its results would mean — so a future
 pilot cannot be retro-labelled a success. Outreach status lives in
-docs/PILOT-RECRUITMENT.md; self-service instruments
+docs/SHADOW-PILOT-PACKAGE.md; self-service instruments
 (`npm run pilot`, `npm run pilot:self-service`) are not pilots.
 
 ## What counts as a pilot
@@ -65,5 +65,5 @@ Week 0: recruitment + entry criteria. Week 1: testnet integration
 and gated batch. Week 2: measured run + results write-up.
 Stop rules: any duplicate settlement, any request to share keys,
 or any mainnet-value pressure stops the pilot immediately.
-Security boundary: docs/MULTI-HOST-SECURITY-BOUNDARY.md; the pilot
+Security boundary: ../SECURITY.md; the pilot
 runs one arbiter (one PostgreSQL primary or one host file store).

@@ -40,7 +40,7 @@ test('judge guide six questions; INDEX archive collapsed behind details',()=>{
     assert.ok(j.includes(q),q);
   assert.ok(j.split('\n').length<=65,'judge guide readable in 60 seconds');
   const idx=read('docs/INDEX.md');
-  assert.ok(idx.includes('<details>'),'archive listing collapsed, links preserved');
-  assert.ok(idx.indexOf('<details>')>idx.indexOf('### Layer 3'),'essentials before archive');
-  assert.ok(idx.includes('STRATEGIC-SIMPLIFICATION.md'),'archive links retained');
+  assert.ok(!idx.includes('<details>'),'no archive wall in navigation');
+  assert.ok(idx.indexOf('### Layer 1')<idx.indexOf('### Layer 3'),'essentials before evidence');
+  assert.ok(idx.includes('186 dated/duplicate reports were removed'),'consolidation stated');
 });

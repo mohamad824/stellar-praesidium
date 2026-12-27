@@ -1,4 +1,4 @@
-// Multi-host chaos harness tests (docs/MULTIHOST-CHAOS-20261225.md).
+// Multi-host chaos harness tests (docs/INNOVATION-HARDENING.md).
 // Pure helpers always run. The full two-PostgreSQL-process chaos run
 // is opt-in (PRAESIDIUM_MULTIHOST=1, or PRAESIDIUM_MULTIHOST_REQUIRE=1
 // to hard-fail instead of skip) so the default suite stays fast; CI

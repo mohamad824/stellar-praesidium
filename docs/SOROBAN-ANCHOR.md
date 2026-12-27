@@ -15,7 +15,7 @@ Source: [`contracts/aegis-anchor/`](../contracts/aegis-anchor/) (Rust,
 soroban-sdk 30.1.0). Deploy/anchor script:
 [`scripts/deploy-aegis-anchor.mjs`](../scripts/deploy-aegis-anchor.mjs).
 This supersedes the earlier no-deploy decision in
-[`SOROBAN-DECISION.md`](SOROBAN-DECISION.md).
+[`SOROBAN-ANCHOR.md`](SOROBAN-ANCHOR.md).
 
 ## Deployment (Stellar TESTNET only — not mainnet)
 

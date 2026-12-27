@@ -56,7 +56,7 @@ function fixtureRepo(t) {
     writeFileSync(join(root, name), syncBody(burn));
   }
   writeFileSync(join(root, 'docs', 'INDEPENDENT-VALIDATION.md'), syncBody(burn));
-  writeFileSync(join(root, 'docs', 'JUDGE-BRIEFING.md'), syncBody());
+  writeFileSync(join(root, 'docs', 'JUDGE-GUIDE.md'), syncBody());
   writeFileSync(join(root, 'docs', 'TECHNICAL-REFERENCE.md'), syncBody(burn));
   writeFileSync(join(root, 'docs', 'REVIEWER-RESULT-TEMPLATE.md'), syncBody());
   writeFileSync(join(root, 'docs', 'TOP5_TECHNICAL_REPORT.md'), syncBody(burn));
@@ -138,7 +138,7 @@ test('fresh current report passes', (t) => {
     { status: 'current', result: 'synchronized to anchor 23874ae; JS 513 pass' },
     'JS suite: 513 pass / 0 fail / 18 skipped. Current anchor `5529e69` adds the registry.',
     513, anchorSha).length, 1);
-  assert.equal(checkCurrentDocCounts('docs/JUDGE-BRIEFING.md',
+  assert.equal(checkCurrentDocCounts('docs/JUDGE-GUIDE.md',
     { status: 'current', result: 'synchronized to anchor 23874ae; JS 513 pass' },
     'JS suite: 513 pass / 0 fail / 18 skipped. Anchor `5529e69`. Canonical workflow:',
     513, anchorSha).length, 1);
@@ -408,9 +408,9 @@ test('report-like document may not dodge with n/a; reference doc may', (t) => {
 
 test('exemption list entry is validated like a header', (t) => {
   const { root, sha } = fixtureRepo(t);
-  writeFileSync(join(root, 'ARCHITECTURE-REVIEW.md'), '# Review\n\nNo header.\n');
+  writeFileSync(join(root, 'docs', 'X-REPORT.md'), '# Report\n\nNo header.\n');
   const exemptions = {
-    'ARCHITECTURE-REVIEW.md': {
+    'docs/X-REPORT.md': {
       status: 'historical', commit: sha, timestamp: '2020-01-01',
       reproduction: 'npm test', result: '10 pass / 0 fail',
       validation: 'operator-run',
@@ -418,10 +418,10 @@ test('exemption list entry is validated like a header', (t) => {
     },
   };
   const ok = runGate({ root, now: NOW, exemptions });
-  assert.equal(ok.results.find((r) => r.file === 'ARCHITECTURE-REVIEW.md').outcome, 'exempt');
-  exemptions['ARCHITECTURE-REVIEW.md'].commit = 'deadbee';
+  assert.equal(ok.results.find((r) => r.file === 'docs/X-REPORT.md').outcome, 'exempt');
+  exemptions['docs/X-REPORT.md'].commit = 'deadbee';
   const bad = runGate({ root, now: NOW, exemptions });
-  assert.equal(bad.results.find((r) => r.file === 'ARCHITECTURE-REVIEW.md').outcome, 'fail');
+  assert.equal(bad.results.find((r) => r.file === 'docs/X-REPORT.md').outcome, 'fail');
 });
 
 test('parseHeader rejects unknown/duplicate fields; checkReport rejects bad enums', () => {

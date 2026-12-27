@@ -65,9 +65,9 @@ follow its publication checklist — publish pass or fail with the
 exact commands, unedited outputs, and `validation-report.json`.
 Sections 5–6 below are the expanded form of the same package.
 
-Companion documents: [VALIDATION.md](VALIDATION.md) (short reviewer
-checklist), [FINAL-HARDENING.md](FINAL-HARDENING.md) (operator-run
-hardening evidence), [ADVERSARIAL-VALIDATION.md](ADVERSARIAL-VALIDATION.md)
+Companion documents: [INDEPENDENT-VALIDATION.md](INDEPENDENT-VALIDATION.md) (short reviewer
+checklist), [INNOVATION-HARDENING.md](INNOVATION-HARDENING.md) (operator-run
+hardening evidence), [INDEPENDENT-VALIDATION.md](INDEPENDENT-VALIDATION.md)
 (operator-run adversarial scenarios), [../CLAIMS.md](../CLAIMS.md)
 (every claim mapped to evidence and its limit),
 [../SECURITY.md](../SECURITY.md), [../ARCHITECTURE.md](../ARCHITECTURE.md),
@@ -147,7 +147,7 @@ pilot, an audit, or production traffic. JS suite grew 308 → 336
   expiring, replay-checked across restarts); Persistent Recovery
   Autopilot (atomic hash-chained state, UNKNOWN resumes without a
   reissue path, tamper fails closed). `test/p0-authenticated.test.mjs`,
-  [P0-AUTHENTICATED-20261225.md](P0-AUTHENTICATED-20261225.md).
+  [TECHNICAL-REFERENCE.md](TECHNICAL-REFERENCE.md).
 - **P1:** Dual-Horizon corroboration (≥2 independent origins must
   agree exactly; disagreement = UNKNOWN/UNVERIFIED, no single-source
   fallback); shared cross-process signing-burn registry (lockfile,
@@ -155,13 +155,13 @@ pilot, an audit, or production traffic. JS suite grew 308 → 336
   (429 labelled); Idempotency-Key enforcement on `POST /v1/reserve`
   (replay returns the same result, different payload = 409).
   `test/p1-dual-shared-tenant-idempotency.test.mjs`,
-  [P1-DUAL-SHARED-TENANT-IDEMPOTENCY-20261225.md](P1-DUAL-SHARED-TENANT-IDEMPOTENCY-20261225.md).
+  [INNOVATION-HARDENING.md](INNOVATION-HARDENING.md).
 - **P2:** Critical-path benchmark, one command
   (`npm run bench -- --write`, p50/p95/p99 + throughput, environment
   recorded; operator-run synthetic fixtures, not a production SLO)
   and the 60-second judge demo flow (Validate → Execute duplicate
   rejected → Recover UNKNOWN → Verify) on the demo page and in
-  `npm run judge:path`. [P2-BENCHMARK-DEMO-20261225.md](P2-BENCHMARK-DEMO-20261225.md).
+  `npm run judge:path`. [BENCHMARKS.md](BENCHMARKS.md).
 - **Physical multi-host chaos:** two separate GitHub Actions runner
   VMs (different boot_id and egress IP), PostgreSQL primary/standby
   over cloudflared tunnels, partition both ways, primary SIGKILL +
@@ -191,7 +191,7 @@ pilot, an audit, or production traffic. JS suite grew 308 → 336
   `rotate_authorizer` — record that contract call here in the same
   ceremony; operator-run ceremony drill with ephemeral keys run
   25 Dec 2026 (19/19, testnet-anchored;
-  docs/KEY-ROTATION-CEREMONY-20261225.md) — mechanism +
+  ../SECURITY.md) — mechanism +
   drill, not a production ceremony, operator-run.
 
 Residual limits, stated plainly: file burn registry is one host/shared
@@ -204,7 +204,7 @@ using the same PostgreSQL database, not proof of production HA),
 and a serialized token alone never authorizes signing;
 dual-Horizon corroborates the indexer view, not consensus, its
 tests use mock sources, live dual-source run recorded operator-run
-(docs/DUAL-HORIZON-LIVE-20261225.md);
+(docs/STELLAR-END-TO-END-REPORT.md);
 benchmark fixtures are synthetic; pilot/reviewer/traction remain 0.
 
 ## 1. What is being validated

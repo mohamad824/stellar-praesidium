@@ -21,10 +21,10 @@ test('one workflow, four plain-language functions on the judge page', () => {
 });
 
 test('feature classification authoritative and honest', () => {
-  const d = read('docs/STRATEGIC-SIMPLIFICATION.md');
+  const d = read('docs/INDEX.md');
   for (const c of ['CORE', 'SUPPORTING', 'OPTIONAL', 'REDUNDANT', 'EXPERIMENTAL'])
     assert.ok(d.includes(c), `classification carries ${c}`);
-  assert.ok(d.includes('pilot\noperators 0') || d.includes('pilot operators 0'));
+  assert.match(d, /[Pp]ilot\s+operators 0/);
   assert.ok(d.includes('not network-wide exactly-once'));
-  assert.ok(read('docs/INDEX.md').includes('STRATEGIC-SIMPLIFICATION.md'));
+  assert.ok(read('docs/INDEX.md').includes('Feature classification'));
 });

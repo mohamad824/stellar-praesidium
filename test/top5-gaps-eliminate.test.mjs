@@ -104,7 +104,7 @@ test('e2e report: every hash printed exists in a source evidence file', () => {
 });
 
 test('buyer/pilot/market docs: assumptions labelled, pilot 0, falsifiers stated', () => {
-  const buyer = read('docs/BUYER-PROBLEM-MAPPING.md');
+  const buyer = read('docs/OPERATOR-NEED-VALIDATION.md');
   assert.match(buyer, /marketplace payout operator/i);
   assert.match(buyer, /falsif/i);
   const pilot = read('docs/PILOT-EVALUATION-PLAN.md');
@@ -121,7 +121,7 @@ test('buyer/pilot/market docs: assumptions labelled, pilot 0, falsifiers stated'
 test('judge surfaces: 30-second story, three pillars, honest limits consistent', () => {
   // Three pillars everywhere (26 Dec 2026 final consistency): validation is
   // the first step inside Protect, never a separate pillar on judge surfaces.
-  for (const f of ['judge.html', 'docs/JUDGE-60-SECOND-DEMO.md']) {
+  for (const f of ['judge.html', 'docs/JUDGE-GUIDE.md']) {
     const text = read(f);
     for (const v of ['PROTECT', 'RECOVER', 'VERIFY'])
       assert.ok(text.includes(v), `${f} missing ${v}`);

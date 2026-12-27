@@ -141,8 +141,8 @@ and the live demo. Prevented, attempted, failed, and confirmed are never mixed.<
 <div class="card"><span class="k">Reconciliation</span><h3>500 accounted for</h3><p>492 + 2 + 1 = 495 attempted; 5 prevented; 500 total. Exposure (simulated): 4,920 USDC confirmed, 50 prevented, 10 duplicate rejected, 10 UNKNOWN unproven, 20 failed — accounting, not claimed savings. Recovery: UNKNOWN investigated by hash, never blind-retried; batch receipt re-hashes offline (integrity only).</p></div>
 </div>
 <p class="flow-note">Workflow (four steps, three pillars): <b>VALIDATE → PROTECT → RECOVER → VERIFY</b> — VALIDATE is step 1 inside the PROTECT pillar, not a fourth pillar.
-Developer quickstart (10 minutes): <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/DEVELOPER-QUICKSTART.md">docs/DEVELOPER-QUICKSTART.md</a> ·
-Market-fit report: <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/FINAL-MARKET-FIT-REPORT.md">docs/FINAL-MARKET-FIT-REPORT.md</a></p></details>
+Developer quickstart (10 minutes): <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/QUICKSTART.md">docs/QUICKSTART.md</a> ·
+Market-fit report: <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/MARKET-FIT.md">docs/MARKET-FIT.md</a></p></details>
 
 <h2 id="how">How it works — the 60-second judge flow</h2>
 <p class="sub">One click runs the whole closed loop through the production modules
@@ -176,7 +176,7 @@ labelled simulation fixture; real testnet evidence is one button further down.</
 <p class="flow-note" id="flow-note">Prefer the terminal? <code>npm ci &amp;&amp; npm run judge:path</code>
 runs the same story offline in 4 stages (payment succeeds → duplicate rejected →
 UNKNOWN resolved without reissue → failure repaired), exit 0 only on 4/4 PASS.
-One-page briefing: <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/JUDGE-BRIEFING.md">docs/JUDGE-BRIEFING.md</a>.</p>
+One-page briefing: <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/JUDGE-GUIDE.md">docs/JUDGE-GUIDE.md</a>.</p>
 
 <h2>What landed in P0 + P1 (25 Dec 2026)</h2>
 <p class="sub">Operator-run, test-covered, labelled honestly — none of this is a
@@ -243,7 +243,7 @@ machine with synthetic fixtures.</div>
 <p class="flow-note">Payment assurance infrastructure for marketplace payout operators. It prevents duplicate payouts, safely recovers uncertain payment outcomes, and provides verifiable settlement evidence on Stellar.</p>
 <footer>Stellar Praesidium 0.2.0 ·
 <a href="https://github.com/mohamad824/stellar-praesidium">Repo</a> ·
-<a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/JUDGE-BRIEFING.md">Judge briefing</a> ·
+<a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/JUDGE-GUIDE.md">Judge briefing</a> ·
 <a href="verify.html">Verification portal</a> ·
 <a href="evidence.html">Testnet evidence</a> ·
 <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/BENCHMARKS.md">Benchmarks</a><br>

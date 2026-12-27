@@ -14,10 +14,10 @@ test('demo A-E: five scenarios pass on real engines, labelled simulation', async
   assert.ok(r.elapsedMs >= 0);
 });
 test('competition final: honest scorecard, market hierarchy, judge A-E', () => {
-  const doc = readFileSync(new URL('../docs/COMPETITION-GRADE-FINAL.md', import.meta.url), 'utf8');
-  assert.match(doc, /Market Fit \| 9.5 \| 5.5/);
+  const doc = readFileSync(new URL('../docs/MARKET-FIT-VERDICT.md', import.meta.url), 'utf8');
+  assert.match(doc, /Market Fit score stays 5.5/);
   assert.match(doc, /pilot 0/i);
-  assert.match(doc, /Willingness-to-pay evidence.*NONE/);
+  assert.match(doc, /NOT VALIDATED/);
   const judge = readFileSync(new URL('../judge.html', import.meta.url), 'utf8');
   assert.match(judge, /Demo A–E/);
   assert.match(judge, /Protect a payout/); assert.match(judge, /Recover a payment/); assert.match(judge, /Verify settlement/);
