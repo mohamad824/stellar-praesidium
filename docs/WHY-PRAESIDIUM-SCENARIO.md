@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: c6942b9
+commit: 0d9da65
 timestamp: 2026-12-27T05:46:00+07:00
 reproduction: npm run why:praesidium && npm test && node scripts/docs-consistency.mjs
-result: synchronized to anchor c6942b9; JS 694 pass / 0 fail / 34 skipped operator-run; pilot 0, no independent reviewer
+result: synchronized to anchor 0d9da65; JS 694 pass / 0 fail / 34 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
