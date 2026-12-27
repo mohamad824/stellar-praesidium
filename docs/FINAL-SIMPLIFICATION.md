@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: c0c508c
+commit: 02d88aa
 timestamp: 2026-12-27
 reproduction: npm run demo:60 && node scripts/docs-consistency.mjs
-result: final simplification at anchor c0c508c; JS 668 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
+result: final simplification at anchor 02d88aa; JS 670 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 

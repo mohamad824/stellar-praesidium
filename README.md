@@ -4,10 +4,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 438b415
+commit: 02d88aa
 timestamp: 2026-12-25T20:40:00Z
 reproduction: npm ci && npm run judge:path && npm test && node scripts/docs-consistency.mjs
-result: synchronized to anchor 438b415; JS 670 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
+result: synchronized to anchor 02d88aa; JS 670 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
@@ -69,7 +69,7 @@ JavaScript runs the product judges touch (demo, API, dashboard, PostgreSQL, Hori
 - **Evidence classes:** SIMULATION = labelled local fixtures, proves no real payment settled · CI = automated suites on every push, proves no adoption · REAL TESTNET = operator-run testnet transactions, hashes checkable on Horizon · PRODUCTION = nothing yet, pilot 0.
 - **Market need** (SDP volume, duplicate-disbursement benchmark, mainnet failure scan, pilot 0, willingness-to-pay unmeasured): [docs/MARKET-NEED-EVIDENCE.md](docs/MARKET-NEED-EVIDENCE.md) and [docs/MARKET-FIT.md](docs/MARKET-FIT.md).
 
-> **Canonical test count (26 Dec 2026, anchor `438b415`, `npm test` re-run): JS 670 pass / 0 fail / 32 skipped; Rust 65 pass / 0 fail.** Any other count anywhere in this repo is a dated historical checkpoint, labelled historical — not the current result.
+> **Canonical test count (26 Dec 2026, anchor `02d88aa`, `npm test` re-run): JS 670 pass / 0 fail / 32 skipped; Rust 65 pass / 0 fail.** Any other count anywhere in this repo is a dated historical checkpoint, labelled historical — not the current result.
 
 **Signing authorization, in short:** A. In-memory unsigned authorization is single-process only. B. File-backed signed authorization and file burn are cross-process on one host/shared filesystem, not multi-host. C. PostgreSQL-backed signed authorization and PostgreSQL burn are shared across hosts using the same PostgreSQL database. This is not proof of production HA.
 

@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: c0c508c
+commit: 02d88aa
 timestamp: 2026-12-26T11:13:00Z
 reproduction: npm run judge:path && node scripts/roi-model.mjs --payouts 500 --unknown-rate 0.01
-result: synchronized to anchor c0c508c; JS 668 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
+result: synchronized to anchor 02d88aa; JS 670 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
