@@ -112,7 +112,7 @@ test('passport: forged VERIFIED and missing receipt rejected', () => {
   const passport = c.exportPassport(obligation.id);
   assert.equal(verifyEvidencePassport(passport).integrity, 'VERIFIED');
   assert.equal(verifyEvidencePassport(passport).authenticity,
-    'NOT_VERIFIED');
+    'AUTHENTICITY_UNVERIFIED');
   // Forge settlement + recompute passport hash: still rejected,
   // because no receipt binds that ledger reference.
   const forged = structuredClone(passport);

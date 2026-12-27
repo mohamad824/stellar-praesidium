@@ -15,6 +15,9 @@ import {
   canonicalPaymentIntent, assessRecovery, verifyDecisionReceipt,
 } from './cross-channel-intent.mjs';
 import { MemoryObligationStore } from './obligation-store.mjs';
+import { fetchLedgerEvidence,
+  verifySettlement as verifyLedgerOperation }
+  from './engines/settlement.mjs';
 
 export const OBLIGATION_SCHEMA = 'praesidium/payment-obligation/v1';
 export const PASSPORT_FORMAT = 'praesidium/evidence-passport/v1';
@@ -25,6 +28,19 @@ export const OBLIGATION_LIFECYCLE = Object.freeze([
 export const RECOVERY_DECISIONS = Object.freeze([
   'SAFE_TO_RETRY', 'DO_NOT_RETRY', 'WAIT_FOR_VERIFICATION',
   'REQUIRES_OPERATOR_REVIEW']);
+// Settlement assurance levels (never conflated):
+//   RECEIPT_BOUND  a decision receipt binds a ledger reference that
+//                  came from caller-asserted evidence; the ledger
+//                  itself was NOT consulted by this check.
+//   LEDGER_VERIFIED the reference and operation were fetched from
+//                  the configured Horizon origin and matched the
+//                  obligation terms. Only this level may set
+//                  settlementProven: true.
+//   AUTHENTICITY_UNVERIFIED  passport/receipt origin is not proven
+//                  by hashes (no issuer signature / trust anchor).
+export const SETTLEMENT_ASSURANCE = Object.freeze([
+  'NOT_VERIFIED', 'RECEIPT_BOUND', 'LEDGER_VERIFIED']);
+export const AUTHENTICITY_UNVERIFIED = 'AUTHENTICITY_UNVERIFIED';
 export const SDK_ERROR_CODES = Object.freeze([
   'INVALID_OBLIGATION', 'OBLIGATION_NOT_FOUND', 'OBLIGATION_CONFLICT',
   'OBLIGATION_EXPIRED', 'AMENDMENT_NOT_AUTHORIZED', 'INVALID_EVENT',
@@ -239,8 +255,11 @@ export function exportEvidencePassport({ obligation, receipts = [],
       + 'redacted), passportHash and each receipt hash; check the '
       + 'receipt manifest for missing receipts. Authenticity: not '
       + 'proven by hashes — pin the chain head outside operator '
-      + 'control. Settlement: only a receipt-bound ledger reference, '
-      + 'checked against Horizon/RPC, proves settlement.',
+      + 'control (AUTHENTICITY_UNVERIFIED). Settlement: RECEIPT_BOUND '
+      + 'means a receipt binds a caller-asserted ledger reference; '
+      + 'only LEDGER_VERIFIED (reference + operation fetched from '
+      + 'the configured Horizon origin and matched to the '
+      + 'obligation) proves settlement.',
   };
   passport.passportHash = hashOf(PASSPORT_FORMAT, passport);
   return passport;
@@ -248,8 +267,10 @@ export function exportEvidencePassport({ obligation, receipts = [],
 
 export function verifyEvidencePassport(passport) {
   const fail = detail => ({ ok: false, code: 'PASSPORT_INVALID', detail,
-    integrity: 'FAILED', authenticity: 'NOT_VERIFIED',
-    settlement: 'NOT_VERIFIED', settlementProven: false });
+    integrity: 'FAILED', authenticity: AUTHENTICITY_UNVERIFIED,
+    settlement: 'NOT_VERIFIED', settlementAssurance: 'NOT_VERIFIED',
+    receiptBound: false, ledgerVerified: false,
+    settlementProven: false });
   if (!passport || passport.format !== PASSPORT_FORMAT)
     return fail('unknown passport format');
   const { passportHash, ...rest } = passport;
@@ -285,26 +306,98 @@ export function verifyEvidencePassport(passport) {
       return fail('receipts out of order or replayed');
     prevSeq = r.seq;
   }
-  const settled = passport.settlement?.status === 'VERIFIED';
+  const settled = ['VERIFIED', 'RECEIPT_BOUND']
+    .includes(passport.settlement?.status);
   if (settled) {
     const ref = passport.settlement.ledgerRef;
     if (!/^[0-9a-f]{64}$/.test(ref?.hash ?? '')
         || !Number.isSafeInteger(ref?.ledger) || ref.ledger <= 0)
-      return fail('VERIFIED settlement without valid ledger reference');
+      return fail('settled claim without valid ledger reference');
     const bound = receipts.some(r => r.ledgerRef?.hash === ref.hash
       && r.ledgerRef?.ledger === ref.ledger);
     if (!bound)
-      return fail('VERIFIED settlement not bound to any decision receipt');
+      return fail('settled claim not bound to any decision receipt');
     if (passport.obligation.status !== 'CONFIRMED')
-      return fail('VERIFIED settlement but obligation not CONFIRMED');
+      return fail('settled claim but obligation not CONFIRMED');
   }
+  // Offline verification can only reach RECEIPT_BOUND: it proves a
+  // receipt binds the ledger reference, not that Horizon/RPC ever
+  // reported that transaction. settlementProven stays false until
+  // verifyEvidencePassportOnLedger() checks the ledger itself.
   return { ok: true, obligationId: passport.obligation.id,
     receipts: receipts.length,
     settlementStatus: passport.settlement.status,
-    settlementProven: settled,
-    integrity: 'VERIFIED', authenticity: 'NOT_VERIFIED',
-    settlement: settled ? 'RECEIPT_BOUND_LEDGER_REFERENCE'
-      : 'NOT_VERIFIED' };
+    settlementProven: false,
+    receiptBound: settled, ledgerVerified: false,
+    integrity: 'VERIFIED', authenticity: AUTHENTICITY_UNVERIFIED,
+    settlement: settled ? 'RECEIPT_BOUND' : 'NOT_VERIFIED',
+    settlementAssurance: settled ? 'RECEIPT_BOUND' : 'NOT_VERIFIED',
+    detail: settled
+      ? 'Receipt binds a caller-asserted ledger reference; the '
+        + 'ledger was not consulted. Use '
+        + 'verifyEvidencePassportOnLedger() for LEDGER_VERIFIED.'
+      : 'No receipt-bound settlement claim in this passport.' };
+}
+
+
+// --- Ledger lookup (the only path to LEDGER_VERIFIED) -----------------
+const payoutOf = o => ({ sender: o.payer, destination: o.beneficiary,
+  asset: o.asset, amount: stroopsToAmount(o.amountStroops),
+  memo: o.memo ?? '' });
+async function lookupLedgerProof(obligation, hash,
+  { fetchFn = fetch, timeoutMs = 8000, baseUrl = null,
+    nowMs = Date.now() } = {}) {
+  const r = await fetchLedgerEvidence(hash,
+    { network: obligation.network, fetchFn, timeoutMs, baseUrl, nowMs });
+  if (!r.ok) return { ok: false, outcome: r.outcome,
+    detail: r.detail, evidenceSource: 'HORIZON_LOOKUP_FAILED' };
+  const e = r.evidence;
+  const proof = verifyLedgerOperation(payoutOf(obligation),
+    { hash: e.hash, successful: e.successful, ledger: e.ledger,
+      memo: e.memo, memo_type: e.memoType },
+    e.operations.map(op => ({ ...op, source_account: op.source })));
+  if (!proof.proven) return { ok: false, outcome: proof.outcome,
+    detail: 'Horizon transaction does not match this obligation '
+      + '(sender/destination/asset/amount/memo/operation).',
+    evidenceSource: 'HORIZON', ledgerRef: { hash: e.hash,
+      ledger: e.ledger } };
+  return { ok: true, evidenceSource: 'HORIZON',
+    ledgerRef: { hash: e.hash, ledger: e.ledger },
+    operationIndex: proof.operationIndex, fetchedAtMs: e.fetchedAtMs };
+}
+
+/**
+ * Passport + live ledger check. Offline verifyEvidencePassport()
+ * reaches at most RECEIPT_BOUND; this fetches the bound transaction
+ * from the configured Horizon origin (official SDF Horizon for the
+ * obligation network unless baseUrl/fetchFn override it — that
+ * override is the caller's trust-anchor decision) and matches the
+ * operation against the obligation terms. Only then:
+ * LEDGER_VERIFIED + settlementProven: true. Passport origin remains
+ * AUTHENTICITY_UNVERIFIED either way.
+ */
+export async function verifyEvidencePassportOnLedger(passport,
+  opts = {}) {
+  const base = verifyEvidencePassport(passport);
+  if (!base.ok || !base.receiptBound) return base;
+  if (passport.redacted)
+    return { ...base, detail: 'Redacted passport: payer/beneficiary '
+      + 'are hashed, so the ledger operation cannot be matched to '
+      + 'the obligation. Assurance stays RECEIPT_BOUND.' };
+  const ref = passport.settlement.ledgerRef;
+  const look = await lookupLedgerProof(passport.obligation, ref.hash,
+    opts);
+  if (!look.ok || look.ledgerRef.ledger !== ref.ledger)
+    return { ...base, ledgerLookup: look,
+      detail: 'Ledger lookup did not confirm the receipt-bound '
+        + 'reference; assurance stays RECEIPT_BOUND.' };
+  return { ...base, settlement: 'LEDGER_VERIFIED',
+    settlementAssurance: 'LEDGER_VERIFIED', ledgerVerified: true,
+    settlementProven: true, evidenceSource: 'HORIZON',
+    ledgerRef: look.ledgerRef,
+    detail: 'Reference and operation fetched from the configured '
+      + 'Horizon origin and matched to the obligation. Passport '
+      + 'origin remains AUTHENTICITY_UNVERIFIED.' };
 }
 
 // --- SDK facade ---------------------------------------------------------
@@ -405,7 +498,20 @@ export class PraesidiumClient {
         ? rec.then(run) : run(rec);
     }, shape);
   }
+  /**
+   * Caller-asserted evidence path: `evidence` is evaluated and, on
+   * CONFIRMED_SUCCESS, bound into a committed decision receipt.
+   * Horizon/RPC is NOT consulted here, so a VERIFIED status means
+   * RECEIPT_BOUND (settlementProven: false), never LEDGER_VERIFIED.
+   * Use verifySettlementOnLedger() for a direct ledger lookup.
+   */
   verifySettlement(id, evidence = {}, opts = {}) {
+    const assurance = bound => ({
+      settlementAssurance: bound ? 'RECEIPT_BOUND' : 'NOT_VERIFIED',
+      receiptBound: bound, ledgerVerified: false,
+      settlementProven: false,
+      authenticity: AUTHENTICITY_UNVERIFIED,
+      evidenceSource: 'CALLER_ASSERTED' });
     return guardStore(() => {
       const run = rec => {
         const a = assessRecovery(rec?.guardRecord ?? null, evidence);
@@ -413,7 +519,7 @@ export class PraesidiumClient {
           return { status: a.outcome === 'CONFIRMED_FAILURE'
               ? 'FAILED' : 'UNVERIFIED',
             outcome: a.outcome, reasonCode: a.reasonCode,
-            ledgerRef: a.ledgerRef };
+            ledgerRef: a.ledgerRef, ...assurance(false) };
         // Already settled under this exact ledger reference: the
         // settlement transition committed earlier, so VERIFIED is
         // backed by committed state (idempotent re-verification).
@@ -424,7 +530,8 @@ export class PraesidiumClient {
             && g.ledger === a.ledgerRef.ledger)
           return { status: 'VERIFIED', outcome: a.outcome,
             reasonCode: 'ALREADY_SETTLED_COMMITTED',
-            ledgerRef: a.ledgerRef, transition: null };
+            ledgerRef: a.ledgerRef, transition: null,
+            ...assurance(true) };
         const r = this.resolveUnknown(id, evidence, opts);
         // VERIFIED only after the settlement transition commits:
         // the store must report ok + SETTLED + CONFIRMED_SUCCESS
@@ -440,12 +547,13 @@ export class PraesidiumClient {
           if (committed)
             return { status: 'VERIFIED', outcome: a.outcome,
               reasonCode: a.reasonCode, ledgerRef: a.ledgerRef,
-              transition: t };
+              transition: t, ...assurance(true) };
           return { status: 'UNVERIFIED', outcome: a.outcome,
             code: res?.code ?? 'SETTLEMENT_TRANSITION_NOT_COMMITTED',
             reasonCode: res?.code ?? t?.reasonCode
               ?? 'SETTLEMENT_TRANSITION_NOT_COMMITTED',
             ledgerRef: a.ledgerRef, transition: t ?? null,
+            ...assurance(false),
             ...(res?.detail ? { detail: res.detail } : {}) };
         };
         return r && typeof r.then === 'function'
@@ -454,7 +562,45 @@ export class PraesidiumClient {
       const rec = this.store.record(id);
       return rec && typeof rec.then === 'function'
         ? rec.then(run) : run(rec);
-    }, { status: 'UNVERIFIED' });
+    }, { status: 'UNVERIFIED', ...assurance(false) });
+  }
+  /**
+   * Direct ledger path: fetch the transaction from the configured
+   * Horizon origin, match its operation to this obligation, then
+   * commit the settlement transition. LEDGER_VERIFIED +
+   * settlementProven: true only when both the ledger check and the
+   * store commit succeed; any failure is fail-closed UNVERIFIED.
+   */
+  async verifySettlementOnLedger(id, hash, opts = {}) {
+    const fail = (outcome, detail, extra = {}) => ({
+      status: 'UNVERIFIED', outcome, detail,
+      settlementAssurance: 'NOT_VERIFIED', receiptBound: false,
+      ledgerVerified: false, settlementProven: false,
+      authenticity: AUTHENTICITY_UNVERIFIED, ...extra });
+    let rec;
+    try { rec = await this.store.record(id); }
+    catch (e) { return fail('STORE_UNAVAILABLE',
+      String(e?.message ?? e), { code: 'STORE_UNAVAILABLE',
+        evidenceSource: 'HORIZON' }); }
+    if (!rec?.obligation)
+      return fail('OBLIGATION_NOT_FOUND', 'unknown obligation id',
+        { code: 'OBLIGATION_NOT_FOUND' });
+    const look = await lookupLedgerProof(rec.obligation, hash, opts);
+    if (!look.ok)
+      return fail(look.outcome, look.detail,
+        { evidenceSource: look.evidenceSource,
+          ledgerRef: look.ledgerRef ?? null });
+    const r = await this.verifySettlement(id, { found: true,
+      complete: true, operationMatches: true,
+      hash: look.ledgerRef.hash, ledger: look.ledgerRef.ledger,
+      successful: true }, opts);
+    if (r.status !== 'VERIFIED')
+      return { ...r, evidenceSource: 'HORIZON',
+        detail: 'Ledger operation matched, but the settlement '
+          + 'transition did not commit; not LEDGER_VERIFIED.' };
+    return { ...r, settlementAssurance: 'LEDGER_VERIFIED',
+      ledgerVerified: true, settlementProven: true,
+      evidenceSource: 'HORIZON', operationIndex: look.operationIndex };
   }
   getAssuranceRecord(id) {
     return guardStore(() => this.store.record(id), { ok: false });
@@ -467,7 +613,7 @@ export class PraesidiumClient {
         receipts: rec.receipts, redact: opts.redact ?? false,
         chainHead: rec.chainHead, chainLength: rec.chainLength,
         settlement: settled
-          ? { status: 'VERIFIED', ledgerRef: {
+          ? { status: 'RECEIPT_BOUND', ledgerRef: {
             hash: rec.guardRecord.txHash,
             ledger: rec.guardRecord.ledger } }
           : { status: 'UNVERIFIED', ledgerRef: null } });
@@ -643,12 +789,14 @@ export function runNecessityExperiment() {
           && resolved.status === 'VERIFIED'
           ? 'HELD_THEN_LEDGER_RESOLVED' : 'FAILED',
         settlementVerification: resolved.status === 'VERIFIED',
+        settlementAssurance: resolved.settlementAssurance,
         evidencePassport: passportOk },
     },
     limitation: 'Synthetic workload, operator-run. Measures decision '
       + 'scope, not customer savings or incident rates. Baseline B '
       + 'already prevents duplicate obligations; Praesidium value '
-      + 'beyond B is UNKNOWN recovery, ledger-bound settlement '
-      + 'verification and portable evidence.',
+      + 'beyond B is UNKNOWN recovery, receipt-bound settlement '
+      + 'records (caller-asserted evidence here; LEDGER_VERIFIED '
+      + 'needs the Horizon lookup path) and portable evidence.',
   };
 }

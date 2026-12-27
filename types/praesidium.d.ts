@@ -745,10 +745,16 @@ declare module 'stellar-praesidium/top5' {
       opts?: AnyRecord): AnyRecord;
     verifySettlement(id: string, evidence?: AnyRecord,
       opts?: AnyRecord): AnyRecord;
+    verifySettlementOnLedger(id: string, hash: string,
+      opts?: AnyRecord): Promise<AnyRecord>;
     getAssuranceRecord(id: string): AnyRecord | null;
     exportPassport(id: string, opts?: AnyRecord): AnyRecord | null;
   }
   export function verifyEvidencePassport(passport: AnyRecord):
     { ok: boolean; settlementProven?: boolean; detail?: string };
+  export function verifyEvidencePassportOnLedger(
+    passport: AnyRecord, opts?: AnyRecord): Promise<AnyRecord>;
+  export const SETTLEMENT_ASSURANCE: readonly string[];
+  export const AUTHENTICITY_UNVERIFIED: string;
   export function runNecessityExperiment(): AnyRecord;
 }

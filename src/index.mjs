@@ -120,10 +120,12 @@ export { POLICY_PROFILES, getPolicyProfile, analyzeExposure, buildRiskDashboard,
 // passport + interoperability events + SDP reference adapter
 // (reference only; no partnership or native-integration claim).
 export { OBLIGATION_SCHEMA, PASSPORT_FORMAT, EVENT_FORMAT,
+  SETTLEMENT_ASSURANCE, AUTHENTICITY_UNVERIFIED,
   OBLIGATION_LIFECYCLE, RECOVERY_DECISIONS, SDK_ERROR_CODES,
   createObligation, validateObligation, amendObligation,
   recoveryDecision, createAssuranceEvent, AssuranceEventLog,
-  exportEvidencePassport, verifyEvidencePassport, PraesidiumClient,
+  exportEvidencePassport, verifyEvidencePassport,
+  verifyEvidencePassportOnLedger, PraesidiumClient,
   createSdpReferenceAdapter, runNecessityExperiment }
   from './obligation.mjs';
 // Unified obligation persistence: registry + claim + receipts in one

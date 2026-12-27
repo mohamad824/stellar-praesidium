@@ -41,6 +41,15 @@ export function runStellarIntegrationDemo() {
   let winnerClaim = null;
   const channels = ['api', 'worker-retry', 'manual-retry'];
   const decisions = channels.map((channel, i) => {
+    // Every channel re-registers the same business obligation and
+    // resolves to the SAME identity; channel is provenance only.
+    const again = client.createObligation({
+      tenantId: 'marketplace-1', applicationId: 'payouts',
+      businessReference: 'seller-1048-june', payer: enc(41),
+      beneficiary: enc(42), asset: `USDC:${enc(43)}`, amount: '250',
+      memo: 'seller-1048-june' });
+    check(again.obligation.id === obligation.id,
+      'one obligation identity across channels');
     const tx = prepare(2001 + i);
     check(tx.signatures.length === 0, 'SDK tx must be unsigned');
     const r = client.authorizeAttempt(obligation.id, { channel });
@@ -79,13 +88,21 @@ export function runStellarIntegrationDemo() {
   const verified = client.verifySettlement(obligation.id, {
     found: true, complete: true, operationMatches: true,
     hash: HASH, ledger: 6465424, successful: true });
-  check(verified.status === 'VERIFIED', 'ledger evidence settles');
+  check(verified.status === 'VERIFIED'
+    && verified.settlementAssurance === 'RECEIPT_BOUND'
+    && verified.settlementProven === false,
+    'caller evidence receipt-bound, not ledger-proven');
   steps.push({ moment: 'Ledger evidence checked',
-    result: 'SETTLEMENT_VERIFIED' });
+    result: 'RECEIPT_BOUND',
+    detail: 'Caller-asserted fixture evidence bound to a receipt; '
+      + 'Horizon not consulted in this simulation, so not '
+      + 'LEDGER_VERIFIED.' });
 
   const passport = client.exportPassport(obligation.id);
   const pv = verifyEvidencePassport(passport);
-  check(pv.ok && pv.settlementProven, 'passport verifies standalone');
+  check(pv.ok && pv.receiptBound && !pv.settlementProven
+    && pv.settlementAssurance === 'RECEIPT_BOUND',
+    'passport receipt-bound offline, not ledger-proven');
   steps.push({ moment: 'Evidence passport exported + verified',
     result: 'PASSPORT_VERIFIED',
     detail: `integrity=${pv.integrity} authenticity=${pv.authenticity} `

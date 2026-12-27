@@ -61,7 +61,12 @@ const auth = client.authorizeAttempt(obligation.id, { channel: 'api' });
 if (auth.decision === 'ALLOW') { /* your existing signer signs */ }
 client.recordSubmission(obligation.id,
   { claimId: auth.claimId, txHash, uncertain });
+// Caller-asserted evidence: RECEIPT_BOUND, settlementProven false.
+// Horizon is not consulted on this path.
 client.verifySettlement(obligation.id, ledgerEvidence);
+// Direct Horizon lookup + operation match: LEDGER_VERIFIED,
+// settlementProven true only if the transition also commits.
+await client.verifySettlementOnLedger(obligation.id, txHash);
 const passport = client.exportPassport(obligation.id);
 ```
 

@@ -22,22 +22,34 @@ different obligation. Modification and missing required evidence are
 detected. Redaction replaces payer/beneficiary with their SHA-256 and
 clears the memo while keeping the package verifiable.
 
-Honesty rule: a passport is **not proof of settlement** unless its
-settlement status is `VERIFIED` with a ledger reference — and even
-then the ledger, not the package, is the evidence. Simulation
-passports say `UNVERIFIED`.
+Honesty rule: a passport is **not proof of settlement** by itself.
+Offline verification reaches at most `RECEIPT_BOUND` — a decision
+receipt binds a caller-asserted ledger reference, and
+`settlementProven` stays `false`. Only
+`verifyEvidencePassportOnLedger()` — fetching the transaction from
+the configured Horizon origin and matching its operation to the
+obligation — returns `LEDGER_VERIFIED` with
+`settlementProven: true`. Simulation passports say `UNVERIFIED`.
 
 ## Verification levels (kept separate)
 
 - **Integrity** — passport/obligation/receipt hashes and the receipt
   manifest (count, seqs, hashes, chain head/length) are consistent;
   missing or extra receipts are detected.
-- **Authenticity** — NOT proven by hashes. A valid hash does not
-  prove the source was trusted; pin the chain head outside operator
-  control for that.
-- **Settlement** — `VERIFIED` requires a decision receipt carrying
-  the same ledger reference and a `CONFIRMED` obligation, so editing
-  JSON (even recomputing the passport hash) cannot raise the status.
+- **Authenticity** — `AUTHENTICITY_UNVERIFIED`: hashes do not prove
+  the source was trusted (no issuer signature / trust anchor in
+  v1); pin the chain head outside operator control for that.
+- **Settlement `RECEIPT_BOUND`** — a decision receipt carries the
+  same ledger reference and the obligation is `CONFIRMED`, so
+  editing JSON (even recomputing the passport hash) cannot raise
+  the status. The ledger itself was not consulted.
+- **Settlement `LEDGER_VERIFIED`** — only via
+  `verifyEvidencePassportOnLedger()`: the reference and operation
+  were fetched from the configured Horizon origin (official SDF
+  Horizon for the obligation network unless `baseUrl`/`fetchFn`
+  override it — that override is the caller's trust-anchor
+  decision) and matched sender/destination/asset/amount/memo.
+  Redacted passports cannot reach this level (parties are hashed).
 
 Standalone check without any Praesidium instance:
 `npm run verify:passport -- passport.json`.
