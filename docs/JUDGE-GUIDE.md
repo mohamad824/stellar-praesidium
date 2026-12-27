@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 592d8cc
+commit: bf5e78f
 timestamp: 2026-12-26T08:32:00Z
 reproduction: npm run judge:path
-result: synchronized to anchor 592d8cc; JS 659 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
+result: synchronized to anchor bf5e78f; JS 659 pass / 0 fail / 32 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
