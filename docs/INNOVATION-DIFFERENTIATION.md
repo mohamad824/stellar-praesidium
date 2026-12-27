@@ -2,7 +2,7 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 807128a
+commit: 82a3761
 timestamp: 2026-12-27T07:25:00+07:00
 reproduction: npm run demo:channels && node --test test/cross-channel-intent.test.mjs
 result: innovation differentiation; pilot 0, no independent reviewer
