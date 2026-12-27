@@ -4,10 +4,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 67b5ad3
+commit: 799c653
 timestamp: 2026-12-25T20:40:00Z
 reproduction: npm ci && npm run judge:path && npm test && node scripts/docs-consistency.mjs
-result: synchronized to anchor 67b5ad3; JS 712 pass / 0 fail / 34 skipped operator-run; pilot 0, no independent reviewer
+result: synchronized to anchor 799c653; JS 712 pass / 0 fail / 34 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
@@ -61,7 +61,7 @@ JavaScript runs what judges touch; Rust is the same decision rules written indep
 
 ## Proof and honest status
 
-- **Tests (anchor `67b5ad3`):** JS suite: 712 pass / 0 fail / 34 skipped (PostgreSQL suites run in CI); Rust 65 pass / 0 fail. Claim-by-claim: [docs/PROOF-MATRIX.md](docs/PROOF-MATRIX.md).
+- **Tests (anchor `799c653`):** JS suite: 712 pass / 0 fail / 34 skipped (PostgreSQL suites run in CI); Rust 65 pass / 0 fail. Claim-by-claim: [docs/PROOF-MATRIX.md](docs/PROOF-MATRIX.md).
 - **REAL TESTNET** (real Stellar test network, run by the operator, not a simulation): a 100-payment run and an SDP disbursement at ledger 6434451. Older secondary history (archived, not part of the product): an x402 settlement at ledger 6443840. SIMULATION proves no real payment settled; CI proves no adoption; PRODUCTION use: none yet.
 - **Not yet validated:** pilot 0, independent reviewer 0, security audit 0, willingness-to-pay not measured. Not production-ready; shared PostgreSQL is not proof of production HA. Market evidence: [docs/MARKET-NEED-EVIDENCE.md](docs/MARKET-NEED-EVIDENCE.md), [docs/MARKET-FIT.md](docs/MARKET-FIT.md).
 - **Who can approve signing, in plain terms:** approval can be kept in memory (one program only), in a file (one computer), or in a shared database (several computers). The exact scopes: A. In-memory unsigned authorization is single-process only. B. File-backed signed authorization and the file burn registry are cross-process on one host/shared filesystem, not multi-host. C. PostgreSQL-backed signed authorization and the PostgreSQL burn registry are shared across hosts using the same PostgreSQL database; not proof of production HA.
