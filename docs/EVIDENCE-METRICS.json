@@ -1,7 +1,8 @@
 {
   "kind": "stellar-praesidium/evidence-metrics/v1",
   "generatedBy": "node scripts/evidence-metrics.mjs",
-  "anchorCommit": "fcc3886",
+  "anchorCommit": "a68acf2",
+  "anchorMeaning": "anchorCommit is the code anchor: the product commit whose code the counts were measured on. Documentation HEAD may be a later docs-only sync commit that cites this anchor; counts belong to the anchor, not to the docs commit.",
   "validation": "operator-run",
   "pilot": 0,
   "independentReviewer": 0,
@@ -14,7 +15,7 @@
         "note": "skipped = PostgreSQL suites without a local server; they run in CI"
       },
       "rustKernel": {
-        "pass": 62,
+        "pass": 65,
         "fail": 0
       },
       "rustJsParityVectors": 10000,
