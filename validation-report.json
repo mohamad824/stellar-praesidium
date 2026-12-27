@@ -1,7 +1,7 @@
 {
   "kind": "stellar-aegis/validation-run",
-  "commit": "c43cbbc0081f1dc13068cfdb3f7e23edc8621064",
-  "at": "2026-12-27T06:58:59.459Z",
+  "commit": "e29e29bde560107f353aeba281b3112bd8f24832",
+  "at": "2026-12-27T07:26:00.927Z",
   "reviewer": "UNSET — set AEGIS_REVIEWER to your name/handle before publishing",
   "independent": false,
   "note": "Independent only if run and published by someone other than the author. Publish pass or fail with this file.",
@@ -13,31 +13,31 @@
       "tail": [
         "      validate=WILL_FAIL(DESTINATION_NO_TRUSTLINE) repair-plan=[recipient_adds_trustline(unsigned),sender_reissues_payments(unsigned)] plan-alone=not-proof repair-verified(fresh-evidence) revalidate=GO reissue=REISSUE_PROPOSED settlement=SETTLEMENT_VERIFIED",
         "      label: LOCAL SIMULATION; real testnet counterpart: TESTNET-EVIDENCE-10 S3 (referenced, not contacted)",
-        "Result: 4/4 PASS in 0.08s — judge path OK.",
+        "Result: 4/4 PASS in 0.04s — judge path OK.",
         "Repo: https://github.com/mohamad824/stellar-praesidium · Demo: https://mohamad824.github.io/stellar-praesidium/",
         "Testnet evidence (real, not contacted by this run): docs/TESTNET-EVIDENCE-10.json (real testnet, hash-chained, Soroban-anchored; referenced, not contacted by this run — see docs/TESTNET-DEPLOYMENT.md)",
         "Honest limits: pilot 0, no independent reviewer, traction 0, not production-ready; this proves the controls compose and fail closed, not market adoption."
       ]
     },
     {
-      "label": "JS suite (expect 682 pass / 0 fail / 32 skipped without AEGIS_PG_URL; PostgreSQL suites run in CI)",
+      "label": "JS suite (expect 685 pass / 0 fail / 32 skipped without AEGIS_PG_URL; PostgreSQL suites run in CI)",
       "cmd": "npm test",
       "ok": true,
       "tail": [
-        "ℹ pass 682",
+        "ℹ pass 685",
         "ℹ fail 0",
         "ℹ cancelled 0",
         "ℹ skipped 32",
         "ℹ todo 0",
-        "ℹ duration_ms 141128.955609"
+        "ℹ duration_ms 105510.177595"
       ],
       "actual": {
-        "pass": 682,
+        "pass": 685,
         "fail": 0,
         "skipped": 32
       },
       "expected": {
-        "pass": 682,
+        "pass": 685,
         "fail": 0,
         "skipped": 32
       }
