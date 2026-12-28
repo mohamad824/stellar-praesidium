@@ -46,6 +46,11 @@ monthly avoided cost = payouts/month × incident rate
                        × cost per incident × avoidable fraction
 ```
 
+Zero-benefit case first: at a 0% incident rate the avoided cost and
+the break-even price are exactly **$0** — if duplicates and UNKNOWN
+outcomes never happen to an operator, Praesidium is worth nothing to
+them, and this model says so before any positive number.
+
 | Input | Low | Base | High | Status |
 |---|---:|---:|---:|---|
 | Payouts/month | 20,000 | 20,000 | 20,000 | ASSUMPTION (mid-size operator) |
@@ -54,8 +59,14 @@ monthly avoided cost = payouts/month × incident rate
 | Avoidable fraction with PROTECT/RECOVER | 70% | 70% | 70% | ASSUMPTION (pilot measures it) |
 | **Monthly avoided cost** | **$84** | **$1,050** | **$6,300** | computed from assumptions |
 | Annual avoided cost | $1,008 | $12,600 | $75,600 | computed from assumptions |
-| Price hypothesis | $299/mo | $299/mo | $299/mo | ASSUMPTION (untested) |
+| Price hypothesis (single, untested) | $299/mo | $299/mo | $299/mo | ASSUMPTION (untested) |
 | Avoided ÷ price | 0.28× (loses money) | 3.5× | 21× | computed from assumptions |
+
+This is the **only** ROI model on the judge surface. An earlier
+second model with different inputs (and a much larger high case)
+was removed 28 Dec 2026 because two colliding models read as
+cherry-picking; `scripts/roi-model.mjs` remains an editable
+internal calculator, not a second published claim.
 
 Reading: at the low assumption corner the product does not pay for
 itself; at base/high it does. Which corner is real is exactly what
@@ -98,26 +109,30 @@ a duplicate or an uncertain outcome costs real money — real?
   or that any of them wants Praesidium. SDP is complementary
   infrastructure Praesidium sits beside, not a competitor it replaces.
 
-### 2. Duplicate/erroneous disbursements are a measured problem
+### 2. Footnote, not evidence: the AP error class exists elsewhere
 
-- Claim: APQC Open Standards Benchmarking puts the **median
-  organization at 1.5% of disbursements duplicate or erroneous**
-  (top performers ≈0.8%, bottom performers ≈2.0%).
+- Adjacent benchmark only: APQC Open Standards Benchmarking puts the
+  **median organization at 1.5% of disbursements duplicate or
+  erroneous** (top performers ≈0.8%, bottom performers ≈2.0%).
+  This is conventional accounts payable. It is **not** a Stellar
+  rate, **not** marketplace-payout pain evidence, and no number in
+  the ROI model above is derived from it. It is kept only to show
+  the error class is real in operations generally.
 - Sources (secondary reporting of APQC, labelled as such):
   https://ramp.com/blog/accounts-payable/accounts-payable-error-reduction
   and https://www.corpay.com/resources/blog/duplicate-payment
   (both accessed 26 Dec 2026; APQC's own benchmark is paywalled).
-- Proves: in conventional accounts payable, duplicate/erroneous
-  disbursement is a benchmarked, material error class — tenths of a
-  percent even for top performers.
-- Does not prove: the rate on Stellar, or for marketplace seller
-  payouts specifically. It is an adjacent-operations benchmark, used
-  only to show the error class is real, never as a Praesidium saving.
+- Does not prove: anything about Stellar, marketplace seller
+  payouts, or Praesidium savings. Treat it as a footnote.
 
 ### 3. Payout-class failures are visible on Stellar mainnet
 
-- Claim: **94–205 payout-class failures per 5,000-transaction mainnet
-  window** scanned 23–25 Dec 2026 (trading-bot failures excluded).
+- Observation (weak label, stated plainly): **94–205 payout-class
+  failures per 5,000-transaction mainnet window** in a short
+  operator-run scan 23–25 Dec 2026 (trading-bot failures excluded).
+  The denominator is **all** transactions in the window, not payout
+  transactions, so this is a count in a short window — **not a
+  failure rate**, and not a duplicate/UNKNOWN rate.
 - Source: operator-run daily scan of public ledger data, refetchable
   at https://github.com/mohamad824/stellar-settleback/blob/daily-scan/docs/daily-scan.md
   — method and labels in this document (market-need evidence section).
@@ -172,79 +187,90 @@ operator-run. Raising the score requires the external items in
 point 6, not more of our own work. Strength: reproducible gap. Weakness: zero
 operators. Missing: every demand-side number.
 
-## ROI validation — every unmeasured number is an ASSUMPTION
+## ROI engine quantities (code, not a second model)
 
-Praesidium has measured **no** customer savings (pilot 0). Model:
-`scripts/roi-model.mjs`, all inputs editable. Variables: monthly
-payouts, average payout, UNKNOWN rate, blind-retry duplicate rate,
-manual minutes/incident, ops cost/hour, recovery rate — all
-ASSUMPTION until an operator supplies measured values.
+`calculateRoi()` (`src/internal/commercial.mjs`) keeps four
+quantities separate so they can never be conflated into a saving:
+**exposure** (gross duplicate value at risk), **expected loss**
+(exposure × editable probability), **realized loss**
+(operator-observed only; `null` = NOT MEASURED, never derived), and
+**cost saving** (investigation cost × editable reduction rate).
+All outputs remain ASSUMPTION projections under the single model
+above — pilot 0, no observed customer savings.
 
-| Scenario (ASSUMPTION) | Uncertain/mo | Duplicates avoided/mo | Total avoided/mo |
-|---|---:|---:|---:|
-| Zero-benefit (UNKNOWN rate 0) | 0 | 0 | $0.00 |
-| Low: 5,000 payouts, $40 avg, 0.2% UNKNOWN | 10 | 0.80 | $98.67 |
-| Base: 20,000, $75, 0.5% UNKNOWN | 100 | 18.00 | $2,925.00 |
-| High: 100,000, $120, 1% UNKNOWN | 1,000 | 285.00 | $69,825.00 |
+### Commercial hypothesis — one price, untested, no MRR table
 
-Break-even (ASSUMPTION): at base inputs each uncertain payout is
-worth 0.9 x (0.2 x $75 + 0.5h x $35) = $29.25 avoided; against an
-assumed $500/mo implementation+run cost, break-even is ~17 uncertain
-payouts/mo, i.e. an UNKNOWN rate of ~0.085% at 20,000 payouts/mo.
-Sensitivity (computed by `sensitivity()` in the model, base case):
-UNKNOWN rate x0.5/x1/x2 = $1,462.50 / $2,925.00 / $5,850.00 per
-month; average payout or duplicate rate x0.5/x2 = $2,250.00 /
-$4,275.00; manual minutes x0.5/x2 = $2,137.50 / $4,500.00. The
-single input a pilot must measure first is the UNKNOWN rate:
-break-even at base assumptions is ~0.085% (computed by
-`breakEvenUnknownRate()`, tested to reproduce the $500 cost).
-Sensitivity: value is linear in UNKNOWN rate, payout size, and
-duplicate rate — halve any one and the base case halves; at UNKNOWN
-rate 0 the value is exactly $0. These are estimates to test in a
-pilot, never actual savings.
+One outcome would be sold: prevent duplicate payouts, reduce
+recovery cost, prove settlement — non-custodial, complementing
+Stellar SDK, Horizon/RPC, SDP, wallets, and signers. Blocked
+duplicate exposure is never reported as confirmed savings. Pilot 0,
+customer 0, willingness-to-pay unmeasured.
 
-### ROI engine v2 — four separate quantities (27 Dec 2026)
+The only price claim on this surface is the single hypothesis in
+the ROI model above: **$299/mo (ASSUMPTION, untested)**. An earlier
+tier table (Starter/Growth/Enterprise) and a 5/25/100-customer MRR
+projection were removed 28 Dec 2026: with zero customers, MRR
+arithmetic is fantasy, and an "Enterprise" tier implies a sales
+motion that does not exist. If a pilot ever measures value, pricing
+gets rebuilt from that measurement, not from a table.
 
-`calculateRoi()` (`src/internal/commercial.mjs`) never conflates: **exposure**
-(gross duplicate value at risk), **expected loss** (exposure × editable
-`duplicateLossProbability`, default 0.5), **realized loss**
-(operator-observed only; `null` = NOT MEASURED, never derived, never
-added to benefit), and **cost saving** (investigation cost × editable
-`investigationReductionRate`). Expected benefit = expected loss ×
-editable `preventionEffectiveness` + cost saving. `roiSensitivity()`
-varies every editable assumption ×0.5/×1/×2 so the operator sees which
-unmeasured input the verdict hinges on; the internal ROI model exposes the same inputs and sensitivity. All outputs remain ASSUMPTION
-projections — pilot 0, no observed customer savings.
+### Beachhead: who could actually be reached first
 
-### Commercial hypotheses (merged 28 Dec 2026)
+Marketplace payout operators remain the primary segment and the
+expansion story, but they are not the reachable first conversation:
+none has been contacted and none is named. The realistic first
+design partner is a **batch disbursement operator already on
+Stellar** — the SDP operator class the SDF itself names publicly
+(partners including GIZ, UNDP, and the World Food Programme
+processed the $4.2M above) — or a Stellar **anchor / batch sender**
+running repeated disbursement batches. Those operators already
+have the exact workflow (batch → retries → reconciliation), are
+identifiable through the public Stellar ecosystem, and can run a
+shadow-mode pilot beside SDP without moving custody or execution.
 
-One outcome is sold: prevent duplicate payouts, reduce recovery cost,
-prove settlement — non-custodial, complementing Stellar SDK,
-Horizon/RPC, SDP, wallets, and signers. Blocked duplicate exposure is
-never reported as confirmed savings. Pilot 0, customer 0,
-willingness-to-pay unmeasured; every price below is a HYPOTHESIS to
-test in a pilot (source of truth in code: `PRICING_TIERS` in
-`src/internal/commercial.mjs`).
+Contact status, honestly: **no operator has been contacted, no
+package has been sent, no reply exists** (docs/PILOT-KIT.md:
+prepared, not sent). GIZ/UNDP/WFP are named here only as public
+evidence that SDP batch disbursement exists — not as prospects,
+leads, or endorsements. The first step is one design-partner
+conversation, and it has not happened yet.
 
-| Tier | Audience | Price hypothesis | Obligation limit/mo |
-|---|---|---:|---:|
-| Starter | Small operators | $99/mo | 5,000 |
-| Growth | Marketplace/fintech | $499/mo | 50,000 |
-| Enterprise | High-volume operators | $2,499/mo | Custom |
+### Alternatives and build-vs-buy — the baseline to beat
 
-Unit economics are ASSUMPTION throughout (`unitEconomics()` /
-`calculateRoi()` in `src/internal/commercial.mjs`): 5 / 25 / 100
-Growth customers = MRR $2,495 / $12,475 / $49,900 at the $499
-hypothesis, before infrastructure and support costs. At zero
-duplicate and UNKNOWN rates the benefit and break-even price are
-exactly $0. Enterprise controls that function today (REST
-tenant/API-key auth fail-closed, RBAC viewer/operator/admin with
-separation of duties, signed operator policy/approvals with replay
-registry, evidence-retention floors for unresolved/legal-hold
-records, HMAC-signed webhooks with replay window, PostgreSQL
-multi-instance coordination, JSON/CSV audit exports, evidence
-passport) are implementation detail inside PROTECT/RECOVER/VERIFY,
-not separate products. Not claimed: SSO/SAML, SCIM, compliance
+| Alternative | What it already does | What Praesidium must beat |
+|---|---|---|
+| **Build it yourself** (unique constraint + idempotency table in your own DB) | One claim per obligation inside your own system; roughly a day of engineering for the basic version (ASSUMPTION, operator-dependent) | This is the baseline. Praesidium only wins if cross-channel identity, CONFLICT detection, UNKNOWN policy, and verifiable receipts are worth more than maintaining that logic yourself — unproven until an operator compares them |
+| **SDP built-in records** | Tracks disbursements inside one SDP tenant | The retry outside that record: second batch, manual wallet payment, another channel. Inside one tenant, SDP may already be enough — credited, not denied |
+| **Hosted payout APIs** (category examples: Circle Payouts, Bridge) | Execute payouts as a hosted service | Adopting one means moving execution to that provider's model; Praesidium instead sits beside your existing SDP/wallet/signer. No feature claim is made about any named provider — the comparison is architectural, and it only matters to operators who will not move execution |
+| **SDK + Horizon alone** | Build/submit transactions; read ledger truth by hash | Neither reserves a business obligation across channels nor forbids the blind retry after a timeout |
+
+Honest read: for a single-system operator, build-it-yourself or
+SDP alone is probably sufficient, and Praesidium should lose that
+comparison. The wedge is only the multi-channel operator whose
+retries escape any one record.
+
+### Bottom-up sizing — small, and labelled ASSUMPTION
+
+- ASSUMPTION: the reachable near-term pool is the Stellar batch
+  disbursement / anchor operator class — order of **10–50
+  operators**, not thousands. No count is measured; SDP's public
+  partner volume ($4.2M YTD Q3 2025) shows the workflow exists at
+  modest scale, which bounds early revenue accordingly.
+- ASSUMPTION arithmetic at the single price hypothesis: even
+  10 paying operators × $299/mo ≈ **$36k/year** — a small initial
+  market by construction. 50 would be ≈$180k/year. These are
+  multiplications of assumptions, not a forecast, and with pilot 0
+  the measured value today is $0.
+- The upside case, if any, is expansion from that beachhead into
+  marketplace payout operators — also unmeasured. Anyone quoting a
+  large TAM for this today would be inventing it.
+
+Enterprise-style controls that function today (REST tenant/API-key
+auth fail-closed, RBAC, signed operator policy/approvals, evidence
+retention floors, HMAC-signed webhooks, PostgreSQL multi-instance
+coordination, audit exports, evidence passport) are implementation
+detail inside PROTECT/RECOVER/VERIFY, not separate products and not
+a sales tier. Not claimed: SSO/SAML, SCIM, compliance
 certification, production HA, SLA, customer, pilot, or
 willingness-to-pay. Cryptographic integrity is not legal or
 regulatory compliance certification; passport authenticity stays

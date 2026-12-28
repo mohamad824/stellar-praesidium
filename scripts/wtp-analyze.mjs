@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Willingness-to-pay analysis from REAL operator responses only.
-// Input: JSON array file of responses collected with
-// docs/WTP-VALIDATION.md instrument:
+// Input: JSON array file of responses collected with the
+// willingness-to-pay instrument in docs/PILOT-KIT.md (market
+// context: docs/MARKET-FIT.md):
 //   [{ operator, monthlyPayouts, vanWestendorp: {tooCheap, cheap,
 //      expensive, tooExpensive}, gaborGranger: [{price, wouldBuy}],
 //      paidPilotCommitment: bool }]

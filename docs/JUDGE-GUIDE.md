@@ -21,13 +21,13 @@ A marketplace pays hundreds of sellers on Stellar. A payout can be sent twice, a
 
 ## Who needs it?
 
-Marketplace payout operators paying many sellers through Stellar — especially when the same payout can arrive through an API, a worker retry, a recovery process, a second instance, or a manual re-send.
+Marketplace payout operators paying many sellers through Stellar — especially when the same payout can arrive through an API, a worker retry, a recovery process, a second instance, or a manual re-send. The reachable first design partner is narrower: a batch disbursement operator already on Stellar (the SDP operator class) or an anchor/batch sender — none contacted yet; marketplace is the expansion segment.
 
 Honest status: no customers yet, pilot 0, willingness-to-pay unmeasured. What can be checked today:
 
 - Bulk payouts on Stellar are real and growing: SDP moved $4.2M year-to-date, +50% quarter-on-quarter (SDF Q3 2025). This proves the workflow exists, not that operators feel this exact pain.
-- Duplicate payments are a known cost in ordinary finance: APQC's median is 1.5% duplicate/erroneous disbursements (conventional accounts payable, not a Stellar rate).
-- Failed payouts on Stellar are real: 94–205 payout-class failures per 5,000 mainnet transactions scanned 23–25 Dec 2026 (how often the outcome is UNKNOWN cannot be measured from failure counts).
+- Failed payouts on Stellar are visible: 94–205 payout-class failures per 5,000-transaction mainnet window in a short operator-run scan 23–25 Dec 2026. Weak label: the denominator is all transactions, so this is a count in a short window, not a failure rate; how often outcomes are UNKNOWN cannot be measured from failure counts.
+- Footnote only: APQC's median 1.5% duplicate/erroneous disbursements is conventional accounts payable — the error class exists in operations generally; it is not Stellar evidence and no ROI number derives from it.
 
 Sources and what they do not prove: [MARKET-FIT.md](MARKET-FIT.md).
 

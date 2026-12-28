@@ -6,8 +6,10 @@
 //
 //   [1/4] payment succeeds   validate GO -> reserve -> final gate ->
 //                            settlement proven from ledger evidence
-//   [2/4] duplicate rejected same sender + idempotency key again:
-//                            blocked before any second signing
+//   [2/4] duplicate rejected cross-channel intent protection, the
+//                            core engine: API ALLOW, worker retry and
+//                            manual resend DUPLICATE, changed amount
+//                            CONFLICT, receipt chain verified
 //   [3/4] UNKNOWN investigated  lost response: held UNKNOWN, reissue
 //                            refused, resolved only by ledger proof
 //   [4/4] failure repaired   missing trustline: WILL FAIL -> unsigned
@@ -18,7 +20,9 @@
 // PostgreSQL, no Rust/cargo, no keys. Every stage runs the REAL
 // production engines in src/ (assurance, Duplicate Guard, planner /
 // signing gate, ledger settlement, recovery machine, recovery plan,
-// staged RecoveryCase). Nothing is signed, submitted, or settled on
+// staged RecoveryCase) and stage 2 runs the core cross-channel
+// engine itself (PraesidiumClient.evaluateAttempt on the obligation
+// store — the same code the dashboard runs in the browser). Nothing is signed, submitted, or settled on
 // any network by this script, and Praesidium never signs/submits.
 //
 // HONEST LABELS: account and Horizon evidence here is deterministic
@@ -45,6 +49,7 @@ import { fetchHorizonSettlement, settleReservationFromLedger }
   from '../src/ledger-settlement.mjs';
 import { RecoveryMachine } from '../src/recovery-machine.mjs';
 import { RecoveryCase } from '../src/engines/recovery-verification.mjs';
+import { PraesidiumClient, verifyDecisionChain } from '../src/index.mjs';
 
 const pkg = JSON.parse(readFileSync(
   new URL('../package.json', import.meta.url), 'utf8'));
@@ -168,22 +173,48 @@ async function stage1(ctx) {
     + `ledger-proof=SETTLED op=0 fixture-hash=${short(HASH_OK)}`;
 }
 
-// [2/4] Duplicate rejected: the same payout under the same
-// sender + idempotency key, after settlement, is blocked by the
-// guard and by validation — before any second signing can happen.
-function stage2(ctx) {
-  const dup = ctx.guard.reserve(ctx.payout1, 'judge-path');
-  check(!dup.reserved && dup.blocked,
-    'duplicate reservation must be blocked');
-  check(/Already settled/.test(dup.detail),
-    `block must name the prior settlement, got "${dup.detail}"`);
-  const verdict = validateAssurance(assuranceInput(ctx.payout1, '102'),
-    acctEvidence({ duplicate: { seen: true } }), { nowMs: F.nowMs });
-  check(verdict.verdict === 'WILL_FAIL'
-    && verdict.reasonCodes.includes('DUPLICATE_SEEN'),
-    `duplicate validate must WILL_FAIL/DUPLICATE_SEEN, got ${verdict.verdict}`);
-  return 'guard=BLOCKED(already-settled-under-key) '
-    + 'validate=WILL_FAIL(DUPLICATE_SEEN) second-signing=never-reached';
+// [2/4] Duplicate rejected — cross-channel intent protection, the
+// core innovation, decided by the production PraesidiumClient
+// (evaluateAttempt on the obligation store), not a fixture: the API
+// attempt gets the one ALLOW claim, the worker retry and the manual
+// resend of the SAME business obligation are DUPLICATE before any
+// second signing, the same reference with a changed amount is
+// CONFLICT with named fields, and the hash-chained decision
+// receipts verify end to end.
+function stage2() {
+  const client = new PraesidiumClient();
+  let tick = F.nowMs;
+  const nextMs = () => (tick += 1000);
+  const obligation = { tenantId: 'judge-path-marketplace',
+    applicationId: 'payouts', businessReference: 'seller-1048-june',
+    payer: F.source, beneficiary: F.destination, asset: 'XLM',
+    amount: '25.0000000', network: 'testnet', memo: '' };
+  const api = client.evaluateAttempt(obligation,
+    { channel: 'api', nowMs: nextMs() });
+  check(api.decision === 'ALLOW' && api.claimId,
+    `API attempt must get the one ALLOW claim, got ${api.decision}`);
+  const worker = client.evaluateAttempt(obligation,
+    { channel: 'worker-retry', nowMs: nextMs() });
+  check(worker.decision === 'DUPLICATE',
+    `worker retry must be DUPLICATE, got ${worker.decision}`);
+  const manual = client.evaluateAttempt(obligation,
+    { channel: 'manual-resend', nowMs: nextMs() });
+  check(manual.decision === 'DUPLICATE',
+    `manual resend must be DUPLICATE, got ${manual.decision}`);
+  const changed = client.evaluateAttempt(
+    { ...obligation, amount: '50.0000000' },
+    { channel: 'manual-resend', nowMs: nextMs() });
+  check(changed.decision === 'CONFLICT'
+    && changed.conflictFields.includes('amountStroops'),
+    `changed amount must be CONFLICT(amountStroops), got ${changed.decision}`);
+  const record = client.getAssuranceRecord(api.intentId);
+  const chain = verifyDecisionChain(record.receipts);
+  check(chain.ok && chain.length === 4,
+    `receipt chain must verify 4 receipts, got ${JSON.stringify(chain)}`);
+  return 'cross-channel: api=ALLOW(one-claim) '
+    + 'worker-retry=DUPLICATE manual-resend=DUPLICATE '
+    + 'changed-amount=CONFLICT(amountStroops) '
+    + `receipt-chain=VERIFIED(${chain.length}) second-signing=never-reached`;
 }
 
 // [3/4] UNKNOWN investigated without reissue: response lost after
@@ -341,7 +372,7 @@ export async function runJudgePath({ log = () => {} } = {}) {
     ['payment succeeds (validate -> reserve -> gate -> ledger proof)',
       () => stage1(ctx),
       'real testnet counterpart: TESTNET-EVIDENCE-10 S1'],
-    ['duplicate rejected (same sender + idempotency key)',
+    ['duplicate rejected (cross-channel: ALLOW once, DUPLICATE x2, CONFLICT)',
       () => stage2(ctx),
       'real testnet counterpart: TESTNET-EVIDENCE-10 S4/S10'],
     ['UNKNOWN investigated, resolved by ledger proof, never reissued',

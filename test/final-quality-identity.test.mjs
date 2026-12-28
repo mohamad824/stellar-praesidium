@@ -30,7 +30,7 @@ test('one judge demo command and one full-validation command', () => {
     assert.equal(pkg.scripts[gone], undefined, `${gone} alias removed`);
   assert.deepEqual(Object.keys(pkg.scripts).sort(),
     ['demo:60', 'demo:channels', 'demo:postgres:channels', 'docs:check',
-     'test', 'typecheck', 'validate', 'verify:passport']);
+     'example', 'test', 'typecheck', 'validate', 'verify:passport']);
   assert.match(pkg.scripts.validate, /scripts\/validate\.mjs/);
   assert.match(read('README.md'), /npm run demo:60/);
   assert.match(read('README.md'), /npm run validate/);

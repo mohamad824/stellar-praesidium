@@ -4,6 +4,32 @@ Five most recent updates. Full history: git log. Product workflow
 throughout: **PROTECT → RECOVER → VERIFY**. Pilot 0, independent
 reviewer 0, not production-ready.
 
+## 28 Dec 2026 — Judge path unified on core engine; attack panel; honest market fit
+Every judge surface now decides through the same core cross-channel
+engine: `npm run demo:60` stage 2 is `PraesidiumClient.evaluateAttempt`
+(API ALLOW, worker+manual DUPLICATE, changed amount CONFLICT, receipt
+chain verified) instead of the old guard/fixture path; the homepage
+60-second flow and compare.html's Praesidium column run the production
+engine in the browser (SDP/Horizon columns labelled illustration; the
+static "Difference proven" script is deleted). New dashboard panel
+"Attack the gate": race 24 channels → exactly 1 ALLOW, one-stroop
+change → CONFLICT, next-month reference → ALLOW, other tenant → ALLOW,
+cancel-then-resubmit → CONFLICT, all REAL ENGINE · SIMULATION payment.
+Developer adoption: `examples/quickstart.mjs` golden path
+(`npm run example`), QUICKSTART states honestly the package is not on
+npm yet (git install), typed core facade in `types/praesidium.d.ts`
+(ObligationInput, Decision union, ObligationStore, always-await),
+new `cancelAttempt`, and evidence passports now verify after a
+CONFLICT receipt. Market fit made honest: one ROI model with the
+zero-benefit case first (second model and its $69,825 high case
+deleted), MRR table and Enterprise tier deleted, APQC demoted to a
+footnote, mainnet scan relabelled not-a-rate, reachable beachhead
+(SDP batch operators / anchors, none contacted), build-vs-buy table,
+small bottom-up sizing labelled ASSUMPTION. INTERFACES/ARCHITECTURE
+framing fixed to three pillars, JS runs / Rust referees.
+JS 768 pass / 0 fail / 35 skipped; Rust 65. Pilot 0, reviewer 0,
+audit 0, WTP unmeasured — unchanged.
+
 ## 28 Dec 2026 — Real-engine browser demo; simulation classifier removed
 The dashboard guided demo and Protect form now run the production
 `PraesidiumClient` (in-memory store) in the browser: press API /
@@ -51,10 +77,3 @@ operations summary and status chart computed from the labelled demo
 dataset (SIMULATION, no production analytics claimed). Light theme
 remains primary. Presentation only.
 JS 736 pass / 0 fail / 35 skipped; Rust 65.
-
-## 28 Dec 2026 — Light theme primary, dashboard on new UI/UX
-Light theme is now the default on every page (dark opt-in via toggle);
-judge, live, verify, and start migrated from inline dark styles to the
-shared design system. Dashboard hero uses the new benefit cards with
-direct Protect/Recover/Verify actions. Presentation only.
-JS 734 pass / 0 fail / 35 skipped; Rust 65.

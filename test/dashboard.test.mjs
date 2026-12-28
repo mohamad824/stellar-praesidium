@@ -8,17 +8,19 @@ const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 
 test('dashboard imports production engine, outcomes computed live', () => {
   const html = read('index.html');
-  assert.match(html, /from '\.\/src\/assurance\.mjs'/);
-  assert.match(html, /validateAssurance\(/);
-  assert.match(html, /TESTNET-EVIDENCE-10\.json/);
+  // Homepage flow decides via the core cross-channel engine
+  // (assets/engine-demo.mjs -> PraesidiumClient), not a fixture.
+  assert.match(html, /from '\.\/assets\/engine-demo\.mjs'/);
+  assert.match(html, /createEngineDemoSession\(\)/);
+  assert.doesNotMatch(html, /duplicate: \{ seen: true \}/);
   assert.doesNotMatch(html, /const SCEN\s*=/);
   assert.doesNotMatch(html, /\['happy-path','GO'/);
   // 60-second judge flow: four live stages, computed not hardcoded.
   for (const id of ['btn-flow', 'stage-validate', 'stage-execute',
     'stage-recover', 'stage-verify'])
     assert.match(html, new RegExp(`id="${id}"`), id);
-  assert.match(html, /lifecycleTransition\('UNKNOWN', 'DRAFT'\)/);
-  assert.match(html, /duplicate: \{ seen: true \}/);
+  assert.match(html, /session\.attempt\('worker-retry'\)/);
+  assert.match(html, /session\.loseResponse\(\)/);
   // Canonical count derived from scripts/validate.mjs, never hand-pinned.
   const canon = read('scripts/validate.mjs')
     .match(/expect (\d+) pass \/ 0 fail \/ (\d+) skipped/);

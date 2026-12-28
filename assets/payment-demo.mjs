@@ -13,6 +13,7 @@ import { strKeyKind } from '../src/validate.mjs';
 import { buildDemoActivity, DEMO_RECIPIENT } from './engine-demo.mjs';
 export { CANONICAL_PAYMENT, JUDGE_DEMO_STATUSES,
   JUDGE_DEMO_STATUS_LABELS, runJudgeDemo, runDemoScenario,
+  runAttackTheGate,
   createEngineDemoSession, ENGINE_DEMO_LABEL, DEMO_RECIPIENT }
   from './engine-demo.mjs';
 

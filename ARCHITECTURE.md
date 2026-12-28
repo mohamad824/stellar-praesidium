@@ -2,7 +2,7 @@
 
 **Payment Assurance Infrastructure — Secure Every Payment. Recover Every Failure.**
 
-GateCheck + SettleBack = Stellar Praesidium. One closed loop, one receipt:
+One closed loop, one receipt (GateCheck/SettleBack are internal engine names from before the rename, not separate products):
 Stellar Praesidium protects marketplace payouts against duplicate payments, uncertain settlement outcomes, and unsafe recovery.
 Three pillars: PROTECT (check payments before execution, prevent
 duplicate and unauthorized payment execution; unsigned handoff) →
@@ -100,20 +100,17 @@ parse XDR.
 
 ## JS / Rust boundary (read this before trusting a verdict)
 
-The Rust kernel (`rust/`, crate `praesidium-kernel`, zero mandatory
-dependencies; PostgreSQL is the optional `postgres` feature) is the
-authoritative decision engine for verdict aggregation, reservation,
-gate structure/sequence/reservation binding, diagnosis, staged
-recovery, settlement proof, submission states, receipts and
-fee-bump pricing. The JS layer is Horizon/XDR transport: live reads,
-unsigned XDR construction via the official Stellar JS SDK, and —
-since the signing-security hardening — **XDR byte binding**
-(`src/signing-gate.mjs`): the kernel does not parse XDR, so envelope
-bytes are bound to plan metadata in JS before a READY verdict is
-issued there. JS must not re-decide what the kernel decides; binding
-is verification of transport bytes against the decision, not a
-second decision. A Rust-only consumer must not sign on a kernel
-verdict alone.
+JavaScript runs the product: the obligation engine
+(`PraesidiumClient` + stores), Horizon/XDR transport, unsigned XDR
+construction via the official Stellar JS SDK, and XDR byte binding
+(`src/signing-gate.mjs`) before any READY verdict. The Rust kernel
+(`rust/`, crate `praesidium-kernel`, zero mandatory dependencies;
+PostgreSQL is the optional `postgres` feature) is the same decision
+rules written independently — a rulebook and a referee. The two
+never call each other at runtime; identical fixtures go to both and
+CI fails unless decisions and receipt hashes match. A Rust-only
+consumer must not sign on a kernel verdict alone (the kernel does
+not parse XDR).
 
 ## State machines
 

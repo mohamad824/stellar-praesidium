@@ -102,7 +102,7 @@ footer{margin-top:40px;color:var(--mut);font-size:13.5px;line-height:1.7;border-
 <p class="lede">Prevent duplicate payouts, handle uncertain outcomes safely, and verify settlement with Stellar ledger evidence.</p>
 <p class="hero-ctas"><a class="btn" href="dashboard.html#guided-demo">Explore Live Demo (Simulation)</a><a class="btn alt" href="#how">How It Works</a></p>
 <div class="chips">
-<span class="chip">JS suite: <b>755 pass / 0 fail / 35 skipped</b> (PostgreSQL suites run in CI)</span>
+<span class="chip">JS suite: <b>768 pass / 0 fail / 35 skipped</b> (PostgreSQL suites run in CI)</span>
 <span class="chip">Pilot <b>0</b> · independent reviewer <b>0</b> · not production-ready</span>
 <span class="chip"><a href="https://github.com/mohamad824/stellar-praesidium">GitHub repo</a></span>
 </div>
@@ -129,7 +129,7 @@ footer{margin-top:40px;color:var(--mut);font-size:13.5px;line-height:1.7;border-
 </div>
 
 <h2>Why this matters — checkable evidence</h2>
-<p class="sub">Bulk payouts on Stellar are real and growing: the Stellar Development Foundation reports SDP partners processed $4.2M year-to-date in Q3 2025 (+50% quarter-over-quarter). Duplicate and erroneous disbursements are a measured operations problem: APQC benchmarking puts the median organization at 1.5% of disbursements duplicate or erroneous. On Stellar mainnet itself, 94–205 payout-class failures appear in every 5,000-transaction window we scanned. None of this is Praesidium adoption — pilot is still 0. Sources, dates, and what each figure does and does not prove: <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/MARKET-FIT.md">docs/MARKET-FIT.md</a>.</p>
+<p class="sub">Bulk payouts on Stellar are real and growing: the Stellar Development Foundation reports SDP partners processed $4.2M year-to-date in Q3 2025 (+50% quarter-over-quarter). Payout-class failures are visible on Stellar mainnet: 94–205 per 5,000-transaction window in a short operator-run scan (23–25 Dec 2026; denominator is all transactions, so a count in a short window — not a failure rate). Footnote only: APQC's 1.5% duplicate/erroneous median is conventional accounts payable, not Stellar evidence. None of this is Praesidium adoption — pilot is still 0, no operator contacted yet. Sources, dates, beachhead, build-vs-buy, and what each figure does and does not prove: <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/MARKET-FIT.md">docs/MARKET-FIT.md</a>.</p>
 <details><summary><b>Demo scenario: a 500-payment payout</b> (simulated numbers)</summary>
 <p class="sub"><b>SIMULATED scenario</b> (deterministic, reproducible with
 <code>node scripts/demo-marketplace-1000.mjs</code>): a business pays 500 marketplace sellers
@@ -146,32 +146,36 @@ Developer quickstart (10 minutes): <a href="https://github.com/mohamad824/stella
 Market-fit report: <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/MARKET-FIT.md">docs/MARKET-FIT.md</a></p></details>
 
 <h2 id="how">How it works — the 60-second judge flow</h2>
-<p class="sub">One click runs the whole closed loop through the production modules
-(<code>src/assurance.mjs</code> and <code>src/chain.mjs</code> —
-the same code the test suite exercises). Every verdict below is computed from
-scenario inputs at click time, never hardcoded. Account evidence here is a
-labelled simulation fixture; real testnet evidence is one button further down.</p>
+<p class="sub">One click runs the whole closed loop through the production
+cross-channel engine (<code>PraesidiumClient</code> via
+<code>assets/engine-demo.mjs</code> — the same code the dashboard and the
+test suite exercise) on the canonical simulated payout
+<b>seller-1048-june · 250.00 USDC</b>. Every decision below is computed at
+click time, never hardcoded; only the payment and its ledger evidence are
+simulated. Real testnet evidence is one button further down.</p>
 <button type="button" id="btn-flow">▶ Run Protect → Recover → Verify</button>
 <a class="btn alt" href="live.html">Live end-to-end testnet: connect Freighter or one-click disposable</a>
 <div class="flow" id="flow">
  <section class="stage" id="stage-validate"><div class="n">1</div>
-  <h3>Protect — validity check</h3><p>Deterministic GO / RISKY / WILL_FAIL / UNVERIFIED with reason
-  codes and remediation, before anything is signed. GO is not a guarantee.</p>
+  <h3>Protect — one execution claim</h3><p>The API attempt is validated
+  (StrKey checksum included) and granted the one ALLOW claim for this
+  obligation, sealed in a hash-chained decision receipt.</p>
   <div class="verdict" aria-live="polite">waiting…</div></section>
  <section class="stage" id="stage-execute"><div class="n">2</div>
-  <h3>Protect — one execution claim</h3><p>Exactly-once reservation + final gate + one-time signing
-  authorization (in-process only — it binds this validated envelope
-  inside the gate process). The same payout presented again is rejected as a duplicate;
-  the operator and their signer live outside Praesidium and are not controlled
-  by this application: signing a DRAFT or out-of-band bypasses these controls.</p>
+  <h3>Protect — duplicates &amp; conflicts refused</h3><p>Worker retry and
+  manual resend of the same obligation are DUPLICATE before signing; the
+  same reference at 500.00 USDC is CONFLICT. The operator and their signer
+  live outside Praesidium: signing out-of-band bypasses these controls.</p>
   <div class="verdict" aria-live="polite">waiting…</div></section>
  <section class="stage" id="stage-recover"><div class="n">3</div>
-  <h3>Recover</h3><p>An uncertain outcome lands in UNKNOWN and stays fail-closed:
-  direct reissue is refused by the state machine. Only ledger proof resolves it.</p>
+  <h3>Recover</h3><p>The submission response is lost: the outcome lands in
+  UNKNOWN, stays fail-closed, and a retry during UNKNOWN is refused.
+  Only ledger evidence resolves it — never a blind resend.</p>
   <div class="verdict" aria-live="polite">waiting…</div></section>
  <section class="stage" id="stage-verify"><div class="n">4</div>
-  <h3>Verify</h3><p>Every decision is sealed into a SHA-256 hash chain. Flip one
-  character and verification fails — try it in the portal below.</p>
+  <h3>Verify</h3><p>Simulated ledger evidence through the real VERIFY path
+  settles the payout exactly once; the decision-receipt chain verifies and
+  a tampered copy is rejected.</p>
   <div class="verdict" aria-live="polite">waiting…</div></section>
 </div>
 <p class="flow-note" id="flow-note">Prefer the terminal? <code>npm ci &amp;&amp; npm run demo:60</code>
@@ -195,21 +199,17 @@ proves commitment, not evidence correctness.</div>
 Secure Every Payment. Recover Every Failure. — no custody, no keys, never signs, never submits.</footer>
 </main>
 <script type="module">
-import { validateAssurance, lifecycleTransition } from './src/assurance.mjs';
-import { appendEntry, verifyChain } from './src/chain.mjs';
+import { createEngineDemoSession, CANONICAL_PAYMENT }
+  from './assets/engine-demo.mjs';
 const esc = s => String(s ?? '').replace(/[&<>"]/g,
   c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let A = null;
-async function accounts() {
-  if (A) return A;
-  const doc = await (await fetch('docs/TESTNET-EVIDENCE-10.json')).json();
-  A = doc.accounts; return A;
-}
 const sleep = ms => new Promise(r =>
   setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms));
 
-// 60-second judge flow: four stages, each computed live by the
-// production engine from fixture inputs at click time.
+// 60-second judge flow: four stages decided live by the production
+// cross-channel engine (PraesidiumClient, in-memory store) on the
+// canonical simulated payout. Only the payment + ledger evidence
+// are simulated; every decision and receipt is real engine output.
 async function runFlow() {
   const btn = document.getElementById('btn-flow');
   btn.disabled = true;
@@ -220,22 +220,7 @@ async function runFlow() {
     s.querySelector('.verdict').textContent = 'waiting…';
   }
   try {
-    const a = await accounts();
-    const nowMs = Date.now();
-    const input = { sender: a.sender, destination: a.destination, asset: 'XLM',
-      amount: '10', memo: 'pay-1',
-      networkPassphrase: 'Test SDF Network ; September 2015',
-      expectedNetwork: 'testnet', feeStroops: 100,
-      timebounds: { minTime: 0, maxTime: Math.floor(nowMs / 1000) + 300 },
-      sequence: '101', idempotencyKey: 'flow-1' };
-    const acct = { exists: true, sequence: '100', balanceXlm: '1000',
-      subentryCount: 1, balances: {} };
-    const evidence = { fetchedAtMs: nowMs, senderAccount: acct, destAccount: acct };
-    let chain = [];
-    const seal = (type, payload) => {
-      chain = appendEntry(chain, { type, atMs: Date.now(),
-        payload: { ...payload, simulation: true } });
-    };
+    const session = createEngineDemoSession();
     const step = async (i, compute) => {
       stages[i].classList.add('active');
       await sleep(650);
@@ -249,36 +234,33 @@ async function runFlow() {
       await sleep(350);
     };
     await step(0, () => {
-      const v = validateAssurance(input, evidence, { nowMs });
-      seal('validate', { verdict: v.verdict, codes: v.reasonCodes });
-      return `<span class="${esc(v.verdict)}">${esc(v.verdict)}</span> — ready for human signing (unsigned handoff)\nreason codes: ${esc(v.reasonCodes.join(', ') || 'none')}`;
+      const r = session.attempt('api');
+      return `API attempt: <span class="GO">${esc(r.decision)}</span> — the one execution claim for ${esc(CANONICAL_PAYMENT.id)}\nreceipt #${esc(r.receipt.seq)} <span class="mono">${esc(r.receipt.receiptHash.slice(0, 16))}…</span>`;
     });
     await step(1, () => {
-      const first = validateAssurance(input, evidence, { nowMs });
-      const replay = validateAssurance(input,
-        { ...evidence, duplicate: { seen: true } }, { nowMs });
-      seal('execute', { first: first.verdict, replay: replay.verdict,
-        codes: replay.reasonCodes });
-      return `first reserve: <span class="${esc(first.verdict)}">${esc(first.verdict)}</span>\nsame payout again: <span class="${esc(replay.verdict)}">${esc(replay.verdict)}</span> — duplicate rejected (${esc(replay.reasonCodes.join(', '))})`;
+      const worker = session.attempt('worker-retry');
+      const manual = session.attempt('manual-resend');
+      const conflict = session.attempt('manual-resend',
+        { amount: CANONICAL_PAYMENT.changedAmount });
+      return `worker retry: <span class="WILL_FAIL">${esc(worker.decision)}</span> · manual resend: <span class="WILL_FAIL">${esc(manual.decision)}</span>\nsame reference at ${esc(CANONICAL_PAYMENT.changedAmount)} USDC: <span class="WILL_FAIL">${esc(conflict.decision)}</span> (${esc((conflict.conflictFields ?? []).join(', '))}) — all stopped before signing`;
     });
     await step(2, () => {
-      const reissue = lifecycleTransition('UNKNOWN', 'DRAFT');
-      const recover = lifecycleTransition('UNKNOWN', 'RECOVERY');
-      seal('recover', { reissueRefused: !reissue.ok, recoverOk: recover.ok });
-      return `outcome UNKNOWN → direct reissue <span class="WILL_FAIL">refused</span> (${esc(reissue.reason)})\nUNKNOWN → RECOVERY: ${recover.ok ? '<span class="GO">allowed</span>' : 'refused'} — resolve from ledger proof only`;
+      const lost = session.loseResponse();
+      const retry = session.attempt('worker-retry');
+      return `response lost → <span class="WILL_FAIL">${esc(lost.entry.decision)}</span> held fail-closed\nretry during UNKNOWN: <span class="WILL_FAIL">${esc(retry.decision)}</span> (${esc(retry.reasonCode)}) — never blindly resent`;
     });
     await step(3, () => {
-      const check = verifyChain(chain, { nowMs: Date.now() });
-      const tampered = chain.map((e, i) => i === 0
-        ? { ...e, payload: { ...e.payload, verdict: 'FORGED' } } : e);
-      const forged = verifyChain(tampered, { nowMs: Date.now() });
-      return `evidence chain: ${chain.length} entries, verify <span class="GO">ok=${esc(check.ok)}</span>\nhead ${esc(check.head.slice(0, 16))}…\none forged character: <span class="WILL_FAIL">ok=${esc(forged.ok)}</span> (${esc(forged.errors[0] || '')})`;
+      const settled = session.settleWithSimulatedEvidence();
+      const chain = session.verifyChain();
+      const tamper = session.tamperCheck();
+      return `simulated ledger evidence → <span class="GO">${settled.status === 'VERIFIED' ? 'SETTLED' : esc(settled.status)}</span> exactly once\nreceipt chain: ${esc(chain.length)} receipts, verify <span class="GO">ok=${esc(chain.ok)}</span>; tampered copy <span class="WILL_FAIL">ok=${esc(tamper.tampered.ok)}</span>`;
     });
     document.getElementById('flow-note').innerHTML =
-      'Flow complete — every verdict above was computed in your browser just now ' +
-      'from simulation fixtures. Real testnet counterparts: open the testnet ' +
-      'evidence below, then verify it yourself in the portal. Terminal version: ' +
-      '<code>npm ci &amp;&amp; npm run demo:60</code> (4/4 PASS = exit 0).';
+      'Flow complete — every decision above was made in your browser just now ' +
+      'by the production cross-channel engine on a simulated payment ' +
+      '(REAL ENGINE · SIMULATION payment — no money moves). Attack it: ' +
+      '<a href="dashboard.html#attack-the-gate">Attack the gate</a>. ' +
+      'Terminal version: <code>npm ci &amp;&amp; npm run demo:60</code> (4/4 PASS = exit 0).';
   } catch (e) {
     document.getElementById('flow-note').textContent =
       `Flow error: ${e.message} — offline/unreachable evidence is UNVERIFIED, never GO.`;

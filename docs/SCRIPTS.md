@@ -22,6 +22,7 @@ one group, so this map cannot silently drift.
 - `npm run validate` — `node scripts/validate.mjs` (full validation: demo, JS suite, Rust, evidence verifier)
 - `npm run demo:channels` — `node scripts/demo-three-channels.mjs` (one obligation, three channels, one ALLOW)
 - `npm run demo:postgres:channels` — `node scripts/demo-postgres-cross-instance.mjs` (real PostgreSQL required; exits 2 NOT RUN without one, never a substituted simulation)
+- `npm run example` — `node examples/quickstart.mjs` (developer golden path: create → ALLOW → DUPLICATE → CONFLICT → UNKNOWN → passport, offline)
 - `npm run verify:passport` — `node scripts/verify-passport.mjs <passport.json>` (standalone passport verifier, no instance, no network)
 
 Internal tooling, no npm alias (not judge surface; kept because each

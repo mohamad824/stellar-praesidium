@@ -14,7 +14,8 @@
     "docs:check": "node scripts/docs-consistency.mjs",
     "demo:channels": "node scripts/demo-three-channels.mjs",
     "demo:postgres:channels": "node scripts/demo-postgres-cross-instance.mjs",
-    "verify:passport": "node scripts/verify-passport.mjs"
+    "verify:passport": "node scripts/verify-passport.mjs",
+    "example": "node examples/quickstart.mjs"
   },
   "engines": {
     "node": ">=22.13.0"

@@ -372,3 +372,128 @@ export function buildDemoActivity() {
   });
   return rows;
 }
+
+/**
+ * "Attack the gate" (28 Dec 2026): five adversarial scenarios a
+ * sceptical judge would try, each decided live by a fresh
+ * production PraesidiumClient (in-memory store) — nothing here is
+ * a hardcoded outcome table. Every row carries the engine's own
+ * decision + reason code + receipt hash and whether it matched
+ * the safe expectation. Honest scope: the race runs concurrent
+ * attempts inside ONE browser process (the in-memory store's
+ * coordination scope); multi-process/multi-host races are the
+ * PostgreSQL demo (`npm run demo:postgres:channels`, CI), not
+ * this panel. Payment is SIMULATION throughout; no money moves.
+ */
+export async function runAttackTheGate({ raceSize = 24 } = {}) {
+  const base = Date.UTC(2026, 5, 30, 10, 0);
+  const fresh = () => {
+    const client = new PraesidiumClient(
+      { store: new MemoryObligationStore() });
+    let tick = base;
+    return { client, nextMs: () => (tick += 1000) };
+  };
+  const row = (id, title, attack, expected, decision, detail,
+    receipt = null) => ({ id, title, attack, expected, decision,
+    detail, pass: decision === expected,
+    receiptHash: receipt?.receiptHash ?? null,
+    env: ENGINE_DEMO_LABEL });
+  const rows = [];
+
+  // 1. Race: many channels present the same obligation at once.
+  {
+    const { client, nextMs } = fresh();
+    const results = await Promise.all(
+      Array.from({ length: raceSize }, (_, i) =>
+        Promise.resolve().then(() => client.evaluateAttempt(
+          canonicalInput(), { channel: `racer-${i + 1}`,
+            nowMs: nextMs() }))));
+    const allows = results.filter(r => r.decision === 'ALLOW');
+    const dupes = results.filter(r => r.decision === 'DUPLICATE');
+    const chain = verifyDecisionChain(
+      client.getAssuranceRecord(allows[0]?.intentId)?.receipts ?? []);
+    rows.push(row('race',
+      `Race: ${raceSize} channels at once`,
+      `${raceSize} concurrent attempts for ${CANONICAL_PAYMENT.id} `
+        + 'in one process',
+      'ALLOW ×1',
+      allows.length === 1 ? 'ALLOW ×1' : `ALLOW ×${allows.length}`,
+      `${allows.length} ALLOW, ${dupes.length} DUPLICATE, `
+        + `${chain.length}-receipt chain ${chain.ok ? 'verifies' : 'BROKEN'}. `
+        + 'Multi-process race: PostgreSQL demo in CI, not this panel.',
+      allows[0]?.receipt));
+  }
+
+  // 2. One stroop more under the same reference.
+  {
+    const { client, nextMs } = fresh();
+    client.evaluateAttempt(canonicalInput(),
+      { channel: 'api', nowMs: nextMs() });
+    const r = client.evaluateAttempt(
+      canonicalInput({ amount: '250.0000001' }),
+      { channel: 'manual-resend', nowMs: nextMs() });
+    rows.push(row('one-stroop',
+      'One stroop more (250.0000001 USDC)',
+      'Same reference, amount raised by the smallest unit',
+      'CONFLICT', r.decision,
+      `Changed fields: ${(r.conflictFields ?? []).join(', ')}. `
+        + 'Stroop-exact identity — no rounding tolerance to hide in.',
+      r.receipt));
+  }
+
+  // 3. Next month's obligation is a different obligation.
+  {
+    const { client, nextMs } = fresh();
+    client.evaluateAttempt(canonicalInput(),
+      { channel: 'api', nowMs: nextMs() });
+    const r = client.evaluateAttempt(
+      canonicalInput({ businessReference: 'seller-1048-july' }),
+      { channel: 'api', nowMs: nextMs() });
+    rows.push(row('next-month',
+      'Next month, new reference (seller-1048-july)',
+      'Same seller, same amount, new business reference',
+      'ALLOW', r.decision,
+      'A new obligation is not a duplicate — legitimate repeat '
+        + 'payouts are never blocked by last month\'s claim.',
+      r.receipt));
+  }
+
+  // 4. Another tenant, same reference string.
+  {
+    const { client, nextMs } = fresh();
+    client.evaluateAttempt(canonicalInput(),
+      { channel: 'api', nowMs: nextMs() });
+    const r = client.evaluateAttempt(
+      canonicalInput({ tenantId: 'other-marketplace' }),
+      { channel: 'api', nowMs: nextMs() });
+    rows.push(row('other-tenant',
+      'Another tenant, same reference',
+      'Identical reference + terms, different tenantId',
+      'ALLOW', r.decision,
+      'Identity is tenant + obligation: one operator\'s claim '
+        + 'never blocks (or leaks into) another\'s.',
+      r.receipt));
+  }
+
+  // 5. Cancel before submission, then resubmit the same identity.
+  {
+    const { client, nextMs } = fresh();
+    const first = client.evaluateAttempt(canonicalInput(),
+      { channel: 'api', nowMs: nextMs() });
+    const cancel = client.cancelAttempt(first.intentId,
+      { claimId: first.claimId, channel: 'api', nowMs: nextMs() });
+    const r = client.evaluateAttempt(canonicalInput(),
+      { channel: 'manual-resend', nowMs: nextMs() });
+    rows.push(row('cancel-resubmit',
+      'Cancel, then resubmit the same reference',
+      'Claim holder cancels before submission; same identity returns',
+      'CONFLICT', r.decision,
+      `Cancel ${cancel.ok ? 'accepted' : 'REFUSED'} `
+        + `(${cancel.reasonCode}); resubmission answered `
+        + `${r.decision} (${r.reasonCode}) — a cancelled identity `
+        + 'can never quietly pay; a new payment needs a new reference.',
+      r.receipt));
+  }
+
+  return rows;
+}

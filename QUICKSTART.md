@@ -67,10 +67,73 @@ kit says exactly what to record.
 
 ## 5. Integrate
 
-```js
-import { PraesidiumClient } from 'stellar-praesidium';
-const client = new PraesidiumClient();
+**Install — honest status:** the package is **not published on npm yet**
+(verified 28 Dec 2026: `npm view stellar-praesidium` → 404). Do not
+`npm install stellar-praesidium` expecting this code. Install from git:
+
+```bash
+npm install git+https://github.com/mohamad824/stellar-praesidium.git
 ```
+
+The golden path below is [`examples/quickstart.mjs`](examples/quickstart.mjs)
+— run it in a clone with `npm run example` (offline, simulation
+evidence labelled; output ALLOW → DUPLICATE → DUPLICATE → CONFLICT →
+UNKNOWN → VERIFIED). In your project the import is the package name,
+exactly as written:
+
+```js
+// Golden path — one payout obligation, protected end to end.
+// Run: npm run example (offline; no keys, nothing signed/submitted).
+// In your own project the import is the package name, exactly as here.
+import { PraesidiumClient, verifyEvidencePassport }
+  from 'stellar-praesidium';
+
+// Memory store = single process; production passes a PostgreSQL
+// store via PraesidiumClient.create({ store }). ALWAYS await:
+// memory answers synchronously, PostgreSQL returns promises.
+const client = new PraesidiumClient();
+const obligation = { tenantId: 'my-marketplace',
+  applicationId: 'payouts', businessReference: 'seller-1048-june',
+  payer: 'GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF',
+  beneficiary: 'GAAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQDZ7H',
+  asset: 'XLM', amount: '250.0000000', network: 'testnet', memo: '' };
+
+// 1. Register once: identity = tenant + businessReference.
+const { obligation: made } = await client.createObligation(obligation);
+// 2. PROTECT: the API attempt gets the one execution claim.
+const api = await client.authorizeAttempt(made.id, { channel: 'api' });
+console.log('api          ', api.decision); // ALLOW
+// >>> SIGNER BOUNDARY: only now may YOUR wallet/SDP sign+submit.
+// >>> Praesidium holds no keys and never signs or submits.
+// 3. Retries: DUPLICATE before second signing; changed amount: CONFLICT.
+const attempt = (channel, amount) => client.evaluateAttempt(
+  { ...obligation, amount: amount ?? obligation.amount }, { channel });
+console.log('worker retry ', (await attempt('worker-retry')).decision);
+console.log('manual resend', (await attempt('manual-resend')).decision);
+console.log('amount 500   ', (await attempt('manual-resend', '500')).decision);
+// 4. RECOVER: response lost → UNKNOWN held; retry refused.
+await client.recordSubmission(made.id, { claimId: api.claimId,
+  txHash: 'a1'.repeat(32), uncertain: true });
+console.log('retry unknown', (await attempt('worker-retry')).decision);
+// 5. VERIFY: evidence (simulated; production: verifySettlementOnLedger
+//    vs Horizon) settles once; passport verifies offline.
+const settled = await client.verifySettlement(made.id, { found: true,
+  complete: true, operationMatches: true, hash: 'a1'.repeat(32),
+  ledger: 6483203, successful: true });
+console.log('settlement   ', settled.status, settled.settlementAssurance);
+const passport = await client.exportPassport(made.id);
+console.log('passport     ', verifyEvidencePassport(passport).ok
+  ? 'integrity VERIFIED (authenticity AUTHENTICITY_UNVERIFIED)'
+  : 'INVALID');
+```
+
+**Always `await` client calls.** The memory/file stores answer
+synchronously; the PostgreSQL store returns promises. Code that awaits
+works unchanged on both, and the TypeScript declarations
+(`types/praesidium.d.ts`) type the core facade accordingly
+(`MaybePromise<...>`). Memory = one process, file = one host,
+PostgreSQL = the shared claim across instances — coordination scope is
+the only difference; decisions never differ.
 
 See [INTEGRATION.md](INTEGRATION.md) for where Praesidium sits beside
 SDP, wallets, signers, and Horizon/RPC — and where it (Soroban anchoring and x402 are archived, not active integrations)

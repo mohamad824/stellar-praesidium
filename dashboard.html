@@ -150,6 +150,21 @@ receipt you can verify, and tampering with a copy is rejected.</p>
 <ol class="engine-log" id="engine-log" aria-live="polite"></ol>
 <div id="engine-verify-result" aria-live="polite"></div>
 </div>
+<div class="engine-panel" id="attack-the-gate">
+<p><span class="env">REAL ENGINE · SIMULATION payment — no money moves</span></p>
+<h3>Attack the gate: five ways to try to break it</h3>
+<p class="lede">Don't take the guided path's word for it. Each attack below
+runs live against a fresh production <code>PraesidiumClient</code> in your
+browser: race 24 channels at once, raise the amount by one stroop, pay
+next month's obligation, reuse the reference as another tenant, and
+cancel-then-resubmit. The decision, reason and receipt hash are the
+engine's own — the race is one browser process (multi-process races run
+against shared PostgreSQL in CI: <code>npm run demo:postgres:channels</code>).</p>
+<div class="engine-actions">
+<button class="btn" type="button" id="attack-run">Run all five attacks</button>
+</div>
+<div id="attack-result" aria-live="polite"><div class="empty">Not run yet — press the button and watch the gate decide.</div></div>
+</div>
 </section>
 
 <section aria-labelledby="recorded-h" id="payment-evidence">
@@ -354,7 +369,7 @@ Pilot 0 · independent reviewer 0 · no security audit yet.</footer>
 </div></div>
 <script type="module">
 import { DEMO_PAYMENTS, summarize, DEMO_RECIPIENT, STATUS_META,
-  filterPayments, escapeHtml as esc, investigateHorizonTransaction, runDemoScenario, runJudgeDemo, JUDGE_DEMO_STATUSES, JUDGE_DEMO_STATUS_LABELS, CANONICAL_PAYMENT, validateBackendUrl, renderBackendPaymentsHtml, validatePaymentInput, createEngineDemoSession, ENGINE_DEMO_LABEL }
+  filterPayments, escapeHtml as esc, investigateHorizonTransaction, runDemoScenario, runJudgeDemo, runAttackTheGate, JUDGE_DEMO_STATUSES, JUDGE_DEMO_STATUS_LABELS, CANONICAL_PAYMENT, validateBackendUrl, renderBackendPaymentsHtml, validatePaymentInput, createEngineDemoSession, ENGINE_DEMO_LABEL }
   from './assets/payment-demo.mjs';
 const $ = (id) => document.getElementById(id);
 const statusHtml = (st) => `<span class="status ${STATUS_META[st].tone}">${STATUS_META[st].label}</span>`;
@@ -641,6 +656,30 @@ $('engine-reset').addEventListener('click', () => {
   renderEngineLog();
 });
 renderEngineLog();
+
+// Attack the gate: five adversarial scenarios, each decided live by
+// a fresh production PraesidiumClient (assets/engine-demo.mjs).
+$('attack-run').addEventListener('click', async () => {
+  const btn = $('attack-run');
+  btn.disabled = true;
+  try {
+    const rows = await runAttackTheGate();
+    const passed = rows.filter((r) => r.pass).length;
+    $('attack-result').innerHTML =
+      `<p><span class="status ${passed === rows.length ? 'ok' : 'bad'}">${passed}/${rows.length} attacks decided safely</span> <span class="env">${esc(ENGINE_DEMO_LABEL)}</span></p>`
+      + '<ol class="engine-log">'
+      + rows.map((r) => `<li>
+        <span class="decision">${esc(r.decision)}</span>
+        <b>${esc(r.title)}</b>
+        <span class="status ${r.pass ? 'ok' : 'bad'}">${r.pass ? 'as expected' : 'UNEXPECTED'}</span>
+        <br><span class="hint">${esc(r.attack)} → expected ${esc(r.expected)}. ${esc(r.detail)}</span>
+        ${r.receiptHash ? `<br><span class="hint">receipt <span class="mono">${esc(r.receiptHash.slice(0, 16))}…</span></span>` : ''}
+        </li>`).join('')
+      + '</ol>';
+  } catch (e) {
+    $('attack-result').innerHTML = `<div class="card"><p><span class="status bad">Attack panel error</span></p><p>${esc(e.message)}</p></div>`;
+  } finally { btn.disabled = false; }
+});
 
 // Operations summary + status chart, computed from engine-generated
 // activity rows only (SIMULATION payments — never production metrics).

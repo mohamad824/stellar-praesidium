@@ -10,10 +10,17 @@ validation: operator-run
 -->
 
 **Payment Assurance Infrastructure. Secure Every Payment. Recover Every
-Failure.** GateCheck + SettleBack = Stellar Praesidium.
+Failure.** Three pillars only: **PROTECT → RECOVER → VERIFY** (checking a
+payment is valid is the first part of PROTECT). Historical note:
+Praesidium grew out of the GateCheck and SettleBack engines; those are
+internal module names now, not separate products.
 
-Versioned inventory of every interface Praesidium exposes or depends on, with
-the Rust kernel as decision authority. Companion:
+Versioned inventory of every interface Praesidium exposes or depends on.
+Execution truth: **JavaScript runs the product** (the obligation
+engine, stores, Horizon/XDR transport, dashboard); the Rust kernel is
+the same decision rules written independently — a rulebook and a
+referee for parity/differential testing. The two never call each other
+at runtime. Companion:
 [TECHNICAL-REFERENCE.md](TECHNICAL-REFERENCE.md) (audit,
 exactly-once definition, STRIDE), [TECHNICAL-REFERENCE.md](TECHNICAL-REFERENCE.md)
 (shared semantics), [../CLAIMS.md](../CLAIMS.md). Status honesty applies
@@ -23,17 +30,17 @@ recommends; they are not yet enforced by code or CI.
 
 ## 1. Principles
 
-1. **Rust-first decisions.** The Rust kernel (`rust/`, crate
-   `praesidium-kernel`, version `0.2.0`, zero mandatory dependencies) owns
-   safety decisions: verdict aggregation, duplicate reservation, final
-   gate, diagnosis/recovery decision, staged repair verification,
-   settlement verification, receipts/evidence, submission states,
-   fee-bump pricing, assurance risk/lifecycle/chain digests. JavaScript
-   owns Horizon/XDR transport (live reads, unsigned XDR construction via
-   `@stellar/stellar-sdk` 17.4.0, GateCheck preflight via
-   `stellar-gatecheck` 2.1.7) and mirrors decisions for transport-side
-   enforcement. **JS must not re-decide what the kernel decides;
-   disagreement is a bug and parity failure blocks release.**
+1. **JS runs, Rust referees.** The JavaScript layer
+   (`src/index.mjs`, `PraesidiumClient` on memory/file/PostgreSQL
+   obligation stores) is the production decision path judges and
+   operators actually execute, including Horizon/XDR transport and
+   GateCheck preflight via `stellar-gatecheck` 2.1.7. The Rust
+   kernel (`rust/`, crate `praesidium-kernel`, version `0.2.0`, zero
+   mandatory dependencies) re-implements the decision rules
+   independently; identical fixtures must decide identically in
+   both, and parity/differential failure blocks release. Rust is
+   internal testing infrastructure, not a runtime dependency and
+   not a product feature.
 2. **No custody interface exists.** There is no sign, submit, key-import,
    or secret-accepting interface on any surface. Secret-shaped input
    (`S` + 55 base32 chars) is refused. Execution is an unsigned handoff
@@ -151,16 +158,21 @@ import of the entry point is regression-tested
 
 ### TypeScript declarations (`types/praesidium.d.ts`, `ts/example.ts`)
 
-Hand-written declarations for `stellar-praesidium` only (legacy `./top5` subpath removed in final cleanup)
-(136 declared exports, matching runtime), checked by `npm run typecheck`
-(`tsc --noEmit`, strict). Declarations type the JS transport surface
-only and must never override Rust verdicts. Open record shapes use index
-signatures deliberately. **Proposed:** generate or CI-diff declarations
-against runtime exports so drift fails the build.
+Hand-written declarations for `stellar-praesidium` only, checked by
+`npm run typecheck` (`tsc --noEmit`, strict). The core facade is
+fully typed: `ObligationInput`, the `Decision` union,
+`AttemptResult`/`SettlementResult`/`RecoveryResult`, the
+`ObligationStore` contract, and every `PraesidiumClient` method
+(`MaybePromise<...>` — always await; memory/file answer
+synchronously, PostgreSQL returns promises). The wider engine
+inventory keeps open record shapes deliberately. `ts/example.ts`
+exercises the full typed golden path with negative checks.
+**Proposed:** generate or CI-diff declarations against runtime
+exports so drift fails the build.
 
 ## 5. Service interfaces
 
-### REST (`src/rest.mjs`, `aegis rest [port]`, default 8787)
+### REST (`src/rest.mjs`, internal tooling, default 8787)
 
 Decision/read only. No sign/submit route exists. JSON bodies, 1 MiB cap
 (configurable), nesting depth cap 12, secret-shaped values refused,

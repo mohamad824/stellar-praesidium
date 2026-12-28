@@ -318,7 +318,15 @@ export function verifyEvidencePassport(passport) {
     if (!v.ok) return fail(v.detail);
     if (r.intentId !== passport.obligation.id)
       return fail('receipt belongs to a different obligation');
-    if (r.canonicalPayloadHash !== passport.obligation.payloadHash)
+    // A CONFLICT receipt legitimately carries the CHANGED payload's
+    // hash — that difference is the evidence. It must name the
+    // changed fields; every other decision must bind the exact
+    // obligation payload, so a forged ALLOW/SETTLED receipt with a
+    // foreign payload still fails here.
+    if (r.canonicalPayloadHash !== passport.obligation.payloadHash
+        && !(r.decision === 'CONFLICT'
+          && Array.isArray(r.conflictFields)
+          && r.conflictFields.length > 0))
       return fail('receipt payload does not match obligation');
     if (r.seq <= prevSeq)
       return fail('receipts out of order or replayed');
@@ -497,6 +505,20 @@ export class PraesidiumClient {
         reasonCode: 'MALFORMED_ATTEMPT', errors: made.errors };
     return guardStore(() => this.store.evaluate(made.obligation,
       { channel, nowMs }), { decision: 'HOLD' });
+  }
+  /**
+   * Cancel a claimed-but-not-submitted obligation (claim holder
+   * only). After submission cancel is refused — the payment may
+   * already exist on the ledger. A cancelled obligation can never
+   * be resubmitted under the same identity: re-presentation is
+   * CONFLICT (CANCELLED_INTENT_RESUBMITTED), so a genuinely new
+   * payment needs a new business reference.
+   */
+  cancelAttempt(id, { claimId, channel = 'api',
+    nowMs = Date.now() } = {}) {
+    return guardStore(() => this.store.transition(id, 'CANCEL',
+      { claimId, channel, nowMs }),
+      { ok: false, decision: 'HOLD' });
   }
   recordSubmission(id, { claimId, txHash = null, uncertain = false,
     channel = 'api', nowMs = Date.now() } = {}) {
