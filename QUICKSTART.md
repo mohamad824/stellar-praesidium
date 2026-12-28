@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 68b21a4
-timestamp: 2026-12-28T19:46:00+07:00
+commit: 1f938d2
+timestamp: 2026-12-28T20:15:00+07:00
 reproduction: npm ci && npm run demo:60 && npm test
-result: synchronized to anchor 68b21a4; JS 818 pass / 0 fail / 35 skipped operator-run; pilot 0, no independent reviewer
+result: synchronized to anchor 1f938d2; JS 822 pass / 0 fail / 35 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
@@ -90,10 +90,10 @@ reproduction): [examples/README.md](examples/README.md).
 `npm install stellar-praesidium` expecting this code. Install from git:
 
 ```bash
-npm install git+https://github.com/mohamad824/stellar-praesidium.git#68b21a42e5d34e6c65527d3bb47d9897e609ba58
+npm install git+https://github.com/mohamad824/stellar-praesidium.git#1f938d20ff73c1b83c3b55f9543155168990128e
 ```
 
-The install is **pinned to commit `68b21a4`** — the exact code this
+The install is **pinned to commit `1f938d2`** — the exact code this
 page describes. Do not install an unpinned moving branch for
 anything beyond a look; review a newer commit, then move the pin
 deliberately.
@@ -107,7 +107,7 @@ exactly as written:
 ```js
 // Golden path — one payout obligation, protected end to end.
 // Install (not on npm yet), pinned to the reviewed commit:
-//   npm install git+https://github.com/mohamad824/stellar-praesidium.git#68b21a42e5d34e6c65527d3bb47d9897e609ba58
+//   npm install git+https://github.com/mohamad824/stellar-praesidium.git#1f938d20ff73c1b83c3b55f9543155168990128e
 // Then: node quickstart.mjs   (in a clone: npm run example)
 // Offline simulation evidence; no keys, nothing signed/submitted.
 // Every decision is checked: a wrong decision exits non-zero.
@@ -146,7 +146,7 @@ check('retry unknown', (await attempt('worker-retry')).decision, 'UNKNOWN');
 // 5. VERIFY: evidence (simulated; production: verifySettlementOnLedger
 //    vs Horizon) settles once; passport verifies offline.
 const settled = await client.verifySettlement(made.id, { found: true, complete: true,
-  operationMatches: true, hash: 'a1'.repeat(32), ledger: 6483203, successful: true });
+  operationMatches: true, hash: 'a1'.repeat(32), ledger: 1000001 /* simulated ledger, not a real Stellar ledger */, successful: true });
 check('settlement', `${settled.status} ${settled.settlementAssurance}`,
   'VERIFIED RECEIPT_BOUND');
 const passport = await client.exportPassport(made.id);

@@ -4,6 +4,16 @@ Five most recent updates. Full history: git log. Product workflow
 throughout: **PROTECT → RECOVER → VERIFY**. Pilot 0, independent
 reviewer 0, not production-ready.
 
+## 28 Dec 2026 — Judge audit: one proof path, shadow replay step 2
+Dashboard/index/judge/README/Judge Guide now share one canonical
+3-step judge proof path: guided demo (mechanism) -> shadow replay
+on the operator's own CSV (value, ±1 minute, local-only) ->
+`RIVF_SEED=<your-own-seed> ./verify.sh` (evidence). Competing
+"one command" claims demoted to deeper checks; offline demo no
+longer reads as contacting Horizon; author-seed verify no longer
+dresses as independent review. JS 822 pass / 0 fail / 35 skipped;
+Rust 65 pass. Pilot 0, reviewer 0, not production-ready.
+
 ## 28 Dec 2026 — Master Top5: settlement replay, tenant isolation, bound labels
 Master top-5 audit defects closed with 12 new regression tests
 (`test/master-top5-20261228.test.mjs`): settlement evidence that
@@ -78,35 +88,4 @@ the gate and Shadow replay are demoted to collapsed operator/advanced
 panels — backend, API, and tests retained; no feature added. Other
 pages no longer link to removed dashboard anchors. Light theme remains
 primary. JS 799 pass / 0 fail / 35 skipped; Rust 65 pass. Pilot 0,
-reviewer 0, audit 0, WTP unmeasured — unchanged.
-
-## 28 Dec 2026 — Master upgrade: settlement uniqueness + fail-closed evidence
-Three-direction audit (technical / judge / market-docs) reproduced
-15 defect classes, all closed with 16 new regression tests
-(`test/master-upgrade-20261228.test.mjs`): one ledger operation now
-settles exactly one obligation (hash+operation-index uniqueness in
-memory/file/PostgreSQL stores, second settlement refused UNKNOWN);
-malformed obligations and passports fail closed instead of ALLOW /
-throw; submission tracker and recovery autopilot no longer accept
-caller-overridden maxTime or non-boolean success flags; secret-shaped
-material is refused and never persisted by the guard; REST fee cap
-is server-side only and caller-supplied settlement evidence returns
-CALLER_ASSERTED, never proven; payment-intent settlement requires a
-valid signature from a trusted key; Horizon timeouts cover the body
-read; receipts reject garbage hashes, over-int64 amounts and
-freshness windows over 24h (JS+Rust); recovery preconditions require
-fresh timestamps and fee headroom; absence proofs require an
-observation timestamp; diagnosis trusts result XDR over the Horizon
-flag; batch reconciliation never matches on amount alone; unsigned
-envelopes are capped at 24h so they cannot outlive a reservation
-lease. Market/docs: outreach status corrected everywhere
-(introductory outreach 25 Dec, zero replies as of 26 Dec;
-shadow-replay follow-up sent 28 Dec to 8 operators, no reply
-recorded as of the 28 Dec check; pilot 0) with a semantic docs
-gate; PILOT-KIT ask moved to the reachable SDP/anchor beachhead;
-THREAT-MODEL refreshed (T15-T19); INTEGRATION archived surfaces
-labelled; CLAIMS gained cross-channel/shadow-replay/batch rows;
-skipped-test composition stated exactly; enterprise RBAC/retention
-qualified as internal not-yet-wired; second ROI calculator deleted.
-JS 799 pass / 0 fail / 35 skipped locally; Rust 65 pass. Pilot 0,
 reviewer 0, audit 0, WTP unmeasured — unchanged.

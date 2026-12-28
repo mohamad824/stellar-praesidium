@@ -2,7 +2,7 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 68b21a4
+commit: 1f938d2
 timestamp: 2026-12-28T17:46:00+07:00
 reproduction: npm run demo:60
 result: submission draft prepared for owner review; BUIDL not submitted, video held, pilot 0

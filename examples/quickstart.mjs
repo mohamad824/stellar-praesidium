@@ -1,6 +1,6 @@
 // Golden path — one payout obligation, protected end to end.
 // Install (not on npm yet), pinned to the reviewed commit:
-//   npm install git+https://github.com/mohamad824/stellar-praesidium.git#68b21a42e5d34e6c65527d3bb47d9897e609ba58
+//   npm install git+https://github.com/mohamad824/stellar-praesidium.git#1f938d20ff73c1b83c3b55f9543155168990128e
 // Then: node quickstart.mjs   (in a clone: npm run example)
 // Offline simulation evidence; no keys, nothing signed/submitted.
 // Every decision is checked: a wrong decision exits non-zero.

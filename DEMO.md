@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 68b21a4
-timestamp: 2026-12-28T19:46:00+07:00
+commit: 1f938d2
+timestamp: 2026-12-28T20:15:00+07:00
 reproduction: npm run demo:60 && node bin/praesidium.mjs demo && node scripts/docs-consistency.mjs
-result: synchronized to anchor 68b21a4; JS 818 pass / 0 fail / 35 skipped operator-run; pilot 0, no independent reviewer
+result: synchronized to anchor 1f938d2; JS 822 pass / 0 fail / 35 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
@@ -13,7 +13,7 @@ validation: operator-run
 
 Version 0.2.0 · Repo: https://github.com/mohamad824/stellar-praesidium ·
 Demo: https://mohamad824.github.io/stellar-praesidium/
-JS suite: 818 pass / 0 fail / 35 skipped (PostgreSQL suites run in CI).
+JS suite: 822 pass / 0 fail / 35 skipped (PostgreSQL suites run in CI).
 
 Judge one-pager: [`docs/JUDGE-GUIDE.md`](docs/JUDGE-GUIDE.md).
 Everything below is runnable directly; no video is required.

@@ -22,7 +22,7 @@ does not yet have.
 
 ```bash
 git clone https://github.com/mohamad824/stellar-praesidium
-cd stellar-praesidium && ./verify.sh
+cd stellar-praesidium && RIVF_SEED=<your-own-seed> ./verify.sh
 ```
 
 Requirements: `python3` >= 3.9. No `pip install`, no `npm install`,

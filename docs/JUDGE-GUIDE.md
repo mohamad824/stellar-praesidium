@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 68b21a4
-timestamp: 2026-12-28T19:46:00+07:00
+commit: 1f938d2
+timestamp: 2026-12-28T20:15:00+07:00
 reproduction: npm run demo:60
-result: synchronized to anchor 68b21a4; JS 818 pass / 0 fail / 35 skipped operator-run; pilot 0, independent reviewer 0, no security audit, not production-ready
+result: synchronized to anchor 1f938d2; JS 822 pass / 0 fail / 35 skipped operator-run; pilot 0, independent reviewer 0, no security audit, not production-ready
 validation: operator-run
 -->
 
@@ -50,15 +50,13 @@ The core innovation is **Cross-Channel Payment Intent Protection**: one business
 Why trust the decisions? JavaScript runs the product; the same rules written independently in Rust are internal testing only (a rulebook and a referee), not a product feature — the two never call each other, and identical cases must decide identically or the build fails.
 
 ## How can I verify the demo?
-
-- **Browser, no install:** [live demo](https://mohamad824.github.io/stellar-praesidium/) (60-second flow), then the [dashboard](https://mohamad824.github.io/stellar-praesidium/dashboard.html) guided demo — the production engine decides in your browser (press API/Worker/Manual in any order; REAL ENGINE · SIMULATION payment, no money moves; receipts verifiable, tamper rejected; **Attack the gate** panel: race/one-stroop/cancel-resubmit against the same engine; **Shadow replay** panel: paste/open your own payout-attempt CSV and the guard replays it locally in the tab, sealed report downloadable — operator-supplied data, not a pilot). Developer golden path: `npm run example` (package not on npm yet — git install in QUICKSTART).
-- **Terminal:** `npm ci && npm run demo:60` — offline, exit 0 only on 4/4 PASS. Innovation: `npm run demo:channels` (the same payout via API, worker retry, and manual resend, same stable reference and store — exactly one execution permission in that demo); independent processes sharing one PostgreSQL: `npm run demo:postgres:channels` (NOT RUN without a database, executed in CI). Claims and evidence: [PROOF-MATRIX.md](PROOF-MATRIX.md). Full validation: `npm run validate`.
+Three steps, in order: 1. **Mechanism:** [guided demo](https://mohamad824.github.io/stellar-praesidium/dashboard.html#guided-demo) (REAL ENGINE · SIMULATION payment) or `npm ci && npm run demo:60` (offline, 4/4 PASS only, contacts no network). 2. **Value on your own data (±1 minute):** [Shadow replay](https://mohamad824.github.io/stellar-praesidium/dashboard.html#shadow-replay-wrap) — your payout-attempt CSV replayed locally in the tab, nothing uploaded/stored, sealed report downloadable (operator-supplied data, not a pilot; pilot 0). 3. **Evidence:** `RIVF_SEED=<your-own-seed> ./verify.sh` with your own seed, publish pass or fail; plain `./verify.sh` reproduces the author's seed only (independent reviewer 0). Deeper checks, not the judge path: **Attack the gate**, `npm run example`, `npm run demo:channels`, `npm run demo:postgres:channels` (NOT RUN without a database, in CI), `npm run validate`. Claims: [PROOF-MATRIX.md](PROOF-MATRIX.md).
 
 ## What is proven, simulated, and not yet validated?
 
 | Category | What it covers |
 |---|---|
-| Proven (operator-run) | JS 818 pass / 0 fail / 35 skipped locally (PostgreSQL-gated + multihost/netns chaos gates, run in CI), Rust 65 pass; real testnet: 100-payment operator run, SDP 7.2.0 disbursement at ledger 6434451 (archived secondary: x402 settlement at ledger 6443840) |
+| Proven (operator-run) | JS 822 pass / 0 fail / 35 skipped locally (PostgreSQL-gated + multihost/netns chaos gates, run in CI), Rust 65 pass; real testnet: 100-payment operator run, SDP 7.2.0 disbursement at ledger 6434451 (archived secondary: x402 settlement at ledger 6443840) |
 | Simulated (labelled) | The demo payment itself (engine and receipts are production code), the 500-payment scenario, browser-flow fixtures, fault injection |
 | Not yet validated | Pilot operator 0, independent reviewer 0, security audit 0, willingness-to-pay not measured, not production-ready, shared PostgreSQL is not proof of production HA |
 Deprecated extras (x402, ROI, analytics, benchmarks, MPP) are archived outside the product ([archive/REMOVAL-REPORT.md](archive/REMOVAL-REPORT.md)); the product is PROTECT, RECOVER, VERIFY ([archive/RETAINED-CORE.md](archive/RETAINED-CORE.md)). Technical reference (not required reading): [INDEX.md](INDEX.md) · [../ARCHITECTURE.md](../ARCHITECTURE.md) · [../SECURITY.md](../SECURITY.md) · [../CLAIMS.md](../CLAIMS.md). **Reading path 2/7** · Previous: [1. README](../README.md) · Next: [3. Quickstart](../QUICKSTART.md).

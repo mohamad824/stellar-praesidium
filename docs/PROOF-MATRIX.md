@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 68b21a4
-timestamp: 2026-12-28T19:46:00+07:00
+commit: 1f938d2
+timestamp: 2026-12-28T20:15:00+07:00
 reproduction: node scripts/proof.mjs -- --json
-result: synchronized to anchor 68b21a4; JS 818 pass / 0 fail / 35 skipped operator-run; pilot 0, independent reviewer 0, no security audit, not production-ready
+result: synchronized to anchor 1f938d2; JS 822 pass / 0 fail / 35 skipped operator-run; pilot 0, independent reviewer 0, no security audit, not production-ready
 validation: operator-run
 -->
 
@@ -35,7 +35,6 @@ test network, no real money) · **INDEPENDENTLY VERIFIED** (none yet) ·
 | PostgreSQL concurrency | CI postgres suites (part of the 35 locally skipped: PostgreSQL-gated + multihost/netns chaos gates) | exactly one winner | CI | Shared DB, not production HA proof |
 | Multi-instance behavior | CI two-VM 16/16 | duplicate=0, lost sync-acked=0 | CI | Manual promote; no orchestrator proof |
 | Testnet verification | docs/TESTNET-EVIDENCE-10.json, SDP ledger 6434451 (archived secondary: x402 ledger 6443840) | hashes/ledgers recorded, Horizon-checkable | TESTNET, operator-run | Not independently reproduced; pilot 0 |
-
 | Batch safety gate / timeline / reconciliation / exception queue / audit export | `test/batch-assurance.test.mjs`, CI PostgreSQL job | duplicate excess from ledger attributes without obligationId; memo type+value bound; CSV tamper fails by regeneration; exception queue + batch integration EXECUTED markers required in CI (`scripts/batch-integration.mjs`, recorded REAL TESTNET ledger 6483203, not re-fetched) | SIMULATION/CI + recorded testnet evidence | no pilot, no independent validation |
 | Browser guided demo decides with production engine | `assets/engine-demo.mjs` + `src/obligation.mjs` (memory store), `test/real-engine-demo.test.mjs`, dashboard channel buttons any order | ALLOW once in any channel order, DUPLICATE/CONFLICT/UNKNOWN/SETTLED from `decideIntent`, hash-chained receipts verify, tampered copy rejected; browser import graph has no Node/SDK imports | REAL ENGINE · SIMULATION payment (no money moves) | simulated payment + simulated settlement evidence; not a pilot, not production |
 | Fresh testnet E2E at this anchor | `node scripts/demo-e2e-external.mjs`, `docs/e2e-external-workflow-evidence.json` | one ALLOW, two DUPLICATE before signing, CONFLICT, UNKNOWN held, settled exactly once ledger 6483203 tx `242e4a52…45ca2`, unguarded control arm double-paid | REAL TESTNET OPERATOR-RUN 28 Dec 2026 | disposable friendbot accounts, 1 XLM testnet, pilot 0 |
