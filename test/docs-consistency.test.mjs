@@ -57,6 +57,7 @@ function fixtureRepo(t) {
   }
   writeFileSync(join(root, 'docs', 'INDEPENDENT-VALIDATION.md'), syncBody(burn));
   writeFileSync(join(root, 'docs', 'JUDGE-GUIDE.md'), syncBody());
+  writeFileSync(join(root, 'docs', 'PROOF-MATRIX.md'), syncBody());
   writeFileSync(join(root, 'docs', 'TECHNICAL-REFERENCE.md'), syncBody(burn));
   writeFileSync(join(root, 'docs', 'REVIEWER-RESULT-TEMPLATE.md'), syncBody());
   writeFileSync(join(root, 'docs', 'TOP5_TECHNICAL_REPORT.md'), syncBody(burn));

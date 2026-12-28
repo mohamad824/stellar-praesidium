@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: b1bf07b
-timestamp: 2026-12-27T00:00:00Z
+commit: d7cbabb
+timestamp: 2026-12-28T10:27:00+07:00
 reproduction: node scripts/proof.mjs -- --json
-result: proof matrix; canonical proof PASS offline simulation; pilot 0, independent false
+result: synchronized to anchor d7cbabb; JS 726 pass / 0 fail / 35 skipped operator-run; pilot 0, independent reviewer 0, no security audit, not production-ready
 validation: operator-run
 -->
 

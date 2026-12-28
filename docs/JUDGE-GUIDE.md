@@ -5,7 +5,7 @@ status: current
 commit: d7cbabb
 timestamp: 2026-12-26T08:32:00Z
 reproduction: npm run demo:60
-result: synchronized to anchor d7cbabb; JS 726 pass / 0 fail / 35 skipped operator-run; pilot 0, no independent reviewer
+result: synchronized to anchor d7cbabb; JS 726 pass / 0 fail / 35 skipped operator-run; pilot 0, independent reviewer 0, no security audit, not production-ready
 validation: operator-run
 -->
 

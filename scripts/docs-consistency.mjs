@@ -132,6 +132,13 @@ export const SYNC_DOCS = [
     semantic: ['two-vm', 'honest-status'] },
   { file: 'docs/REVIEWER-RESULT-TEMPLATE.md', countScope: 'all', burn: false,
     semantic: ['key-registry', 'honest-status', 'reviewer-package'] },
+  // 28 Dec 2026 (Zul): Judge Guide and Proof Matrix carry the same
+  // anchor/count/honest-status claim as README/CLAIMS, enforced here
+  // so the judge surfaces cannot drift from the product anchor.
+  { file: 'docs/JUDGE-GUIDE.md', countScope: 'all', burn: false,
+    semantic: ['honest-status'] },
+  { file: 'docs/PROOF-MATRIX.md', countScope: 'all', burn: false,
+    semantic: ['honest-status'] },
 ];
 export const SYNC_JSON = 'docs/INDEPENDENT-VALIDATION.json';
 
