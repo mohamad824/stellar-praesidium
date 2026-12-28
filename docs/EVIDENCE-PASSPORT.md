@@ -8,7 +8,7 @@ record can be checked outside the original instance.
 status: current
 commit: e1f20ea
 timestamp: 2026-12-27
-reproduction: node --test test/obligation-sdk.test.mjs && node scripts/demo-ecosystem-90.mjs
+reproduction: node --test test/obligation-sdk.test.mjs && node scripts/demo-three-channels.mjs
 result: passport export, standalone verification, tamper detection and redaction tested; pilot 0, no independent reviewer
 validation: operator-run
 -->

@@ -1,7 +1,7 @@
-# SHA-256 checksums, 28 Dec 2026 (docs/ULTIMATE-SECURITY-TOOLS.md).
+# SHA-256 checksums, 29 Dec 2026.
 # Verify from repo root: sha256sum -c docs/SHA256SUMS
 95665664c90fa3757ce18037789c20fe5be6ef65dcc6118da39efa2cb33b5df1  docs/sbom.cdx.json
-842f15a0a4438b98973db1b082b0a7daac57271c0169c4dd9ee92f03bb2c5e75  package.json
+57ba1d63503fa86d1020ce80ed986eef4bba53f01a2bed964e37cf62c09c99dd  package.json
 468506a2e2c8782d4cfa9508ab937a3f9af6e64cf83b956576d81a275c2579d3  package-lock.json
 a8b15f98baf2b8acd592f712b9f8fd012ba23c416026b7c3ccbbd28ea6d31843  rust/Cargo.toml
 a28046a1bd63f65959c08da55aad79556d431b4bc626fefdbf59d255faf2e614  rust/Cargo.lock

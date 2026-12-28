@@ -4,6 +4,19 @@ Five most recent updates. Full history: git log. Product workflow
 throughout: **PROTECT → RECOVER → VERIFY**. Pilot 0, independent
 reviewer 0, not production-ready.
 
+## 29 Dec 2026 — Deletion audit: iteration screenshots and dead surfaces removed
+Removed 102 unreferenced iteration screenshots from `docs/ux/`
+(kept the four BUIDL-shortlisted shots and the latest judge-audit
+set), the stale dashboard preview, three unreferenced 25 Dec
+result JSONs, two unreferenced example receipt bundles, and four
+dead demo/script surfaces (`demo/bench.mjs`,
+`demo/distributed2-outcomes.mjs`,
+`scripts/demo-stellar-integration.mjs`,
+`scripts/demo-ecosystem-90.mjs`) whose functions are covered by
+retained demos and tests. No evidence artifact, test, or product
+behavior removed; git history retains the deleted files.
+`docs/SHA256SUMS` package.json hash refreshed.
+
 ## 28 Dec 2026 — Judge audit: one proof path, shadow replay step 2
 Dashboard/index/judge/README/Judge Guide now share one canonical
 3-step judge proof path: guided demo (mechanism) -> shadow replay
@@ -74,18 +87,3 @@ table, SDP `external_payment_id`/PENDING credited, identity and
 Rust/JS roles synchronized in INDEPENDENT-VALIDATION. JS 806 pass /
 0 fail / 35 skipped; Rust 65 pass. Pilot 0, reviewer 0, audit 0,
 WTP unmeasured — unchanged.
-
-## 28 Dec 2026 — Dashboard simplification: one dashboard, three pillars
-Sidebar is exactly Overview / Protect / Recover / Verify. Removed from
-the dashboard: Tier 2 operational-support section, operations summary
-and status chart, batch section, duplicate guided scenario, backend
-API-key connect surface, system-status cards, Integrations/Security/
-Settings sections, duplicate section tabs, and the payout-hero/channel
-duplication (guided demo + recent activity now sit in Overview; engine
-try-it + Protect form in Protect; UNKNOWN investigation in Recover;
-receipt verification + recorded testnet evidence in Verify). Attack
-the gate and Shadow replay are demoted to collapsed operator/advanced
-panels — backend, API, and tests retained; no feature added. Other
-pages no longer link to removed dashboard anchors. Light theme remains
-primary. JS 799 pass / 0 fail / 35 skipped; Rust 65 pass. Pilot 0,
-reviewer 0, audit 0, WTP unmeasured — unchanged.

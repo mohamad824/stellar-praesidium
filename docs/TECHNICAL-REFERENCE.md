@@ -644,7 +644,7 @@ Out-of-band signing bypassing Praesidium cannot be prevented
 ## Distributed 2.0, Sentinel outcomes, Proof stages (25 Dec 2026)
 
 - **Distributed 2.0** (`src/internal/distributed2.mjs`,
-  `node demo/distributed2-outcomes.mjs`): sweep of 180 fault runs
+  `test/distributed2-outcomes-stages.test.mjs`): sweep of 180 fault runs
   (5 seeds × 3/5/7 nodes × 20/50 payouts × 6 scenarios) with a
   per-run invariant gate, not averages: RECOVERED 150, HELD_SAFE 30
   (stale-replica: promote nobody), VIOLATION 0; duplicate settlements

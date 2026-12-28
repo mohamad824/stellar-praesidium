@@ -38,7 +38,6 @@ checks something the demo does not): `node scripts/judge-60.mjs`
 `node scripts/judge-scorecard.mjs` (rubric dimensions mapped to
 offline checks, no scores assigned), `node bin/praesidium.mjs demo`
 (simulated walkthrough), `node scripts/why-praesidium.mjs`,
-`node scripts/demo-stellar-integration.mjs`,
 `node scripts/demo-e2e-external.mjs` (REAL TESTNET: separate external
 operator process holds disposable keys, SDK-prepares/signs/submits;
 Praesidium holds no keys, never signs/submits; duplicates blocked
@@ -48,7 +47,6 @@ test), settlement proven from Horizon; evidence
 `docs/e2e-external-workflow-evidence.json`), and the archived demos
 `node scripts/operator-need-comparison.mjs`,
 `node scripts/demo-ecosystem.mjs`,
-`node scripts/demo-ecosystem-90.mjs`,
 `node scripts/demo-marketplace-1000.mjs`.
 Necessity experiment (SIMULATION, machine-readable JSON):
 `node -e "import('./src/obligation.mjs').then(m=>console.log(JSON.stringify(m.runNecessityExperiment(),null,2)))"`.
@@ -70,7 +68,6 @@ Necessity experiment (SIMULATION, machine-readable JSON):
 - internal, no npm alias — `node scripts/evidence-manifest.mjs --verify`
 - `node scripts/wtp-analyze.mjs` — optional, no npm alias
 - `node scripts/stellar-e2e-report.mjs --write` — optional, no npm alias
-- `node demo/distributed2-outcomes.mjs` — distributed outcomes sweep (optional, no npm alias)
 
 ## Security — fuzz, mutation, adversarial, parity
 

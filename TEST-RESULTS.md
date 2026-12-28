@@ -329,7 +329,7 @@ production-ready.
 At that checkpoint: 251 pass / 0 fail / 16 skipped. Pilot 0, no
 independent reviewer, not production-ready.
 
-- **Distributed 2.0 sweep** (`node demo/distributed2-outcomes.mjs`):
+- **Distributed 2.0 sweep** (historical run; sweep script removed 29 Dec 2026, module and tests retained):
   180 runs (5 seeds × 3/5/7 nodes × 20/50 payouts × 6 scenarios),
   RECOVERED 150 / HELD_SAFE 30 / VIOLATION 0, duplicate settlements 0
   (2,157 attempts prevented), lost 0/6,300, consistency violations 0,

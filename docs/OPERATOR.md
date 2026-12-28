@@ -82,8 +82,8 @@ remittance are secondary expansion markets with starters already
 runnable (`examples/starters/`).
 
 **Self-service evaluation (no production data, no operator needed):**
-`npm ci && node scripts/demo-ecosystem-90.mjs` (1,000 obligations, three
-channels, passport), `node -e "import('./src/obligation.mjs').then(m=>console.log(JSON.stringify(m.runNecessityExperiment(),null,2)))"`,
+`npm ci && node scripts/demo-marketplace-1000.mjs` (1,000 simulated
+seller payouts through the cross-channel guard), `node -e "import('./src/obligation.mjs').then(m=>console.log(JSON.stringify(m.runNecessityExperiment(),null,2)))"`,
 `npm run demo:channels`, `node scripts/proof.mjs`. Sample assurance passport
 comes from the demo; security boundary in ../SECURITY.md; pilot
 success criteria in PILOT-KIT.md. Self-evaluation is not
