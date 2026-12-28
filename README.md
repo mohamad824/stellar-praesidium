@@ -4,10 +4,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: a6b2076
+commit: 88d30c9
 timestamp: 2026-12-28T14:05:00+07:00
 reproduction: npm ci && npm run demo:60 && npm test && node scripts/docs-consistency.mjs
-result: synchronized to anchor a6b2076; JS 768 pass / 0 fail / 35 skipped operator-run; pilot 0, no independent reviewer
+result: synchronized to anchor 88d30c9; JS 776 pass / 0 fail / 35 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
@@ -57,7 +57,7 @@ The product is the three pillars — **PROTECT, RECOVER, VERIFY**. All other sur
 
 ## Proof and honest status
 
-- **Tests (anchor `a6b2076`):** JS suite: 768 pass / 0 fail / 35 skipped (PostgreSQL suites run in CI); Rust 65 pass / 0 fail. The anchor is the latest commit that changed product code or tests — later commits touch documentation/validation records only, so these counts describe the current code; `node scripts/docs-consistency.mjs` recomputes the anchor from git history and fails if this README cites an older one. Claim-by-claim: [docs/PROOF-MATRIX.md](docs/PROOF-MATRIX.md).
+- **Tests (anchor `88d30c9`):** JS suite: 776 pass / 0 fail / 35 skipped (PostgreSQL suites run in CI); Rust 65 pass / 0 fail. The anchor is the latest commit that changed product code or tests — later commits touch documentation/validation records only, so these counts describe the current code; `node scripts/docs-consistency.mjs` recomputes the anchor from git history and fails if this README cites an older one. Claim-by-claim: [docs/PROOF-MATRIX.md](docs/PROOF-MATRIX.md).
 - **REAL TESTNET** (real Stellar test network, run by the operator, not a simulation): a 100-payment run and an SDP disbursement at ledger 6434451. SIMULATION proves no real payment settled; CI proves no adoption; PRODUCTION use: none yet.
 - **Not yet validated:** pilot 0, independent reviewer 0, security audit 0, willingness-to-pay not measured. Not production-ready; shared PostgreSQL is not proof of production HA. Market evidence: [docs/MARKET-FIT.md](docs/MARKET-FIT.md).
 - **Who can approve signing, in plain terms:** approval can be kept in memory (one program only), in a file (one computer), or in a shared database (several computers). The exact scopes: A. In-memory unsigned authorization is single-process only. B. File-backed signed authorization and the file burn registry are cross-process on one host/shared filesystem, not multi-host. C. PostgreSQL-backed signed authorization and the PostgreSQL burn registry are shared across hosts using the same PostgreSQL database; not proof of production HA.
