@@ -274,7 +274,7 @@ fn receipt(status: ReceiptStatus) -> PaymentReceipt {
         preflight_verdict: "GO".into(),
         final_gate_result: "READY FOR HUMAN SIGNING".into(),
         status,
-        transaction_hash: Some("settle-hash".into()),
+        transaction_hash: Some("a".repeat(64)),
         operation_index: Some(0),
         ledger: Some(50_001),
         ledger_verification_result: "proven".into(),
@@ -306,7 +306,7 @@ fn receipt_sha256_known_vectors_and_integrity_replay_tamper() {
     // (test/final-hardening.test.mjs) seals to this exact digest.
     assert_eq!(
         verified.integrity_digest,
-        "36dc9801d82d937a6b12eaa985e41613a589c8b5ab1c3e3afd5b2dbb140567f2"
+        "07e17fe5f8168f5ebb184072794e99c8b7bed16298e349da3f9dd2fc82af0460"
     );
     // Tamper any bound field -> digest mismatch.
     let mut tampered = verified.clone();

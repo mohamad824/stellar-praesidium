@@ -17,7 +17,21 @@ export function assetFromLabel(label) {
   if (!v.ok) throw new Error(`invalid asset label: ${v.errors.join('; ')}`);
   return v.native ? S.Asset.native() : new S.Asset(v.code, v.issuer);
 }
-export function buildUnsigned({ source, sequence, operations, memo, networkPassphrase = NETWORK }) {
+export function buildUnsigned({ source, sequence, operations, memo,
+  networkPassphrase = NETWORK, timeoutSec = 24 * 3600,
+  maxTimeSec = null }) {
+  // Envelope validity is capped at the default reservation lease
+  // (24h): a 7-day envelope could land after its reservation
+  // expired and the payout was re-reserved — double-pay window.
+  // maxTimeSec pins an absolute expiry (deterministic demos/tests
+  // running on a fixed clock); the signing gate enforces the same
+  // 24h horizon against its own clock.
+  if (!Number.isFinite(timeoutSec) || timeoutSec <= 0
+      || timeoutSec > 24 * 3600)
+    throw new Error('buildUnsigned: timeoutSec must be within (0, 86400]');
+  if (maxTimeSec != null && (!Number.isSafeInteger(maxTimeSec)
+      || maxTimeSec <= 0))
+    throw new Error('buildUnsigned: maxTimeSec must be a positive integer');
   if (!Array.isArray(operations) || operations.length === 0) {
     throw new Error('buildUnsigned: at least one operation is required');
   }
@@ -28,9 +42,11 @@ export function buildUnsigned({ source, sequence, operations, memo, networkPassp
     { fee: '100', networkPassphrase });
   for (const op of operations) b = b.addOperation(op);
   if (memo) b = b.addMemo(S.Memo.text(String(memo).slice(0, 28)));
-  return b.setTimeout(7 * 24 * 3600).build().toEnvelope().toXDR('base64');
+  return (maxTimeSec != null
+    ? b.setTimebounds(0, maxTimeSec) : b.setTimeout(timeoutSec))
+    .build().toEnvelope().toXDR('base64');
 }
-export function recoveryPlan(diag, { sequences = {}, networkPassphrase = NETWORK } = {}) {
+export function recoveryPlan(diag, { sequences = {}, networkPassphrase = NETWORK, maxTimeSec = null } = {}) {
   if (!diag || typeof diag !== 'object' || Array.isArray(diag)
       || !Array.isArray(diag.operations)
       || diag.operations.some(o => !o || typeof o !== 'object' || Array.isArray(o)))
@@ -75,14 +91,14 @@ export function recoveryPlan(diag, { sequences = {}, networkPassphrase = NETWORK
         signer: o.destination, signerRole: 'recipient', asset: o.asset,
         why: `${o.destination} must ${o.class === 'op_no_trust' ? 'add a trustline for' : 'raise its limit on'} ${o.asset} before the payment can land. Only the recipient can sign this.`,
         fallback: 'If the recipient cannot act, the sender can instead park the funds as a claimable balance so value is reserved and claimable later.' },
-        seq => buildUnsigned({ networkPassphrase,  source: o.destination, sequence: seq, operations: [S.Operation.changeTrust({ asset: assetFromLabel(o.asset) })] }));
+        seq => buildUnsigned({ networkPassphrase, maxTimeSec, source: o.destination, sequence: seq, operations: [S.Operation.changeTrust({ asset: assetFromLabel(o.asset) })] }));
     } else if (o.class === 'op_no_destination') {
       const total = claimableTotals.get(`${o.source ?? diag.source}:${o.destination}:${o.asset}`);
       const parkAmount = fmt(total.stroops);
       emit({ action: 'sender_parks_claimable_for_missing_account', signer: o.source ?? diag.source, signerRole: 'sender/operator',
         payments: [{ destination: o.destination, asset: o.asset, amount: parkAmount, memo: diag.memo ?? '' }],
         why: `${o.destination} does not exist on-chain. A claimable balance reserves ${parkAmount} ${o.asset} (aggregated from ${total.count} failed payment(s)) for that address without needing the account to exist yet; the recipient claims after creating the account. (For XLM, createAccount with >=1 XLM is the alternative.)` },
-        seq => buildUnsigned({ networkPassphrase,  source: o.source ?? diag.source, sequence: seq, memo: diag.memo,
+        seq => buildUnsigned({ networkPassphrase, maxTimeSec, source: o.source ?? diag.source, sequence: seq, memo: diag.memo,
           operations: [S.Operation.createClaimableBalance({ asset: assetFromLabel(o.asset), amount: parkAmount,
             claimants: [new S.Claimant(o.destination, S.Claimant.predicateUnconditional())] })] }));
     } else if (o.class === 'op_underfunded') {
@@ -127,7 +143,7 @@ export function recoveryPlan(diag, { sequences = {}, networkPassphrase = NETWORK
       emit({ action: 'sender_reissues_payments', signer: src, signerRole: 'sender/operator',
         why: `Re-issues ${chunk.length} payment(s) from the failed transaction (${healthyPays.length} healthy-but-rolled-back, ${reissueFailed.length} previously failed (allowlisted classes only)) after recipient prerequisites above are signed. Original memo preserved. Verify no duplicate settlement in reconciliation before signing.`,
         payments: chunk.map(o => ({ destination: o.destination, asset: o.asset, amount: o.amount, memo: diag.memo ?? '', sender: src })) },
-        seq => buildUnsigned({ networkPassphrase,  source: src, sequence: seq, memo: diag.memo,
+        seq => buildUnsigned({ networkPassphrase, maxTimeSec, source: src, sequence: seq, memo: diag.memo,
           operations: chunk.map(o => S.Operation.payment({ destination: o.destination, asset: assetFromLabel(o.asset), amount: o.amount })) }));
     }
   }

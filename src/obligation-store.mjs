@@ -25,7 +25,8 @@ import { withTransaction, serializeOnClient }
 import { brandCapability } from './capability.mjs';
 import { attachPoolErrorHandler } from './observability.mjs';
 import { canonOf, emptyDoc, createInDoc, authorizeInDoc,
-  evaluateInDoc, transitionInDoc, recordOf,
+  evaluateInDoc, transitionInDoc, recordOf, wellFormedObligation,
+  settlementAlreadyBound,
   MemoryObligationStore } from './obligation-store-core.mjs';
 
 export { MemoryObligationStore };
@@ -181,6 +182,9 @@ export class PostgresObligationStore {
   /** Registry insert under the obligation lock; unique tenant+business
    *  reference is the database backstop against identity collision. */
   async create(o) {
+    if (!wellFormedObligation(o))
+      return { ok: false, code: 'MALFORMED_OBLIGATION',
+        errors: ['obligation lacks material terms; refusing fail-closed'] };
     return withTransaction(this.client, async q => {
       await lock(q, `praesidium-intent:${o.id}`);
       const existing = await this.#obligation(q, o.id);
@@ -212,6 +216,9 @@ export class PostgresObligationStore {
   async #authorizeLocked(q, o, { channel = 'api',
     nowMs = Date.now() } = {}) {
     const id = o.id;
+    if (!wellFormedObligation(o))
+      return { decision: 'HOLD', code: 'MALFORMED_OBLIGATION',
+        reasonCode: 'MALFORMED_OBLIGATION' };
     if (o.expiresAtMs != null && nowMs >= o.expiresAtMs)
       return { decision: 'HOLD', code: 'OBLIGATION_EXPIRED',
         reasonCode: 'OBLIGATION_EXPIRED' };
@@ -248,6 +255,10 @@ export class PostgresObligationStore {
    *  terms — one transaction, same semantics as evaluateInDoc. */
   async evaluate(candidate, { channel = 'api',
     nowMs = Date.now() } = {}) {
+    if (!wellFormedObligation(candidate))
+      return { decision: 'HOLD', code: 'MALFORMED_OBLIGATION',
+        reasonCode: 'MALFORMED_OBLIGATION', created: false,
+        obligation: null, receipt: null };
     return withTransaction(this.client, async q => {
       await lock(q, `praesidium-intent:${candidate.id}`);
       await lock(q, 'praesidium-decision-chain');
@@ -294,7 +305,25 @@ export class PostgresObligationStore {
         decision: 'HOLD', reasonCode: 'OBLIGATION_NOT_FOUND' };
       const nowMs = opts.nowMs ?? Date.now();
       const existing = await this.#record(q, id);
-      const t = transitionIntent(existing, event, { ...opts, nowMs });
+      let t = transitionIntent(existing, event, { ...opts, nowMs });
+      // Settlement uniqueness under the decision-chain lock (same
+      // semantics as transitionInDoc): one ledger operation settles
+      // exactly one obligation across all hosts sharing this DB.
+      if (t.ok && t.record?.state === 'SETTLED' && t.ledgerRef) {
+        const { rows } = await q(
+          `SELECT record FROM praesidium_intents
+            WHERE state = 'SETTLED'
+              AND lower(record->>'txHash') = $1`,
+          [String(t.ledgerRef.hash).toLowerCase()]);
+        const boundTo = settlementAlreadyBound(
+          rows.map(r => r.record), id, t.ledgerRef);
+        if (boundTo)
+          t = { ok: false, decision: 'UNKNOWN',
+            reasonCode: 'SETTLEMENT_ALREADY_BOUND_TO_OTHER_OBLIGATION',
+            recoveryOutcome: t.recoveryOutcome ?? null,
+            evidenceRefs: t.evidenceRefs ?? [],
+            ledgerRef: t.ledgerRef, record: null, boundTo };
+      }
       if (t.ok && t.record) await this.#saveRecord(q, t.record);
       const receipt = await this.#appendReceipt(q, { intentId: id,
         canonicalPayloadHash: existing?.canonicalPayloadHash
@@ -305,14 +334,19 @@ export class PostgresObligationStore {
         ledgerRef: t.ledgerRef ?? null, timestampMs: nowMs });
       if (t.ok && t.record) {
         o.status = STATUS_AFTER[t.record.state] ?? o.status;
-        if (t.ledgerRef && !o.settlementRefs.some(
-          r => r.hash === t.ledgerRef.hash
-            && r.ledger === t.ledgerRef.ledger))
+        if (t.record.state === 'SETTLED' && t.ledgerRef
+            && Array.isArray(o.settlementRefs)
+            && !o.settlementRefs.some(
+              r => r.hash === t.ledgerRef.hash
+                && r.ledger === t.ledgerRef.ledger
+                && (r.operationIndex ?? null)
+                  === (t.ledgerRef.operationIndex ?? null)))
           o.settlementRefs.push(t.ledgerRef);
         await this.#saveObligation(q, o);
       }
       return { ok: t.ok, decision: t.decision, reasonCode: t.reasonCode,
         recoveryOutcome: t.recoveryOutcome ?? null,
+        ...(t.boundTo ? { boundTo: t.boundTo } : {}),
         state: t.record?.state ?? existing?.state ?? null, receipt };
     });
   }

@@ -331,8 +331,15 @@ export function assessRecovery(record, evidence = {}) {
   if (ev.ledger != null) refs.push(`ledger:${ev.ledger}`);
   const out = (outcome, reasonCode) => ({ outcome, reasonCode,
     evidenceRefs: refs,
+    // operationIndex binds the exact ledger operation, not just the
+    // transaction: one operation can settle exactly one obligation
+    // (store-level uniqueness, master upgrade 28 Dec 2026).
     ledgerRef: ev.hash && ev.ledger != null
-      ? { hash: ev.hash, ledger: ev.ledger } : null });
+      ? { hash: ev.hash, ledger: ev.ledger,
+          ...(Number.isSafeInteger(ev.operationIndex)
+              && ev.operationIndex >= 0
+            ? { operationIndex: ev.operationIndex } : {}) }
+      : null });
   if (!record) return out('UNKNOWN', 'NO_INTENT_RECORD');
   if (ev.contradictory === true || ev.sourcesAgree === false)
     return out('UNKNOWN', 'CONTRADICTORY_EVIDENCE');
@@ -367,12 +374,19 @@ export function assessRecovery(record, evidence = {}) {
     return out('PENDING_RECONCILIATION', 'SUCCESS_FLAG_UNPROVEN');
   }
   if (ev.found === false) {
+    // Absence proof must also be timestamped at/after the record
+    // last advanced: an undated scan assertion (e.g. a trivial
+    // validBeforeLedger=1 window) proves nothing about THIS
+    // submission and must never authorize a retry.
     const provenAbsent = ev.completeScan === true
       && ev.sourcesAgree === true
       && Number.isSafeInteger(ev.checks) && ev.checks >= 2
       && Number.isSafeInteger(ev.validBeforeLedger) && ev.validBeforeLedger > 0
       && Number.isSafeInteger(ev.scannedThroughLedger)
-      && ev.scannedThroughLedger >= ev.validBeforeLedger;
+      && ev.scannedThroughLedger >= ev.validBeforeLedger
+      && Number.isFinite(ev.observedAtMs)
+      && (!Number.isFinite(record.updatedAtMs)
+        || ev.observedAtMs >= record.updatedAtMs);
     if (provenAbsent)
       return out('SAFE_TO_RETRY', 'ABSENCE_PROVEN_PAST_VALIDITY_WINDOW');
     return out('UNKNOWN', 'NOT_FOUND_ONCE_PROVES_NOTHING');
@@ -448,6 +462,10 @@ export function transitionIntent(existing, event, { claimId = null,
           ledger: (a.outcome === 'CONFIRMED_SUCCESS'
             || a.outcome === 'CONFIRMED_FAILURE')
             ? (a.ledgerRef?.ledger ?? existing.ledger) : existing.ledger,
+          operationIndex: a.outcome === 'CONFIRMED_SUCCESS'
+            ? (a.ledgerRef?.operationIndex ?? existing.operationIndex
+              ?? null)
+            : (existing.operationIndex ?? null),
           updatedAtMs: nowMs } };
     }
     default: return refuse('UNKNOWN_EVENT');

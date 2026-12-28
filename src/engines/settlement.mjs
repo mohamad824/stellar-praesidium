@@ -5,7 +5,7 @@
 // or cross-origin operation pagination all yield UNKNOWN-style
 // non-proof, never a settlement — and hands the structured evidence
 // to the guard, which validates it against the reservation itself.
-import { HORIZON, fetchWithTimeout, HORIZON_UNAVAILABLE_LABEL } from '../horizon-fetch.mjs';
+import { HORIZON, fetchJsonWithTimeout, HORIZON_UNAVAILABLE_LABEL } from '../horizon-fetch.mjs';
 import { normalizeAssetLabel, HASH_RE, memoMatches }
   from './settlement-evidence.mjs';
 
@@ -80,9 +80,20 @@ export async function fetchLedgerEvidence(hash, {
     return { ok: false, outcome: 'malformed_hash', detail: 'Transaction hash must be 64 hex characters.' };
   const wantHash = String(hash).toLowerCase();
   const get = async url => {
-    let res;
-    try { res = await fetchWithTimeout(fetchFn, url, { timeoutMs }); }
-    catch (e) {
+    let res, json, jsonError = false;
+    try {
+      ({ res, json } = await fetchJsonWithTimeout(
+        async (u, init) => {
+          const r = await fetchFn(u, init);
+          if (!r?.ok) return r;
+          return { ...r, ok: r.ok, status: r.status,
+            json: async () => { try { return await r.json(); }
+              catch (e) { jsonError = true; throw e; } } };
+        }, url, { timeoutMs }));
+    } catch (e) {
+      if (jsonError)
+        return { error: 'malformed_evidence',
+          detail: 'Horizon returned unparsable JSON.' };
       const timedOut = e?.name === 'TimeoutError' || e?.name === 'AbortError' || e?.code === 'horizon_timeout';
       return { error: timedOut ? 'horizon_timeout' : 'horizon_unreachable',
         label: HORIZON_UNAVAILABLE_LABEL, stale: true,
@@ -93,8 +104,7 @@ export async function fetchLedgerEvidence(hash, {
     if (!res.ok) return { error: 'horizon_error', status: res.status,
       label: HORIZON_UNAVAILABLE_LABEL, stale: true,
       detail: `${HORIZON_UNAVAILABLE_LABEL}: Horizon HTTP ${res.status}; outcome UNKNOWN, no data substituted.` };
-    try { return { json: await res.json() }; }
-    catch { return { error: 'malformed_evidence', detail: 'Horizon returned unparsable JSON.' }; }
+    return { json };
   };
   const txR = await get(`${base}/transactions/${wantHash}`);
   if (txR.error) return { ok: false, outcome: txR.error, status: txR.status ?? null, label: txR.label ?? null, stale: txR.stale ?? false, detail: txR.detail };

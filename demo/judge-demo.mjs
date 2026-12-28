@@ -224,6 +224,7 @@ function scenario4(ctx) {
     steps: [{ step: 1, action: 'sender_reissues_payments', signer: f.source,
       sequenceUsed: sequence,
       xdr: buildUnsigned({ source: f.source, sequence, memo: f.memo,
+        maxTimeSec: f.nowMs / 1000 + 3600,
         networkPassphrase: f.networkPassphrase,
         operations: [S.Operation.payment({ destination: f.destination,
           asset: S.Asset.native(), amount: f.amount })] }),
@@ -245,6 +246,7 @@ function scenario4(ctx) {
     nowSeconds: f.nowMs / 1000 };
   const modified = { ...plan, steps: [{ ...plan.steps[0],
     xdr: buildUnsigned({ source: f.source, sequence, memo: f.memo,
+        maxTimeSec: f.nowMs / 1000 + 3600,
       networkPassphrase: f.networkPassphrase,
       operations: [S.Operation.payment({ destination: f.attacker,
         asset: S.Asset.native(), amount: '2500' })] }) }] };

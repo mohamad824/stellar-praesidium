@@ -64,7 +64,8 @@ export const REST_ROUTES = Object.freeze([
 
 const HANDLER_OPTIONS = new Set(['guard', 'provider', 'apiKey',
   'tenants', 'tenantRateLimit', 'idempotency', 'nowMs',
-  'deploymentMode', 'env', 'production', 'rateLimit']);
+  'deploymentMode', 'env', 'production', 'rateLimit',
+  'maxFeePerOpStroops']);
 const SERVER_OPTIONS = new Set([...HANDLER_OPTIONS, 'corsOrigins',
   'maxBodyBytes', 'logger', 'requestTimeoutMs', 'headersTimeoutMs']);
 function assertKnownOptions(opts, allowed, where) {
@@ -260,7 +261,15 @@ export function createRestHandler(opts = {}) {
     tenants = null, tenantRateLimit = { max: 120, windowMs: 10000 },
     idempotency = {}, nowMs = () => Date.now(),
     deploymentMode = null, env = undefined, production = null,
-    rateLimit = undefined } = opts;
+    rateLimit = undefined, maxFeePerOpStroops = undefined } = opts;
+  // The fee cap is server configuration, never request input: a
+  // caller raising its own cap in the gate body previously turned
+  // DRAFT — DO NOT SIGN into READY FOR HUMAN SIGNING.
+  if (maxFeePerOpStroops !== undefined
+      && (!Number.isSafeInteger(maxFeePerOpStroops)
+        || maxFeePerOpStroops <= 0))
+    throw new TypeError(
+      'maxFeePerOpStroops must be a positive integer (server option)');
   if (typeof nowMs !== 'function')
     throw new TypeError('nowMs must be a function returning epoch milliseconds');
   if (idempotency !== false && idempotency != null
@@ -471,8 +480,8 @@ export function createRestHandler(opts = {}) {
             confirmations: body.confirmations || [],
             ...(body.expectedNetworkPassphrase
               ? { expectedNetworkPassphrase: body.expectedNetworkPassphrase } : {}),
-            ...(body.maxFeePerOpStroops
-              ? { maxFeePerOpStroops: body.maxFeePerOpStroops } : {}) });
+            ...(maxFeePerOpStroops !== undefined
+              ? { maxFeePerOpStroops } : {}) });
           return reply(200, { ok: gate.ok,
             label: gate.ok ? 'READY FOR HUMAN SIGNING' : 'DRAFT — DO NOT SIGN', gate });
         }
@@ -525,7 +534,15 @@ export function createRestHandler(opts = {}) {
           }
           const v = verifySettlement(body.payout, body.tx, body.operations || [],
             body.operationIndex ?? null);
-          return reply(200, { ok: v.proven, ...v });
+          // Caller-supplied tx/operations can only prove the payout
+          // matches the supplied evidence — the ledger was not
+          // consulted, so this is never "proven" settlement.
+          return reply(200, { ok: v.proven, ...v, proven: false,
+            matchesSuppliedEvidence: v.proven,
+            settlementProven: false,
+            settlementAssurance: 'CALLER_ASSERTED',
+            outcome: v.proven
+              ? 'matches_caller_supplied_evidence' : v.outcome });
         }
         default:
           return reply(404, { ok: false, error: `unknown route: ${route}` });

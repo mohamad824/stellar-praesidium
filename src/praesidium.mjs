@@ -55,12 +55,33 @@ export function gatePlan(plan, { guard, currentSequences = {}, states = {}, rese
   return { stage:'final_gate', reserved: ids.length, gate, label: gate.ok ? 'READY FOR HUMAN SIGNING' : 'DRAFT — DO NOT SIGN' };
 }
 // Stage 6-8 (recover): monitor outcome -> diagnose -> recovery plan.
-export async function recover(hash, { fetchRecord, sequences } = {}) {
-  const record = fetchRecord ? await fetchRecord(hash) : await fetchTx(hash);
+export async function recover(hash, { fetchRecord, sequences,
+  fetchFn } = {}) {
+  let record;
+  try {
+    record = fetchRecord ? await fetchRecord(hash)
+      : await fetchTx(hash, fetchFn);
+  } catch {
+    return { stage:'monitor', status:'unknown', state:'UNKNOWN',
+      detail:'Transaction evidence unavailable; investigate before any retry. UNKNOWN is never confirmed and never safe to reissue.' };
+  }
   if (!record) return { stage:'monitor', status:'unknown', state:'UNKNOWN', detail:'Transaction not found on Horizon; investigate hash before any retry. UNKNOWN is never confirmed and never safe to reissue.' };
-  const diagnosis = diagnoseTx(record);
-  if (record.successful) return { stage:'monitor', status:'success', state:'CONFIRMED', diagnosis };
-  const seqs = sequences || await sequencesFor(diagnosis);
+  let diagnosis;
+  try { diagnosis = diagnoseTx(record); }
+  catch {
+    return { stage:'monitor', status:'unknown', state:'UNKNOWN',
+      detail:'Transaction record could not be decoded; outcome UNKNOWN, never safe to reissue.' };
+  }
+  // Result XDR wins over the Horizon flag (diagnosis.successful is
+  // derived); inconsistent evidence escalates as UNKNOWN.
+  if (diagnosis.verdict === 'inconsistent_evidence')
+    return { stage:'monitor', status:'unknown', state:'UNKNOWN',
+      diagnosis,
+      detail:'Horizon flag contradicts result XDR; outcome UNKNOWN, never safe to reissue.' };
+  if (diagnosis.successful) return { stage:'monitor', status:'success', state:'CONFIRMED', diagnosis };
+  const accounts = [...new Set([diagnosis.source,
+    ...diagnosis.operations.map(o => o.source)].filter(Boolean))];
+  const seqs = sequences || await sequencesFor(accounts, fetchFn);
   const plan = recoveryPlan(diagnosis, { sequences: seqs });
   return { stage:'recover', status:'failed', state:'FAILED', diagnosis, plan };
 }

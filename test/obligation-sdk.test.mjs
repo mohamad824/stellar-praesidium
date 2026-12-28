@@ -77,7 +77,8 @@ test('recovery decisions are explicit and never blind-retry', () => {
     { contradictory: true }).decision, 'REQUIRES_OPERATOR_REVIEW');
   assert.equal(recoveryDecision(record, { found: false,
     completeScan: true, sourcesAgree: true, checks: 2,
-    validBeforeLedger: 100, scannedThroughLedger: 100 }).decision,
+    validBeforeLedger: 100, scannedThroughLedger: 100,
+    observedAtMs: 1 }).decision,
     'SAFE_TO_RETRY');
 });
 

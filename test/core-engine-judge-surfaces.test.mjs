@@ -183,8 +183,8 @@ test('D market fit: one ROI model, no MRR/Enterprise fantasy', () => {
   assert.match(m, /not a\n\s+failure rate|not a failure rate/);
   assert.match(m, /### Beachhead/);
   assert.match(m, /GIZ, UNDP, and the World Food Programme/);
-  assert.match(m, /introductory outreach emails were sent/);
-  assert.match(m, /zero replies and zero bounces/);
+  assert.match(m, /shadow-replay follow-up was sent\s+28 Dec 2026 to\s+8 operators/);
+  assert.match(m, /zero replies as of\s+26 Dec/);
   assert.doesNotMatch(m, /no operator has been contacted/);
   assert.match(m, /### Alternatives and build-vs-buy/);
   assert.match(m, /unique constraint \+ idempotency/);

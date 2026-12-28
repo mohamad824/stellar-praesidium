@@ -574,6 +574,7 @@
         "checks": 2,
         "completeScan": true,
         "found": false,
+        "observedAtMs": 1,
         "scannedThroughLedger": 100,
         "sourcesAgree": true,
         "validBeforeLedger": 100

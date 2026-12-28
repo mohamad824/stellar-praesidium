@@ -1,7 +1,7 @@
 // Engine 2 — Root Cause Engine. Decodes envelope + result XDR (fee-bump inner
 // included), classifies every operation, preserves raw codes as evidence.
 import * as S from '@stellar/stellar-sdk';
-import { HORIZON, NETWORK, fetchWithTimeout } from '../horizon.mjs';
+import { HORIZON, NETWORK, fetchJsonWithTimeout } from '../horizon.mjs';
 const CLASS = {
   paymentNoTrust:'op_no_trust', paymentSrcNoTrust:'op_src_no_trust', paymentUnderfunded:'op_underfunded',
   paymentLineFull:'op_line_full', paymentNoDestination:'op_no_destination', paymentNotAuthorized:'op_not_authorized',
@@ -136,14 +136,25 @@ export function diagnoseTx(record, { expectedMemo } = {}) {
   catch { tx = new S.FeeBumpTransaction(record.envelope_xdr, NETWORK).innerTransaction; }
   const { txCode, ops: codes } = decodeResultCodes(record.result_xdr);
   const memo = tx.memo.type === 'none' ? null : tx.memo.value instanceof Uint8Array ? new TextDecoder().decode(tx.memo.value) : String(tx.memo.value ?? '');
+  // Result XDR is authoritative; the Horizon `successful` flag is
+  // not. A record claiming successful=true over failed result codes
+  // previously diagnosed as "settled" — inconsistent evidence must
+  // surface as such, never as settlement.
   const operations = tx.operations.map((o, i) => {
-    const raw = codes[i]?.raw || (record.successful ? 'success' : 'unknown');
-    const cls = record.successful ? 'success' : classify(raw);
+    const raw = codes[i]?.raw || 'unknown';
+    const cls = classify(raw);
     return { index: i, ...opSummary(o, tx.source), resultCode: raw, class: cls, explanation: EXPLAIN[cls] || EXPLAIN.unknown };
   });
   const failed = operations.filter(o => o.class !== 'success');
+  const derivedSuccessful = txCode === 'txSuccess' && failed.length === 0
+    && codes.length === operations.length;
+  const flagConsistent = typeof record.successful === 'boolean'
+    && record.successful === derivedSuccessful;
   const findings = [];
-  if (!record.successful && operations.length > 1 && failed.length < operations.length)
+  if (!flagConsistent)
+    findings.push({ kind: 'inconsistent_evidence',
+      detail: `Horizon successful flag (${String(record.successful)}) contradicts result XDR (${txCode}); result codes win and the outcome is not treated as settled.` });
+  if (!derivedSuccessful && operations.length > 1 && failed.length < operations.length)
     findings.push({ kind: 'atomic_batch_rollback', detail: `${operations.length - failed.length} of ${operations.length} operations were healthy but rolled back because ${failed.length} failed. Recipients of the healthy operations were NOT paid.` });
   if (expectedMemo && memo !== expectedMemo)
     findings.push({ kind: 'memo_missing_or_wrong', detail: `Expected memo "${expectedMemo}" but transaction memo is ${memo === null ? 'absent' : `"${memo}"`}. Exchange/anchor destinations typically cannot credit without the correct memo.` });
@@ -151,18 +162,22 @@ export function diagnoseTx(record, { expectedMemo } = {}) {
     findings.push({ kind: 'memo_absent', detail: 'Payment carries no memo. Fine for self-custody wallets; a common cause of uncredited deposits at exchanges/anchors.' });
   const byClass = {};
   for (const f of failed) byClass[f.class] = (byClass[f.class] || 0) + 1;
-  return { hash: record.hash, successful: !!record.successful, ledger: record.ledger,
+  return { hash: record.hash, successful: derivedSuccessful,
+    flagConsistent, ledger: record.ledger,
     createdAt: record.created_at, source: tx.source, feeChargedStroops: record.fee_charged,
     memo, txResultCode: txCode, operationCount: operations.length,
     failedCount: failed.length, healthyCount: operations.length - failed.length,
     failureClasses: byClass, operations, findings,
-    verdict: record.successful ? 'settled' : failed.length ? 'failed' : `failed_at_tx_level:${txCode}` };
+    verdict: !flagConsistent ? 'inconsistent_evidence'
+      : derivedSuccessful ? 'settled'
+      : failed.length ? 'failed' : `failed_at_tx_level:${txCode}` };
 }
 export async function scanRecent({ pages = 10, fetchFn = fetch, timeoutMs = 8000 } = {}) {
   let url = `${HORIZON}/transactions?limit=200&order=desc&include_failed=true`;
   let scanned = 0; const failed = []; let first, last, firstT, lastT;
   for (let p = 0; p < pages; p++) {
-    const j = await (await fetchWithTimeout(fetchFn, url, { timeoutMs })).json(); const recs = j._embedded.records;
+    const { json: j } = await fetchJsonWithTimeout(fetchFn, url,
+      { timeoutMs }); const recs = j._embedded.records;
     if (!recs.length) break;
     scanned += recs.length; first ??= recs[0].ledger; firstT ??= recs[0].created_at;
     last = recs.at(-1).ledger; lastT = recs.at(-1).created_at;

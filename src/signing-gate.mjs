@@ -205,6 +205,12 @@ function bindStep(step, plan, ctx) {
     if (BigInt(info.timeBounds.maxTime) <= BigInt(ctx.nowSeconds)) {
       err('envelope timebounds have expired; rebuild, never sign stale XDR');
     }
+    if (BigInt(info.timeBounds.maxTime)
+        > BigInt(ctx.nowSeconds) + 86400n) {
+      err('envelope maxTime exceeds the 24h reservation-lease horizon; '
+        + 'a long-lived envelope can land after its reservation '
+        + 'expires and the payout is re-reserved');
+    }
     if (BigInt(info.timeBounds.minTime) > BigInt(ctx.nowSeconds)) {
       err('envelope minTime is in the future; not signable yet');
     }

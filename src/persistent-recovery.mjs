@@ -155,7 +155,11 @@ export class PersistentRecoveryAutopilot {
       return { ...c.outcome, idempotentReplay: true };
     let rec = null;
     try { rec = await this.lookup(c.payment.hash); } catch { rec = null; }
-    const outcome = !rec
+    // Strict boolean only: a truthy string "false" previously
+    // CONFIRMED a payment, and a missing flag FAILED one — both
+    // manufacture certainty from malformed evidence. Anything but
+    // true/false stays UNKNOWN/WAIT_NO_RETRY.
+    const outcome = !rec || typeof rec.successful !== 'boolean'
       ? { state: 'UNKNOWN', action: 'WAIT_NO_RETRY',
           reasons: ['LEDGER_EVIDENCE_UNAVAILABLE'] }
       : rec.successful

@@ -47,7 +47,9 @@ test('P2 property: reconciliation one-to-one, identical rows beyond evidence not
 test('P2 fault injection: Horizon not-found/timeout path escalates, never blind retry', async () => {
   const missing = await recover('deadbeef', { fetchRecord: async () => null });
   assert.equal(missing.status, 'unknown'); assert.match(missing.detail, /before any retry/);
-  await assert.rejects(() => recover('x', { fetchRecord: async () => { throw new Error('horizon timeout'); } }), /timeout/);
+  const timedOut = await recover('x', { fetchRecord: async () => { throw new Error('horizon timeout'); } });
+  assert.equal(timedOut.status, 'unknown');
+  assert.equal(timedOut.state, 'UNKNOWN');
 });
 test('P2 replay/idempotency: receipt deterministic; settled replay blocked', () => {
   assert.deepEqual(receipt({}), receipt({}));

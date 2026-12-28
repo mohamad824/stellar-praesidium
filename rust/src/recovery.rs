@@ -404,6 +404,7 @@ impl RecoveryCase {
             return Err(format!("{label} evidence lacks sequence/ledger binding"));
         }
         if ev.max_age_ms <= 0
+            || ev.max_age_ms > 600_000
             || account.fetched_at_ms < 0
             || account.fetched_at_ms > ev.now_ms
             || ev.now_ms as i128 - account.fetched_at_ms as i128 > ev.max_age_ms as i128
@@ -525,6 +526,12 @@ impl RecoveryCase {
             parse_stroops(&sender_balance.balance).ok_or("sender balance evidence unparsable")?;
         if sender_amount < amount {
             return Err("sender balance insufficient after top-up; reissue refused".into());
+        }
+        if native && sender_amount < amount + 100 {
+            return Err(
+                "sender XLM balance covers amount but not fee/reserve headroom; reissue refused"
+                    .into(),
+            );
         }
         if !native {
             // Sender side too: an unauthorized/missing sender

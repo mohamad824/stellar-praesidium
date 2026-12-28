@@ -179,7 +179,7 @@ test('absence proven past validity window: SAFE_TO_RETRY; one check is not', () 
   const rec = { state: 'UNKNOWN' };
   assert.equal(assessRecovery(rec, { found: false, completeScan: true,
     sourcesAgree: true, checks: 2, validBeforeLedger: 100,
-    scannedThroughLedger: 100 }).outcome, 'SAFE_TO_RETRY');
+    scannedThroughLedger: 100, observedAtMs: 1 }).outcome, 'SAFE_TO_RETRY');
   assert.equal(assessRecovery(rec, { found: false, completeScan: true,
     sourcesAgree: true, checks: 1, validBeforeLedger: 100,
     scannedThroughLedger: 200 }).outcome, 'UNKNOWN');

@@ -34,6 +34,36 @@ export async function fetchWithTimeout(fetchFn, url, { timeoutMs = HORIZON_TIMEO
   } finally { clearTimeout(timer); }
 }
 
+// Deadline covering headers AND body: a response whose json() never
+// resolves previously hung settlement verification forever despite
+// timeoutMs (master upgrade audit 28 Dec 2026). Returns {res, json};
+// json is parsed only for ok responses (null otherwise). Timeout
+// rejects with the same TimeoutError/horizon_timeout shape.
+export async function fetchJsonWithTimeout(fetchFn, url,
+  { timeoutMs = HORIZON_TIMEOUT_MS } = {}) {
+  const ms = Number.isFinite(timeoutMs) && timeoutMs > 0
+    ? timeoutMs : HORIZON_TIMEOUT_MS;
+  let timer;
+  const deadline = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      const e = new Error(`Horizon request timed out after ${ms}ms (${HORIZON_UNAVAILABLE_LABEL}: no data substituted, outcome UNKNOWN)`);
+      e.name = 'TimeoutError'; e.code = 'horizon_timeout';
+      reject(e);
+    }, ms);
+  });
+  try {
+    return await Promise.race([
+      (async () => {
+        const res = await fetchWithTimeout(fetchFn, url,
+          { timeoutMs: ms });
+        const json = res?.ok ? await res.json() : null;
+        return { res, json };
+      })(),
+      deadline,
+    ]);
+  } finally { clearTimeout(timer); }
+}
+
 // Reachability probe for the judge/demo path. Fresh only on a real
 // HTTP response within the deadline; timeout/error/non-OK is labelled
 // unavailable/stale with no fabricated payload. A fresh probe proves

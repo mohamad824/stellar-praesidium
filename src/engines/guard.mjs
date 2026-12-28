@@ -84,6 +84,21 @@ export function payoutWellFormed(payout) {
         && payout.idempotencyKey.length <= 256));
 }
 const senderCompat = (a, b) => !a || !b || a === b;
+// Secret material never enters any guard store (sync or PostgreSQL):
+// a seed-shaped value anywhere in the payout refuses reservation,
+// and only whitelisted identity fields are ever persisted.
+export function payoutCarriesSecret(payout) {
+  let serialized;
+  try { serialized = JSON.stringify(payout ?? null) ?? ''; }
+  catch { return true; }
+  return /(^|[^A-Z2-7])S[A-Z2-7]{55}([^A-Z2-7]|$)/.test(serialized);
+}
+export const storedPayoutOf = payout => ({
+  sender: payout?.sender ?? null,
+  destination: payout?.destination ?? null,
+  asset: payout?.asset ?? null, amount: payout?.amount ?? null,
+  memo: payout?.memo ?? '', memoType: payout?.memoType ?? null,
+  idempotencyKey: payout?.idempotencyKey ?? null });
 // Single source for extracting a plan's payouts with sender/memo/key resolved.
 export function planPayouts(plan) {
   const out = [];
@@ -311,6 +326,13 @@ export class DuplicateGuard {
         'This may be a legitimate recurring payout or a duplicate — operator confirmation required; not hard-blocked.' };
   }
   reserve(payout, reservedBy = 'operator', { confirmSimilar = false, confirmedBy = null, ttlMs = DEFAULT_RESERVATION_TTL_MS, binding = null } = {}) {
+    // Secret material never enters the guard: a seed-shaped value
+    // anywhere in the payout (sender, extra field, note) refuses
+    // the reservation instead of being persisted verbatim to the
+    // store file (master upgrade audit 28 Dec 2026).
+    if (payoutCarriesSecret(payout))
+      return { reserved: false, blocked: true,
+        detail: 'secret key refused — keys never enter Praesidium' };
     if (!validReservationTtl(ttlMs))
       return { reserved: false, blocked: true,
         detail: 'Malformed reservation ttlMs (finite positive, or null for no expiry); refusing fail-closed.' };
@@ -329,7 +351,8 @@ export class DuplicateGuard {
         sender: payout.sender ?? '', idempotencyKey: payout.idempotencyKey ?? null,
         fingerprint: c.fingerprint, keyed: !!c.key, confirmedSimilar: !!c.requiresConfirmation,
         confirmedBy: c.requiresConfirmation ? (confirmedBy ?? reservedBy) : null,
-        confirmedAt: c.requiresConfirmation ? now : null, payout, binding: vb.binding };
+        confirmedAt: c.requiresConfirmation ? now : null,
+        payout: storedPayoutOf(payout), binding: vb.binding };
       // The store's unique constraint is the final arbiter: if another
       // process/host won the race between check and insert, insert fails
       // and this reserve is refused — never a double reservation.

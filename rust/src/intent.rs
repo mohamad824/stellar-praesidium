@@ -434,6 +434,7 @@ pub struct RecoveryEvidence {
     pub checks: Option<i64>,
     pub valid_before_ledger: Option<i64>,
     pub scanned_through_ledger: Option<i64>,
+    pub observed_at_ms: Option<i64>,
 }
 
 fn is_hash(s: &str) -> bool {
@@ -475,6 +476,7 @@ pub fn assess_recovery(has_record: bool, ev: &RecoveryEvidence) -> (&'static str
         }
         Some(false) => {
             let proven_absent = ev.complete_scan
+                && ev.observed_at_ms.map(|t| t >= 0).unwrap_or(false)
                 && ev.sources_agree == Some(true)
                 && ev.checks.map(|c| c >= 2).unwrap_or(false)
                 && match (ev.valid_before_ledger, ev.scanned_through_ledger) {

@@ -93,9 +93,19 @@ export function verifyReceipt(r, expectedDigest = null) {
       + '(strings, string arrays, integer millisecond timestamps)');
   }
   if (!RECEIPT_STATUSES.includes(r.status)) return fail('unknown receipt status');
-  if (stroops(r.amount) === null || stroops(r.amount) <= 0n) {
-    return fail('receipt amount must be a positive Stellar amount');
+  if (stroops(r.amount) === null || stroops(r.amount) <= 0n
+      || stroops(r.amount) > 9223372036854775807n) {
+    return fail('receipt amount must be a positive Stellar amount within the int64 stroop ceiling');
   }
+  // A present transaction hash must be a real 64-hex ledger hash:
+  // "not-a-hash" previously verified as VERIFIED settlement proof.
+  if (r.transactionHash != null
+      && !/^[0-9a-fA-F]{64}$/.test(r.transactionHash))
+    return fail('receipt transaction hash must be 64 hex characters');
+  // Freshness is evidence policy, not self-declared eternity: a
+  // 20-year window made 10-year-old evidence "fresh".
+  if (r.evidenceFreshnessMs > 86400000)
+    return fail('receipt evidence freshness window exceeds 24h');
   // Closed vocabularies + empty-but-present optionals (Rust parity):
   // garbage verdict/gate strings and ''-vs-absent ambiguity fail closed.
   if (r.idempotencyKey === '' || r.transactionHash === '')

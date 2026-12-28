@@ -291,8 +291,19 @@ export function verifyEvidencePassport(passport) {
     settlementProven: false });
   if (!passport || passport.format !== PASSPORT_FORMAT)
     return fail('unknown passport format');
+  // Malformed shapes fail closed with PASSPORT_INVALID, never throw:
+  // a verifier that crashes on hostile input is a denial of the
+  // evidence check itself (master upgrade audit 28 Dec 2026).
+  if (!passport.obligation || typeof passport.obligation !== 'object'
+      || Array.isArray(passport.obligation)
+      || !Array.isArray(passport.receipts)
+      || passport.receipts.some(r => !r || typeof r !== 'object'))
+    return fail('passport obligation/receipts malformed');
   const { passportHash, ...rest } = passport;
-  if (hashOf(PASSPORT_FORMAT, rest) !== passportHash)
+  let recomputed = null;
+  try { recomputed = hashOf(PASSPORT_FORMAT, rest); }
+  catch { return fail('passport content cannot be canonicalized'); }
+  if (recomputed !== passportHash)
     return fail('passport hash mismatch (tampered or incomplete)');
   if (!passport.redacted) {
     const v = validateObligation(passport.obligation,
@@ -652,6 +663,7 @@ export class PraesidiumClient {
     const r = await this.verifySettlement(id, { found: true,
       complete: true, operationMatches: true,
       hash: look.ledgerRef.hash, ledger: look.ledgerRef.ledger,
+      operationIndex: look.operationIndex,
       successful: true }, opts);
     if (r.status !== 'VERIFIED')
       return { ...r, evidenceSource: 'HORIZON',

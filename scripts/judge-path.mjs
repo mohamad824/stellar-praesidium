@@ -145,6 +145,7 @@ async function stage1(ctx) {
     steps: [{ step: 1, action: 'sender_reissues_payments',
       signer: F.source, sequenceUsed: sequence,
       xdr: buildUnsigned({ source: F.source, sequence,
+        maxTimeSec: F.nowMs / 1000 + 3600,
         memo: payout.memo, networkPassphrase: F.networkPassphrase,
         operations: [S.Operation.payment({
           destination: F.destination, asset: S.Asset.native(),
@@ -301,7 +302,8 @@ function stage4() {
       destination: F.destination, asset, amount: payout.amount }] };
   const plan = recoveryPlan(diag,
     { sequences: { [F.source]: '2000', [F.destination]: '3000' },
-      networkPassphrase: F.networkPassphrase });
+      networkPassphrase: F.networkPassphrase,
+      maxTimeSec: F.nowMs / 1000 + 3600 });
   check(plan.steps.length === 2
     && plan.steps[0].action === 'recipient_adds_trustline'
     && plan.steps[0].signer === F.destination

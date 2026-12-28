@@ -20,7 +20,8 @@
 // validation, not a claim. Anyone holding DB credentials is inside
 // the trust boundary.
 import { payoutDigest, payoutKey, DEFAULT_RESERVATION_TTL_MS, reservationExpired,
-  validateBinding, validReservationTtl, payoutWellFormed } from '../engines/guard.mjs';
+  validateBinding, validReservationTtl, payoutWellFormed,
+  payoutCarriesSecret, storedPayoutOf } from '../engines/guard.mjs';
 import { validateLedgerEvidence } from '../engines/settlement-evidence.mjs';
 import { verifyChain, chainEntryHash, GENESIS_HASH } from '../chain.mjs';
 import { randomUUID } from 'node:crypto';
@@ -279,6 +280,9 @@ export class PostgresGuardStore {
     confirmSimilar = false, confirmedBy = null,
     ttlMs = DEFAULT_RESERVATION_TTL_MS, binding = null,
   } = {}) {
+    if (payoutCarriesSecret(payout))
+      return { reserved: false, blocked: true,
+        detail: 'secret key refused — keys never enter Praesidium' };
     if (!validReservationTtl(ttlMs))
       return { reserved: false, blocked: true,
         detail: 'Malformed reservation ttlMs (finite positive, or null for no expiry); refusing fail-closed.' };
@@ -302,7 +306,8 @@ export class PostgresGuardStore {
         idempotencyKey: payout.idempotencyKey ?? null, fingerprint: c.fingerprint,
         keyed: !!c.key, confirmedSimilar: !!c.requiresConfirmation,
         confirmedBy: c.requiresConfirmation ? (confirmedBy ?? reservedBy) : null,
-        confirmedAt: c.requiresConfirmation ? now : null, payout, binding: vb.binding };
+        confirmedAt: c.requiresConfirmation ? now : null,
+        payout: storedPayoutOf(payout), binding: vb.binding };
       if (!await this.#insert(q, record)) {
         const e = c.key ? await this.#getByKey(q, c.key) : null;
         return { ...c, reserved: false, blocked: true, existing: e,

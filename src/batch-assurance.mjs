@@ -140,7 +140,24 @@ export function buildEvidenceTimeline({ obligationId, receipts = [],
     && Number.isSafeInteger(e.ledger) && e.ledger > 0;
   const proven = ledgerEvidence.find(e => e.successful === true && bound(e));
   const failed = ledgerEvidence.find(e => e.successful === false && bound(e));
-  const contradictory = Boolean(proven && failed);
+  // Contradiction is per-transaction: the SAME hash proven both
+  // successful and failed. Distinct hashes are sequential attempts
+  // — a proven failure followed by a proven success is ordinary
+  // recovery, and a later failed duplicate attempt does not unsettle
+  // a proven settlement.
+  const byHash = new Map();
+  for (const e of ledgerEvidence) {
+    if (!bound(e) || typeof e.successful !== 'boolean') continue;
+    const h = String(e.hash ?? e.txHash).toLowerCase();
+    byHash.set(h, (byHash.get(h) ?? new Set()).add(e.successful));
+  }
+  const attemptHashes = new Set(attempts
+    .map(a => String(a.txHash ?? a.hash ?? '').toLowerCase())
+    .filter(h => /^[0-9a-f]{64}$/.test(h)));
+  const explained = proven && failed
+    && [...byHash.keys()].every(h => attemptHashes.has(h));
+  const contradictory = [...byHash.values()].some(v => v.size > 1)
+    || Boolean(proven && failed && !explained);
   const submitted = attempts.length > 0
     || receipts.some(r => ['ALLOW'].includes(r.decision));
   // Contradictory ledger evidence is UNKNOWN, never silently SUCCESS:
@@ -151,7 +168,7 @@ export function buildEvidenceTimeline({ obligationId, receipts = [],
   return { pillar: 'RECOVER', obligationId, status, events,
     blindRetryAllowed: false, contradictory,
     explanation: contradictory
-      ? 'Ledger evidence contradicts itself (both a proven success and a proven failure are attached). Treat the outcome as UNKNOWN and investigate — never blindly retry.'
+      ? 'Ledger evidence contradicts itself (the same transaction is proven both successful and failed). Treat the outcome as UNKNOWN and investigate — never blindly retry.'
       : status === 'UNKNOWN'
       ? 'A submission may have happened but no ledger evidence proves the outcome. Missing evidence is not proof of failure — investigate, never blindly retry.'
       : status === 'SUCCESS' ? 'Ledger evidence proves settlement.'
@@ -252,8 +269,18 @@ export function reconcileBatch(expected, ledgerTxs = []) {
       row.detail = 'expected amount is malformed; cannot reconcile exactly';
       return;
     }
+    // Empty identity matches empty identity: an expected row (or
+    // ledger row) without sender/destination previously MATCHED on
+    // amount alone. Identity fields are mandatory for a match.
+    if (!senderOf(expected[i]) || !destinationOf(expected[i])) {
+      row.status = 'UNRESOLVED';
+      row.detail = 'expected row lacks sender/destination identity; '
+        + 'amount alone never proves settlement';
+      return;
+    }
     const good = (pool.get(row._key) ?? [])
-      .find(tx => !consumed.has(tx) && tx.successful === true);
+      .find(tx => !consumed.has(tx) && tx.successful === true
+        && senderOf(tx) && destinationOf(tx));
     if (good) {
       consumed.add(good);
       row.status = 'MATCHED'; row.hash = good.hash ?? null;

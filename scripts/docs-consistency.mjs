@@ -136,7 +136,7 @@ export const SYNC_DOCS = [
   // anchor/count/honest-status claim as README/CLAIMS, enforced here
   // so the judge surfaces cannot drift from the product anchor.
   { file: 'docs/JUDGE-GUIDE.md', countScope: 'all', burn: false,
-    semantic: ['honest-status'] },
+    semantic: ['honest-status', 'outreach-status'] },
   { file: 'docs/PROOF-MATRIX.md', countScope: 'all', burn: false,
     semantic: ['honest-status'] },
 ];
@@ -681,6 +681,19 @@ export const SEMANTIC_CLAIMS = {
         allowIf: /\b(?:not|never)\b/i },
       { re: /\bpraesidium (?:signs|submits|custodies|holds (?:the )?keys)\b/i,
         allowIf: /\b(?:never|does not|no)\b/i },
+    ],
+  },
+  'outreach-status': {
+    canonical: 'introductory outreach sent 25 Dec 2026 drew zero replies as of 26 Dec; shadow-replay follow-up sent 28 Dec 2026 to 8 operators (no reply recorded as of the 28 Dec check); pilot 0',
+    required: [
+      [/shadow-replay follow-up was sent\s+28 Dec 2026 to\s+8 operators/i, '28 Dec shadow-replay follow-up to 8 operators stated'],
+      [/zero replies as of\s+26 Dec/i, 'zero replies as of 26 Dec stated'],
+      [/pilot 0/i, 'pilot 0'],
+    ],
+    forbidden: [
+      { re: /shadow[- ]mode (?:pilot )?package[^.]{0,60}(?:not been sent|NOT sent|ready to send)/i },
+      { re: /\bnone contacted\b/i },
+      { re: /has not been sent to anyone/i },
     ],
   },
   'reviewer-package': {

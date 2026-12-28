@@ -107,7 +107,7 @@ const receiptFixture = status => sealReceipt({
   paymentId: 'pay-1', sender: SRC, destination: DST, asset: ASSET,
   amount: '25', memo: 'salary', idempotencyKey: 'pay-1',
   preflightVerdict: 'GO', finalGateResult: 'READY FOR HUMAN SIGNING',
-  status, transactionHash: 'settle-hash', operationIndex: 0, ledger: 50001,
+  status, transactionHash: 'a'.repeat(64), operationIndex: 0, ledger: 50001,
   ledgerVerificationResult: 'proven',
   recoveryActions: ['recipient_adds_trustline'],
   reconciliationResult: 'matched',
@@ -130,4 +130,4 @@ test('receipt integrity, tamper, proposed-not-proven, replay registry', () => {
   assert.equal(registry.register(duplicateOp).ok, false);
 });
 
-const CROSS_LANGUAGE_DIGEST = '36dc9801d82d937a6b12eaa985e41613a589c8b5ab1c3e3afd5b2dbb140567f2';
+const CROSS_LANGUAGE_DIGEST = '07e17fe5f8168f5ebb184072794e99c8b7bed16298e349da3f9dd2fc82af0460';

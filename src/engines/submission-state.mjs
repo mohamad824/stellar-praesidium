@@ -203,8 +203,13 @@ export class SubmissionTracker {
   #evidence(evidence) {
     const e = evidence && typeof evidence === 'object' ? evidence : {};
     const out = {};
+    // maxTime is deliberately NOT caller-suppliable here: the
+    // envelope expiry recorded at markSubmitted() is authoritative.
+    // A caller overriding it into the past previously manufactured
+    // FAILED + safeToPlanRecovery while the envelope was still
+    // valid — a blind-retry double-pay path.
     for (const k of ['record', 'operations', 'operationIndex',
-        'lookup', 'maxTime', 'now'])
+        'lookup', 'now'])
       if (k in e) out[k] = e[k];
     return out;
   }
@@ -219,6 +224,7 @@ export class SubmissionTracker {
     const c = classifySubmission({
       submitted: true, lookup: ev.record ? 'found' : 'not_checked',
       payout: this.payout, expectedHash: this.hash, ...ev,
+      maxTime: this.maxTime,
     });
     if (c.state !== 'CONFIRMED') {
       return this.#reject(`confirmation refused: evidence classifies as ${c.state} (${c.reason})`);
@@ -236,8 +242,8 @@ export class SubmissionTracker {
     const c = classifySubmission({
       submitted: true,
       lookup: ev.record ? 'found' : (ev.lookup || 'not_found'),
-      payout: this.payout, expectedHash: this.hash,
-      maxTime: ev.maxTime ?? this.maxTime, ...ev,
+      payout: this.payout, expectedHash: this.hash, ...ev,
+      maxTime: this.maxTime,
     });
     if (c.state !== 'FAILED') {
       return this.#reject(`failure refused: evidence classifies as ${c.state} (${c.reason}); ` +
@@ -267,6 +273,13 @@ export class SubmissionTracker {
         `${next} requires evidence-gated confirm()/fail(), not a bare observation`);
     }
     if (next === this.state) return { ok: true, state: this.state, reason: 'unchanged' };
+    // Only forward non-terminal moves: a bare observation must not
+    // invent a submission (NOT_SUBMITTED -> PENDING) or rewind one.
+    const FORWARD = { SUBMITTED: ['PENDING', 'UNKNOWN'],
+      PENDING: ['UNKNOWN'], UNKNOWN: ['PENDING'] };
+    if (!(FORWARD[this.state] ?? []).includes(next))
+      return this.#reject(
+        `observation ${this.state} -> ${next} is not a forward transition`);
     return this.#move(next, classification.reason || `observed ${next}`);
   }
 }

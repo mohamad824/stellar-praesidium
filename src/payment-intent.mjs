@@ -85,13 +85,35 @@ export class IntentReplayRegistry {
  */
 export async function verifySettlementForIntent(signed, hash, opts = {}) {
   const i = signed?.intent ?? {};
+  // A forged/unsigned intent must never reach VERIFIED: the intent
+  // signature is verified against the caller's trusted operator key
+  // before any ledger evidence is consulted. Without a trusted key
+  // the authenticity is unverified — INCONCLUSIVE, never VERIFIED.
+  // (Expiry bounds execution authorization, not settlement proof: a
+  // payment settled inside its window stays verifiable afterwards;
+  // the signed expiry field itself is signature-bound.)
+  const { trustedPublicKeyHex, revokedKeyIds = [], ...fetchOpts } = opts;
+  if (!wellFormed(i))
+    return { state: 'INCONCLUSIVE', intentId: i.intentId ?? null,
+      outcome: 'malformed_intent', detail: 'MALFORMED_PAYMENT_INTENT' };
+  const derivedKeyId = signed?.signature?.publicKeyHex
+    ? operatorKeyIdOf(signed.signature.publicKeyHex) : null;
+  if (derivedKeyId && Array.isArray(revokedKeyIds)
+      && revokedKeyIds.includes(derivedKeyId))
+    return { state: 'INCONCLUSIVE', intentId: i.intentId,
+      outcome: 'signing_key_revoked', detail: 'SIGNING_KEY_REVOKED' };
+  const sig = verifyOperatorPayload(INTENT_DOMAIN, i,
+    signed?.signature, trustedPublicKeyHex);
+  if (!sig.ok)
+    return { state: 'INCONCLUSIVE', intentId: i.intentId,
+      outcome: 'intent_authenticity_unverified', detail: sig.reason };
   const reservation = { reservationId: i.intentId, payout: {
     sender: i.sender, destination: i.destination, amount: i.amount,
     asset: i.assetCode === 'XLM' ? 'XLM' : `${i.assetCode}:${i.assetIssuer}`,
     memo: null } };
   try {
     const r = await fetchHorizonSettlement(reservation, hash,
-      { network: i.network ?? 'testnet', ...opts });
+      { network: i.network ?? 'testnet', ...fetchOpts });
     if (r.settled) return { state: 'VERIFIED', intentId: i.intentId, binding: r.binding };
     const inconclusive = /unavailable|timeout|not.?found|unknown|stale|incomplete/i
       .test(`${r.outcome} ${r.detail ?? ''}`);

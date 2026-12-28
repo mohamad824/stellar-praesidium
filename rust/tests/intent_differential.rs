@@ -310,6 +310,7 @@ fn differential_decisions_and_recovery_match_js_fixtures() {
             checks: as_int(get(ev, "checks")),
             valid_before_ledger: as_int(get(ev, "validBeforeLedger")),
             scanned_through_ledger: as_int(get(ev, "scannedThroughLedger")),
+            observed_at_ms: as_int(get(ev, "observedAtMs")),
         };
         let (outcome, reason) =
             assess_recovery(as_bool(get(case, "hasRecord")).unwrap_or(true), &evidence);

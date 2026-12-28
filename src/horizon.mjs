@@ -2,21 +2,24 @@
 import * as S from '@stellar/stellar-sdk';
 export const NETWORK = S.Networks.PUBLIC;
 export { HORIZON, HORIZON_TIMEOUT_MS, HORIZON_UNAVAILABLE_LABEL,
-  fetchWithTimeout, probeHorizon } from './horizon-fetch.mjs';
+  fetchWithTimeout, fetchJsonWithTimeout, probeHorizon }
+  from './horizon-fetch.mjs';
 import { HORIZON, HORIZON_TIMEOUT_MS, HORIZON_UNAVAILABLE_LABEL,
-  fetchWithTimeout }
+  fetchWithTimeout, fetchJsonWithTimeout }
   from './horizon-fetch.mjs';
 export async function fetchTx(hash, fetchFn = fetch, { timeoutMs = HORIZON_TIMEOUT_MS } = {}) {
   if (!/^[0-9a-fA-F]{64}$/.test(String(hash ?? '')))
     throw new Error('invalid transaction hash (expected 64 hex chars)');
-  const r = await fetchWithTimeout(fetchFn, `${HORIZON}/transactions/${hash}`, { timeoutMs });
+  const { res: r, json } = await fetchJsonWithTimeout(fetchFn,
+    `${HORIZON}/transactions/${hash}`, { timeoutMs });
   if (!r.ok) throw new Error(`Horizon ${r.status} for tx ${hash}`);
-  return r.json();
+  return json;
 }
 export async function fetchAccount(account, fetchFn = fetch, { timeoutMs = HORIZON_TIMEOUT_MS } = {}) {
   try {
-    const r = await fetchWithTimeout(fetchFn, `${HORIZON}/accounts/${account}`, { timeoutMs });
-    return r.ok ? r.json() : null;
+    const { res: r, json } = await fetchJsonWithTimeout(fetchFn,
+      `${HORIZON}/accounts/${account}`, { timeoutMs });
+    return r.ok ? json : null;
   } catch { return null; } // timeout/network: treated as not fetched, never as exists
 }
 async function mapLimit(items, limit, fn) {
@@ -89,14 +92,29 @@ export async function fetchAccountEvidence(account, fetchFn = fetch, nowMs = Dat
       label: HORIZON_UNAVAILABLE_LABEL, stale: true, outcome: 'horizon_error',
       detail: `${HORIZON_UNAVAILABLE_LABEL}: Horizon HTTP ${response.status}; no data substituted, exists is UNKNOWN.` };
   }
-  const json = await response.json();
+  let json;
+  try {
+    json = await Promise.race([response.json(),
+      new Promise((_, reject) => setTimeout(() => {
+        const e = new Error('Horizon body timed out');
+        e.code = 'horizon_timeout'; reject(e);
+      }, timeoutMs))]);
+  } catch (e) {
+    return { account, exists: null, sequence: null, ledger: null,
+      fetchedAtMs: nowMs, balances: [], evidenceStatus: 'unavailable',
+      label: HORIZON_UNAVAILABLE_LABEL, stale: true,
+      outcome: e?.code === 'horizon_timeout'
+        ? 'horizon_timeout' : 'malformed_evidence',
+      detail: `${HORIZON_UNAVAILABLE_LABEL}: account evidence body unavailable; exists is UNKNOWN.` };
+  }
   const issuerFlags = {};
   const issuers = [...new Set((json.balances || [])
     .filter(b => b.asset_type !== 'native').map(b => b.asset_issuer))];
   for (const issuer of issuers) {
     try {
-      const r = await fetchWithTimeout(fetchFn, `${HORIZON}/accounts/${issuer}`, { timeoutMs });
-      issuerFlags[issuer] = r.ok ? (await r.json())?.flags?.auth_required === true : null;
+      const { res: r, json: ij } = await fetchJsonWithTimeout(fetchFn,
+        `${HORIZON}/accounts/${issuer}`, { timeoutMs });
+      issuerFlags[issuer] = r.ok ? ij?.flags?.auth_required === true : null;
     } catch { issuerFlags[issuer] = null; }
   }
   const balances = (json.balances || []).map(b => b.asset_type === 'native'

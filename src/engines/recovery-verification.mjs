@@ -93,7 +93,14 @@ export class RecoveryCase {
     if (!(evidence.sequence >= 0) || !(evidence.ledger > 0)) {
       return `${label} evidence lacks sequence/ledger binding`;
     }
-    if (!(ev.maxAgeMs > 0) || evidence.fetchedAtMs > ev.nowMs
+    // Timestamps must be present and finite: missing fetchedAtMs /
+    // nowMs previously compared false against every bound and
+    // passed as "fresh". The freshness window is capped policy,
+    // not caller-declared eternity.
+    if (!Number.isFinite(ev.nowMs) || !Number.isFinite(ev.maxAgeMs)
+      || ev.maxAgeMs <= 0 || ev.maxAgeMs > 600000
+      || !Number.isFinite(evidence.fetchedAtMs)
+      || evidence.fetchedAtMs < 0 || evidence.fetchedAtMs > ev.nowMs
       || ev.nowMs - evidence.fetchedAtMs > ev.maxAgeMs) {
       return `${label} account evidence is stale; fail closed`;
     }
@@ -117,6 +124,13 @@ export class RecoveryCase {
     }
     if (stroops(senderBalance.balance) < amount) {
       return 'sender balance insufficient after top-up; reissue refused';
+    }
+    // Native payout: balance == amount cannot also pay the network
+    // fee (and leaves no reserve), so the reissue would fail
+    // on-chain. Require fee headroom beyond the amount.
+    if (normalizeAssetLabel(this.payout.asset) === 'XLM'
+        && stroops(senderBalance.balance) < amount + 100n) {
+      return 'sender XLM balance covers amount but not fee/reserve headroom; reissue refused';
     }
     if (normalizeAssetLabel(this.payout.asset) !== 'XLM') {
       const trustline = balanceOf(ev.recipient, this.payout.asset);
