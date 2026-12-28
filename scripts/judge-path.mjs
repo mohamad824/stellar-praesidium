@@ -4,17 +4,25 @@
 //   npm ci               (once, after clone; JS dependencies only)
 //   npm run demo:60   (this script; --json for machine-readable)
 //
-//   [1/4] payment succeeds   validate GO -> reserve -> final gate ->
-//                            settlement proven from ledger evidence
-//   [2/4] duplicate rejected cross-channel intent protection, the
-//                            core engine: API ALLOW, worker retry and
-//                            manual resend DUPLICATE, changed amount
-//                            CONFLICT, receipt chain verified
-//   [3/4] UNKNOWN investigated  lost response: held UNKNOWN, reissue
-//                            refused, resolved only by ledger proof
-//   [4/4] failure repaired   missing trustline: WILL FAIL -> unsigned
-//                            repair plan -> staged repair verification
-//                            -> reissue proposed -> settlement verified
+// Narrative (Zul order, 28 Dec 2026): PROBLEM -> PREVENTION ->
+// RECOVERY -> EVIDENCE, inside the three pillars only.
+//   PROBLEM    one payout obligation can arrive through many
+//              channels and its outcome can be lost; paying twice
+//              or resending blind is the operator's loss.
+//   [1/4] PROTECT  payment succeeds: validate GO -> reserve ->
+//              final gate -> settlement proven from ledger evidence
+//   [2/4] PROTECT  duplicate rejected: cross-channel intent
+//              protection, the core engine — API ALLOW, worker
+//              retry and manual resend DUPLICATE, changed amount
+//              CONFLICT, receipt chain verified
+//   [3/4] RECOVER  UNKNOWN investigated: lost response held
+//              UNKNOWN, reissue refused, resolved only by ledger
+//              proof
+//   [4/4] RECOVER+VERIFY  failure repaired: missing trustline
+//              WILL FAIL -> unsigned repair plan -> staged repair
+//              verification -> reissue proposed -> settlement
+//              verified (the EVIDENCE close: every stage leaves a
+//              receipt/ledger proof a judge can re-check)
 //
 // Offline and deterministic: Node >= 22.13 only — no network, no
 // PostgreSQL, no Rust/cargo, no keys. Every stage runs the REAL
@@ -364,33 +372,38 @@ export async function runJudgePath({ log = () => {} } = {}) {
   const started = performance.now();
   log(`${JUDGE_PATH_META.name} v${JUDGE_PATH_META.version} — `
     + `${JUDGE_PATH_META.tagline}`);
-  log(`Judge path: 4 stages, one run. ${JUDGE_PATH_META.evidenceLabel}.`);
+  log('Problem: one payout obligation arrives through many channels '
+    + 'and its outcome can be lost — paying twice or resending '
+    + 'blind is the operator loss Praesidium prevents.');
+  log(`Judge path: PROBLEM -> PROTECT (prevention) -> RECOVER `
+    + `(recovery) -> VERIFY (evidence). 4 stages, one run. `
+    + `${JUDGE_PATH_META.evidenceLabel}.`);
   log('Node only: no network, no PostgreSQL, no Rust, no keys; '
     + 'Praesidium never signs or submits.');
   const ctx = { guard: new DuplicateGuard(new MemoryGuardStore()) };
   const defs = [
-    ['payment succeeds (validate -> reserve -> gate -> ledger proof)',
+    ['PROTECT — payment succeeds (validate -> reserve -> gate -> ledger proof)',
       () => stage1(ctx),
-      'real testnet counterpart: TESTNET-EVIDENCE-10 S1'],
-    ['duplicate rejected (cross-channel: ALLOW once, DUPLICATE x2, CONFLICT)',
+      'real testnet counterpart: TESTNET-EVIDENCE-10 S1', 'PROTECT'],
+    ['PROTECT — duplicate rejected (cross-channel: ALLOW once, DUPLICATE x2, CONFLICT)',
       () => stage2(ctx),
-      'real testnet counterpart: TESTNET-EVIDENCE-10 S4/S10'],
-    ['UNKNOWN investigated, resolved by ledger proof, never reissued',
+      'real testnet counterpart: TESTNET-EVIDENCE-10 S4/S10', 'PROTECT'],
+    ['RECOVER — UNKNOWN investigated, resolved by ledger proof, never reissued',
       () => stage3(ctx),
-      'real testnet counterpart: TESTNET-EVIDENCE-10 S6/S7'],
-    ['failure repaired (trustline repair plan -> verified reissue)',
+      'real testnet counterpart: TESTNET-EVIDENCE-10 S6/S7', 'RECOVER'],
+    ['RECOVER+VERIFY — failure repaired (trustline repair plan -> verified reissue)',
       () => stage4(),
-      'real testnet counterpart: TESTNET-EVIDENCE-10 S3'],
+      'real testnet counterpart: TESTNET-EVIDENCE-10 S3', 'RECOVER+VERIFY'],
   ];
   const stages = [];
   for (let i = 0; i < defs.length; i++) {
-    const [name, fn, reference] = defs[i];
+    const [name, fn, reference, pillar] = defs[i];
     const t0 = performance.now();
     let status = 'PASS', detail;
     try { detail = await fn(); }
     catch (e) { status = 'FAIL'; detail = String(e.message || e); }
     const ms = Math.round((performance.now() - t0) * 10) / 10;
-    stages.push({ n: i + 1, name, status, ms, detail,
+    stages.push({ n: i + 1, name, pillar, status, ms, detail,
       label: 'local simulation', testnetReference: reference });
     log(`[${i + 1}/4] ${status} ${name} (${ms.toFixed(1)}ms)`);
     log(`      ${detail}`);
@@ -402,6 +415,10 @@ export async function runJudgePath({ log = () => {} } = {}) {
   const ok = pass === 4;
   log(`Result: ${pass}/4 PASS in ${(totalMs / 1000).toFixed(2)}s — `
     + (ok ? 'judge path OK.' : 'judge path FAIL.'));
+  log('Evidence close: prevention left a verified receipt chain, '
+    + 'recovery resolved only on ledger proof, settlement verified '
+    + 'against bound hash/ledger/operation — re-checkable, not '
+    + 'asserted.');
   log(`Repo: ${JUDGE_PATH_META.repo} · Demo: ${JUDGE_PATH_META.demo}`);
   log(`Testnet evidence (real, not contacted by this run): `
     + JUDGE_PATH_META.testnetReference);

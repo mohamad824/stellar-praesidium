@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="assets/praesidium.css">
 </head><body>
 <a class="skip" href="#main">Skip to main content</a>
+<noscript><p class="noscript-note">This dashboard demo needs JavaScript: the production decision engine runs locally in your browser. Without it, read the <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/JUDGE-GUIDE.md">Judge Guide</a> or run <code>npm run demo:60</code> in a clone. Nothing here signs or submits.</p><style>@media(max-width:860px){.shell[data-sidebar="open"] .sidebar{transform:translateX(-105%);visibility:hidden}}</style></noscript>
 <div class="shell" data-sidebar="open">
 <div class="side-backdrop" id="side-backdrop" hidden></div>
 <aside class="sidebar" id="sidebar">
@@ -47,7 +48,7 @@
 <div class="work">
 <header class="topbar">
 <button class="hamburger" id="sidebar-toggle" type="button" aria-controls="sidebar" aria-expanded="true" aria-label="Close sidebar"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></button>
-<div><p class="crumb">Dashboard / Overview</p><strong>Payment Assurance</strong></div>
+<div><p class="crumb" id="crumb">Dashboard / Overview</p><strong>Payment Assurance</strong></div>
 </header>
 <main id="main">
 <p><span class="env">REAL ENGINE · SIMULATION payment — no money moves</span>
@@ -188,8 +189,7 @@ seller-1049-june,worker-retry,GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 <p class="hint" id="shadow-hint">Sample data above is SIMULATION. Replace it with your own rows to replay your history locally.</p>
 <div class="engine-actions">
 <button class="btn" type="button" id="shadow-run">Run shadow replay locally</button>
-<label class="btn alt" for="shadow-file">Open CSV file…</label>
-<input type="file" id="shadow-file" accept=".csv,text/csv" hidden>
+<label class="btn alt file-label">Open CSV file…<input type="file" id="shadow-file" accept=".csv,text/csv" class="visually-hidden"></label>
 <button class="btn alt" type="button" id="shadow-download-json" disabled>Download sealed report (JSON)</button>
 <button class="btn alt" type="button" id="shadow-download-md" disabled>Download report (Markdown)</button>
 <button class="btn alt" type="button" id="shadow-clear">Clear my rows</button>
@@ -783,12 +783,29 @@ $('shadow-clear').addEventListener('click', () => {
   $('ops-chart').innerHTML = ['ready','attention','blocked','unknown','verified'].map((k) =>
     `<div class="bar-row"><span>${STATUS_META[k].label}</span><span class="bar"><i style="width:${(s[k]/max)*100}%"></i></span><b>${s[k]}</b></div>`).join('');
 }
-// Sidebar/topbar active state follows the section being opened.
-document.querySelectorAll('.sidebar nav a[href^="#"], .tabs a').forEach((a) =>
-  a.addEventListener('click', () => {
-    document.querySelectorAll('.sidebar nav a, .tabs a').forEach((x) => x.removeAttribute('aria-current'));
-    a.setAttribute('aria-current', 'page');
+// Sidebar/topbar active state follows the section being opened —
+// including deep-link landing and hash changes, not only clicks
+// (28 Dec 2026: #protect landing still announced Overview).
+function syncNavFromHash() {
+  const hash = location.hash || '#overview';
+  let label = 'Overview';
+  document.querySelectorAll('.sidebar nav a[href^="#"], .tabs a')
+    .forEach((x) => {
+      const active = x.getAttribute('href') === hash;
+      if (active) {
+        x.setAttribute('aria-current', 'page');
+        if (label === 'Overview') label = x.textContent.trim();
+      } else x.removeAttribute('aria-current');
+    });
+  const crumb = $('crumb');
+  if (crumb) crumb.textContent = `Dashboard / ${label}`;
+}
+document.querySelectorAll('.sidebar nav a[href^="#"], .tabs a')
+  .forEach((a) => a.addEventListener('click', () => {
+    requestAnimationFrame(syncNavFromHash);
   }));
+window.addEventListener('hashchange', syncNavFromHash);
+syncNavFromHash();
 
 // Sidebar: hamburger (three lines, top-left) opens/closes the left
 // sidebar on desktop and mobile. Mobile starts closed (drawer);

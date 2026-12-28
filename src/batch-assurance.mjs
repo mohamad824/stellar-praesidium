@@ -639,22 +639,39 @@ export class PostgresExceptionQueue {
   }
 }
 
-const SECRET_KEY = /secret|private|seed|password|api[_-]?key|token/i;
+const SECRET_KEY = /secret|private|seed|password|passwd|mnemonic|api[_-]?key|token|authorization|credential|signing/i;
+// Secret-SHAPED values are redacted wherever they sit (28 Dec 2026
+// audit): a Stellar secret key, a Bearer credential, or a PEM block
+// pasted into a free-text field must not ride into a sealed export
+// that operators share with auditors.
+const SECRET_VALUE = /\bS[A-Z2-7]{55}\b|Bearer\s+\S+|-----BEGIN [A-Z ]*PRIVATE KEY-----/i;
 const scrub = v => Array.isArray(v) ? v.map(scrub)
   : isObj(v) ? Object.fromEntries(Object.entries(v)
       .filter(([k]) => !SECRET_KEY.test(k))
-      .map(([k, x]) => [k, scrub(x)])) : v;
-const csvCell = v => `"${String(v ?? '').replaceAll('"', '""')}"`;
+      .map(([k, x]) => [k, scrub(x)]))
+  : typeof v === 'string' && SECRET_VALUE.test(v) ? '[REDACTED]'
+  : v;
+// CSV formula injection: a cell whose trimmed text starts with
+// = + - @ (or tab/CR) is prefixed with an apostrophe so spreadsheet
+// apps render it as text, never execute it. obligationId is
+// operator/seller-controlled and flows into these rows.
+const csvCell = v => {
+  const s = String(v ?? '');
+  const safe = /^[=+@\t\r-]/.test(s.trimStart()) ? `'${s}` : s;
+  return `"${safe.replaceAll('"', '""')}"`;
+};
+const csvCellLegacyV1 = v => `"${String(v ?? '').replaceAll('"', '""')}"`;
 // Deterministic CSV rendering of the reconciliation rows. The same
 // function renders at export and re-renders at verification, so the
 // CSV is bound to the hash-sealed JSON body: editing the CSV alone
 // (or swapping in another batch's CSV) fails verification.
-export function auditCsv(reconciliation) {
+export function auditCsv(reconciliation, { legacyV1 = false } = {}) {
+  const cell = legacyV1 ? csvCellLegacyV1 : csvCell;
   const rows = reconciliation?.rows ?? [];
   return [['obligationId', 'status', 'destination', 'asset',
     'amount', 'amountStroops', 'hash', 'ledger'].join(','),
     ...rows.map(r => [r.obligationId, r.status, r.destination, r.asset,
-      r.amount, r.amountStroops, r.hash, r.ledger].map(csvCell).join(','))]
+      r.amount, r.amountStroops, r.hash, r.ledger].map(cell).join(','))]
     .join('\n') + '\n';
 }
 
@@ -669,24 +686,32 @@ export function auditCsv(reconciliation) {
 export function exportAuditEvidence({ batch = null,
   reconciliation = null, exceptions = [], timelines = [],
   labels = null, exportedAtMs = Date.now() } = {}) {
-  const csv = auditCsv(reconciliation);
-  const body = scrub({ format: 'praesidium/audit-export/v1',
-    exportedAtMs, batch, reconciliation,
-    exceptionHistory: exceptions, timelines, labels,
-    csvHash: sha256Hex(csv) });
+  // Scrub first, render CSV from the scrubbed body: the sealed JSON
+  // and the CSV can never disagree about a redacted value. v2 adds
+  // secret-shape redaction + CSV formula-injection defence; v1
+  // exports still verify with their original rendering.
+  const clean = scrub({ batch, reconciliation,
+    exceptionHistory: exceptions, timelines, labels });
+  const csv = auditCsv(clean.reconciliation);
+  const body = { format: 'praesidium/audit-export/v2',
+    exportedAtMs, ...clean, csvHash: sha256Hex(csv) };
   const auditHash = hashOf(body.format, body);
   return { ...body, auditHash, csv };
 }
 export function verifyAuditEvidence(pkg,
   { nowMs = Date.now(), maxAgeMs = null } = {}) {
-  if (!isObj(pkg) || pkg.format !== 'praesidium/audit-export/v1'
+  if (!isObj(pkg)
+    || !['praesidium/audit-export/v1', 'praesidium/audit-export/v2']
+      .includes(pkg.format)
     || !/^[0-9a-f]{64}$/.test(pkg.auditHash ?? ''))
     return { ok: false, code: 'MALFORMED_EXPORT' };
   const { auditHash, csv, ...body } = pkg;
   if (hashOf(body.format, body) !== auditHash)
     return { ok: false, code: 'EVIDENCE_ALTERED',
       detail: 'audit hash mismatch — evidence was altered or is incomplete' };
-  if (typeof csv !== 'string' || csv !== auditCsv(pkg.reconciliation)
+  if (typeof csv !== 'string'
+      || csv !== auditCsv(pkg.reconciliation,
+        { legacyV1: pkg.format.endsWith('/v1') })
       || (pkg.csvHash != null && pkg.csvHash !== sha256Hex(csv)))
     return { ok: false, code: 'CSV_MISMATCH',
       detail: 'CSV does not match the deterministic rendering of the '

@@ -218,7 +218,7 @@ gets rebuilt from that measurement, not from a table.
 
 Marketplace payout operators remain the primary segment and the
 expansion story, but they are not the reachable first conversation:
-none has been contacted and none is named. The realistic first
+none is named here as a prospect. The realistic first
 design partner is a **batch disbursement operator already on
 Stellar** — the SDP operator class the SDF itself names publicly
 (partners including GIZ, UNDP, and the World Food Programme
@@ -228,9 +228,12 @@ have the exact workflow (batch → retries → reconciliation), are
 identifiable through the public Stellar ecosystem, and can run a
 shadow-mode pilot beside SDP without moving custody or execution.
 
-Contact status, honestly: **no operator has been contacted, no
-package has been sent, no reply exists** (docs/PILOT-KIT.md:
-prepared, not sent). GIZ/UNDP/WFP are named here only as public
+Contact status, honestly: **introductory outreach emails were sent
+to a small number of payout operators on 25 Dec 2026; as of the
+last check (26 Dec 2026) there were zero replies and zero bounces,
+no interview, and no pilot** — outreach is not demand evidence.
+The shadow-mode package itself (docs/PILOT-KIT.md) has not been
+sent to anyone. GIZ/UNDP/WFP are named here only as public
 evidence that SDP batch disbursement exists — not as prospects,
 leads, or endorsements. The first step is one design-partner
 conversation, and it has not happened yet.

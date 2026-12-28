@@ -262,6 +262,38 @@ export class PraesidiumClient {
     MaybePromise<EvidencePassport | null>;
 }
 
+// --- SDP reference adapter (compatibility example, not a partnership;
+// SDP keeps disbursement/retry/submission) ---------------------------
+/** Real SDP Payment JSON shape (subset the adapter reads). */
+export interface SdpPayment {
+  id?: string;
+  external_payment_id?: string;
+  amount: string;
+  status?: string;
+  sender_address: string;
+  asset?: { code?: string; issuer?: string | null };
+  receiver_wallet?: { stellar_address: string; stellar_memo?: string };
+  [key: string]: unknown;
+}
+export interface SdpProtectResult {
+  obligation: ObligationInput;
+  authorization: AttemptResult;
+  decision: Decision;
+}
+export interface SdpReferenceAdapter {
+  readonly client: PraesidiumClient;
+  /** Async on every store (PostgreSQL included) — always await. */
+  protectDisbursement(payment: SdpPayment,
+    opts: { tenantId: string; channel?: string }):
+    Promise<SdpProtectResult>;
+  observeOutcome(payment: SdpPayment, ledgerEvidence?: unknown):
+    { status: string; detail: string };
+}
+export function mapSdpPaymentToObligation(payment: SdpPayment,
+  opts: { tenantId: string }): ObligationInput;
+export function createSdpReferenceAdapter(
+  client?: PraesidiumClient): SdpReferenceAdapter;
+
 export function addressKind(...args: any[]): any;
 export function amendObligation(obligation: Obligation,
   changes?: Partial<ObligationInput> & { sender?: string;

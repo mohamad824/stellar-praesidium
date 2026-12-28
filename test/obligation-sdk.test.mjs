@@ -110,13 +110,13 @@ test('event envelope dedupes replay and out-of-order', () => {
   assert.equal(log.accept(e0).code, 'EVENT_REPLAY');
 });
 
-test('SDP reference adapter protects and never trusts status alone', () => {
+test('SDP reference adapter protects and never trusts status alone', async () => {
   const adapter = createSdpReferenceAdapter();
   const payment = { id: 'p1', external_payment_id: 'seller-1048-june',
     amount: '250', status: 'SUCCESS', sender_address: PAYER,
     asset: { code: 'XLM', issuer: null },
     receiver_wallet: { stellar_address: SELLER, stellar_memo: '' } };
-  const r = adapter.protectDisbursement(payment,
+  const r = await adapter.protectDisbursement(payment,
     { tenantId: 'marketplace' });
   assert.equal(r.authorization.decision, 'ALLOW');
   assert.equal(adapter.observeOutcome(payment).status, 'UNVERIFIED');

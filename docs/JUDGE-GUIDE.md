@@ -21,7 +21,7 @@ A marketplace pays hundreds of sellers on Stellar. A payout can be sent twice, a
 
 ## Who needs it?
 
-Marketplace payout operators paying many sellers through Stellar — especially when the same payout can arrive through an API, a worker retry, a recovery process, a second instance, or a manual re-send. The reachable first design partner is narrower: a batch disbursement operator already on Stellar (the SDP operator class) or an anchor/batch sender — none contacted yet; marketplace is the expansion segment.
+Marketplace payout operators paying many sellers through Stellar — especially when the same payout can arrive through an API, a worker retry, a recovery process, a second instance, or a manual re-send. The reachable first design partner is narrower: a batch disbursement operator already on Stellar (the SDP operator class) or an anchor/batch sender; introductory outreach sent 25 Dec 2026 drew zero replies as of 26 Dec, pilot 0; marketplace is the expansion segment.
 
 Honest status: no customers yet, pilot 0, willingness-to-pay unmeasured. What can be checked today:
 

@@ -74,7 +74,9 @@ export function normalizeDatasetRow(row = {}, where = 'row') {
 export function parseShadowReplayCsv(text) {
   const rows = [];
   let row = [], field = '', quoted = false;
-  const src = String(text ?? '');
+  // Excel exports carry a UTF-8 BOM; without stripping it the first
+  // header cell never matches and a real operator file is refused.
+  const src = String(text ?? '').replace(/^\uFEFF/, '');
   for (let i = 0; i < src.length; i++) {
     const c = src[i];
     if (quoted) {
@@ -94,6 +96,9 @@ export function parseShadowReplayCsv(text) {
   const lines = rows.filter(r => r.some(f => f.trim() !== ''));
   if (!lines.length) throw new Error('csv: empty file (header row required)');
   const header = lines[0].map(h => h.trim().toLowerCase());
+  if (new Set(header).size !== header.length)
+    throw new Error('csv: duplicate column in header — refusing to '
+      + 'guess which one wins');
   for (const h of header)
     if (!COLUMNS.includes(h))
       throw new Error(`csv: unknown column "${h}" `
@@ -134,12 +139,19 @@ export function runShadowReplay(rows, { tenantId = 'operator-pilot',
           outcome: r.outcome ?? '' }, `row ${i + 1}`)
       : normalizeDatasetRow(r, `row ${i + 1}`));
 
-  // BEFORE: no protection — every attempt executes.
+  // BEFORE: no protection — every attempt is submitted. An attempt
+  // the operator records as outcome=failed moved no money: it is
+  // not executed value, it does not establish the duplicate basis,
+  // and the retry after it is legitimate, not a duplicate the guard
+  // "prevented" (28 Dec 2026 audit — counting it overstated both
+  // executed value and prevented exposure).
   const seenTerms = new Map();
   const before = { attempts: normalized.length, executed: 0,
+    failedAttempts: 0,
     duplicateExecutions: 0, duplicateExposure: 0n,
     conflictingExecutions: 0, unknownOutcomes: 0, executedValue: 0n };
   for (const r of normalized) {
+    if (r.outcome === 'failed') { before.failedAttempts++; continue; }
     before.executed++;
     before.executedValue += stroopsExact(r.amount) ?? 0n;
     if (r.outcome === 'unknown') before.unknownOutcomes++;
@@ -151,14 +163,25 @@ export function runShadowReplay(rows, { tenantId = 'operator-pilot',
     } else before.conflictingExecutions++;
   }
 
-  // AFTER: the real obligation guard decides every attempt.
+  // AFTER: the real obligation guard decides every attempt. A
+  // proven-failed attempt (operator-asserted outcome=failed; rows
+  // carry no ledger hash, so no failure evidence is fabricated)
+  // releases the obligation for a legitimate retry: the next
+  // presentation is evaluated as a fresh claim epoch, exactly as
+  // recovery would authorize it after proven failure. A failed
+  // attempt that the guard blocks as DUPLICATE changes nothing.
   const client = new PraesidiumClient();
+  const epoch = new Map();
   const after = { attempts: normalized.length, allowed: 0,
+    failedAttempts: 0, legitimateRetriesAllowed: 0,
     duplicatesBlocked: 0, blockedDuplicateExposure: 0n, conflicts: 0,
     unknownHeld: 0, unknownRetriesBlocked: 0, decisions: [] };
   for (const r of normalized) {
+    const e = epoch.get(r.obligationId) ?? 0;
+    const reference = e === 0 ? r.obligationId
+      : `${r.obligationId}#after-proven-failure-${e}`;
     const made = client.createObligation({ tenantId, applicationId,
-      businessReference: r.obligationId, payer: r.payer,
+      businessReference: reference, payer: r.payer,
       beneficiary: r.beneficiary, asset: r.asset, amount: r.amount });
     if (!made.ok && made.code === 'OBLIGATION_CONFLICT') {
       // Same business identity, changed material details: the guard's
@@ -177,6 +200,11 @@ export function runShadowReplay(rows, { tenantId = 'operator-pilot',
       channel: r.channel, amount: r.amount, decision: auth.decision });
     if (auth.decision === 'ALLOW') {
       after.allowed++;
+      if (e > 0) after.legitimateRetriesAllowed++;
+      if (r.outcome === 'failed') {
+        after.failedAttempts++;
+        epoch.set(r.obligationId, e + 1);
+      }
       if (r.outcome === 'unknown') {
         client.recordSubmission(made.obligation.id,
           { claimId: auth.claimId, uncertain: true, channel: r.channel });
@@ -201,7 +229,7 @@ export function runShadowReplay(rows, { tenantId = 'operator-pilot',
 
   const report = {
     kind: 'stellar-praesidium-self-service-pilot-dataset-report',
-    version: 1,
+    version: 2,
     generatedAt: now().toISOString(),
     label: SHADOW_REPLAY_LABEL,
     mode: 'shadow-replay-local',
@@ -261,6 +289,10 @@ export function formatShadowReplayMarkdown(report) {
       + `(exposure stopped ${a.blockedDuplicateExposure}) |`,
     `| Conflicting executions | ${b.conflictingExecutions} | `
       + `${a.conflicts} CONFLICT held |`,
+    `| Proven-failed attempts | ${b.failedAttempts ?? 0} `
+      + `(no money moved; retry legitimate) | `
+      + `${a.failedAttempts ?? 0} failed, `
+      + `${a.legitimateRetriesAllowed ?? 0} legitimate retries allowed |`,
     `| UNKNOWN outcomes | ${b.unknownOutcomes} (blind-retry risk) | `
       + `${a.unknownHeld} held, retry blocked |`,
     '',

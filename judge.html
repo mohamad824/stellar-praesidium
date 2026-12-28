@@ -141,8 +141,8 @@ before signing and a safe recovery path after an UNKNOWN outcome.</p>
 assets with trustlines and authorization flags, claimable balances,
 and Soroban contracts. Those same features create the failure modes
 above — trustline/issuer checks are Stellar-specific, and Soroban
-lets evidence heads be anchored on-chain. Praesidium is the assurance
-layer beside SDP, wallets and x402 facilitators, not a replacement.</p>
+lets evidence heads be anchored on-chain (archived evidence here, not an active feature). Praesidium is the assurance
+layer beside SDP, wallets and signers, not a replacement. (x402/MPP mapping and Soroban anchoring are archived historical evidence, not active product features.)</p>
 
 <h2>Technical layer</h2>
 <details><summary>Architecture — internal components mapped to the three pillars</summary><ul>
@@ -155,12 +155,12 @@ bound to the transaction fingerprint, signing gate that rejects any
 altered XDR. Handoff is unsigned; the operator's signer decides.</li>
 <li><b>RECOVER — Praesidium Recover</b> — UNKNOWN is investigated by hash,
 never blind-retried; reissue only on an allowlist of proven failure
-classes; persistent recovery autopilot, dual-Horizon corroboration
+classes; dual-Horizon corroboration
 (disagreement = UNKNOWN, fail-closed).</li>
 <li><b>VERIFY — Praesidium Verify</b> — hash-chained receipts, Ed25519 signed
-proof certificates, Soroban evidence anchor, and a separate
+proof certificates, and a separate
 pure-Python verifier that shares no code with the main implementation.</li>
-</ul><p>Rust kernel, PostgreSQL idempotency, signing authorization, XDR binding, Ed25519, Merkle proofs, Soroban anchoring, Horizon verification, adversarial testing — details in the repository docs. SDP evidence levels: actual deployment testing = operator-run local SDP 7.2.0 on testnet (SUCCESS ledger 6434451, smoke 1/1 Horizon-verified; not a third-party tenant, not production); adapter mapping = regression-tested upstream JSON shapes; local simulation = labelled fixtures; Stellar testnet evidence = operator-run hashes, pilot 0.</p></details>
+</ul><p>Rust kernel, PostgreSQL idempotency, signing authorization, XDR binding, Ed25519, Merkle proofs, Horizon verification, adversarial testing — details in the repository docs. SDP evidence levels: actual deployment testing = operator-run local SDP 7.2.0 on testnet (SUCCESS ledger 6434451, smoke 1/1 Horizon-verified; not a third-party tenant, not production); adapter mapping = regression-tested upstream JSON shapes; local simulation = labelled fixtures; Stellar testnet evidence = operator-run hashes, pilot 0.</p></details>
 
 <h2>What is different</h2>
 <ul>
@@ -284,8 +284,8 @@ is real, and failed payouts on Stellar are real. What remains unproven
 is exactly what a pilot would measure — incident rate and cost for a
 specific operator. Sources and non-claims:
 <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/MARKET-FIT.md">docs/MARKET-FIT.md</a>.</p>
-<p><b>One obligation, ten arrival paths</b> (<code>npm run
-demo:operator-need</code>, SIMULATION, real engine): no guard and
+<p><b>One obligation, ten arrival paths</b> (<code>node
+scripts/operator-need-comparison.mjs</code>, SIMULATION, real engine): no guard and
 per-request idempotency keys each accept <b>4 duplicate claims</b>;
 Praesidium accepts <b>exactly 1</b>, holds UNKNOWN, flags the
 changed amount CONFLICT, survives restart, and does not

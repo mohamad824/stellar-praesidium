@@ -7,6 +7,7 @@
 // SAFE is not a guarantee; it means no rule fired on supplied evidence.
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { validateDestination, validateIssuer } from './validate.mjs';
+import { amountStroops } from './cross-channel-intent.mjs';
 import { createHash } from 'node:crypto';
 import * as S from '@stellar/stellar-sdk';
 
@@ -82,7 +83,15 @@ export function classifyOperatorBatch(rows, { evidenceByDestination = {}, nowMs 
     else if (seenKey.has(r.idempotencyKey))
       add('DUPLICATE_REQUEST', 'BLOCKED', `idempotency key already used by ${seenKey.get(r.idempotencyKey)}`);
     else seenKey.set(r.idempotencyKey, r.id);
-    const intent = `${r.destination}|${r.asset}|${r.amount}|${r.memo || ''}`;
+    // Canonical intent (28 Dec 2026 audit): stroops, not the raw
+    // amount string — "1.0" vs "1.00" is the same payment and must
+    // not slip a duplicate into one XDR. Issuer and sender are part
+    // of identity; length-prefixing keeps fields unforgeable.
+    const stroops = amountStroops(r.amount);
+    const intent = [r.sender || '', r.destination || '',
+      `${r.asset || 'XLM'}:${r.issuer || ''}`,
+      stroops === null ? `invalid:${r.amount}` : stroops.toString(),
+      r.memo || ''].map(s => `${String(s).length}:${s}`).join('|');
     if (seenIntent.has(intent) && seenIntent.get(intent) !== r.id)
       add('DUPLICATE_INTENT', 'WARNING', `same destination/asset/amount/memo as ${seenIntent.get(intent)}`);
     else seenIntent.set(intent, r.id);

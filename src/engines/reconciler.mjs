@@ -5,6 +5,17 @@
 // sender's payment never settles our row), and matching runs in two phases —
 // every exact-memo pair first, memo-mismatch only from leftovers — so row
 // order cannot steal a payment (23 Dec 2026 reviews).
+//
+// Fail-closed evidence rules (28 Dec 2026 audit): only
+// `successful === true` is settlement evidence and only
+// `successful === false` is failure evidence — a string "false", a
+// missing flag, or any other truthy/falsy value is UNKNOWN evidence
+// that matches nothing. Amounts key on exact stroops (BigInt), never
+// float: "abc" vs "xyz" and 1-stroop differences at large magnitudes
+// must not collapse into a match. Rows with a malformed amount,
+// destination, or asset get a unique unmatchable key.
+import { amountStroops } from '../cross-channel-intent.mjs';
+
 export function parseCsv(text) {
   const [head, ...lines] = text.trim().split(/\r?\n/);
   const cols = head.split(',').map(s => s.trim());
@@ -19,18 +30,43 @@ export function reconcile(expected, onchain, claimables = [], { scanWindow = nul
   if (!rowsOk(expected) || !rowsOk(onchain) || !rowsOk(claimables))
     throw new TypeError(
       'reconcile requires expected/onchain/claimables arrays of row objects');
-  const key = (d, a, amt) => `${d}|${a === 'native' ? 'XLM' : a}|${Number(amt).toFixed(7)}`;
+  // Length-prefixed key over canonical values; malformed rows are
+  // unmatchable (unique key per row object, cached so every lookup
+  // for the same row agrees).
+  const keyCache = new WeakMap();
+  let invalidSeq = 0;
+  const keyOf = r => {
+    let k = keyCache.get(r);
+    if (k !== undefined) return k;
+    const stroops = amountStroops(r?.amount);
+    const dest = typeof r?.destination === 'string'
+      ? r.destination.trim() : '';
+    const assetRaw = typeof r?.asset === 'string' ? r.asset.trim() : '';
+    const asset = assetRaw === 'native' ? 'XLM' : assetRaw;
+    k = (stroops === null || stroops <= 0n || !dest || !asset)
+      ? `invalid:${++invalidSeq}`
+      : [dest, asset, stroops.toString()]
+        .map(s => `${s.length}:${s}`).join('|');
+    keyCache.set(r, k);
+    return k;
+  };
+  const key = (d, a, amt) => keyOf({ destination: d, asset: a, amount: amt });
   const senderOf = r => r?.sender ?? r?.source ?? r?.from ?? null;
   const senderCompat = (a, b) => !a || !b || a === b;
   const memoOf = r => r?.memo ?? '';
   const settledPool = new Map(), failedPool = new Map(), claimPool = new Map();
   const push = (pool, k, v) => { if (!pool.has(k)) pool.set(k, []); pool.get(k).push(v); };
-  for (const p of onchain) push(p.successful ? settledPool : failedPool, key(p.destination, p.asset, p.amount), p);
-  for (const c of claimables) push(claimPool, key(c.destination, c.asset, c.amount), c);
+  for (const p of onchain) {
+    if (p.successful === true) push(settledPool, keyOf(p), p);
+    else if (p.successful === false) push(failedPool, keyOf(p), p);
+    // Any other flag shape is unproven evidence: it neither settles
+    // nor fails a row (the row stays missing/unknown).
+  }
+  for (const c of claimables) push(claimPool, keyOf(c), c);
   // Sender-aware counts: a payment from another sender neither settles our
   // row nor counts as excess/duplicate evidence against it. Sender is only
   // compared when both sides carry it.
-  const settledAll = onchain.filter(p => p.successful);
+  const settledAll = onchain.filter(p => p.successful === true);
   // Per-key sender tallies keep compat counting O(1) per row at batch scale.
   const tally = list => { const m = new Map();
     for (const r of list) { const k = key(r.destination, r.asset, r.amount);

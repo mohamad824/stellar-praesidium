@@ -61,8 +61,13 @@ retention set, webhook receiver authenticated, pilot metrics agreed.
 
 ## Developer adoption — beachhead, evaluation, roadmap (merged 28 Dec 2026)
 
-**Beachhead:** marketplace payout operators on Stellar — recurring
-bulk seller payments, several retry paths, real duplicate exposure.
+**Primary segment:** marketplace payout operators on Stellar —
+recurring bulk seller payments, several retry paths, real duplicate
+exposure. **First reachable design partner (beachhead):** a batch
+disbursement operator already on Stellar (the SDP operator class)
+or an anchor/batch sender — same workflow, identifiable today;
+introductory outreach sent 25 Dec 2026, zero replies as of 26 Dec,
+pilot 0 (docs/MARKET-FIT.md beachhead section).
 Buyer: payments/platform lead. Technical decision-maker: backend
 lead. Daily operator: payout operations. Trigger: first timeout that
 forces a "did we pay twice?" investigation. Barrier: integration

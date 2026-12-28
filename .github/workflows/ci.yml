@@ -347,6 +347,15 @@ jobs:
         with: { node-version: '24', cache: npm, cache-dependency-path: package-lock.json }
       - run: npm ci
       - run: npm run typecheck
+      # Developer golden path must not rot: quickstart + clean-room
+      # tarball install (the shipped package, not the repo tree).
+      - run: npm run example
+      - run: |
+          npm pack --pack-destination /tmp
+          mkdir -p /tmp/cleanroom && cd /tmp/cleanroom
+          npm init -y >/dev/null
+          npm install --ignore-scripts /tmp/stellar-praesidium-*.tgz
+          node node_modules/stellar-praesidium/examples/quickstart.mjs
       - run: node demo/elite-demo.mjs
       - run: python3 -m unittest discover -s tools -p 'test_*.py' -v
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable

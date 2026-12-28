@@ -50,6 +50,7 @@
     "src",
     "!src/internal",
     "bin",
+    "!bin/praesidium-independent-verify.mjs",
     "types",
     "examples",
     "README.md",

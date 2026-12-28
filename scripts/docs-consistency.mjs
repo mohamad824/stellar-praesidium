@@ -423,12 +423,25 @@ export function checkExpectedOutputCounts(file, text, { canonical, canonicalRust
 // the weekly workflow cited bench:check/bench:v2). Every
 // `npm run X` in a living surface must name a package.json script;
 // archived tooling is invoked as `node scripts/...` directly.
-export function checkNpmRunReferences(file, text, scriptNames) {
+export function checkNpmRunReferences(file, text, scriptNames,
+  fileExists = null) {
   const errors = [];
-  for (const m of text.matchAll(/npm run ([a-zA-Z0-9:_-]+)/g)) {
+  // \s+ not a literal space: judge.html wrapped "npm run\n
+  // demo:operator-need" across lines and escaped this gate while
+  // telling judges to run a deleted alias (28 Dec 2026 audit).
+  for (const m of text.matchAll(/npm\s+run\s+([a-zA-Z0-9:_-]+)/g)) {
     if (!scriptNames.has(m[1]))
       errors.push(`${file}: references deleted npm alias "npm run ${m[1]}" (not in package.json scripts); use the direct node scripts/... invocation or restore the alias`);
   }
+  // Direct script invocations must name a file that exists:
+  // DEMO.md told judges to run scripts/verify-judge-e2e.mjs after
+  // it had been deleted in a cleanup.
+  if (fileExists)
+    for (const m of text.matchAll(
+      /\bnode\s+(scripts\/[a-zA-Z0-9._/-]+\.mjs)\b/g)) {
+      if (!fileExists(m[1]))
+        errors.push(`${file}: references missing script "${m[1]}"; restore it or correct the command`);
+    }
   return errors;
 }
 
@@ -1338,7 +1351,8 @@ export function runSyncChecks(root, { anchor, syncDocs = SYNC_DOCS } = {}) {
       const text = readFileSync(path, 'utf8');
       const parsed = rel.endsWith('.md') ? parseHeader(text) : null;
       if (parsed?.meta?.status === 'historical') continue;
-      if (scriptNames) errors.push(...checkNpmRunReferences(rel, text, scriptNames));
+      if (scriptNames) errors.push(...checkNpmRunReferences(rel, text,
+        scriptNames, p => existsSync(join(root, p))));
       // Expected-output counts: reviewer package + README only;
       // TEST-RESULTS lineage sections state dated stage counts.
       if (rel === 'docs/INDEPENDENT-VALIDATION.md' || rel === 'README.md')

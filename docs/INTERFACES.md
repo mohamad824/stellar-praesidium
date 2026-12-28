@@ -122,14 +122,17 @@ similarity keys only — hard identity is the exact `(sender, key)` pair.
 
 ## 4. JavaScript SDK interface (`src/index.mjs`, package `stellar-praesidium` 0.2.0)
 
-ES modules, Node ≥ 22.13.0. The entry re-exports 136 core names only
-(Protect / Recover / Verify): core loop (`preflight`, `gatePlan`,
+ES modules, Node ≥ 22.13.0. The entry re-exports 160 core names only
+(Protect / Recover / Verify; count verified against the runtime
+namespace 28 Dec 2026): core loop (`preflight`, `gatePlan`,
 `recover`, `receipt`, `closedLoop`); cross-channel intent and the
 obligation registry with memory/file/PostgreSQL stores; duplicate
 guard and signing-authorization gate; UNKNOWN recovery state;
 ledger settlement verification (single, dual, and fallback Horizon
 evidence); tamper-evident receipts and hash chain; input validation;
-deployment-mode and store-capability scope. Everything else in
+deployment-mode and store-capability scope; the SDP reference
+adapter (`createSdpReferenceAdapter`, async — always await;
+compatibility example beside SDP, not a partnership). Everything else in
 `src/` (REST, MCP, demo, diagnosis, reconciliation, integrations,
 commercial/analytics, experiments) is internal tooling or archived
 evidence, imported by path in-repo and not public API.
@@ -182,7 +185,7 @@ generic 500s (no exception text to client).
 |---|---|---|
 | `GET /health` | Liveness + honest scope (custody/keys/execution statements, route list) | 200; unauthenticated |
 | `POST /v1/validate` | Shape validation + GateCheck preflight (`shapeOnly` supported) | 200 / 400 with errors |
-| `POST /v1/reserve` | Duplicate Guard reservation for `plan.steps[]`; **requires `Idempotency-Key` header** (same key+payload replays stored response, same key+different payload 409 `IDEMPOTENCY_CONFLICT`) | 200 reserved / 400 no key / 409 refused or conflict |
+| `POST /v1/reserve` | Duplicate Guard reservation for `plan.steps[]`; **requires `Idempotency-Key` header** (same key+payload replays stored response, same key+different payload 409 `IDEMPOTENCY_CONFLICT`; concurrent same-key requests share one in-flight reservation. The idempotency record store is process-local: run one REST instance or sticky-route by key until a shared record store ships) | 200 reserved / 400 no key / 409 refused or conflict |
 | `POST /v1/gate` | Final gate `verifyBeforeSigning` | 200 with `READY FOR HUMAN SIGNING` or `DRAFT — DO NOT SIGN` |
 | `POST /v1/recover` | Diagnosis → unsigned recovery plan | 200 / 400 (hash-only needs SDK/CLI Horizon read) |
 | `POST /v1/reconcile` | Expected vs on-chain, one-to-one | 200 |

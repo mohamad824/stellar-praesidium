@@ -686,27 +686,39 @@ export class PraesidiumClient {
 }
 
 // --- SDP reference adapter (no partnership / native claim) -------------
+// Public API since 28 Dec 2026 (Zul order: SDP baseline integration
+// tested): the beachhead segment's adapter must be importable from
+// the package root and safe on the production (PostgreSQL) store,
+// whose methods return Promises — protectDisbursement is therefore
+// async and always awaited, like every client call.
+export function mapSdpPaymentToObligation(payment, { tenantId } = {}) {
+  const asset = payment?.asset?.issuer
+    ? `${payment.asset.code}:${payment.asset.issuer}`
+    : payment?.asset?.code ?? 'XLM';
+  return {
+    tenantId, applicationId: 'sdp-reference',
+    businessReference: payment?.external_payment_id ?? payment?.id,
+    payer: payment?.sender_address,
+    beneficiary: payment?.receiver_wallet?.stellar_address,
+    asset, amount: payment?.amount,
+    memo: payment?.receiver_wallet?.stellar_memo ?? '',
+  };
+}
 export function createSdpReferenceAdapter(client = new PraesidiumClient()) {
   return {
     client,
-    /** Map a real SDP Payment JSON shape to an obligation + authorize.
-     *  SDP keeps disbursement, channel accounts, retry, submission. */
-    protectDisbursement(payment, { tenantId, channel = 'sdp' } = {}) {
-      const asset = payment.asset?.issuer
-        ? `${payment.asset.code}:${payment.asset.issuer}`
-        : payment.asset?.code ?? 'XLM';
-      const made = client.createObligation({
-        tenantId, applicationId: 'sdp-reference',
-        businessReference: payment.external_payment_id ?? payment.id,
-        payer: payment.sender_address,
-        beneficiary: payment.receiver_wallet?.stellar_address,
-        asset, amount: payment.amount,
-        memo: payment.receiver_wallet?.stellar_memo ?? '',
-      });
-      if (!made.ok) return made;
-      return { obligation: made.obligation,
-        authorization: client.authorizeAttempt(made.obligation.id,
-          { channel }) };
+    /** Map a real SDP Payment JSON shape to an obligation and
+     *  evaluate this channel's attempt: first presentation ALLOW
+     *  (one execution claim), identical re-presentation DUPLICATE,
+     *  changed material terms CONFLICT with a chained receipt.
+     *  SDP keeps disbursement, channel accounts, retry, submission;
+     *  Praesidium only decides whether this attempt may execute. */
+    async protectDisbursement(payment, { tenantId, channel = 'sdp' } = {}) {
+      const input = mapSdpPaymentToObligation(payment, { tenantId });
+      const authorization = await client.evaluateAttempt(input,
+        { channel });
+      return { obligation: input, authorization,
+        decision: authorization.decision };
     },
     /** SDP status alone never proves settlement. */
     observeOutcome(payment, ledgerEvidence = null) {

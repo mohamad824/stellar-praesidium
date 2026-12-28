@@ -46,7 +46,7 @@ test('SDK surface: core exports exist; deprecated surfaces absent', () => {
     'sealReceipt', 'verifyReceipt', 'verifySettlement',
     'CrossChannelIntentGuard', 'PraesidiumClient'];
   for (const name of expected) assert.ok(name in sdk, `missing export ${name}`);
-  for (const gone of ['runBenchmarks','calculateRoi','commercialAnalytics','POLICY_PROFILES','x402RequirementToPreflight','mppChallengeToPreflight','sorobanInvocation','RecoveryAutopilot','AutomatedFailoverController','MODULES','createPraesidiumServer','createRestHandler','REST_ROUTES','runDemo','DEMO_FIXTURE','handleMcpRequest','MCP_TOOLS','recoveryPlan','reconcile','RecoveryCase','assertNoSecret','checkClaimConsistency','validateApiKey','runNecessityExperiment','createSdpReferenceAdapter','diagnoseTx','simulatePlan','analyzeBatch','aggregateRisk'])
+  for (const gone of ['runBenchmarks','calculateRoi','commercialAnalytics','POLICY_PROFILES','x402RequirementToPreflight','mppChallengeToPreflight','sorobanInvocation','RecoveryAutopilot','AutomatedFailoverController','MODULES','createPraesidiumServer','createRestHandler','REST_ROUTES','runDemo','DEMO_FIXTURE','handleMcpRequest','MCP_TOOLS','recoveryPlan','reconcile','RecoveryCase','assertNoSecret','checkClaimConsistency','validateApiKey','runNecessityExperiment','diagnoseTx','simulatePlan','analyzeBatch','aggregateRisk'])
     assert.ok(!(gone in sdk), `deprecated export still public: ${gone}`);
   assert.equal(typeof sdk.preflight, 'function');
   assert.ok(Array.isArray(REST_ROUTES));

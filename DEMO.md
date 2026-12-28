@@ -154,7 +154,7 @@ Tatum) proof, operator-run, pilot 0:
 Judge one-line refetch of every recorded hash from both sources:
 
 ```sh
-node scripts/verify-judge-e2e.mjs   # exit 0 = 7/7 hashes dual-corroborated
+node scripts/verify-judge-e2e.mjs   # exit 0 = 11/11 recorded hashes dual-corroborated (SDF + Tatum testnet, read-only)
 node scripts/dual-horizon-live.mjs  # testnet SDF+Tatum, mainnet SDF+LOBSTR+Tatum
 ```
 

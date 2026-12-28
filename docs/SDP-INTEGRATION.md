@@ -67,11 +67,30 @@ channel accounts, retry, and submission.
 
 ## Obligation-level reference adapter (27 Dec 2026)
 
-`createSdpReferenceAdapter()` in `src/obligation.mjs` sits *around* a
-disbursement obligation: it maps a real SDP Payment JSON to a
-canonical obligation, authorizes exactly one execution claim across
-channels, and observes outcomes without ever trusting SDP status
-alone — SDP `SUCCESS` without ledger evidence is `UNVERIFIED`, and
-settlement is only `VERIFIED` through ledger evidence. This is a
+`createSdpReferenceAdapter()` is public API (package root, typed,
+28 Dec 2026) and sits *around* a disbursement obligation: it maps a
+real SDP Payment JSON to a canonical obligation
+(`mapSdpPaymentToObligation`), evaluates each channel's attempt
+through the obligation guard — first presentation `ALLOW` (exactly
+one execution claim), identical re-presentation `DUPLICATE`,
+changed material terms `CONFLICT` — and observes outcomes without
+ever trusting SDP status alone: SDP `SUCCESS` without ledger
+evidence is `UNVERIFIED`, and settlement is only `VERIFIED` through
+ledger evidence. `protectDisbursement` is **async on every store**
+(memory, file, PostgreSQL) — always `await` it. Regression-tested
+against a Promise-returning store, duplicate and changed-amount
+re-presentations (`test/operator-scenario-sdp.test.mjs`). This is a
 reference adapter with documented assumptions, **not** an official
 partnership or native SDP integration.
+
+```js
+import { PraesidiumClient, PostgresObligationStore,
+  createSdpReferenceAdapter } from 'stellar-praesidium';
+const client = await PraesidiumClient.create(
+  { store: new PostgresObligationStore({ /* pool */ }) });
+const adapter = createSdpReferenceAdapter(client);
+// Before SDP submits a disbursement payment:
+const { decision } = await adapter.protectDisbursement(sdpPayment,
+  { tenantId: 'my-tenant', channel: 'sdp' });
+if (decision !== 'ALLOW') { /* DUPLICATE/CONFLICT/UNKNOWN: hold */ }
+```

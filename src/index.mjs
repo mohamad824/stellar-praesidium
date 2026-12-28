@@ -25,7 +25,8 @@ export { OBLIGATION_SCHEMA, PASSPORT_FORMAT, EVENT_FORMAT,
   createObligation, validateObligation, amendObligation,
   recoveryDecision, createAssuranceEvent, AssuranceEventLog,
   exportEvidencePassport, verifyEvidencePassport,
-  verifyEvidencePassportOnLedger, PraesidiumClient }
+  verifyEvidencePassportOnLedger, PraesidiumClient,
+  mapSdpPaymentToObligation, createSdpReferenceAdapter }
   from './obligation.mjs';
 export { MemoryObligationStore, FileObligationStore,
   PostgresObligationStore, POSTGRES_OBLIGATION_SCHEMA_SQL }

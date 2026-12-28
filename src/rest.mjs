@@ -385,21 +385,38 @@ export function createRestHandler(opts = {}) {
           if (prior.digest !== digest)
             return reply(409, { ok: false, code: 'IDEMPOTENCY_CONFLICT',
               error: 'Idempotency-Key was already used with a different payload; refusing (use a new key for a new request)' });
-          return reply(prior.status,
-            { ...structuredClone(prior.body), idempotentReplay: true });
+          // In-flight twin (28 Dec 2026 audit): the pending entry is
+          // stored synchronously before any await, so a concurrent
+          // request with the same key+payload waits for the SAME
+          // reservation instead of reserving a second one, and a
+          // different payload is refused immediately.
+          const done = prior.pending ? await prior.promise : prior;
+          return reply(done.status,
+            { ...structuredClone(done.body), idempotentReplay: true });
         }
-        const result = await doReserve(body, g);
-        if (result.status < 500) {
-          if (idemStore.size >= idemMax) {
-            for (const [k, v] of idemStore)
-              if (v.expiresAtMs <= now) idemStore.delete(k);
-            while (idemStore.size >= idemMax)
-              idemStore.delete(idemStore.keys().next().value);
+        if (idemStore.size >= idemMax) {
+          for (const [k, v] of idemStore)
+            if (!v.pending && v.expiresAtMs <= now) idemStore.delete(k);
+          // Never evict an in-flight entry: its twin may be waiting.
+          for (const [k, v] of idemStore) {
+            if (idemStore.size < idemMax) break;
+            if (!v.pending) idemStore.delete(k);
           }
-          idemStore.set(scope, { digest, status: result.status,
-            body: structuredClone(result.body),
-            expiresAtMs: now + idemTtlMs });
         }
+        const entry = { digest, pending: true,
+          expiresAtMs: now + idemTtlMs, promise: null };
+        entry.promise = (async () => {
+          const result = await doReserve(body, g);
+          if (result.status < 500)
+            idemStore.set(scope, { digest, status: result.status,
+              body: structuredClone(result.body),
+              expiresAtMs: now + idemTtlMs });
+          else if (idemStore.get(scope) === entry)
+            idemStore.delete(scope);
+          return result;
+        })();
+        idemStore.set(scope, entry);
+        const result = await entry.promise;
         return reply(result.status, result.body);
       }
       switch (route) {
