@@ -2,45 +2,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Stellar Praesidium protects marketplace payouts against duplicate payments, uncertain settlement outcomes, and unsafe recovery. PROTECT, RECOVER, VERIFY. Live end-to-end testnet demo: Freighter or one-click disposable, duplicate rejected, UNKNOWN investigated, recovery with ledger proof. Testnet only, pilot 0.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%230b1020%27/%3E%3Cpath d=%27M8 2l5 2v4c0 3-2 5-5 6-3-1-5-3-5-6V4z%27 fill=%27%236ee7a0%27/%3E%3C/svg%3E">
-<meta name="theme-color" content="#070b18">
+<meta name="theme-color" content="#f6f8fc">
+<link rel="stylesheet" href="assets/praesidium.css">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="preconnect" href="https://horizon-testnet.stellar.org">
 <title>Stellar Praesidium — Live End-to-End Testnet Demo</title>
-<style>
-:root{--bg:#070b18;--card:#111833;--line:#27336b;--fg:#e9edfb;--mut:#9aa7cc;--acc:#6ee7a0;--acc2:#8ab4ff;--warn:#ffd166;--bad:#ff7b7b}
-*{box-sizing:border-box}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--fg);margin:0;background:var(--bg)}
-main{max-width:980px;margin:auto;padding:36px 24px 56px}
-h1{font-size:38px;margin:0 0 6px}.tag{color:var(--acc);font-size:19px;font-weight:650}
-h2{font-size:23px;margin:34px 0 8px}p,li{color:var(--mut);line-height:1.6;max-width:80ch}
-b,code{color:var(--fg)}a{color:var(--acc2)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0}
-button{font-size:15px;padding:11px 18px;border-radius:10px;border:0;background:var(--acc);color:#06240f;cursor:pointer;margin:4px 6px 4px 0;font-weight:700}
-button.alt{background:#24306b;color:var(--fg)}button:disabled{opacity:.55;cursor:wait}
-input{font-size:15px;padding:10px;border-radius:10px;border:1px solid var(--line);background:#0a0f24;color:var(--fg);width:110px}
-#log{background:#0a0f24;border:1px solid var(--line);border-radius:12px;padding:16px;white-space:pre-wrap;word-break:break-word;font-size:13.5px;line-height:1.65;min-height:180px}
-.GO,.ok{color:var(--acc);font-weight:700}.WILL_FAIL,.bad{color:var(--bad);font-weight:700}
-.UNKNOWN,.warn{color:var(--warn);font-weight:700}
-.honest{border:1px solid rgba(255,209,102,.45);background:rgba(255,209,102,.06);border-radius:14px;padding:16px 18px;line-height:1.6;color:var(--mut)}
-
-/* Technical UI/UX pass 28 Dec 2026 */
-button{min-height:44px}
-input,textarea,select{font-size:16px;min-height:44px}
-:root{color-scheme:dark}
-html{scroll-behavior:smooth}
-.skip{position:absolute;left:-9999px;top:0;background:#111833;color:#e9edfb;padding:12px 16px;z-index:50;border-radius:8px}
-.skip:focus{left:8px;top:8px}
-nav[aria-label="Primary"] details{border:0;background:none;padding:0;margin:0}
-nav[aria-label="Primary"] a,nav[aria-label="Primary"] summary{display:inline-flex;align-items:center;min-height:44px;padding:6px 4px}
-summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
-a:focus-visible,summary:focus-visible,button:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
-code{overflow-wrap:anywhere}
-pre{max-width:100%}
-h1{font-size:clamp(28px,6vw,40px);line-height:1.12;text-wrap:balance}
-@media(max-width:640px){main{padding:20px 14px 44px}body{padding:0}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
-@media print{nav[aria-label="Primary"],.skip{display:none!important}body{background:#fff;color:#000}}
-</style></head><body><a class="skip" href="#main">Skip to main content</a><main id="main">
-<nav aria-label="Primary" style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:20px">
+</head><body><a class="skip" href="#main">Skip to main content</a><main id="main">
+<nav aria-label="Primary" class="page-nav">
 <a href="dashboard.html#protect">Protect</a>
 <a href="dashboard.html#recovery">Recover</a>
 <a href="dashboard.html#payment-evidence">Evidence</a>
@@ -54,7 +22,7 @@ h1{font-size:clamp(28px,6vw,40px);line-height:1.12;text-wrap:balance}
 <a href="start.html">Documentation</a> ·
 <a href="dashboard.html#settings">Settings</a>
 </details>
-</nav>
+<button class="theme-btn" type="button" data-theme-toggle aria-pressed="false">Dark theme</button></nav>
 
 <h1>Live end-to-end — Stellar testnet</h1>
 <p class="tag">Stellar Praesidium protects marketplace payouts against duplicate payments, uncertain settlement outcomes, and unsafe recovery.</p>
@@ -332,4 +300,4 @@ function wire(id, fn) {
 }
 wire('btn-disposable', runDisposable);
 wire('btn-freighter', runFreighter);
-</script></body></html>
+</script><script type="module" src="assets/theme.mjs"></script></body></html>

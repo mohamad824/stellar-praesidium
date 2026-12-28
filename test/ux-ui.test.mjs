@@ -60,7 +60,9 @@ test('ux-ui: dashboard IA, status system, honest environment labels', () => {
 test('ux-ui: design system tokens, themes, responsive, reduced motion', () => {
   for (const token of ['--bg:', '--surface:', '--fg:', '--acc:', '--warn:', '--bad:', '--radius:'])
     assert.ok(css.includes(token), `token missing ${token}`);
-  assert.ok(css.includes('[data-theme="light"]'), 'light theme tokens');
+  assert.ok(css.includes('[data-theme="dark"]'), 'dark is opt-in');
+  assert.ok(!css.includes('[data-theme="light"]'), 'light is the default, not an override');
+  assert.match(css, /:root\{[^}]*--bg:#f6f8fc/, 'light tokens are primary');
   assert.ok(css.includes('@media(max-width:520px)') && css.includes('@media(max-width:860px)'));
   assert.ok(css.includes('prefers-reduced-motion'));
   assert.ok(css.includes(':focus-visible'), 'visible keyboard focus');
@@ -68,7 +70,7 @@ test('ux-ui: design system tokens, themes, responsive, reduced motion', () => {
     assert.ok(page.includes('assets/praesidium.css') && page.includes('class="topnav"'),
       'every main page uses the shared design system and nav');
   // Technical UI/UX pass 28 Dec 2026.
-  assert.ok(css.includes('color-scheme:dark') && css.includes('scroll-margin-top'),
+  assert.ok(css.includes('color-scheme:light') && css.includes('scroll-margin-top'),
     'theme-aware controls + anchor offset under sticky nav');
   assert.ok(css.includes('.primary-actions a') && css.includes('forced-colors'),
     'touch-target primary actions + forced-colors support');

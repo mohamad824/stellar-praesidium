@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Never Lose Track of a Stellar Payout — payment assurance infrastructure for marketplace payout operators.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%230b1020%27/%3E%3Cpath d=%27M8 2l5 2v4c0 3-2 5-5 6-3-1-5-3-5-6V4z%27 fill=%27%236ee7a0%27/%3E%3C/svg%3E">
-<meta name="theme-color" content="#0a1120">
+<meta name="theme-color" content="#f6f8fc">
 <link rel="stylesheet" href="assets/praesidium.css">
 <title>Stellar Praesidium — Never Lose Track of a Stellar Payout</title>
 <style>
@@ -26,7 +26,7 @@ a{color:var(--acc2)}
 .chip .dot{color:var(--acc)}
 h2{font-size:24px;margin:38px 0 6px}
 .sub{color:var(--mut);margin:0 0 16px;max-width:80ch;line-height:1.55}
-button{min-height:44px;font-size:15px;padding:11px 18px;border-radius:10px;border:0;background:var(--acc);color:#06240f;cursor:pointer;margin:4px 6px 4px 0;font-weight:700;transition:transform .12s,box-shadow .12s}
+button{min-height:44px;font-size:15px;padding:11px 18px;border-radius:10px;border:0;background:var(--acc);color:var(--acc-ink);cursor:pointer;margin:4px 6px 4px 0;font-weight:700;transition:transform .12s,box-shadow .12s}
 button:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(110,231,160,.25)}
 button.alt{background:var(--surface);color:var(--fg);border:1px solid var(--line)}
 button.alt:hover{box-shadow:0 6px 18px rgba(138,180,255,.22)}
@@ -43,7 +43,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--warn);outline-offse
 .stage.active{opacity:1;border-color:var(--acc2);box-shadow:0 0 0 1px var(--acc2),0 10px 30px rgba(0,0,0,.35)}
 .stage.active .n{border-color:var(--acc2);color:var(--acc2);animation:pulse 1s ease-in-out infinite}
 .stage.done{opacity:1;border-color:rgba(110,231,160,.55)}
-.stage.done .n{border-color:var(--acc);background:var(--acc);color:#06240f;animation:none}
+.stage.done .n{border-color:var(--acc);background:var(--acc);color:var(--acc-ink);animation:none}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(138,180,255,.45)}50%{box-shadow:0 0 0 8px rgba(138,180,255,0)}}
 .stage:not(:last-child)::after{content:"›";position:absolute;right:-13px;top:44%;font-size:24px;color:var(--line);z-index:1;font-weight:800}
 .stage.done:not(:last-child)::after{color:var(--acc)}
@@ -88,7 +88,7 @@ footer{margin-top:40px;color:var(--mut);font-size:13.5px;line-height:1.7;border-
 <a href="start.html">Documentation</a>
 <a href="dashboard.html#settings">Settings</a>
 </details>
-</nav><button class="theme-btn" type="button" data-theme-toggle aria-pressed="false">Light theme</button></div></header>
+</nav><button class="theme-btn" type="button" data-theme-toggle aria-pressed="false">Dark theme</button></div></header>
 <main id="main">
 <header class="hero">
 <svg class="shield" width="76" height="88" viewBox="0 0 76 88" role="img" aria-label="Praesidium shield">
@@ -102,7 +102,7 @@ footer{margin-top:40px;color:var(--mut);font-size:13.5px;line-height:1.7;border-
 <p class="lede">Prevent duplicate payouts, handle uncertain outcomes safely, and verify settlement with Stellar ledger evidence.</p>
 <p class="hero-ctas"><a class="btn" href="dashboard.html#guided-demo">Explore Live Demo</a><a class="btn alt" href="#how">How It Works</a></p>
 <div class="chips">
-<span class="chip">JS suite: <b>733 pass / 0 fail / 35 skipped</b> (PostgreSQL suites run in CI)</span>
+<span class="chip">JS suite: <b>734 pass / 0 fail / 35 skipped</b> (PostgreSQL suites run in CI)</span>
 <span class="chip">Pilot <b>0</b> · independent reviewer <b>0</b> · not production-ready</span>
 <span class="chip"><a href="https://github.com/mohamad824/stellar-praesidium">GitHub repo</a></span>
 </div>

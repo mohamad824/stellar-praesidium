@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://horizon-testnet.stellar.org">
 <title>Dashboard — Stellar Praesidium</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%230b1020%27/%3E%3Cpath d=%27M8 2l5 2v4c0 3-2 5-5 6-3-1-5-3-5-6V4z%27 fill=%27%236ee7a0%27/%3E%3C/svg%3E">
-<meta name="theme-color" content="#0a1120">
+<meta name="theme-color" content="#f6f8fc">
 <link rel="stylesheet" href="assets/praesidium.css">
 </head><body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -25,7 +25,7 @@
 <a href="#settings">Settings</a>
 </details>
 </nav>
-<button class="theme-btn" id="theme" type="button" aria-pressed="false">Light theme</button>
+<button class="theme-btn" id="theme" type="button" aria-pressed="false">Dark theme</button>
 </div></header>
 <main id="main">
 <p><span class="env">SIMULATION — DEMO DATA</span>
@@ -37,8 +37,12 @@
 payment going twice, investigates unclear outcomes instead of resending, and
 proves settlement from Stellar ledger evidence. <b>It never holds keys, never
 signs, and never submits</b> — you approve every payment in your own wallet.</p>
-<p class="hint"><b>Is this payment safe? Has it already been paid? What if the result is uncertain? Can settlement be verified?</b> Protect, Recover, and Evidence below answer each in order.</p>
-<p class="primary-actions"><b>Three primary actions:</b> <a href="#protect">Protect a payout</a> <a href="#recovery">Recover a payment</a> <a href="#verify">Verify settlement</a></p>
+<p class="hint"><b>Is this payment safe? Has it already been paid? What if the result is uncertain? Can settlement be verified?</b></p>
+<ul class="benefits">
+<li><span class="pillar">Protect</span><p>Prevent duplicate execution.</p><p class="sub">One payout, one execution permission — across API, worker, and manual channels.</p><p><a href="#protect">Protect a payout →</a></p></li>
+<li><span class="pillar">Recover</span><p>Recover uncertain payment outcomes.</p><p class="sub">UNKNOWN is investigated from ledger evidence, never blindly resent.</p><p><a href="#recovery">Recover a payment →</a></p></li>
+<li><span class="pillar">Verify</span><p>Verify actual settlement.</p><p class="sub">Ledger evidence and a receipt anyone can check.</p><p><a href="#verify">Verify settlement →</a></p></li>
+</ul>
 <p><a class="btn" href="#guided-demo">▶ Start the guided demo</a>
 <a class="btn alt" href="compare.html">See the difference vs SDP/Horizon</a></p>
 
@@ -481,13 +485,13 @@ renderGuided();
 // Theme: dark product default; an explicit toggle choice persists
 // so returning judges keep their setting.
 function applyTheme(light, persist) {
-  document.documentElement.dataset.theme = light ? 'light' : '';
+  document.documentElement.dataset.theme = light ? '' : 'dark';
   $('theme').textContent = light ? 'Dark theme' : 'Light theme';
-  $('theme').setAttribute('aria-pressed', String(light));
+  $('theme').setAttribute('aria-pressed', String(!light));
   if (persist) { try { localStorage.setItem('praesidium-theme', light ? 'light' : 'dark'); } catch {} }
 }
-function toggleTheme() { applyTheme(document.documentElement.dataset.theme !== 'light', true); }
-applyTheme((() => { try { return localStorage.getItem('praesidium-theme') === 'light'; }
+function toggleTheme() { applyTheme(document.documentElement.dataset.theme === 'dark', true); }
+applyTheme((() => { try { return localStorage.getItem('praesidium-theme') !== 'dark'; }
   catch { return false; } })(), false);
 $('theme').addEventListener('click', toggleTheme);
 $('theme-2').addEventListener('click', toggleTheme);
