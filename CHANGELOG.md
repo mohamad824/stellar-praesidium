@@ -4,6 +4,14 @@ Five most recent updates. Full history: git log. Product workflow
 throughout: **PROTECT → RECOVER → VERIFY**. Pilot 0, independent
 reviewer 0, not production-ready.
 
+## 28 Dec 2026 — Collapsible left sidebar with hamburger
+Dashboard section tabs (Overview/Guided Demo/Activity/Evidence), the
+SIMULATION badge, and the theme toggle moved from the topbar into the
+left sidebar. The three-line hamburger at top-left opens/closes the
+sidebar on desktop and mobile (mobile: drawer + backdrop, starts
+closed; Esc/backdrop/link closes). Light theme remains primary.
+JS 737 pass / 0 fail / 35 skipped; Rust 65.
+
 ## 28 Dec 2026 — Enterprise dashboard: Tier 1 dominant, Tier 2 support
 Sidebar (Core/Operations/Evidence/System) + topbar tabs; three large
 Tier 1 PROTECT/RECOVER/VERIFY panels; Tier 2 operational support cards;
@@ -32,9 +40,3 @@ in the same order. `npm run demo:channels` shows one payout arriving
 via API, worker retry, and manual resend, with exactly one execution
 permission (ALLOW / DUPLICATE / DUPLICATE), then CONFLICT, UNKNOWN
 held, ledger evidence, SETTLED once. JS 730 pass / 0 fail / 35 skipped.
-## 28 Dec 2026 — Master upgrade: pillar hardening from audit
-Strict canonical JSON for evidence hashing (NaN/Infinity/Date/undefined
-no longer collide with null/{}), decision receipts refuse malformed
-fields, non-finite clocks refuse before any claim, and the evidence
-timeline reports UNKNOWN on contradictory or unbound ledger evidence
-instead of SUCCESS. JS 730 pass / 0 fail / 35 skipped; Rust 65.

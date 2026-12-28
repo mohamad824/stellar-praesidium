@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 037d576
+commit: ddad1bd
 timestamp: 2026-12-26
 reproduction: node scripts/operator-batch.mjs -- payouts.csv --sender G... --out operator-out
-result: operator CLI shipped at anchor 037d576; JS 736 pass / 0 fail / 35 skipped operator-run; pilot 0, no independent reviewer
+result: operator CLI shipped at anchor ddad1bd; JS 737 pass / 0 fail / 35 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
