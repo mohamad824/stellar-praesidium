@@ -695,7 +695,7 @@
       "label": "REAL TESTNET",
       "txHash": "b39c8a7417170bceb92d8ca52a28583f35fba8d62af8f8d8af2bc249fece05c5",
       "expectedLedger": 6434451,
-      "source": "docs/SDP-LIVE-DEPLOYMENT-20261225.md",
+      "source": "docs/archive/SDP-LIVE-DEPLOYMENT-20261225.md",
       "status": "PASS",
       "horizonSuccessful": true,
       "horizonLedger": 6434451,

@@ -1,12 +1,18 @@
 # Benchmarks — Stellar Praesidium (JS layer, critical paths)
 
+> **ARCHIVED (28 Dec 2026) — historical evidence only.** Not an active
+> product feature, not required judge reading. Current product:
+> PROTECT → RECOVER → VERIFY (see ../INDEX.md).
+
+
 <!-- docs-consistency: v1
-status: current
+status: historical
 commit: c4af1a2
 timestamp: 2026-12-25T04:45:17.755Z
 reproduction: node scripts/benchmark.mjs cpu --write
 result: p50/p95/p99 + throughput table in body from run at stated timestamp (operator-run)
 validation: operator-run
+historical-reason: archived 28 Dec 2026 — historical evidence, not an active product surface or required reading
 -->
 
 Generated: 2026-12-25T04:45:17.755Z · `node scripts/benchmark.mjs cpu --write`

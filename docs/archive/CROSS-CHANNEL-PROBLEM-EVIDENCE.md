@@ -1,12 +1,18 @@
 # Cross-Channel Problem Evidence — A-F comparative test
 
+> **ARCHIVED (28 Dec 2026) — historical evidence only.** Not an active
+> product feature, not required judge reading. Current product:
+> PROTECT → RECOVER → VERIFY (see ../INDEX.md).
+
+
 <!-- docs-consistency: v1
-status: current
+status: historical
 commit: 6a694c7
 timestamp: 2026-12-27
 reproduction: node scripts/operator-need-comparison.mjs -- --json
 result: A-F three-arm comparison, SIMULATION; pilot 0, independent reviewer 0
 validation: operator-run
+historical-reason: archived 28 Dec 2026 — historical evidence, not an active product surface or required reading
 -->
 
 **SIMULATION.** Real Praesidium engine, deterministic fixtures,

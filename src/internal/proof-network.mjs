@@ -609,7 +609,7 @@ export class ProofNetworkRegistry {
 export const PUBLIC_VERIFICATION_PACKAGE_FORMAT =
   'stellar-aegis/proof-network/public-verification-package/v2';
 
-// Deployed 2026-12-25 on Stellar TESTNET (soroban-sdk 30.1.0) (docs/SOROBAN-ANCHOR.md).
+// Deployed 2026-12-25 on Stellar TESTNET (soroban-sdk 30.1.0) (docs/archive/SOROBAN-ANCHOR.md).
 // Testnet only; the ephemeral deployer secret was discarded, so this
 // instance is frozen at its single anchor. It proves commitment of the
 // anchored hash no later than ledger 6427279, not correctness.

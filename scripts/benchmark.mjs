@@ -23,7 +23,7 @@ import { DuplicateGuard, MemoryGuardStore } from '../src/engines/guard.mjs';
 import { sealReceipt, verifyReceipt } from '../src/evidence-receipt.mjs';
 import { reconcileIndependent, mapSdpPayment, classifySdpOutcome } from '../src/ecosystem.mjs';
 
-export const RESULTS_PATH = new URL('../docs/PERFORMANCE-RESULTS.json', import.meta.url);
+export const RESULTS_PATH = new URL('../docs/archive/PERFORMANCE-RESULTS.json', import.meta.url);
 
 export function percentile(sorted, p) {
   if (!sorted.length) return null;
@@ -82,7 +82,7 @@ export async function runRepeated({ runs = 3, perRun = 100, warmup = 10, fn }) {
     attempted, errors, errorRate: attempted ? errors / attempted : null };
 }
 
-// Merge one section into docs/PERFORMANCE-RESULTS.json, preserving the
+// Merge one section into docs/archive/PERFORMANCE-RESULTS.json, preserving the
 // other sections. The file always states what the baseline is NOT.
 export function writeResultsSection(section, data) {
   let doc = {};

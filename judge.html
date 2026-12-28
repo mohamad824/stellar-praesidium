@@ -136,7 +136,7 @@ database, never a substituted simulation; executed in CI. Narrative: "Stellar Pr
 protects payout operators from duplicate and uncertain payments across
 multiple channels. It makes every payment decision traceable and every
 recovery decision evidence-based."</p></section>
-<p><b>Evidence classes:</b> SIMULATION = labelled local fixtures, proves no real payment · CI = automated suites incl. PostgreSQL, not production readiness · REAL TESTNET = operator-run hashes checkable on Horizon, not mainnet/customers · PRODUCTION = none yet, pilot 0, no production HA claimed. Market need and financial impact with sources and non-claims: <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/MARKET-NEED-EVIDENCE.md">docs/MARKET-NEED-EVIDENCE.md</a>.</p>
+<p><b>Evidence classes:</b> SIMULATION = labelled local fixtures, proves no real payment · CI = automated suites incl. PostgreSQL, not production readiness · REAL TESTNET = operator-run hashes checkable on Horizon, not mainnet/customers · PRODUCTION = none yet, pilot 0, no production HA claimed. Market need and financial impact with sources and non-claims: <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/MARKET-FIT.md">docs/MARKET-FIT.md</a>.</p>
 <p><b>Judge journey:</b> 0–30 seconds — this screen (problem + who).
 30–90 seconds — PROTECT, RECOVER, VERIFY above. 90–180 seconds — run
 the live demonstration (<code>npm run demo:60</code>, SIMULATION,
@@ -230,7 +230,7 @@ recovered, 1 UNKNOWN resolved, 1 duplicate rejected, reconciliation
 <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/STELLAR-END-TO-END-REPORT.md">docs/STELLAR-END-TO-END-REPORT.md</a>;
 pain evidence from public mainnet daily-scan data (pilot 0, no users
 claimed) in
-<a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/MARKET-NEED-EVIDENCE.md">docs/MARKET-NEED-EVIDENCE.md</a>;
+<a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/MARKET-FIT.md">docs/MARKET-FIT.md</a>;
 pilot kit one command: <code>npm ci &amp;&amp; node scripts/pilot.mjs</code>.</li>
 <li>Live demo: <a href="https://mohamad824.github.io/stellar-praesidium/">mohamad824.github.io/stellar-praesidium</a>
 — 60-second PROTECT (validate, then duplicate rejected) → RECOVER UNKNOWN → VERIFY flow.</li>
@@ -272,7 +272,7 @@ classification (REAL TESTNET / LOCAL INTEGRATION / SIMULATION /
 MOCK / OPERATOR-RUN — never INDEPENDENT while reviewer is 0) in
 <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/EVIDENCE-MANIFEST.json">docs/EVIDENCE-MANIFEST.json</a>;
 stale hashes fail CI. Performance numbers carry raw per-request
-samples (docs/BENCHMARKS.md); the mapping-only baseline
+samples (docs/archive/BENCHMARKS.md); the mapping-only baseline
 is a simulation, not SDP.</li>
 <li>A receipt is not proof of payment — the ledger transaction is;
 verify hashes on Horizon/explorer.</li>
@@ -307,7 +307,7 @@ counts). Together: the payout volume is real, the duplicate-error class
 is real, and failed payouts on Stellar are real. What remains unproven
 is exactly what a pilot would measure — incident rate and cost for a
 specific operator. Sources and non-claims:
-<a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/MARKET-NEED-EVIDENCE.md">docs/MARKET-NEED-EVIDENCE.md</a>.</p>
+<a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/MARKET-FIT.md">docs/MARKET-FIT.md</a>.</p>
 <p><b>One obligation, ten arrival paths</b> (<code>npm run
 demo:operator-need</code>, SIMULATION, real engine): no guard and
 per-request idempotency keys each accept <b>4 duplicate claims</b>;
@@ -316,5 +316,5 @@ changed amount CONFLICT, survives restart, and does not
 false-block next month's payout or another tenant. A send-ready
 shadow-mode pilot package exists and has <b>not been sent</b> —
 demand stays NOT VALIDATED until an operator runs it:
-<a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/SHADOW-PILOT-PACKAGE.md">docs/SHADOW-PILOT-PACKAGE.md</a>.</p></section>
+<a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/PILOT-KIT.md">docs/PILOT-KIT.md</a>.</p></section>
 <section><h2>Proof at a glance</h2><p>Reproduce: <code>node scripts/proof.mjs</code> (offline SIMULATION fixtures, real engines) · <code>node scripts/why-praesidium.mjs</code> · <code>npm run validate</code>. Rust/JS parity and PostgreSQL results: validation-report.json (operator-run). Testnet evidence: recorded hashes/ledgers, Horizon-checkable.</p><p>Validation status, as-is: pilot operators 0 · independent reviewers 0 · external reproductions 0 · security audits 0 · production deployments 0.</p></section></main></body></html>

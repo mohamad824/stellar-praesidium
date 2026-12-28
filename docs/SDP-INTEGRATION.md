@@ -18,7 +18,7 @@ Docker daemon + embedded PostgreSQL; tenant provisioned, real
 disbursement paid 1 XLM, SUCCESS at ledger 6434451, Praesidium
 smoke mapped 1/1 with Horizon ledger verification). Not a
 third-party tenant, not production. Full record:
-[SDP-LIVE-DEPLOYMENT-20261225.md](SDP-LIVE-DEPLOYMENT-20261225.md).
+[archive/SDP-LIVE-DEPLOYMENT-20261225.md](archive/SDP-LIVE-DEPLOYMENT-20261225.md).
 
 Correction found 25 Dec 2026: the first adapter assumed a flat
 invented shape (`distributionAccount`, `receiver`, asset string)

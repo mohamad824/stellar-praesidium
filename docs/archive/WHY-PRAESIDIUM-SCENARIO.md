@@ -1,12 +1,18 @@
 # Why Praesidium — one scenario, not a diagram
 
+> **ARCHIVED (28 Dec 2026) — historical evidence only.** Not an active
+> product feature, not required judge reading. Current product:
+> PROTECT → RECOVER → VERIFY (see ../INDEX.md).
+
+
 <!-- docs-consistency: v1
-status: current
+status: historical
 commit: 9badada
 timestamp: 2026-12-27T05:46:00+07:00
 reproduction: node scripts/why-praesidium.mjs && npm test && node scripts/docs-consistency.mjs
 result: synchronized to anchor 9badada; JS 726 pass / 0 fail / 35 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
+historical-reason: archived 28 Dec 2026 — historical evidence, not an active product surface or required reading
 -->
 
 Question: why does a marketplace operator need Praesidium if they

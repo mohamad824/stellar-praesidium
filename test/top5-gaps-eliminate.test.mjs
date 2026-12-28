@@ -104,10 +104,10 @@ test('e2e report: every hash printed exists in a source evidence file', () => {
 });
 
 test('buyer/pilot/market docs: assumptions labelled, pilot 0, falsifiers stated', () => {
-  const buyer = read('docs/OPERATOR-NEED-VALIDATION.md');
+  const buyer = read('docs/archive/OPERATOR-NEED-VALIDATION.md');
   assert.match(buyer, /marketplace payout operator/i);
   assert.match(buyer, /falsif/i);
-  const pilot = read('docs/PILOT-EVALUATION-PLAN.md');
+  const pilot = read('docs/PILOT-KIT.md');
   assert.match(pilot, /What counts as a pilot/);
   assert.match(pilot, /false-block/i);
   const market = read('docs/MARKET-FIT.md');

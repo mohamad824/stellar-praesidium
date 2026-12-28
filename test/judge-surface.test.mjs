@@ -11,7 +11,7 @@ test('judge surface: README short, detail in TECHNICAL-REFERENCE, five-doc path'
   const tech=read('docs/TECHNICAL-REFERENCE.md');
   assert.ok(tech.includes('PostgreSQL multi-process races'),'detail preserved, not deleted');
   const idx=read('docs/INDEX.md');
-  assert.ok(idx.indexOf('Read only these five')<idx.indexOf('### Layer 3'));
+  assert.ok(idx.indexOf('### Judge and user')<idx.indexOf('### Evidence'));
 });
 test('judge surface: no internal component names',()=>{
   for(const f of ['README.md','index.html','start.html','dashboard.html','compare.html','evidence.html','judge.html','docs/JUDGE-GUIDE.md','docs/INDEX.md']){

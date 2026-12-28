@@ -1,12 +1,18 @@
 # Removal report — hard scope reduction (27 Dec 2026)
 
+> **ARCHIVED (28 Dec 2026) — historical evidence only.** Not an active
+> product feature, not required judge reading. Current product:
+> PROTECT → RECOVER → VERIFY (see ../INDEX.md).
+
+
 <!-- docs-consistency: v1
-status: current
+status: historical
 commit: 9badada
 timestamp: 2026-12-27T14:30:00Z
 reproduction: npm run demo:60
 result: synchronized to anchor 9badada; JS 726 pass / 0 fail / 35 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
+historical-reason: archived 28 Dec 2026 — historical evidence, not an active product surface or required reading
 -->
 
 Product scope is only PROTECT, RECOVER, VERIFY. Removed from the

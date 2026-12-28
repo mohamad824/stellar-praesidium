@@ -18,7 +18,7 @@
 //       recorded NOT_COMPARABLE — probed by actually feeding an
 //       ecosystem receipt to the Python CLI — never silently PASS.
 //   (d) Optional --testnet: read back the existing SDP testnet payment
-//       hash (docs/SDP-LIVE-DEPLOYMENT-20261225.md, ledger 6434451)
+//       hash (docs/archive/SDP-LIVE-DEPLOYMENT-20261225.md, ledger 6434451)
 //       from Horizon testnet. Labelled REAL TESTNET. Network failure
 //       is UNVERIFIED, never PASS. Off by default: no network.
 //
@@ -329,7 +329,7 @@ export const SDP_TESTNET_LEDGER = 6_434_451;
 export function sdpHashFromDocs() {
   try {
     const doc = readFileSync(join(ROOT,
-      'docs/SDP-LIVE-DEPLOYMENT-20261225.md'), 'utf8');
+      'docs/archive/SDP-LIVE-DEPLOYMENT-20261225.md'), 'utf8');
     const hash = doc.match(/\b[0-9a-f]{64}\b/)?.[0] || null;
     const ledger = Number(doc.match(/ledger \*\*(\d+)\*\*/)?.[1]) || null;
     return { hash, ledger };
@@ -339,7 +339,7 @@ async function testnetReadBack() {
   const { hash, ledger } = sdpHashFromDocs();
   const base = { id: 'sdp-testnet-readback', label: 'REAL TESTNET',
     txHash: hash, expectedLedger: ledger ?? SDP_TESTNET_LEDGER,
-    source: 'docs/SDP-LIVE-DEPLOYMENT-20261225.md' };
+    source: 'docs/archive/SDP-LIVE-DEPLOYMENT-20261225.md' };
   if (!hash) return { ...base, status: 'UNVERIFIED',
     detail: 'No tx hash found in SDP deployment doc; not verified.' };
   try {

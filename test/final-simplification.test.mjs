@@ -13,12 +13,15 @@ test('README read-five list has exactly five items',()=>{
   assert.equal((sec.match(/^\d+\. /gm)||[]).length,5);
   assert.ok(r.split('\n').length<=190,'README stays scannable');
 });
-test('INDEX Layer 1 is the essential five only',()=>{
+test('INDEX judge/user set is exactly seven documents',()=>{
   const idx=read('docs/INDEX.md');
-  const l1=idx.slice(idx.indexOf('### Layer 1'),idx.indexOf('### Layer 2'));
-  for(const f of ['README.md','JUDGE-GUIDE.md','QUICKSTART.md','PROOF-MATRIX.md','MARKET-FIT.md'])
+  const l1=idx.slice(idx.indexOf('### Judge and user'),idx.indexOf('### Technical'));
+  for(const f of ['README.md','JUDGE-GUIDE.md','QUICKSTART.md','DEMO.md','MARKET-FIT.md','PILOT-KIT.md','OPERATOR.md'])
     assert.ok(l1.includes(f),f);
-  assert.ok(!l1.includes('TOP5-JUDGE-PACKAGE'),'archive reports not in Layer 1');
+  assert.equal((l1.match(/^\d+\. /gm)||[]).length,7,'seven judge/user documents');
+  const tech=idx.slice(idx.indexOf('### Technical'),idx.indexOf('### Evidence'));
+  assert.equal((tech.match(/^\d+\. /gm)||[]).length,6,'six technical documents');
+  assert.ok(!l1.includes('archive/'),'archive reports not in judge set');
   const s=read('index.html');
   assert.ok(s.includes('safely investigate uncertain outcomes'));
   for(const b of ['PROTECT','RECOVER','VERIFY']) assert.ok(s.includes(b));
@@ -41,6 +44,7 @@ test('judge guide six questions; INDEX archive collapsed behind details',()=>{
   assert.ok(j.split('\n').length<=65,'judge guide readable in 60 seconds');
   const idx=read('docs/INDEX.md');
   assert.ok(!idx.includes('<details>'),'no archive wall in navigation');
-  assert.ok(idx.indexOf('### Layer 1')<idx.indexOf('### Layer 3'),'essentials before evidence');
+  assert.ok(idx.indexOf('### Judge and user')<idx.indexOf('### Evidence'),'essentials before evidence');
+  assert.ok(idx.indexOf('### Evidence')<idx.indexOf('### Archive'),'evidence before archive');
   assert.ok(idx.includes('186 dated/duplicate reports were removed'),'consolidation stated');
 });

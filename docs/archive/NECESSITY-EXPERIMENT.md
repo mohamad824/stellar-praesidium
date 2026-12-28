@@ -1,12 +1,18 @@
 # Necessity Experiment — fair baseline vs obligation assurance
 
+> **ARCHIVED (28 Dec 2026) — historical evidence only.** Not an active
+> product feature, not required judge reading. Current product:
+> PROTECT → RECOVER → VERIFY (see ../INDEX.md).
+
+
 <!-- docs-consistency: v1
-status: current
+status: historical
 commit: e1f20ea
 timestamp: 2026-12-27
 reproduction: node -e "import('./src/obligation.mjs').then(m=>console.log(JSON.stringify(m.runNecessityExperiment(),null,2)))"
 result: identical synthetic workload; baseline exact-replay blocked, cross-channel duplicates accepted; praesidium zero duplicate obligations; pilot 0
 validation: operator-run
+historical-reason: archived 28 Dec 2026 — historical evidence, not an active product surface or required reading
 -->
 
 Question: why add Praesidium instead of writing idempotency checks?

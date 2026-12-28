@@ -1,5 +1,10 @@
 # x402 live testnet E2E — OpenZeppelin Channels facilitator (26 Dec 2026)
 
+> **ARCHIVED (28 Dec 2026) — historical evidence only.** Not an active
+> product feature, not required judge reading. Current product:
+> PROTECT → RECOVER → VERIFY (see ../INDEX.md).
+
+
 <!-- docs-consistency: v1
 status: historical
 historical-reason: dated report (26 Dec 2026); counts/anchor are that stage, superseded by INNOVATION-HARDENING.md (JS 530, anchor 1f65954)

@@ -32,7 +32,7 @@ export function buildDistributedReliability({ companion } = {}) {
   const lostAcked = need(/lostAcked=(\d+\/\d+)/, 'lostAcked');
   const lostSyncAcked = need(/lostSyncAcked=(\d+\/\d+)/, 'lostSyncAcked');
   const reports = [
-    'docs/INNOVATION-HARDENING.md',
+    'docs/INNOVATION-DIFFERENTIATION.md',
     'docs/TECHNICAL-REFERENCE.md',
   ];
   for (const r of reports)
@@ -56,11 +56,11 @@ export function buildDistributedReliability({ companion } = {}) {
           + 'async-replication failover can lose a committed reservation' },
       { claim: 'PostgreSQL multi-client reservation races in CI '
           + '(8/32/100/200 clients, one server)',
-        status: 'PROVEN_IN_CI', report: 'docs/INNOVATION-HARDENING.md',
+        status: 'PROVEN_IN_CI', report: 'docs/INNOVATION-DIFFERENTIATION.md',
         limits: 'one PostgreSQL server; not partition/failover proof' },
       { claim: 'network-namespace isolation chaos on one VM/kernel',
         status: 'PROVEN_OPERATOR_RUN',
-        report: 'docs/INNOVATION-HARDENING.md',
+        report: 'docs/INNOVATION-DIFFERENTIATION.md',
         limits: 'one VM, one kernel: boundary proof, explicitly not '
           + 'physical multi-host' },
       { claim: 'duplicate-signing burn + signed authorization '

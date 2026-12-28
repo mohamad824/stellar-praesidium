@@ -20,7 +20,7 @@ name: Physical Multihost Chaos (Two Runners)
 # version, timeline/LSN evidence artifacts. Honest label: two
 # separate VMs; GitHub does NOT guarantee chassis/rack/AZ
 # anti-affinity. Manual dispatch only; see
-# docs/INNOVATION-HARDENING.md. (bore.pub transport removed
+# docs/INNOVATION-DIFFERENTIATION.md. (bore.pub transport removed
 # after run 51718280289: bore.pub:7835 timeout, 11 restarts.)
 # Requires repo secret PRAESIDIUM_CHAOS_PG_PASSWORD (DB password +
 # control HMAC key; never printed).

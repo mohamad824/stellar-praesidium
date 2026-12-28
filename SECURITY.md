@@ -67,7 +67,7 @@ admin key, proof of possession; operator-run ceremony drill with
 ephemeral keys run 25 Dec 2026, not a production ceremony), and one
 physical two-VM chaos PASS (run 51739053477, verdict 16/16, limits
 below). Anything not listed here is not part of the product and
-is not claimed as tested capability (docs/REMOVAL-REPORT.md).
+is not claimed as tested capability (docs/archive/REMOVAL-REPORT.md).
 Operator-run at the current anchor `9badada`: JS suite:
 726 pass / 0 fail / 35 skipped, Rust 65/0, demo:60 4/4, judge
 8 PASS / 1 UNVERIFIED / 0 FAIL (TEST-RESULTS.md). This document describes the security design and its
@@ -261,7 +261,7 @@ at `1ccd33f`, verdict PASS 16/16, standby 63/63, duplicate=0,
 lostAcked=0/18, lostSyncAcked=0/10, 3 partition cycles, fencing
 epoch 1→2 (strengthened over run 51722520659, 13/13),
 timeline 1→2, distinct boot_ids and egress IPs, PostgreSQL 16.16 on
-both runners (docs/INNOVATION-HARDENING.md). Honest limits:
+both runners (docs/INNOVATION-DIFFERENTIATION.md). Honest limits:
 GitHub does not guarantee chassis/AZ anti-affinity for the two
 runner VMs; one dispatch is not a production multi-server
 deployment and not partition/failover proof for an operator's own

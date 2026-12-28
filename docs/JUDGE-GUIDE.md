@@ -29,7 +29,7 @@ Honest status: no customers yet, pilot 0, willingness-to-pay unmeasured. What ca
 - Duplicate payments are a known cost in ordinary finance: APQC's median is 1.5% duplicate/erroneous disbursements (conventional accounts payable, not a Stellar rate).
 - Failed payouts on Stellar are real: 94–205 payout-class failures per 5,000 mainnet transactions scanned 23–25 Dec 2026 (how often the outcome is UNKNOWN cannot be measured from failure counts).
 
-Sources and what they do not prove: [MARKET-FIT.md](MARKET-FIT.md), [MARKET-NEED-EVIDENCE.md](MARKET-NEED-EVIDENCE.md).
+Sources and what they do not prove: [MARKET-FIT.md](MARKET-FIT.md), [MARKET-FIT.md](MARKET-FIT.md).
 
 ## How does it work? (15 seconds)
 
@@ -60,5 +60,5 @@ Why trust the decisions? JavaScript runs the product; the same rules written ind
 | Simulated (labelled) | Dashboard demo data, the 500-payment scenario, browser-flow fixtures, fault injection |
 | Not yet validated | Pilot operator 0, independent reviewer 0, security audit 0, willingness-to-pay not measured, not production-ready, shared PostgreSQL is not proof of production HA |
 
-Deprecated extras (x402, ROI, analytics, benchmarks, MPP) are archived outside the product ([REMOVAL-REPORT.md](REMOVAL-REPORT.md)); the product is PROTECT, RECOVER, VERIFY ([RETAINED-CORE.md](RETAINED-CORE.md)). Technical detail: [INDEX.md](INDEX.md) · [../ARCHITECTURE.md](../ARCHITECTURE.md) · [../SECURITY.md](../SECURITY.md) · [../CLAIMS.md](../CLAIMS.md).
+Deprecated extras (x402, ROI, analytics, benchmarks, MPP) are archived outside the product ([archive/REMOVAL-REPORT.md](archive/REMOVAL-REPORT.md)); the product is PROTECT, RECOVER, VERIFY ([archive/RETAINED-CORE.md](archive/RETAINED-CORE.md)). Technical detail: [INDEX.md](INDEX.md) · [../ARCHITECTURE.md](../ARCHITECTURE.md) · [../SECURITY.md](../SECURITY.md) · [../CLAIMS.md](../CLAIMS.md).
 

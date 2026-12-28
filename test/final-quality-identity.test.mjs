@@ -51,7 +51,7 @@ test('aegis removal explained; protocol identifiers retained, not identity', () 
     assert.match(read(f), /not an[\s>]+active product[\s>]+identity/, f);
   }
   // Current docs must teach the praesidium commands, never a shim.
-  for (const f of ['docs/BENCHMARKS.md', 'docs/INDEPENDENT-VALIDATION.md', 'DEMO.md',
+  for (const f of ['docs/archive/BENCHMARKS.md', 'docs/INDEPENDENT-VALIDATION.md', 'DEMO.md',
     'docs/INTERFACES.md', 'docs/examples/README.md',
     'docs/JUDGE-GUIDE.md', 'docs/TECHNICAL-REFERENCE.md']) {
     assert.doesNotMatch(read(f), /bin\/aegis/, `${f} must not teach shim commands`);

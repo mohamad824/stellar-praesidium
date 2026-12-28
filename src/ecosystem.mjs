@@ -10,7 +10,7 @@
 //
 // Honest boundary: the SDP adapter maps real SDP payment JSON into
 // Praesidium engines and was exercised against an operator-run local
-// SDP 7.2.0 testnet deployment (docs/SDP-LIVE-DEPLOYMENT-20261225.md);
+// SDP 7.2.0 testnet deployment (docs/archive/SDP-LIVE-DEPLOYMENT-20261225.md);
 // that is not a third-party tenant or production integration claim.
 // Comparative results are labelled simulation of a submission-only
 // baseline model, not measurements of SDP itself.
@@ -549,7 +549,7 @@ export class ExecutionAuthorizationGate {
 // Optional and non-invasive: Praesidium observes and assures; SDP (or
 // any payment system) keeps bulk processing, channel accounts, retry,
 // and submission. Deployment-tested operator-run locally against SDP
-// 7.2.0 on testnet 25 Dec 2026 (docs/SDP-LIVE-DEPLOYMENT-20261225.md);
+// 7.2.0 on testnet 25 Dec 2026 (docs/archive/SDP-LIVE-DEPLOYMENT-20261225.md);
 // not a third-party tenant, not production.
 //
 // Field mapping verified 25 Dec 2026 against the upstream SDP backend
@@ -621,7 +621,7 @@ export function createSdpAdapter({ policy, guard = new DuplicateGuard() } = {}) 
     adapterStatus: 'deployment-tested-operator-run-testnet',
     schemaVerifiedAgainst: 'stellar-disbursement-platform-backend@1766011 internal/data/payments.go',
     directIntegrationClaim: false,
-    deploymentEvidence: 'SDP 7.2.0 operator-run local testnet 25 Dec 2026, ledger 6434451 (docs/SDP-LIVE-DEPLOYMENT-20261225.md)',
+    deploymentEvidence: 'SDP 7.2.0 operator-run local testnet 25 Dec 2026, ledger 6434451 (docs/archive/SDP-LIVE-DEPLOYMENT-20261225.md)',
     limitation: 'Tested against an operator-run SDP 7.2.0 testnet deployment; not a third-party tenant, not production. A live smoke run sets directIntegrationClaim only for that run.',
     receiveInstruction(sdpPayment = {}, context = {}) {
       const mapped = mapSdpPayment(sdpPayment, context);

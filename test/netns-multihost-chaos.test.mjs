@@ -1,5 +1,5 @@
 // Network-namespace chaos harness tests
-// (docs/INNOVATION-HARDENING.md). Pure helpers always
+// (docs/INNOVATION-DIFFERENTIATION.md). Pure helpers always
 // run. The full namespace/PostgreSQL chaos run is opt-in
 // (PRAESIDIUM_NETNS=1, or PRAESIDIUM_NETNS_REQUIRE=1 to hard-fail
 // instead of skip) because it needs unshare/ip, PostgreSQL binaries

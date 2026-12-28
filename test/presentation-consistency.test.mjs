@@ -28,7 +28,7 @@ test('evidence classes and market evidence separated honestly', () => {
     for (const k of ['SIMULATION', 'CI', 'REAL TESTNET', 'PRODUCTION'])
       assert.ok(t.includes(k), `${f} labels ${k}`);
   }
-  assert.ok(read('README.md').includes('MARKET-NEED-EVIDENCE.md'));
+  assert.ok(read('README.md').includes('MARKET-FIT.md'));
   assert.ok(read('README.md').includes('pilot 0'));
 });
 

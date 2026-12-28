@@ -23,7 +23,7 @@ a 60-second PROTECT → RECOVER → VERIFY flow
 (duplicate rejected in PROTECT, UNKNOWN held in RECOVER) — three pillars (validity checking is the first part of PROTECT), the same workflow stated in README, judge.html, and dashboard.html computed live by the production engine in the
 page (simulation fixtures labelled), followed by P0/P1 cards, the
 critical-path benchmark table (`node scripts/benchmark.mjs cpu --write`,
-docs/BENCHMARKS.md, operator-run), the 12-scenario simulator, real
+docs/archive/BENCHMARKS.md, operator-run), the 12-scenario simulator, real
 testnet evidence, and the verification portal.
 
 ## Judge sequence: 60–90 seconds, one obligation (start here)
@@ -88,7 +88,7 @@ Evidence classes, never mixed: SIMULATION = labelled local fixtures ·
 CI = automated suites incl. PostgreSQL · REAL TESTNET = operator-run
 hashes checkable on Horizon · PRODUCTION = none yet (pilot 0, no
 production HA claimed). Market need, financial impact, and honest
-usage results: `docs/MARKET-NEED-EVIDENCE.md`.
+usage results: `docs/MARKET-FIT.md`.
 
 ## Judge demo: 9 scenarios, < 3 minutes
 

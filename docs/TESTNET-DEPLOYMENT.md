@@ -14,7 +14,7 @@ Stellar Praesidium anchors one evidence hash in a small Soroban contract on
 submitter, duplicate hashes rejected. Source:
 [`contracts/praesidium-anchor/`](../contracts/praesidium-anchor/) (Rust,
 soroban-sdk 30.1.0). Contract/interface detail and honest limits:
-[`SOROBAN-ANCHOR.md`](SOROBAN-ANCHOR.md).
+[`archive/SOROBAN-ANCHOR.md`](archive/SOROBAN-ANCHOR.md).
 
 This document separates the three things that are often conflated:
 
@@ -132,7 +132,7 @@ in which case the script reports UNVERIFIED/MISMATCH, not a stale pass.
 Manual equivalent, no repo code: open the explorer/Horizon links above,
 then read `get`/`count`/`has`/`submitter` over RPC simulation with any
 funded testnet source account (snippet in
-[`SOROBAN-ANCHOR.md`](SOROBAN-ANCHOR.md) §"Verify independently").
+[`archive/SOROBAN-ANCHOR.md`](archive/SOROBAN-ANCHOR.md) §"Verify independently").
 
 ## 4. Deploying a new instance (optional; not needed to verify)
 

@@ -1,12 +1,18 @@
 # Soroban evidence anchor — Stellar Praesidium (testnet)
 
+> **ARCHIVED (28 Dec 2026) — historical evidence only.** Not an active
+> product feature, not required judge reading. Current product:
+> PROTECT → RECOVER → VERIFY (see ../INDEX.md).
+
+
 <!-- docs-consistency: v1
-status: current
+status: historical
 commit: 2480274
 timestamp: 2026-12-25T01:40:23Z
 reproduction: deploy/anchor script and verification steps in body; evidence docs/TESTNET-EVIDENCE-10.json
 result: testnet anchor live; deployment/invocation/verification recorded in body
 validation: operator-run
+historical-reason: archived 28 Dec 2026 — historical evidence, not an active product surface or required reading
 -->
 
 A small Soroban contract that anchors an Praesidium evidence hash on-chain:

@@ -93,3 +93,177 @@ feedback, never upgraded to a pilot.
 
 Outreach note: this kit is published for whoever finds it. No operator
 has been recruited, onboarded, or measured yet.
+
+## Evaluation plan — how pilot 0 becomes evidence (merged 28 Dec 2026)
+
+Pilot 0, independent reviewer 0. This plan defines, in advance, what
+counts as a pilot and what its results would mean — so a future
+pilot cannot be retro-labelled a success. Outreach status lives in
+this pilot package (shadow-mode section); self-service instruments
+(`node scripts/pilot.mjs`, `node scripts/self-service-pilot.mjs`) are not pilots.
+
+### What counts as a pilot
+
+A real external operator (not the author, not a fixture) runs
+Praesidium against their own payout flow — testnet first — with
+their own signer, and publishes or permits publication of the
+measured results below, pass or fail. Anything less (demo, scan,
+self-service hash check, operator-run testnet batch) keeps the
+pilot count at 0.
+
+### Entry criteria
+
+- Operator pays third parties on Stellar (marketplace, payroll,
+  remittance, or batch disbursement) or is integrating SDP.
+- One named technical contact; 2-hour integration budget agreed.
+- Testnet first; no mainnet value, no keys shared with Praesidium
+  (it never holds keys, signs, or submits).
+- Publication rule agreed up front: results published with the
+  operator's name or anonymised segment, including failures.
+
+### Measurements (the pilot's actual output)
+
+| Measurement | How | Why it matters |
+|---|---|---|
+| Integration time | Wall-clock from clone to first gated payout | Falsifies/confirms the 2-hour claim |
+| Payouts gated | Count through PROTECT | Denominator for every rate |
+| Duplicates blocked | PROTECT refusals on real retries | Direct loss avoided |
+| UNKNOWNs resolved | RECOVER outcomes by hash, time to resolution | Support cost avoided |
+| WILL_FAIL caught pre-signing | PROTECT validity verdicts vs on-chain outcome | Batch failure avoided |
+| False blocks | Legitimate payouts refused, operator-adjudicated | The cost side; >1% fails the pilot |
+| Incident cost baseline | Operator's own support/reconciliation minutes per incident | Replaces MARKET-FIT assumptions with measured C |
+| Willingness-to-pay | Direct price-hypothesis question after results | Demand evidence, stated as stated-preference |
+
+### Success / failure thresholds (set in advance)
+
+- **Success:** integration ≤2 hours, zero duplicate settlements,
+  zero blind retries, false-block rate ≤1%, operator states the
+  measured avoided cost exceeds the price hypothesis.
+- **Failure:** integration >1 day, any duplicate settlement through
+  the gate, false blocks >1%, or operator would not pay at any
+  tested price. A failure result is published the same way.
+- **Inconclusive:** too few payouts/incidents to measure rates —
+  reported as inconclusive, pilot count still increments only if
+  the operator actually ran it; rates stay unclaimed.
+
+### Timeline and safety
+
+Week 0: recruitment + entry criteria. Week 1: testnet integration
+and gated batch. Week 2: measured run + results write-up.
+Stop rules: any duplicate settlement, any request to share keys,
+or any mainnet-value pressure stops the pilot immediately.
+Security boundary: ../SECURITY.md; the pilot
+runs one arbiter (one PostgreSQL primary or one host file store).
+
+## Shadow-mode package — ready to send, NOT sent (merged 28 Dec 2026)
+
+**Status: prepared, not sent.** No operator has received this package
+in this round, pilot operators 0, interviews 0. Sending it is the
+owner's decision; nothing here claims a pilot exists.
+
+### The ask (one paragraph, sendable as-is)
+
+We built Stellar Praesidium, a non-custodial payment-intent layer
+that stops one payout obligation being executed twice when retries
+arrive through different channels, and holds uncertain outcomes
+instead of blind-retrying. We are looking for one marketplace payout
+operator to run it in **shadow mode on testnet with synthetic data**
+— no real funds, no signing, no production change. It takes one
+command to reproduce our evidence (`node scripts/operator-need-comparison.mjs`)
+and about 30 minutes to run the shadow check against your own
+synthetic payout list. We publish the result either way, including
+"this does not solve a problem we have."
+
+### What the operator runs (shadow, testnet, synthetic)
+
+1. `npm ci && node scripts/operator-need-comparison.mjs` — see the A-J comparison.
+2. `node scripts/self-service-pilot.mjs -- --network testnet --csv <their
+   synthetic hashes>` — read-only recovery report on their hashes.
+3. Optional: `node scripts/roi-model.mjs --payouts <n> --avg-usd
+   <n> --unknown-rate <their measured rate>` — their numbers, not
+   ours; zero-benefit case shown first.
+
+### What we measure (agreed before, reported as-is)
+
+- Duplicate attempts detected / false ALLOW / false DUPLICATE.
+- UNKNOWN outcomes held and how evidence resolved them.
+- Operator minutes per incident, before vs with the report.
+- Integration effort in minutes; blockers verbatim.
+- Would they run it on a real payout, and at what price (WTP) —
+  "no" is a valid, publishable answer.
+
+### Safety and honesty terms
+
+Testnet and synthetic data only; Praesidium never holds keys, never
+signs, never submits; operator data stays theirs; publication only
+with written consent (template in this pilot package (interview section));
+negative results published with the same prominence. Success
+thresholds are fixed in this pilot package (evaluation section) before the run,
+not fitted after it.
+
+## Commercial pilot and self-service dataset (merged 28 Dec 2026)
+
+Pilot count 0. Package: synthetic dataset (`node scripts/demo-marketplace-1000.mjs`),
+sandbox demo, integration checklist in
+[OPERATOR.md](OPERATOR.md), metrics in
+this pilot package (metrics section), shadow package
+this pilot package (shadow-mode section). Measure duplicate
+attempts detected, false positives, UNKNOWN resolution time, manual
+interventions, integration effort, operator satisfaction, and estimated
+financial impact (assumption-labelled). Self-evaluation is not customer
+validation.
+
+### Self-service pilot on your own dataset (27 Dec 2026)
+
+`node scripts/pilot-dataset.mjs -- --csv your-attempts.csv` replays the
+operator's own payout-attempt rows (one row per execution attempt:
+`obligation_id,payer,beneficiary,amount` required; `channel,asset,
+outcome` optional; sample `docs/examples/pilot-dataset-sample.csv`)
+twice: BEFORE (no protection — duplicates/conflicts execute) vs AFTER
+(the real PraesidiumClient guard — one ALLOW, DUPLICATE/UNKNOWN-retry
+blocked, CONFLICT held). Output is a hash-sealed JSON + Markdown report
+(`verifyPilotDatasetReport()` detects any edited number; row
+authenticity stays AUTHENTICITY_UNVERIFIED). Labelled
+OPERATOR-SUPPLIED DATA: running it is not a pilot, blocked exposure is
+not realized savings, pilot count stays 0.
+
+## Pilot metrics — SYNTHETIC until an external operator runs it (merged 28 Dec 2026)
+
+Computed by `pilotMetrics()` in `src/internal/commercial.mjs`: duplicate attempts
+detected, false-positive rate, mean UNKNOWN resolution minutes, manual
+interventions. Financial impact uses `calculateRoi()` with operator
+inputs labelled ASSUMPTION. Success criteria are agreed before the pilot;
+no external pilot, feedback, or willingness-to-pay exists yet.
+
+## Operator interview kit — zero interviews completed (merged 28 Dec 2026)
+
+**Completed interviews: 0. Status: NOT VALIDATED.** No fictional
+operators, testimonials, or adoption numbers may be entered here.
+
+Respondent profile: runs recurring Stellar payouts to many recipients
+(marketplace sellers first; payroll/remittance/batch second), can
+describe their retry/reconciliation flow, consents to notes.
+Selection: named role + payout volume band + channels used recorded;
+exclude anyone paid to praise the product.
+
+Pain areas to probe: duplicate handling, timeout/UNKNOWN
+handling, manual reconciliation cost, audit/evidence needs,
+integration barriers, security requirements, adoption objections.
+
+Non-leading questions: 1) Walk me through your last payout batch.
+2) What happens when a submission response times out? 3) How do you
+know a seller was already paid? 4) Tell me about the last duplicate
+or near-duplicate — what did it cost? 5) Where can a retry enter
+through a second channel, batch, or manual resend? 6) How long does
+reconciling one uncertain payout take, and who does it? 7) What do
+you use today (SDK, Horizon/RPC, SDP, wallet, idempotency keys) and
+where does each stop helping? 8) What evidence do sellers/auditors
+ask for in a dispute? 9) What would block a pre-signing check in
+your flow? 10) What security review would a new component need?
+11) If this removed one duplicate a month, what would that be worth
+— and what would you actually pay? 12) What would make you stop?
+
+Recording template per interview: date · role/volume band (no name
+without consent) · channels · duplicate/UNKNOWN incidents (count,
+cost, source) · current controls · verbatim objections ·
+willingness-to-try/pay (exact words) · publication consent Y/N.

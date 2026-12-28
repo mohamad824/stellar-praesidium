@@ -84,7 +84,7 @@ const metrics = {
       multiVmChaos: 'two GitHub Actions VMs, duplicate=0, lostAcked=0; anti-affinity not guaranteed, not production HA',
     },
     mainnet: {
-      evidence: 'read-only pain evidence only (docs/MARKET-NEED-EVIDENCE.md); no mainnet payment submitted',
+      evidence: 'read-only pain evidence only (docs/MARKET-FIT.md); no mainnet payment submitted',
     },
     independentValidation: {
       status: 'PARTIALLY VALIDATED; external reviewer 0; RIVF package reproducible by anyone, operator-run results only',

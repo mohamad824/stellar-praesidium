@@ -1,5 +1,10 @@
 # SDP Live Deployment Test — 25 Dec 2026
 
+> **ARCHIVED (28 Dec 2026) — historical evidence only.** Not an active
+> product feature, not required judge reading. Current product:
+> PROTECT → RECOVER → VERIFY (see ../INDEX.md).
+
+
 <!-- docs-consistency: v1
 status: historical
 commit: 646d028

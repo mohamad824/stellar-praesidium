@@ -1,12 +1,18 @@
 # Ecosystem Gap — who does what, and what Praesidium adds
 
+> **ARCHIVED (28 Dec 2026) — historical evidence only.** Not an active
+> product feature, not required judge reading. Current product:
+> PROTECT → RECOVER → VERIFY (see ../INDEX.md).
+
+
 <!-- docs-consistency: v1
-status: current
+status: historical
 commit: e1f20ea
 timestamp: 2026-12-27
 reproduction: node scripts/demo-ecosystem-90.mjs && node -e "import('./src/obligation.mjs').then(m=>console.log(JSON.stringify(m.runNecessityExperiment(),null,2)))"
 result: responsibility boundaries documented against official component purposes; pilot 0, no independent reviewer, no partnership claimed
 validation: operator-run
+historical-reason: archived 28 Dec 2026 — historical evidence, not an active product surface or required reading
 -->
 
 A transaction-processing system and a business-obligation assurance

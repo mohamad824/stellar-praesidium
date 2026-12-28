@@ -177,8 +177,78 @@ testnet only, no consumer surface, not production-ready. Field sampling basis: 2
 | Proof-carrying decision receipts | not in SDK/Horizon/SDP scope | hash-chained, independently verifiable |
 
 Verdict: complement, not duplication — and demand NOT VALIDATED
-(pilot 0, interviews 0). Evidence: OPERATOR-NEED-VALIDATION.md,
-CROSS-CHANNEL-PROBLEM-EVIDENCE.md, MARKET-FIT-VERDICT.md;
+(pilot 0, interviews 0). Evidence: archive/OPERATOR-NEED-VALIDATION.md,
+archive/CROSS-CHANNEL-PROBLEM-EVIDENCE.md, MARKET-FIT.md;
 reproduce with `node scripts/operator-need-comparison.mjs`.
 
 Not production-ready; pilot 0, no independent reviewer.
+
+## Hardening evidence (merged 28 Dec 2026)
+
+The innovation is not bigger, it is proven — real cross-instance
+coordination, Rust–JavaScript parity by shared fixtures, and an
+explicit trust boundary. Three pillars unchanged.
+
+### Real PostgreSQL cross-instance validation
+
+`npm run demo:postgres:channels`
+(`scripts/demo-postgres-cross-instance.mjs`): every instance is a
+separate Node.js process with its own connection pool, coordinating
+only through one shared PostgreSQL database (`PRIMARY KEY
+(intent_id)`, advisory transaction locks intent-then-chain, `UNIQUE
+(prev_receipt_hash)` backstop, claim + decision receipt in one
+transaction). Without a configured PostgreSQL the script exits **2
+NOT RUN** with the exact prerequisite and never substitutes an
+in-memory simulation; CI wires it with a required `POSTGRES
+CROSS-INSTANCE DEMO PASS` marker. Scenarios executed (operator-run
+locally against PostgreSQL 16, CI against postgres:17): 2 instances
+concurrent → exactly one ALLOW; restart → DUPLICATE; 4 instances →
+one ALLOW; 16 concurrent → one ALLOW, 15 DUPLICATE; changed amount
+from another instance → CONFLICT; timeout UNKNOWN → retry from a new
+instance held UNKNOWN; crash before commit → rolled back, no partial
+claim; crash after commit → claim survived; unreachable database →
+ERROR, never a false ALLOW; receipt chain verified, no fork.
+Honest scope: one database (or an operator-run HA pair); not proof
+of production HA; the payout is a fixture — nothing signed/submitted.
+
+### Rust–JavaScript parity (internal testing evidence)
+
+Cross-Channel Payment Intent Protection originally existed only in
+JavaScript — parity was not proven and is not retro-claimed.
+`rust/src/intent.rs` is now the Rust specification of the same
+semantics (canonical intent identity, stroop amount normalization
+with int64 bound, asset/issuer normalization, StrKey validation,
+five fail-closed decisions, evidence-graded recovery, proof-carrying
+receipt sealing/verification). Parity is proven by shared
+deterministic fixtures (`test-vectors/intent-differential.json`,
+consumed by both suites; receipt hash byte-identical), not asserted.
+Storage/coordination remains JavaScript-side; JavaScript never calls
+Rust at runtime. Fixtures are ASCII. Operator-run parity evidence,
+not independent validation, and not a customer feature.
+
+### Recovery, security, and failure testing
+
+Recovery matrix: ledger success, ledger-included failure, not-found
+(one check proves nothing), validity window, operation mismatch,
+incomplete/malformed/contradictory evidence, settled intents never
+recovered into a new payment. Fixtures are labelled; real testnet
+evidence stays separate. Regression tests: tenant isolation,
+receipt-chain tail truncation against a pinned head/length, head
+removal, lifecycle steps cannot be skipped, only the claim holder
+advances a claim, NOT RUN contract of the PostgreSQL demo; existing
+32-way concurrency, cross-process file-store race, PostgreSQL
+16-way concurrency in CI, receipt tamper/replay/reorder, cancelled
+resubmission, malformed fail-closed HOLD.
+
+Trust boundary, plainly: a hash chain proves the presented history
+is internally consistent; it does not prove the operator or database
+did not rewrite the whole history. Tail truncation is detectable
+only against a head anchored outside the operator's control.
+Database credentials are inside the trust boundary; exactly-once is
+the local claim guarantee, not network settlement.
+
+Assessment after hardening: Innovation **8.5–9.0/10, unchanged as a
+range, evidence stronger**. Not higher: pilot 0, independent
+reviewer 0, external reproduction 0, WTP unmeasured, Market Fit
+5.5. Risks: no external operator validation, production HA
+unproven, a payout bypassing the intent gate is outside this layer.

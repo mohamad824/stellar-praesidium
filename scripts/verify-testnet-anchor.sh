@@ -244,7 +244,7 @@ if (process.env.PRAESIDIUM_REGISTRY === '1') {
 }
 
 // Pinned reference: the real deployment recorded in
-// docs/TESTNET-DEPLOYMENT.md / docs/SOROBAN-ANCHOR.md.
+// docs/TESTNET-DEPLOYMENT.md / docs/archive/SOROBAN-ANCHOR.md.
 const REF = {
   network: 'testnet',
   passphrase: S.Networks.TESTNET,

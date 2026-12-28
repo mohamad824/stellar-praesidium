@@ -90,7 +90,7 @@ exact commands, unedited outputs, and `validation-report.json`.
 Sections 5–6 below are the expanded form of the same package.
 
 Companion documents: [INDEPENDENT-VALIDATION.md](INDEPENDENT-VALIDATION.md) (short reviewer
-checklist), [INNOVATION-HARDENING.md](INNOVATION-HARDENING.md) (operator-run
+checklist), [INNOVATION-DIFFERENTIATION.md](INNOVATION-DIFFERENTIATION.md) (operator-run
 hardening evidence), [INDEPENDENT-VALIDATION.md](INDEPENDENT-VALIDATION.md)
 (operator-run adversarial scenarios), [../CLAIMS.md](../CLAIMS.md)
 (every claim mapped to evidence and its limit),
@@ -179,13 +179,13 @@ pilot, an audit, or production traffic. JS suite grew 308 → 336
   (429 labelled); Idempotency-Key enforcement on `POST /v1/reserve`
   (replay returns the same result, different payload = 409).
   `test/p1-dual-shared-tenant-idempotency.test.mjs`,
-  [INNOVATION-HARDENING.md](INNOVATION-HARDENING.md).
+  [INNOVATION-DIFFERENTIATION.md](INNOVATION-DIFFERENTIATION.md).
 - **Judge demo:** the 60-second PROTECT (duplicate rejected) →
   RECOVER (UNKNOWN held) → VERIFY flow on the demo page and in
   `npm run demo:60`. Archived internal benchmark tooling
   (`node scripts/benchmark.mjs cpu --write`, operator-run synthetic
   fixtures, not a production SLO or product surface):
-  [BENCHMARKS.md](BENCHMARKS.md).
+  [archive/BENCHMARKS.md](archive/BENCHMARKS.md).
 - **Physical multi-host chaos:** two separate GitHub Actions runner
   VMs (different boot_id and egress IP), PostgreSQL primary/standby
   over cloudflared tunnels, partition both ways, primary SIGKILL +

@@ -163,7 +163,7 @@ was tested against an actual SDP 7.2.0 deployment on testnet
 (operator-run local, 25 Dec 2026: real disbursement paid, SUCCESS
 at ledger 6434451, smoke mapped 1/1 with Horizon verification; not
 a third-party tenant, not production). See
-[docs/SDP-LIVE-DEPLOYMENT-20261225.md](SDP-LIVE-DEPLOYMENT-20261225.md),
+[docs/archive/SDP-LIVE-DEPLOYMENT-20261225.md](archive/SDP-LIVE-DEPLOYMENT-20261225.md),
 [docs/TECHNICAL-REFERENCE.md](TECHNICAL-REFERENCE.md),
 [docs/TECHNICAL-REFERENCE.md](TECHNICAL-REFERENCE.md) (one architecture map),
 [docs/INDEX.md](INDEX.md), and `node scripts/demo-ecosystem.mjs`.
@@ -171,7 +171,7 @@ a third-party tenant, not production). See
 Version 0.2.0 · Repo: https://github.com/mohamad824/stellar-praesidium
 Demo60: https://mohamad824.github.io/stellar-praesidium/ · Evidence: https://mohamad824.github.io/stellar-praesidium/evidence.html
 
-Judges: start at the [judge page](../judge.html) and the [live end-to-end testnet demo](../live.html) (Freighter connect or one-click disposable; pain evidence in docs/MARKET-NEED-EVIDENCE.md, pilot 0) — problem, architecture, one-command `./verify.sh` reproduction, demo verification and honest limits.
+Judges: start at the [judge page](../judge.html) and the [live end-to-end testnet demo](../live.html) (Freighter connect or one-click disposable; pain evidence in docs/MARKET-FIT.md, pilot 0) — problem, architecture, one-command `./verify.sh` reproduction, demo verification and honest limits.
 
 ## Judge path — 60 seconds, Node only (start here)
 
@@ -236,7 +236,7 @@ unfiltered count (244) was corrected to 154 the same day; the
 correction is published with the scan. Source (public, refetchable):
 `https://github.com/mohamad824/stellar-settleback/blob/daily-scan/docs/daily-scan.md`
 and `data/daily-scan-history.json` on the same branch. Full page:
-[docs/MARKET-NEED-EVIDENCE.md](MARKET-NEED-EVIDENCE.md).
+[docs/MARKET-FIT.md](MARKET-FIT.md).
 
 ## Self-service pilot recovery check (bring your own hash)
 
@@ -558,7 +558,7 @@ Operator-run only: pilot 0, independent reviewer 0, not production-ready.
   history, not active integrations: Soroban invocation descriptor,
   x402 facilitator mapping plus a live testnet settle (exact v2,
   0.1 USDC, ledger 6443840, replay refused —
-  docs/X402-LIVE-TESTNET-20261226.md; MPP mapping-only),
+  docs/archive/X402-LIVE-TESTNET-20261226.md; MPP mapping-only),
   batch/webhook mapping, MCP server
   (`bin/praesidium-mcp.mjs`). All unsigned handoffs; Praesidium never signs/submits.
 
@@ -627,10 +627,10 @@ Out-of-band signing bypassing Praesidium cannot be prevented
 - **Real testnet, 5 scenarios** (`demo/testnet-demo.mjs`,
   `docs/TESTNET-EVIDENCE.json`): operator-signed outside the product
   with ephemeral testnet accounts; hashes verified on Horizon.
-  Simulation parts labelled. Soroban anchor deployed on testnet: `docs/SOROBAN-ANCHOR.md` (contract `CACBB7KUJKL4H35I62ZIMQ6UGHADGXKEC7RNZSMH2EQ5RS4BHMQ77UGB`).
+  Simulation parts labelled. Soroban anchor deployed on testnet: `docs/archive/SOROBAN-ANCHOR.md` (contract `CACBB7KUJKL4H35I62ZIMQ6UGHADGXKEC7RNZSMH2EQ5RS4BHMQ77UGB`).
 - **Simulator + dashboard**: 12 deterministic scenarios
   (`src/internal/simulator12.mjs`), `index.html` judge path, `verify.html`.
-- Docs: `../DEMO.md`, `../TEST-RESULTS.md`, `BENCHMARKS.md`. Honest limits unchanged: pilot 0, no
+- Docs: `../DEMO.md`, `../TEST-RESULTS.md`, `archive/BENCHMARKS.md`. Honest limits unchanged: pilot 0, no
   independent reviewer/audit, traction 0/0, not production-ready,
   PG evidence is one-server CI simulation plus the two-VM chaos
   run 51739053477 (verdict 16/16, anti-affinity not guaranteed),
@@ -691,10 +691,10 @@ Out-of-band signing bypassing Praesidium cannot be prevented
   claim fails the test suite.
 - Benchmarks refreshed from an actual run incl. Sentinel 2.0 batch,
   outcomes corpus, staged package verification and the Distributed
-  2.0 sweep: docs/BENCHMARKS.md (local decision cost on a shared
+  2.0 sweep: docs/archive/BENCHMARKS.md (local decision cost on a shared
   VM, not capacity or an SLO).
 - Critical-path benchmarks (P2, 25 Dec 2026): one command,
-  `node scripts/benchmark.mjs cpu --write`, regenerates docs/BENCHMARKS.md with
+  `node scripts/benchmark.mjs cpu --write`, regenerates docs/archive/BENCHMARKS.md with
   p50/p95/p99 + throughput for validate, duplicate-guard reserve,
   signing gate, signed certificate, approval/policy, persistent
   recovery, dual-Horizon corroboration (fake fetch), REST reserve

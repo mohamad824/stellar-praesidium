@@ -27,7 +27,7 @@ test('feature classification authoritative and honest', () => {
   assert.match(d, /[Pp]ilot\s+operators 0/);
   assert.ok(d.includes('not network-wide exactly-once'));
   assert.ok(read('docs/INDEX.md').includes('Feature classification'));
-  assert.ok(d.includes('REMOVAL-REPORT.md'), 'removal report linked');
+  assert.ok(d.includes('archive/REMOVAL-REPORT.md'), 'removal report linked');
   assert.ok(read('README.md').includes('deprecated/archived outside the product'));
   assert.ok(!read('dashboard.html').includes('ROI calculator'));
   assert.ok(read('dashboard.html').includes('Protect → Recover → Evidence'));

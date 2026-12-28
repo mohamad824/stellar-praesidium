@@ -1,6 +1,6 @@
 // Benchmarks — local, deterministic fixtures, one command:
 //   node scripts/benchmark.mjs cpu            (full run, prints the table)
-//   node scripts/benchmark.mjs cpu --write (also regenerates docs/BENCHMARKS.md)
+//   node scripts/benchmark.mjs cpu --write (also regenerates docs/archive/BENCHMARKS.md)
 //   node scripts/benchmark.mjs cpu --quick      (quick run + loose regression ceilings)
 //
 // Scenarios cover the critical paths, including the P0/P1 surfaces:

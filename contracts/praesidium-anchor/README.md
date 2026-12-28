@@ -39,7 +39,7 @@ stellar contract build   # stellar-cli 30.1.0, required for soroban-sdk 30
 
 The v1 anchor remains deployed on Stellar testnet as
 `CACBB7KUJKL4H35I62ZIMQ6UGHADGXKEC7RNZSMH2EQ5RS4BHMQ77UGB`
-(see [`../../docs/SOROBAN-ANCHOR.md`](../../docs/SOROBAN-ANCHOR.md)).
+(see [`../../docs/archive/SOROBAN-ANCHOR.md`](../../docs/archive/SOROBAN-ANCHOR.md)).
 The v2 Continuous Evidence Registry deployment, lifecycle proof
 (anchor → rotate → append → rejection proofs), and independent
 verification are documented in

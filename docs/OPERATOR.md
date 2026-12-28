@@ -47,3 +47,44 @@ tx hash. An uncertain outcome is UNKNOWN: investigate by hash, never blindly
 reissue. Export the report JSON as batch evidence.
 
 Pilot count today: 0. Self-service dry run: `node scripts/pilot.mjs`.
+
+## Onboarding checklist (merged 28 Dec 2026)
+
+1. Run the 60-second demo; confirm Protect → Recover → Evidence.
+2. Integrate the SDK beside the existing signer; Praesidium never holds
+   keys or submits. 3. Register obligations with tenant + business
+   reference. 4. Route API, worker, and manual retries through
+   `authorizeAttempt`. 5. Work the UNKNOWN queue from ledger evidence.
+6. Export the audit report and verify receipts offline.
+Checklist: PostgreSQL for multi-instance, policy profile chosen,
+retention set, webhook receiver authenticated, pilot metrics agreed.
+
+## Developer adoption — beachhead, evaluation, roadmap (merged 28 Dec 2026)
+
+**Beachhead:** marketplace payout operators on Stellar — recurring
+bulk seller payments, several retry paths, real duplicate exposure.
+Buyer: payments/platform lead. Technical decision-maker: backend
+lead. Daily operator: payout operations. Trigger: first timeout that
+forces a "did we pay twice?" investigation. Barrier: integration
+effort — answered by the five-minute SDK facade over the existing
+signer workflow (PAYMENT-OBLIGATION-STANDARD.md). Payroll and
+remittance are secondary expansion markets with starters already
+runnable (`examples/starters/`).
+
+**Self-service evaluation (no production data, no operator needed):**
+`npm ci && node scripts/demo-ecosystem-90.mjs` (1,000 obligations, three
+channels, passport), `node -e "import('./src/obligation.mjs').then(m=>console.log(JSON.stringify(m.runNecessityExperiment(),null,2)))"`,
+`npm run demo:channels`, `node scripts/proof.mjs`. Sample assurance passport
+comes from the demo; security boundary in ../SECURITY.md; pilot
+success criteria in PILOT-KIT.md. Self-evaluation is not
+customer validation: pilot 0, independent reviewer 0, feedback 0,
+willingness-to-pay unmeasured.
+
+**Roadmap.** Phase 1 developer adoption: SDK, quick start, reference
+integration, local evaluation (this release). Phase 2 application
+integration: marketplace adapter, SDP reference workflow,
+cross-channel interoperability, evidence passport (this release,
+reference-grade). Phase 3 ecosystem adoption: stable versioned
+contracts, compatibility documentation, community feedback process,
+backward compatibility — future work, not claimed as done. No grants,
+partnerships, or endorsements are claimed.
