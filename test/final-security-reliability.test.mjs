@@ -46,9 +46,8 @@ test('xss: every backend payment field is escaped, malformed shapes rejected', (
 test('xss: dashboard/index render paths carry no unescaped interpolation of external values', () => {
   assert.ok(!dashboard.includes('${data.count}'), 'raw data.count gone');
   assert.ok(dashboard.includes('renderBackendPaymentsHtml(data)'));
-  assert.ok(!index.includes('<code>${check.head}</code>'), 'index head escaped');
-  assert.ok(!index.includes('${s.ledger'), 'index ledger escaped');
-  assert.ok(index.includes("test(String(s.explorer"), 'explorer href https-only');
+  assert.ok(!index.includes('runSim') && !index.includes('loadTestnet'),
+    'dead index render paths removed entirely');
 });
 
 test('api-key transport: HTTPS remote ok, HTTP loopback only, credentials/malformed refused', () => {
@@ -65,7 +64,8 @@ test('api-key transport: HTTPS remote ok, HTTP loopback only, credentials/malfor
   const connect = dashboard.slice(dashboard.indexOf('backend-connect'));
   assert.ok(connect.indexOf('validateBackendUrl') < connect.indexOf('fetch('),
     'URL validated before any fetch');
-  assert.ok(!dashboard.includes('localStorage') && !dashboard.includes('sessionStorage'));
+  assert.ok(!/localStorage\.(?:setItem|getItem)\((?!'praesidium-theme')/.test(dashboard)
+    && !dashboard.includes('sessionStorage'), 'only theme preference stored');
   assert.ok(dashboard.includes("$('backend-key').value = '';"), 'disconnect clears key');
   assert.ok(!/console\.(log|info|warn|error)/.test(dashboard), 'key never logged');
 });

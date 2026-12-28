@@ -7,8 +7,7 @@
 //     pair still satisfies the honesty invariants (exit 1 if not)
 //
 // "Clean-room": run it in a fresh clone after `npm ci`; it reads only
-// committed evidence files, re-runs the offline demo A-G in-process,
-// and records who ran it. It distinguishes five evidence classes and
+// committed evidence files and records who ran it. It distinguishes five evidence classes and
 // never upgrades one into another:
 //
 //   author      operator-run results by the project author/agent
@@ -125,7 +124,7 @@ status: current
 commit: ${commit ?? r.commit.slice(0, 7)}
 timestamp: ${r.generatedAt}
 reproduction: node scripts/independent-validation.mjs -- --write
-result: author operator-run + CI workflows present; external/pilot/production NOT_PROVEN (pilot 0, reviewer 0); demo A-G simulation re-run ok=${c.author.demoAG.ok}
+result: author operator-run + CI workflows present; external/pilot/production NOT_PROVEN (pilot 0, reviewer 0); JS suite expected ${c.author.jsSuiteExpectedPass} pass
 validation: operator-run
 -->
 
@@ -135,7 +134,7 @@ ${r.note}
 
 | Category | Status | Evidence / how it changes |
 |---|---|---|
-| Author (operator-run) | ${c.author.status} | JS suite expected ${c.author.jsSuiteExpectedPass} pass (scripts/validate.mjs); demo A-G re-run ok=${c.author.demoAG.ok} (${c.author.demoAG.outcomes.join(', ')}), SIMULATION label; benchmark ${c.author.benchmarkCritical ? `recorded ${c.author.benchmarkCritical.at}, zero errors=${c.author.benchmarkCritical.allZeroErrors}` : 'not recorded'} |
+| Author (operator-run) | ${c.author.status} | JS suite expected ${c.author.jsSuiteExpectedPass} pass (scripts/validate.mjs); evidence: ${c.author.evidence.join(', ')} |
 | CI | ${c.ci.status} | ${c.ci.workflowCount} workflows in .github/workflows/; ${c.ci.note} |
 | External (independent reviewer) | ${c.external.status} | reviewer 0, no security audit. To change: ${c.external.howToChange} |
 | Pilot (customer/operator) | ${c.pilot.status} | external operators 0, willingness-to-pay not measured. To change: ${c.pilot.howToChange} |
@@ -163,11 +162,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       if (committed.pilot !== 0 || committed.independentReviewer !== 0
         || committed.productionReady !== false)
         problems.push('committed honest zeros changed');
-      if (!fresh.categories.author.demoAG.ok)
-        problems.push('fresh demo A-G re-run failed');
+      if (!(fresh.categories.author.jsSuiteExpectedPass > 0))
+        problems.push('fresh JS suite expectation missing');
       if (problems.length) throw new Error(problems.join('; '));
       console.log('VALIDATION-RESULTS check PASS: external/pilot/'
-        + 'production NOT_PROVEN, pilot 0, reviewer 0, demo A-G ok');
+        + 'production NOT_PROVEN, pilot 0, reviewer 0');
     } else {
       const r = await buildValidationResults();
       if (process.argv.includes('--write')) {

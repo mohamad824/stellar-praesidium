@@ -67,4 +67,22 @@ test('ux-ui: design system tokens, themes, responsive, reduced motion', () => {
   for (const page of [index, start, dashboard])
     assert.ok(page.includes('assets/praesidium.css') && page.includes('class="topnav"'),
       'every main page uses the shared design system and nav');
+  // Technical UI/UX pass 28 Dec 2026.
+  assert.ok(css.includes('color-scheme:dark') && css.includes('scroll-margin-top'),
+    'theme-aware controls + anchor offset under sticky nav');
+  assert.ok(css.includes('.primary-actions a') && css.includes('forced-colors'),
+    'touch-target primary actions + forced-colors support');
+  assert.ok(dashboard.includes('role="progressbar"')
+    && dashboard.includes("setAttribute('aria-valuenow'"),
+    'guided demo progress is announced, not aria-hidden');
+  assert.ok(!dashboard.includes("$('kpis')"),
+    'no dead KPI write (it threw and killed dashboard interactions)');
+  assert.ok(!index.includes('onclick='), 'homepage uses semantic links');
+  for (const name of ['judge.html', 'evidence.html', 'verify.html', 'live.html']) {
+    const page = read(name);
+    assert.ok(page.includes('class="skip"') && page.includes('id="main"'),
+      name + ' skip link');
+    assert.ok(page.includes('rel="icon"'), name + ' favicon (no 404)');
+    assert.ok(page.includes('clamp(28px,6vw,40px)'), name + ' fluid h1');
+  }
 });

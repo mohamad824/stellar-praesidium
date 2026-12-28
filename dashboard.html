@@ -1,7 +1,10 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Praesidium payment operations dashboard — protect, recover, and verify Stellar payouts. Demo data is labelled simulation.">
+<link rel="preconnect" href="https://horizon-testnet.stellar.org">
 <title>Dashboard — Stellar Praesidium</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%230b1020%27/%3E%3Cpath d=%27M8 2l5 2v4c0 3-2 5-5 6-3-1-5-3-5-6V4z%27 fill=%27%236ee7a0%27/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0a1120">
 <link rel="stylesheet" href="assets/praesidium.css">
 </head><body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -35,7 +38,7 @@ payment going twice, investigates unclear outcomes instead of resending, and
 proves settlement from Stellar ledger evidence. <b>It never holds keys, never
 signs, and never submits</b> — you approve every payment in your own wallet.</p>
 <p class="hint"><b>Is this payment safe? Has it already been paid? What if the result is uncertain? Can settlement be verified?</b> Protect, Recover, and Evidence below answer each in order.</p>
-<p><b>Three primary actions:</b> <a href="#protect">Protect a payout</a> · <a href="#recovery">Recover a payment</a> · <a href="#verify">Verify settlement</a></p>
+<p class="primary-actions"><b>Three primary actions:</b> <a href="#protect">Protect a payout</a> <a href="#recovery">Recover a payment</a> <a href="#verify">Verify settlement</a></p>
 <p><a class="btn" href="#guided-demo">▶ Start the guided demo</a>
 <a class="btn alt" href="compare.html">See the difference vs SDP/Horizon</a></p>
 
@@ -78,7 +81,7 @@ resent, then ledger evidence verified settlement.</p>
 <h2 id="guided-h">One case: first payment allowed, retry blocked, UNKNOWN checked, settlement verified</h2>
 <p class="lede">No settings and no technical knowledge needed. Live testnet
 operations, recorded testnet evidence, and simulations are labelled separately.</p>
-<div class="guided-progress" aria-hidden="true"><span id="guided-bar" style="width:0%"></span></div>
+<div class="guided-progress" role="progressbar" aria-label="Guided demo progress" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" id="guided-progress"><span id="guided-bar" style="width:0%"></span></div>
 <p class="hint" id="guided-count">Not started — 0 of 6 steps</p>
 <div id="guided-result" aria-live="polite"><div class="empty">Press Start. The first step shows the original seller payout.</div></div>
 <p><button class="btn" type="button" id="guided-next">Start guided demo</button>
@@ -168,8 +171,9 @@ labelled; the address checksum check inside it is real.</p>
 <option value="amount-asc">Amount: low to high</option>
 </select>
 </div>
-<div class="tablewrap"><table>
-<thead><tr><th>Reference</th><th>Recipient</th><th class="num">Amount</th><th>Status</th><th>Time</th><th>Evidence</th><th>Action</th></tr></thead>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Recent payment activity table"><table>
+<caption class="hint" style="text-align:left;padding:10px 12px">Simulated recent payment activity</caption>
+<thead><tr><th scope="col">Reference</th><th scope="col">Recipient</th><th scope="col" class="num">Amount</th><th scope="col">Status</th><th scope="col">Time</th><th scope="col">Evidence</th><th scope="col">Action</th></tr></thead>
 <tbody id="rows"></tbody></table></div>
 <div class="empty" id="empty" hidden>No payments match. Clear the search or filter to see the demo activity again.</div>
 </section>
@@ -276,18 +280,11 @@ Demo data on this page is simulation; real testnet evidence is labelled and link
 Pilot 0 · independent reviewer 0 · no security audit yet.</footer>
 </main>
 <script type="module">
-import { DEMO_PAYMENTS, DEMO_RECIPIENT, STATUS_META, summarize, classifyDemoPayment,
+import { DEMO_PAYMENTS, DEMO_RECIPIENT, STATUS_META, classifyDemoPayment,
   filterPayments, escapeHtml as esc, investigateHorizonTransaction, runDemoScenario, runJudgeDemo, JUDGE_DEMO_STATUSES, JUDGE_DEMO_STATUS_LABELS, CANONICAL_PAYMENT, validateBackendUrl, renderBackendPaymentsHtml }
   from './assets/payment-demo.mjs';
 const $ = (id) => document.getElementById(id);
 const statusHtml = (st) => `<span class="status ${STATUS_META[st].tone}">${STATUS_META[st].label}</span>`;
-
-// KPIs from labelled demo data
-const s = summarize(DEMO_PAYMENTS);
-$('kpis').innerHTML = [
-  ['Demo payments', s.total], ['Ready (demo)', s.ready], ['Needs attention (demo)', s.attention],
-  ['Blocked (demo)', s.blocked], ['Unknown outcomes (demo)', s.unknown], ['Verified in demo', s.verified],
-].map(([l, n]) => `<div class="card kpi"><div class="n">${esc(n)}</div><div class="l">${esc(l)}</div></div>`).join('');
 
 // Recent activity: search / filter / sort / detail dialog
 function renderRows() {
@@ -368,8 +365,10 @@ $('investigate').addEventListener('click', () => {
     <span class="status unknown">Unknown outcome</span> and resending would remain forbidden.</p></div>`;
 });
 
-// Live Horizon testnet connectivity (read-only, honest failure)
-(async () => {
+// Live Horizon testnet connectivity (read-only, honest failure).
+// Deferred until the status card approaches the viewport so the
+// judge flow above never competes with a network call on load.
+const checkHorizonStatus = async () => {
   const el = $('horizon-status');
   try {
     const ctrl = new AbortController();
@@ -382,7 +381,13 @@ $('investigate').addEventListener('click', () => {
   } catch {
     el.innerHTML = '<span class="status unknown">Unavailable — could not reach Horizon</span>';
   }
-})();
+};
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver((entries) => {
+    if (entries.some((e) => e.isIntersecting)) { io.disconnect(); checkHorizonStatus(); }
+  }, { rootMargin: '240px' });
+  io.observe($('horizon-status'));
+} else { checkHorizonStatus(); }
 
 // Guided scenario — computed demo steps, all labelled SIMULATION
 $('run-scenario').addEventListener('click', () => {
@@ -454,6 +459,7 @@ let guidedIndex = -1;
 function renderGuided() {
   const done = guidedIndex + 1;
   $('guided-bar').style.width = `${(done / guidedSteps.length) * 100}%`;
+  $('guided-progress').setAttribute('aria-valuenow', String(done));
   $('guided-count').textContent = done === 0 ? 'Not started — 0 of 6 steps' : `Step ${done} of ${guidedSteps.length}`;
   $('guided-restart').disabled = done === 0;
   $('guided-next').textContent = done === 0 ? 'Start guided demo' : done >= guidedSteps.length ? 'Demo complete' : 'Next step';
@@ -472,15 +478,18 @@ $('guided-next').addEventListener('click', () => { if (guidedIndex < guidedSteps
 $('guided-restart').addEventListener('click', () => { guidedIndex = -1; renderGuided(); $('guided-next').focus(); });
 renderGuided();
 
-// Theme toggle (real setting, respects initial dark default)
-function toggleTheme() {
-  const light = document.documentElement.dataset.theme !== 'light';
+// Theme: dark product default; an explicit toggle choice persists
+// so returning judges keep their setting.
+function applyTheme(light, persist) {
   document.documentElement.dataset.theme = light ? 'light' : '';
   $('theme').textContent = light ? 'Dark theme' : 'Light theme';
   $('theme').setAttribute('aria-pressed', String(light));
+  if (persist) { try { localStorage.setItem('praesidium-theme', light ? 'light' : 'dark'); } catch {} }
 }
+function toggleTheme() { applyTheme(document.documentElement.dataset.theme !== 'light', true); }
+applyTheme((() => { try { return localStorage.getItem('praesidium-theme') === 'light'; }
+  catch { return false; } })(), false);
 $('theme').addEventListener('click', toggleTheme);
 $('theme-2').addEventListener('click', toggleTheme);
-</script><script>
 </script>
 </body></html>

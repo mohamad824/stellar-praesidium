@@ -1,7 +1,8 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { evaluatePolicy, normalizePaymentInstruction } from '../src/ecosystem.mjs';
 import { issueApproval, signPolicy, generateOperatorKeyPair, ed25519PublicKeyHex, policyDigestOf } from '../src/operator-auth.mjs';
-import { signReceipt, verifySignedReceipt, sealReceipt } from '../src/evidence-receipt.mjs';
+import { sealReceipt } from '../src/evidence-receipt.mjs';
+import { signReceipt, verifySignedReceipt } from '../src/signed-receipt.mjs';
 import { stroopsExactTop5 } from '../src/internal/top5.mjs';
 import { analyzeBatch } from '../src/batch.mjs';
 

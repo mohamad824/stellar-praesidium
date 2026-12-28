@@ -39,7 +39,8 @@ export { verifySettlement, fetchSettlementProof, fetchLedgerEvidence, settleWith
 export { fetchHorizonSettlement, settleReservationFromLedger, explorerTxUrl, HORIZON_URLS } from './ledger-settlement.mjs';
 export { fetchDualLedgerEvidence, settleWithDualLedgerProof, validateDualSources, DUAL_HORIZON_LABELS, LIVE_HORIZON_SOURCES } from './dual-horizon.mjs';
 export { fetchLedgerEvidenceWithFallback, createEvidenceCache, STALE_CACHE_LABEL } from './horizon-fallback.mjs';
-export { RECEIPT_STATUSES, canonicalReceiptBytes, receiptDigest, sealReceipt, verifyReceipt, signReceipt, verifySignedReceipt, ReceiptReplayRegistry } from './evidence-receipt.mjs';
+export { RECEIPT_STATUSES, canonicalReceiptBytes, receiptDigest, sealReceipt, verifyReceipt, ReceiptReplayRegistry } from './evidence-receipt.mjs';
+export { signReceipt, verifySignedReceipt } from './signed-receipt.mjs';
 export { appendEntry, verifyChain, exportChain, importAndVerifyChain, canonicalJson, GENESIS_HASH } from './chain.mjs';
 export { verifyEvidence, buildEvidenceBundle, VERIFIER_STATUSES } from './verifier.mjs';
 // Safety scope: deployment mode + store capability branding.

@@ -46,7 +46,8 @@ test('p0: dangerous input rejected / escaped, never executed', () => {
   assert.ok(validatePaymentInput({ ...good, memo: 'x'.repeat(29) }).errors.memo);
   assert.equal(escapeHtml('<script>"x"</script>'), '&lt;script&gt;&quot;x&quot;&lt;/script&gt;');
   assert.ok(dashboard.includes('escapeHtml as esc'), 'dashboard escapes via tested helper');
-  assert.ok(!dashboard.includes('localStorage'), 'dashboard never stores the backend key');
+  assert.ok(!/localStorage\.(?:setItem|getItem)\((?!'praesidium-theme')/.test(dashboard),
+    'only the theme preference is stored; never the backend key');
 });
 
 test('p0: Horizon investigation — settled/failed/inconclusive, network failure never verified', async () => {
@@ -79,8 +80,8 @@ test('p0/p1: demo UNKNOWN vs real Horizon clearly separated; scenario computed +
   assert.ok(dashboard.includes('Investigate on Horizon (real testnet)'));
   assert.ok(dashboard.includes('Inconclusive — outcome unproven'));
   assert.ok(!dashboard.includes('Ledger evidence for the demo UNKNOWN payment shows it'));
-  assert.ok(dashboard.includes('Verified in demo') && !dashboard.includes("'Verified settlements'"),
-    'KPI never sounds like real settlements');
+  assert.ok(!dashboard.includes("'Verified settlements'") && !dashboard.includes("$('kpis')"),
+    'dead KPI surface removed; nothing sounds like real settlements');
   const steps = runDemoScenario();
   assert.equal(steps.length, 5);
   assert.ok(steps.every(s => s.env === 'SIMULATION'));

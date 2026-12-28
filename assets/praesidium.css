@@ -32,7 +32,7 @@ a{color:var(--blue)}
 .topnav nav a{color:var(--mut);text-decoration:none;padding:8px 11px;border-radius:8px;font-size:14.5px;font-weight:600}
 .topnav nav a:hover,.topnav nav a[aria-current="page"]{color:var(--fg);background:var(--surface)}
 .nav-advanced{position:relative;background:none;border:none;padding:0;margin:0}.nav-advanced summary{cursor:pointer;color:var(--mut);padding:8px 11px;border-radius:8px;font-size:14.5px;font-weight:600;list-style:none}
-.nav-advanced summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.nav-advanced summary:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
 .nav-advanced[open]{display:flex;flex-wrap:wrap;gap:4px}
 .theme-btn{border:1px solid var(--line);background:var(--surface);color:var(--fg);
   border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:600}
@@ -124,3 +124,34 @@ footer{margin-top:44px;color:var(--mut);font-size:13.5px;border-top:1px solid va
 @media(max-width:768px){.payout-grid{grid-template-columns:1fr 1fr}.channel-flow{grid-template-columns:1fr}}
 @media(max-width:390px){main{padding-left:12px;padding-right:12px}.topnav .wrap{padding:8px 12px;gap:8px}
  .payout-grid{grid-template-columns:1fr}.payout-hero,.guided{padding:16px}.decision{font-size:18px;overflow-wrap:anywhere}}
+
+/* Technical UI/UX pass 28 Dec 2026: anchor offset under the sticky
+   nav, 44px touch targets, native scrollbars/form controls per
+   theme, forced-colors and print safety, cheaper mobile compositing. */
+:root{color-scheme:dark}
+html[data-theme="light"]{color-scheme:light}
+html{scroll-behavior:smooth}
+section[id],h2[id],main[id]{scroll-margin-top:84px}
+.brand{min-height:44px}
+summary{min-height:44px;display:flex;align-items:center}
+input[type=text],input[type=number],input[type=url],input[type=password],select,textarea{min-height:44px;font-size:16px}
+.primary-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.primary-actions a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;
+  border:1px solid var(--line);border-radius:999px;background:var(--surface);
+  color:var(--fg);text-decoration:none;font-weight:650}
+.primary-actions a:hover{border-color:var(--acc)}
+h1,h2{text-wrap:balance}
+p,li{text-wrap:pretty}
+:focus:not(:focus-visible){outline:none}
+@media(max-width:768px){.topnav{background:var(--bg);backdrop-filter:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(forced-colors:active){
+  .status,.env,.primary-actions a,.btn,.card,.stage,.channel{border:1px solid CanvasText}
+  .guided-progress span{background:Highlight}
+}
+@media print{
+  .topnav,.theme-btn,.skip{display:none!important}
+  body{background:#fff;color:#000}
+  .card,.stage,.channel,.guided,.payout-hero{box-shadow:none;break-inside:avoid}
+  a{color:#000;text-decoration:underline}
+}

@@ -11,8 +11,9 @@ test('execution paths: judge demo JS-only, Rust authoritative spec, no runtime c
 });
 test('homepage hero: one headline, one explanation, two CTAs, benefits stated once',()=>{
  const html=read('index.html'), hs=html.indexOf('<header class="hero">'), hero=html.slice(hs,html.indexOf('</header>',hs));
- const buttons=[...hero.matchAll(/<button/g)].length;
- assert.equal(buttons,2);
+ const ctas=[...hero.matchAll(/<a class="btn/g)].length;
+ assert.equal(ctas,2,'two semantic CTA links');
+ assert.ok(!hero.includes('onclick='),'no onclick CTAs');
  assert.match(hero,/Try the Demo/); assert.match(hero,/How It Works/);
  // One headline and exactly one explanation paragraph; the three
  // benefits appear once, inside that paragraph — no tagline, no

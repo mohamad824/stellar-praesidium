@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Never Lose Track of a Stellar Payout — payment assurance infrastructure for marketplace payout operators.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%230b1020%27/%3E%3Cpath d=%27M8 2l5 2v4c0 3-2 5-5 6-3-1-5-3-5-6V4z%27 fill=%27%236ee7a0%27/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0a1120">
 <link rel="stylesheet" href="assets/praesidium.css">
 <title>Stellar Praesidium — Never Lose Track of a Stellar Payout</title>
 <style>
@@ -97,8 +98,8 @@ footer{margin-top:40px;color:var(--mut);font-size:13.5px;line-height:1.7;border-
 <a href="dashboard.html#settings">Settings</a>
 </details>
 </nav></div></header>
-<p><b>Three primary actions:</b> <a href="dashboard.html#protect">Protect a payout</a> · <a href="dashboard.html#recovery">Recover a payment</a> · <a href="dashboard.html#verify">Verify settlement</a></p>
 <main id="main">
+<p class="primary-actions"><b>Three primary actions:</b> <a href="dashboard.html#protect">Protect a payout</a> <a href="dashboard.html#recovery">Recover a payment</a> <a href="dashboard.html#verify">Verify settlement</a></p>
 <header class="hero">
 <svg class="shield" width="76" height="88" viewBox="0 0 76 88" role="img" aria-label="Praesidium shield">
  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
@@ -109,7 +110,7 @@ footer{margin-top:40px;color:var(--mut);font-size:13.5px;line-height:1.7;border-
 <div>
 <h1>Protect Every Stellar Payout <span class="grad">Across Every Channel.</span></h1>
 <p class="lede">Prevent duplicate payouts, safely investigate uncertain outcomes, and verify settlement — without holding funds or signing transactions.</p>
-<p><button onclick="location.href='dashboard.html#guided-demo'">Try the Demo</button><button class="alt" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">How It Works</button></p>
+<p><a class="btn" href="dashboard.html#guided-demo">Try the Demo</a><a class="btn alt" href="#how">How It Works</a></p>
 <div class="chips">
 <span class="chip">JS suite: <b>726 pass / 0 fail / 35 skipped</b> (PostgreSQL suites run in CI)</span>
 <span class="chip">Pilot <b>0</b> · independent reviewer <b>0</b> · not production-ready</span>
@@ -153,12 +154,12 @@ Market-fit report: <a href="https://github.com/mohamad824/stellar-praesidium/blo
 
 <h2 id="how">How it works — the 60-second judge flow</h2>
 <p class="sub">One click runs the whole closed loop through the production modules
-(<code>src/assurance.mjs</code>, <code>src/chain.mjs</code>, <code>src/verifier.mjs</code> —
+(<code>src/assurance.mjs</code> and <code>src/chain.mjs</code> —
 the same code the test suite exercises). Every verdict below is computed from
 scenario inputs at click time, never hardcoded. Account evidence here is a
 labelled simulation fixture; real testnet evidence is one button further down.</p>
-<button id="btn-flow">▶ Run Protect → Recover → Verify</button>
-<button class="alt" onclick="location.href='live.html'">Live end-to-end testnet: connect Freighter or one-click disposable</button>
+<button type="button" id="btn-flow">▶ Run Protect → Recover → Verify</button>
+<a class="btn alt" href="live.html">Live end-to-end testnet: connect Freighter or one-click disposable</a>
 <div class="flow" id="flow">
  <section class="stage" id="stage-validate"><div class="n">1</div>
   <h3>Protect — validity check</h3><p>Deterministic GO / RISKY / WILL_FAIL / UNVERIFIED with reason
@@ -203,8 +204,6 @@ Secure Every Payment. Recover Every Failure. — no custody, no keys, never sign
 <script type="module">
 import { validateAssurance, lifecycleTransition } from './src/assurance.mjs';
 import { appendEntry, verifyChain } from './src/chain.mjs';
-import { verifyEvidence } from './src/verifier.mjs';
-const out = document.getElementById('out');
 const esc = s => String(s ?? '').replace(/[&<>"]/g,
   c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let A = null;
@@ -294,96 +293,5 @@ async function runFlow() {
     btn.disabled = false;
   }
 }
-async function runSim() {
-  const a = await accounts();
-  const nowMs = Date.now();
-  const base = { sender: a.sender, destination: a.destination, asset: 'XLM',
-    amount: '10', memo: 'pay-1', networkPassphrase: 'Test SDF Network ; September 2015',
-    expectedNetwork: 'testnet', feeStroops: 100,
-    timebounds: { minTime: 0, maxTime: Math.floor(nowMs/1000) + 300 },
-    sequence: '101', idempotencyKey: 'sim-1' };
-  const acct = (over = {}) => ({ exists: true, sequence: '100',
-    balanceXlm: '1000', subentryCount: 1, balances: {}, ...over });
-  const ev = (over = {}) => ({ fetchedAtMs: nowMs,
-    senderAccount: acct(), destAccount: acct(), ...over });
-  const issued = `USDC:${a.issuer}`;
-  const trust = (authorized = true) => acct({ balances:
-    { [issued]: { balance: '100', limit: '1000', authorized } } });
-  const cases = [
-    ['happy-path', base, ev()],
-    ['missing-trustline', { ...base, asset: issued },
-      ev({ senderAccount: trust(), destAccount: acct() })],
-    ['unauthorized-trustline', { ...base, asset: issued },
-      ev({ senderAccount: trust(), destAccount: trust(false) })],
-    ['insufficient-balance', { ...base, amount: '99999' }, ev()],
-    ['look-alike-asset', { ...base, asset: issued },
-      ev({ senderAccount: trust(), destAccount: trust(),
-        knownIssuers: { USDC: a.sender } })],
-    ['stale-sequence', { ...base, sequence: '99' }, ev()],
-    ['duplicate-idempotency', base, ev({ duplicate: { seen: true } })],
-    ['expired-timebounds',
-      { ...base, timebounds: { minTime: 0, maxTime: Math.floor(nowMs/1000) - 10 } }, ev()],
-    ['xdr-tamper', { ...base, xdrHash: 'aa', expectedXdrHash: 'bb' }, ev()],
-    ['stale-evidence', base,
-      { fetchedAtMs: nowMs - 3600000, senderAccount: acct(), destAccount: acct() }],
-    ['unfunded-destination-issued', { ...base, asset: issued },
-      ev({ senderAccount: trust(), destAccount: { exists: false } })],
-    ['uncertain-outcome', base, ev(), 'unknown'],
-  ];
-  let chain = [];
-  const rows = cases.map(([name, input, evidence, special]) => {
-    const v = validateAssurance(input, evidence, { nowMs });
-    let decision = v.verdict === 'GO' ? 'READY FOR HUMAN SIGNING (unsigned handoff)'
-      : v.verdict === 'RISKY' ? 'manual review before signing'
-      : 'DRAFT — DO NOT SIGN';
-    if (special === 'unknown') {
-      const reissue = lifecycleTransition('UNKNOWN', 'DRAFT');
-      decision = `UNKNOWN fail-closed; direct reissue refused (${!reissue.ok})`;
-    }
-    chain = appendEntry(chain, { type: 'simulation', atMs: nowMs,
-      payload: { name, verdict: v.verdict, codes: v.reasonCodes, simulation: true } });
-    return `<tr><td>${esc(name)}</td><td class="${esc(v.verdict)}"><b>${esc(v.verdict)}</b></td>
-      <td>${esc(v.reasonCodes.join(', ') || '—')}</td><td>${esc(decision)}</td>
-      <td>${esc(v.remediation.map(r => r.action).join('; ') || 'none')}</td></tr>`;
-  }).join('');
-  const check = verifyChain(chain, { nowMs });
-  out.innerHTML = `<p><b>SIMULATION</b> — deterministic fixtures computed live by
-    <code>validateAssurance</code>, not live funds or testnet proof.
-    Evidence chain: ${chain.length} entries, head <code>${esc(check.head)}</code>,
-    verify ok=${esc(check.ok)}.</p>
-    <div class="tablewrap"><table><tr><th scope="col">Scenario</th><th scope="col">Verdict</th><th scope="col">Reason codes</th>
-    <th scope="col">Decision</th><th scope="col">Remediation</th></tr>${rows}</table></div>`;
-}
-async function loadTestnet() {
-  const doc = await (await fetch('docs/TESTNET-EVIDENCE-10.json')).json();
-  const r = verifyEvidence(doc, { network: 'testnet',
-    expectedHead: doc.chainVerification.head });
-  const rows = doc.scenarios.map(s => `<tr><td>${esc(s.name)}</td>
-    <td>${esc(s.kind)}</td>
-    <td>${s.hash ? `<a href="${esc(/^https:\/\//.test(String(s.explorer ?? '')) ? s.explorer : '#')}">${esc(s.hash.slice(0,12))}…</a>` : '—'}</td>
-    <td>${esc(s.ledger ?? s.binding?.ledger ?? '—')}</td>
-    <td>${esc(s.binding?.reservationId || s.reservationId || '—')}</td>
-    <td>${s.settlementProven ? 'proven' : esc(s.verdict || s.outcome || '')}</td></tr>`).join('');
-  out.innerHTML = `<p>Real testnet evidence fetched from
-    <code>docs/TESTNET-EVIDENCE-10.json</code> (generated ${esc(doc.generatedAt)}).
-    Verifier: <b>${esc(r.status)}</b>, head <code>${esc(r.headHash)}</code>.
-    ${esc(r.disclaimer)}</p>
-    <div class="tablewrap"><table><tr><th scope="col">Scenario</th><th scope="col">Kind</th><th scope="col">Tx</th><th scope="col">Ledger</th>
-    <th scope="col">Reservation</th><th scope="col">Outcome</th></tr>${rows}</table></div>`;
-}
-async function liveHorizon() {
-  const a = await accounts();
-  try {
-    const r = await fetch(`https://horizon-testnet.stellar.org/accounts/${a.sender}`);
-    const j = await r.json();
-    out.innerHTML = `<pre>Live Horizon testnet read for ${esc(a.sender)}\n` +
-      esc(JSON.stringify({ sequence: j.sequence,
-        balances: j.balances?.map(b => b.balance + ' ' + (b.asset_code || 'XLM')),
-        subentry_count: j.subentry_count }, null, 2)) +
-      `\nFetched ${new Date().toISOString()} — live read, not cached evidence.</pre>`;
-  } catch (e) {
-    out.innerHTML = `<pre>Horizon unreachable: ${esc(e.message)} — offline result is UNVERIFIED, never GO.</pre>`;
-  }
-}
-document.getElementById('btn-flow').onclick = runFlow;
+document.getElementById('btn-flow').addEventListener('click', runFlow);
 </script></body></html>

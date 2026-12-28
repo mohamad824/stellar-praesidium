@@ -9,7 +9,6 @@ const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 test('dashboard imports production engine, outcomes computed live', () => {
   const html = read('index.html');
   assert.match(html, /from '\.\/src\/assurance\.mjs'/);
-  assert.match(html, /from '\.\/src\/verifier\.mjs'/);
   assert.match(html, /validateAssurance\(/);
   assert.match(html, /TESTNET-EVIDENCE-10\.json/);
   assert.doesNotMatch(html, /const SCEN\s*=/);
@@ -45,13 +44,37 @@ test('evidence page fetches committed evidence, verifier-checked', () => {
   assert.match(html, /TESTNET-EVIDENCE-10\.json/);
 });
 test('browser-loaded modules have no Node-only imports', () => {
-  for (const p of ['src/assurance.mjs', 'src/chain.mjs', 'src/verifier.mjs',
-    'src/evidence-receipt.mjs', 'src/validate.mjs', 'src/sha256.mjs']) {
-    const src = read(p);
-    assert.doesNotMatch(src, /from 'node:/, p);
-    assert.doesNotMatch(src, /@stellar\/stellar-sdk/, p);
-    assert.doesNotMatch(src, /\bBuffer\b/, p);
+  // Transitive graph from every page's module imports: a direct-file
+  // check missed evidence-receipt -> operator-auth (node:crypto),
+  // which silently killed index/evidence/verify in real browsers.
+  const seen = new Set(); const queue = [];
+  for (const page of ['index.html', 'dashboard.html', 'evidence.html',
+    'verify.html', 'live.html', 'compare.html', 'start.html']) {
+    for (const m of read(page).matchAll(/from\s+'(\.[^']+\.mjs)'/g))
+      queue.push(m[1].replace(/^\.\//, ''));
   }
+  assert.ok(queue.length >= 4, 'pages import browser modules');
+  while (queue.length) {
+    const rel = queue.pop();
+    if (seen.has(rel)) continue; seen.add(rel);
+    const src = read(rel);
+    assert.doesNotMatch(src, /from 'node:/, rel);
+    assert.doesNotMatch(src, /@stellar\/stellar-sdk/, rel);
+    assert.doesNotMatch(src, /\bBuffer\b/, rel);
+    const dir = rel.includes('/') ? rel.slice(0, rel.lastIndexOf('/') + 1) : '';
+    for (const m of src.matchAll(/from\s+'(\.[^']+\.mjs)'/g)) {
+      const parts = (dir + m[1]).split('/'); const out = [];
+      for (const part of parts) {
+        if (part === '..') out.pop();
+        else if (part !== '.') out.push(part);
+      }
+      queue.push(out.join('/'));
+    }
+  }
+  assert.ok(seen.has('src/verifier.mjs') && seen.has('src/evidence-receipt.mjs'),
+    'verifier graph covered');
+  assert.ok(!seen.has('src/signed-receipt.mjs'),
+    'Node-only signed receipts stay out of the browser graph');
 });
 test('simulator scenario inputs compute expected verdict classes', async () => {
   // Same inputs as index.html, run through production validateAssurance.
