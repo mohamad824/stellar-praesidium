@@ -1,8 +1,8 @@
 {
   "kind": "stellar-praesidium/validation-run",
-  "commit": "9ac645057d98fab8dfee10c7d859b2c0705be982",
+  "commit": "c2730c3c06b2171f6687b338731799c5aff37d12",
   "commitMeaning": "commit is the exact HEAD this run executed on (the code anchor when run at the anchor). Documentation HEAD may later be a docs-only sync commit citing this anchor; the counts in this report belong to commit, not to any later docs commit.",
-  "at": "2026-12-28T10:20:08.668Z",
+  "at": "2026-12-28T11:13:37.692Z",
   "reviewer": "UNSET — set PRAESIDIUM_REVIEWER to your name/handle before publishing",
   "independent": false,
   "note": "Independent only if run and published by someone other than the author. Publish pass or fail with this file.",
@@ -21,24 +21,24 @@
       ]
     },
     {
-      "label": "JS suite (expect 799 pass / 0 fail / 35 skipped without PRAESIDIUM_PG_URL; PostgreSQL suites run in CI)",
+      "label": "JS suite (expect 806 pass / 0 fail / 35 skipped without PRAESIDIUM_PG_URL; PostgreSQL suites run in CI)",
       "cmd": "npm test",
       "ok": true,
       "tail": [
-        "ℹ pass 799",
+        "ℹ pass 806",
         "ℹ fail 0",
         "ℹ cancelled 0",
         "ℹ skipped 35",
         "ℹ todo 0",
-        "ℹ duration_ms 110110.240685"
+        "ℹ duration_ms 105561.817174"
       ],
       "actual": {
-        "pass": 799,
+        "pass": 806,
         "fail": 0,
         "skipped": 35
       },
       "expected": {
-        "pass": 799,
+        "pass": 806,
         "fail": 0,
         "skipped": 35
       }

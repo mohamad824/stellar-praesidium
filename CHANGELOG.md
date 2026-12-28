@@ -4,6 +4,32 @@ Five most recent updates. Full history: git log. Product workflow
 throughout: **PROTECT → RECOVER → VERIFY**. Pilot 0, independent
 reviewer 0, not production-ready.
 
+## 28 Dec 2026 — Massive upgrade: settled-reissue double-pay closed
+Three-direction audit found the largest remaining defects, all
+closed with 7 new regression tests
+(`test/massive-upgrade-20261228.test.mjs`): a settled or
+evidence-inconsistent diagnosis no longer produces a reissue plan
+(healthy operations only reissue after a proven sibling failure),
+recovery payments carry `recovery:<hash>:<index>` idempotency keys;
+memo type+value is bound end to end (diagnosis → planner →
+signing gate → SDP adapter `stellar_memo_type`), never downgraded
+to text; submission classifier requires a 64-hex hash + positive
+ledger for CONFIRMED/FAILED and rejects negative expiry grace;
+simulator and signing gate refuse unknown actions; claimable
+predicate must be exactly unconditional. Judge P0s fixed: receipt
+chain verifies across a second reference (was INVALID), UNKNOWN/
+SETTLE feedback renders in the Protect panel, empty chain is not
+"verified", judge/verify/live share the branded topnav with a demo
+CTA in the first viewport, try-it links point at Protect, verify
+samples labelled historical/EXPIRED with a plain-language summary.
+Market: BUIDL submission draft + 72s video script prepared
+(`docs/BUIDL-DRAFT.md`, NOT submitted, video held), one labelled
+integration-time target everywhere, validation-vs-paid beachhead
+table, SDP `external_payment_id`/PENDING credited, identity and
+Rust/JS roles synchronized in INDEPENDENT-VALIDATION. JS 806 pass /
+0 fail / 35 skipped; Rust 65 pass. Pilot 0, reviewer 0, audit 0,
+WTP unmeasured — unchanged.
+
 ## 28 Dec 2026 — Dashboard simplification: one dashboard, three pillars
 Sidebar is exactly Overview / Protect / Recover / Verify. Removed from
 the dashboard: Tier 2 operational-support section, operations summary
@@ -96,19 +122,4 @@ marked archived, outreach status corrected (sent 25 Dec, zero
 replies), export count 160 verified, broken tarball bin excluded,
 clean-room tarball install + quickstart in CI.
 JS 783 pass / 0 fail / 35 skipped; Rust 65. Pilot 0, reviewer 0,
-audit 0, WTP unmeasured — unchanged.
-
-## 28 Dec 2026 — Shadow replay promoted to core, local-only in browser
-Adoption without integration: the operator-dataset replay moved out
-of internal tooling (`src/internal/pilot-dataset.mjs` deleted) into
-core `src/shadow-replay.mjs` — browser-safe, public typed API
-(`parseShadowReplayCsv` / `runShadowReplay` /
-`verifyShadowReplayReport`). New dashboard **Shadow replay** panel:
-paste or open your own payout-attempt CSV and the production guard
-replays it in the browser tab only (no upload, no storage, secret
-keys refused), before vs after, sealed JSON/Markdown report
-downloadable. Operator-supplied data, not a pilot; blocked exposure
-is not savings; pilot 0. Bug fixed on the way: monetary exposure no
-longer rounds to 2 decimals (1 stroop was reported as 0).
-JS 776 pass / 0 fail / 35 skipped; Rust 65. Pilot 0, reviewer 0,
 audit 0, WTP unmeasured — unchanged.

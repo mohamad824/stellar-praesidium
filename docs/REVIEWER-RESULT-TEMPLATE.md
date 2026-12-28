@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 9ac6450
+commit: c2730c3
 timestamp: 2026-12-28T15:25:00+07:00
 reproduction: npm run validate (reviewer fills this template)
-result: synchronized to anchor 9ac6450; JS 799 pass / 0 fail / 35 skipped expected; template only — no independent reviewer result published yet (28 Dec 2026)
+result: synchronized to anchor c2730c3; JS 806 pass / 0 fail / 35 skipped expected; template only — no independent reviewer result published yet (28 Dec 2026)
 validation: operator-run
 -->
 
@@ -45,7 +45,7 @@ and report lines:
 | Step | Expected |
 |---|---|
 | Judge path | `PASS Judge path (expect 4/4 PASS: success, duplicate rejected, UNKNOWN investigated, recovery repaired)` |
-| JS suite | `PASS JS suite (expect 799 pass / 0 fail / 35 skipped without PRAESIDIUM_PG_URL; PostgreSQL suites run in CI)` — JS suite: 799 pass / 0 fail / 35 skipped locally; the locally skipped tests are PostgreSQL-gated suites plus multihost/netns chaos gates; they run in CI where their environment exists, and a local skip is not a pass |
+| JS suite | `PASS JS suite (expect 806 pass / 0 fail / 35 skipped without PRAESIDIUM_PG_URL; PostgreSQL suites run in CI)` — JS suite: 806 pass / 0 fail / 35 skipped locally; the locally skipped tests are PostgreSQL-gated suites plus multihost/netns chaos gates; they run in CI where their environment exists, and a local skip is not a pass |
 | Rust kernel | `PASS Rust kernel (expect 65 pass / 0 fail)` |
 | Evidence verifier | `PASS Evidence verifier on sample bundle` |
 | Demo | `PASS Demo (simulated, nothing signed/submitted)` |
