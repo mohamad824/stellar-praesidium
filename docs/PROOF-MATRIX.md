@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 1f938d2
+commit: f0c15af
 timestamp: 2026-12-28T20:15:00+07:00
 reproduction: node scripts/proof.mjs -- --json
-result: synchronized to anchor 1f938d2; JS 822 pass / 0 fail / 35 skipped operator-run; pilot 0, independent reviewer 0, no security audit, not production-ready
+result: synchronized to anchor f0c15af; JS 824 pass / 0 fail / 35 skipped operator-run; pilot 0, independent reviewer 0, no security audit, not production-ready
 validation: operator-run
 -->
 

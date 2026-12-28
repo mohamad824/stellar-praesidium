@@ -11,7 +11,7 @@ on the operator's own CSV (value, ±1 minute, local-only) ->
 `RIVF_SEED=<your-own-seed> ./verify.sh` (evidence). Competing
 "one command" claims demoted to deeper checks; offline demo no
 longer reads as contacting Horizon; author-seed verify no longer
-dresses as independent review. JS 822 pass / 0 fail / 35 skipped;
+dresses as independent review. JS 824 pass / 0 fail / 35 skipped;
 Rust 65 pass. Pilot 0, reviewer 0, not production-ready.
 
 ## 28 Dec 2026 — Master Top5: settlement replay, tenant isolation, bound labels

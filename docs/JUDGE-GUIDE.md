@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 1f938d2
+commit: f0c15af
 timestamp: 2026-12-28T20:15:00+07:00
 reproduction: npm run demo:60
-result: synchronized to anchor 1f938d2; JS 822 pass / 0 fail / 35 skipped operator-run; pilot 0, independent reviewer 0, no security audit, not production-ready
+result: synchronized to anchor f0c15af; JS 824 pass / 0 fail / 35 skipped operator-run; pilot 0, independent reviewer 0, no security audit, not production-ready
 validation: operator-run
 -->
 
@@ -56,7 +56,7 @@ Three steps, in order: 1. **Mechanism:** [guided demo](https://mohamad824.github
 
 | Category | What it covers |
 |---|---|
-| Proven (operator-run) | JS 822 pass / 0 fail / 35 skipped locally (PostgreSQL-gated + multihost/netns chaos gates, run in CI), Rust 65 pass; real testnet: 100-payment operator run, SDP 7.2.0 disbursement at ledger 6434451 (archived secondary: x402 settlement at ledger 6443840) |
+| Proven (operator-run) | JS 824 pass / 0 fail / 35 skipped locally (PostgreSQL-gated + multihost/netns chaos gates, run in CI), Rust 65 pass; real testnet: 100-payment operator run, SDP 7.2.0 disbursement at ledger 6434451 (archived secondary: x402 settlement at ledger 6443840) |
 | Simulated (labelled) | The demo payment itself (engine and receipts are production code), the 500-payment scenario, browser-flow fixtures, fault injection |
 | Not yet validated | Pilot operator 0, independent reviewer 0, security audit 0, willingness-to-pay not measured, not production-ready, shared PostgreSQL is not proof of production HA |
 Deprecated extras (x402, ROI, analytics, benchmarks, MPP) are archived outside the product ([archive/REMOVAL-REPORT.md](archive/REMOVAL-REPORT.md)); the product is PROTECT, RECOVER, VERIFY ([archive/RETAINED-CORE.md](archive/RETAINED-CORE.md)). Technical reference (not required reading): [INDEX.md](INDEX.md) · [../ARCHITECTURE.md](../ARCHITECTURE.md) · [../SECURITY.md](../SECURITY.md) · [../CLAIMS.md](../CLAIMS.md). **Reading path 2/7** · Previous: [1. README](../README.md) · Next: [3. Quickstart](../QUICKSTART.md).

@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 1f938d2
+commit: f0c15af
 timestamp: 2026-12-28T20:15:00+07:00
 reproduction: npm run demo:60
-result: synchronized to anchor 1f938d2; JS 822 pass / 0 fail / 35 skipped operator-run; pilot 0, no independent reviewer
+result: synchronized to anchor f0c15af; JS 824 pass / 0 fail / 35 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
@@ -72,7 +72,7 @@ yet), plus the `pg` driver the operator owns — `pg` is not a
 Praesidium runtime dependency:
 
 ```bash
-npm install git+https://github.com/mohamad824/stellar-praesidium.git#1f938d20ff73c1b83c3b55f9543155168990128e
+npm install git+https://github.com/mohamad824/stellar-praesidium.git#f0c15af115d8c5944279041f1238d90551943e18
 npm install pg@^8.23.1
 ```
 
