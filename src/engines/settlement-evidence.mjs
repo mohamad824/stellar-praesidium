@@ -132,7 +132,7 @@ export function validateLedgerEvidence(record, evidence, {
   const unconditional = pred => pred === 'unconditional' ||
     (pred && typeof pred === 'object' &&
       (pred.type === 'claimPredicateUnconditional' ||
-       (Object.keys(pred).length === 1 && pred.unconditional !== undefined)));
+       (Object.keys(pred).length === 1 && pred.unconditional === true)));
   const matches = evidence.operations.map((op, index) => ({ op, index })).filter(({ op }) => {
     if (!op) return false;
     const effSource = op.from_muxed ?? op.source ?? op.source_account

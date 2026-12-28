@@ -67,6 +67,7 @@ export function createEngineDemoSession({ nowMs = null } = {}) {
   let tick = nowMs ?? Date.now();
   const nextMs = () => (tick += 1000);
   let obligationId = null;
+  const obligationIds = [];
   let claimId = null;
   let submitted = false;
   const log = [];
@@ -81,7 +82,9 @@ export function createEngineDemoSession({ nowMs = null } = {}) {
   function attempt(channel, overrides = {}) {
     const r = client.evaluateAttempt(canonicalInput(overrides),
       { channel, nowMs: nextMs() });
-    if (r.intentId) obligationId = r.intentId;
+    if (r.intentId) { obligationId = r.intentId;
+      if (!obligationIds.includes(r.intentId))
+        obligationIds.push(r.intentId); }
     if (r.decision === 'ALLOW' && r.claimId) claimId = r.claimId;
     const entry = { kind: 'attempt', channel,
       decision: r.decision, reasonCode: r.reasonCode ?? null,
@@ -149,9 +152,22 @@ export function createEngineDemoSession({ nowMs = null } = {}) {
     } };
   }
 
-  const receipts = () => (obligationId
-    ? client.getAssuranceRecord(obligationId)?.receipts ?? []
-    : []);
+  // The receipt chain is store-global (seq + prev-hash across
+  // obligations). Verifying only the LAST obligation's subset
+  // read as INVALID (seq gap) after a second reference was
+  // presented; verify the whole session chain in seq order.
+  const chainOf = id =>
+    client.getAssuranceRecord(id)?.receipts ?? [];
+  const receipts = () => obligationIds.flatMap(chainOf)
+    .sort((a, b) => a.seq - b.seq);
+  const verifyChain = () => {
+    const chain = receipts();
+    if (!chain.length)
+      return { ok: false, length: 0, head: '0'.repeat(64),
+        detail: 'no receipts yet — press a channel first' };
+    return { ...verifyDecisionChain(chain),
+      obligations: obligationIds.length };
+  };
   const state = () => (obligationId
     ? client.getAssuranceRecord(obligationId)?.guardRecord?.state
       ?? null
@@ -161,7 +177,7 @@ export function createEngineDemoSession({ nowMs = null } = {}) {
     attempt, attemptForm, loseResponse, settleWithSimulatedEvidence,
     receipts, state, log,
     get obligationId() { return obligationId; },
-    verifyChain: () => verifyDecisionChain(receipts()),
+    verifyChain,
     // Tamper demonstration: flip one decision in a COPY of the
     // chain; the production verifier must reject it while the
     // untouched chain verifies.
@@ -169,11 +185,11 @@ export function createEngineDemoSession({ nowMs = null } = {}) {
       const chain = receipts();
       if (!chain.length)
         return { ok: false, detail: 'no receipts yet — press a '
-          + 'channel first', genuine: verifyDecisionChain(chain) };
+          + 'channel first', genuine: verifyChain() };
       const copy = chain.map(r => ({ ...r }));
       copy[0] = { ...copy[0],
         decision: copy[0].decision === 'ALLOW' ? 'DUPLICATE' : 'ALLOW' };
-      return { genuine: verifyDecisionChain(chain),
+      return { genuine: verifyChain(),
         tampered: verifyDecisionChain(copy) };
     },
   };

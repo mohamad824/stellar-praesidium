@@ -6,22 +6,25 @@
 <link rel="stylesheet" href="assets/praesidium.css">
 <title>Stellar Praesidium — Judge Page</title>
 </head><body><a class="skip" href="#main">Skip to main content</a>
-<nav aria-label="Primary" class="page-nav">
+<header class="topnav"><div class="wrap">
+<a class="brand" href="index.html"><span class="mark" aria-hidden="true">P</span>Stellar Praesidium</a>
+<nav aria-label="Primary">
 <a href="dashboard.html#protect">Protect</a>
 <a href="dashboard.html#recovery">Recover</a>
 <a href="dashboard.html#payment-evidence">Evidence</a>
-<details><summary>More</summary>
+<details class="nav-advanced"><summary>More</summary>
 <a href="dashboard.html#overview">Overview</a>
 <a href="dashboard.html#guided-demo">Guided Demo</a>
 <a href="dashboard.html#verify">Verify</a>
-<a href="evidence.html">Settlement evidence</a> ·
-<a href="start.html">Documentation</a> ·
+<a href="evidence.html">Settlement evidence</a>
+<a href="start.html">Plain-language guide</a>
 </details>
-<button class="theme-btn" type="button" data-theme-toggle aria-pressed="false">Dark theme</button></nav>
+</nav><button class="theme-btn" type="button" data-theme-toggle aria-pressed="false">Dark theme</button></div></header>
 <main id="main">
 
 <h1>Stellar Praesidium</h1>
 <p class="tag">Stellar Praesidium protects marketplace payouts against duplicate payments, uncertain settlement outcomes, and unsafe recovery.</p>
+<p><a class="btn" href="dashboard.html#guided-demo">Explore guided demo (Simulation)</a> <a class="btn alt" href="dashboard.html#protect">Press the channels yourself</a></p>
 <section class="card" aria-label="Core innovation"><h2 style="margin-top:0">The core innovation: Cross-Channel Payment Intent Protection</h2>
 <p>Everything else in Praesidium exists to serve this one idea: <b>one business obligation gets exactly one execution claim — no matter which
 channel asks.</b> The same seller payout can arrive through an API, a
@@ -81,7 +84,7 @@ SDP and a wallet each cannot solve, and what Praesidium adds:
 Reproduce it offline: <code>node scripts/why-praesidium.mjs</code>.</p></section>
 <section><h2>One seller. One payout. Three channels. One execution.</h2>
 <p><span class="warn">REAL ENGINE · SIMULATION payment — no money moves</span> <b>Cross-Channel Payment Intent
-Protection</b> — press the channels yourself, in any order, in the try-it panel inside the <a href="dashboard.html#guided-demo">dashboard guided demo</a>: the production engine decides in your browser and seals hash-chained receipts you can verify and tamper-test. — the innovation in one picture. One business obligation
+Protection</b> — press the channels yourself, in any order, in the <a href="dashboard.html#protect">try-it panel</a> (the guided demo is the linear walkthrough): the production engine decides in your browser and seals hash-chained receipts you can verify and tamper-test. — the innovation in one picture. One business obligation
 ("pay seller-1048 for June") arrives at once from the <b>API</b>, a
 <b>worker retry</b>, and a <b>recovery process</b>. Identity is the
 business obligation, not the amount, recipient, request id, or

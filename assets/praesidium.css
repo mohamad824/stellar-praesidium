@@ -213,7 +213,7 @@ code{overflow-wrap:anywhere}
 .UNKNOWN,.INCOMPLETE,.EXPIRED,.UNVERIFIED,.UNANCHORED{color:var(--warn);font-weight:700}
 .honest{border:1px solid var(--warn);background:var(--surface-2);border-radius:14px;
   padding:16px 18px;line-height:1.6;color:var(--mut)}
-main button:not(.theme-btn):not(.btn):not(.choice){font-size:15px;padding:11px 18px;
+main button:not(.theme-btn):not(.btn):not(.choice):not(.alt){font-size:15px;padding:11px 18px;
   border-radius:10px;border:0;background:var(--acc);color:var(--acc-ink);
   cursor:pointer;margin:4px 6px 4px 0;font-weight:700}
 main button.alt{background:var(--surface);color:var(--fg);border:1px solid var(--line)}

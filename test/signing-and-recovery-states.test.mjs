@@ -309,7 +309,7 @@ test('recovery plan trustline + reissue steps bind to their envelopes', () => {
 // ---------------- Recovery / submission states ----------------------
 
 const PAYOUT = { sender: SRC, destination: DST, asset: 'XLM', amount: '5', memo: 'salary' };
-const goodTx = { hash: 'abc', successful: true, ledger: 10, source_account: SRC, memo: 'salary' };
+const goodTx = { hash: 'a'.repeat(64), successful: true, ledger: 10, source_account: SRC, memo: 'salary' };
 const goodOps = [{ type: 'payment', to: DST, asset_type: 'native',
   amount: '5.0000000', source_account: SRC }];
 
@@ -369,8 +369,8 @@ test('tracker: legal path NOT_SUBMITTED→SUBMITTED→PENDING→CONFIRMED, termi
   const t = new SubmissionTracker({ payout: PAYOUT });
   assert.equal(t.state, 'NOT_SUBMITTED');
   assert.equal(t.confirm({ record: goodTx, operations: goodOps }).ok, false);
-  assert.equal(t.markSubmitted({ hash: 'abc', maxTime: 9999999999 }).ok, true);
-  assert.equal(t.markSubmitted({ hash: 'abc' }).ok, false, 'duplicate submission refused');
+  assert.equal(t.markSubmitted({ hash: 'a'.repeat(64), maxTime: 9999999999 }).ok, true);
+  assert.equal(t.markSubmitted({ hash: 'a'.repeat(64) }).ok, false, 'duplicate submission refused');
   assert.equal(t.markPending().ok, true);
   assert.equal(t.confirm({ record: goodTx, operations: [] }).ok, false,
     'unproven payout cannot confirm');
@@ -385,7 +385,7 @@ test('tracker: legal path NOT_SUBMITTED→SUBMITTED→PENDING→CONFIRMED, termi
 
 test('tracker: UNKNOWN holds until proof; expiry fails; no path back to NOT_SUBMITTED', () => {
   const t = new SubmissionTracker({ payout: PAYOUT });
-  t.markSubmitted({ hash: 'abc', maxTime: 1000 });
+  t.markSubmitted({ hash: 'a'.repeat(64), maxTime: 1000 });
   assert.equal(t.markUnknown('horizon timeout').ok, true);
   assert.equal(t.state, 'UNKNOWN');
   assert.equal(t.safeToPlanRecovery, false);

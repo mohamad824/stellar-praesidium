@@ -6,18 +6,20 @@
 <link rel="stylesheet" href="assets/praesidium.css">
 <title>Stellar Praesidium — Independent Verification Portal</title>
 </head><body><a class="skip" href="#main">Skip to main content</a>
-<nav aria-label="Primary" class="page-nav">
+<header class="topnav"><div class="wrap">
+<a class="brand" href="index.html"><span class="mark" aria-hidden="true">P</span>Stellar Praesidium</a>
+<nav aria-label="Primary">
 <a href="dashboard.html#protect">Protect</a>
 <a href="dashboard.html#recovery">Recover</a>
 <a href="dashboard.html#payment-evidence">Evidence</a>
-<details><summary>More</summary>
+<details class="nav-advanced"><summary>More</summary>
 <a href="dashboard.html#overview">Overview</a>
 <a href="dashboard.html#guided-demo">Guided Demo</a>
 <a href="dashboard.html#verify">Verify</a>
-<a href="evidence.html">Settlement evidence</a> ·
-<a href="start.html">Documentation</a> ·
+<a href="evidence.html">Settlement evidence</a>
+<a href="start.html">Plain-language guide</a>
 </details>
-<button class="theme-btn" type="button" data-theme-toggle aria-pressed="false">Dark theme</button></nav>
+</nav><button class="theme-btn" type="button" data-theme-toggle aria-pressed="false">Dark theme</button></div></header>
 <main id="main">
 
 <h1>Independent Verification Portal</h1>
@@ -30,7 +32,7 @@ documents and single receipts. Result is one of
 hash, binding, ledger-evidence links and network.
 <b>An internal receipt is not proof of payment</b> — check each ledger
 hash independently on Horizon/explorer. Tamper with any field and
-verification fails. <b>UNANCHORED</b> means the chain is internally consistent but no externally pinned head was supplied, so origin is unproven — paste the anchored head above to upgrade it. Note: the downloadable samples are historical —
+verification fails. <b>UNANCHORED</b> means the chain is internally consistent but no externally pinned head was supplied, so origin is unproven — paste the anchored head in the field below to upgrade it. Note: the downloadable samples are historical —
 after their evidence-freshness window the portal honestly reports
 <b>EXPIRED</b> (integrity intact, evidence stale); tampering flips
 them to <b>INVALID</b>.</p>
@@ -41,14 +43,15 @@ them to <b>INVALID</b>.</p>
 <label for="file">…or load evidence from a file</label>
 <input type="file" id="file" accept=".json,.jsonl"><br>
 <button id="btn-verify">Verify evidence</button>
-<button class="alt" id="btn-sample-bundle">Load sample bundle</button>
+<button class="alt" id="btn-sample-bundle">Load historical sample bundle (expect EXPIRED)</button>
 <button class="alt" id="btn-sample-receipt">Load sample receipt</button>
-<button class="alt" id="btn-testnet">Load testnet evidence (10)</button>
+<button class="alt" id="btn-testnet">Load recorded testnet evidence (10)</button>
 <button class="alt" id="btn-export">Export result JSON</button>
 <p>Download examples:
 <a href="docs/sample-receipt.json" download>sample-receipt.json</a> ·
 <a href="docs/sample-evidence-bundle.json" download>sample-evidence-bundle.json</a> ·
 <a href="docs/TESTNET-EVIDENCE-10.json" download>TESTNET-EVIDENCE-10.json</a></p>
+<p id="out-summary" aria-live="polite"></p>
 <pre id="out" aria-live="polite">Awaiting input. CLI equivalent: node bin/praesidium-verify.mjs &lt;file.json&gt; [--expected-head &lt;hash&gt;] [--network testnet]</pre>
 <p><a href="dashboard.html">← Dashboard</a> · <a href="evidence.html">Evidence</a></p>
 <script type="module">
@@ -80,6 +83,16 @@ function verify() {
   const body = document.createElement('div');
   body.textContent = JSON.stringify(lastResult, null, 2);
   out.append(head, body);
+  const MEANING = {
+    VERIFIED: 'Integrity verified against the supplied anchored head.',
+    UNANCHORED: 'Internally consistent, but no externally pinned head was supplied — origin is unproven, not a failure of integrity.',
+    EXPIRED: 'Integrity intact, evidence older than its freshness window — expected for the historical samples.',
+    INVALID: 'Verification failed — the evidence was altered or does not bind.',
+    INCOMPLETE: 'Evidence is missing pieces needed to verify.',
+    UNVERIFIED: 'Could not verify — treat the outcome as unproven.',
+  };
+  document.getElementById('out-summary').textContent =
+    `${lastResult.status}: ${MEANING[lastResult.status] ?? 'See details below.'}`;
 }
 document.getElementById('btn-verify').onclick = verify;
 document.getElementById('btn-sample-bundle').onclick =

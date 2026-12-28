@@ -125,7 +125,7 @@ pilot count at 0.
 
 | Measurement | How | Why it matters |
 |---|---|---|
-| Integration time | Wall-clock from clone to first gated payout | Falsifies/confirms the 2-hour claim |
+| Integration time | Wall-clock from clone to first gated payout | Falsifies/confirms the ≤2-hour wiring target (hypothesis, unmeasured; shadow replay target ±1 minute, also unmeasured) |
 | Payouts gated | Count through PROTECT | Denominator for every rate |
 | Duplicates blocked | PROTECT refusals on real retries | Direct loss avoided |
 | UNKNOWNs resolved | RECOVER outcomes by hash, time to resolution | Support cost avoided |

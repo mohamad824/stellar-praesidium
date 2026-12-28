@@ -117,8 +117,12 @@ test('RECOVER planner reissues per operation source, non-payment to manual revie
 
 test('PROTECT signing authorization capped by reservation expiry', () => {
   const guard = new DuplicateGuard(null);
-  const plan = recoveryPlan({ hash: 'h', memo: '', source: SRC, operations: [
-    { index: 0, type: 'payment', class: 'success', source: SRC,
+  // A proven-failed payment (allowlisted reissue class); an
+  // all-success diagnosis is settled and must never reissue.
+  const plan = recoveryPlan({ hash: 'h', memo: '', source: SRC,
+    successful: false, verdict: 'failed', flagConsistent: true,
+    operations: [
+    { index: 0, type: 'payment', class: 'op_underfunded', source: SRC,
       destination: DST, asset: 'XLM', amount: '5' }] },
     { sequences: { [SRC]: '100' } });
   const r = reservePlan(plan, guard, 'op', { ttlMs: 60_000 });

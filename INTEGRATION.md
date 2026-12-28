@@ -49,7 +49,7 @@ Operator signer    Horizon / RPC ──► Stellar ledger
 | Settlement & finality | Yes | — | No — verifies it |
 | Disbursement workflow | — | Yes | No — guards it |
 | Signing & submission | — | Yes (operator) | Never |
-| Duplicate-execution prevention across retries | No | Inside its own workflow only (SDP payment state / wallet send flow); no cross-channel business-obligation claim | Yes — cross-channel intent claim + signing gate |
+| Duplicate-execution prevention across retries | No | Inside its own workflow only — credited: SDP `external_payment_id` + payment status (incl. PENDING) dedupe/track inside one SDP tenant (adapter maps both, `docs/SDP-INTEGRATION.md`, SDP 7.2.0 tested 25 Dec 2026); no cross-channel business-obligation claim outside that record | Yes — cross-channel intent claim + signing gate |
 | UNKNOWN outcome recovery without blind resend | Raw data only | Workflow status only; no evidence-based retry policy across channels | Yes — reconcile-first decision |
 | Verifiable settlement receipt for sellers/auditors | Raw data only | No | Yes — hash-chained decision receipts + evidence passport; anchored only where an external chain head is pinned |
 

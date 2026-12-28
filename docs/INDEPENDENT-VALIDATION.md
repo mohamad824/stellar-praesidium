@@ -233,8 +233,19 @@ benchmark fixtures are synthetic; pilot/reviewer/traction remain 0.
 
 ## 1. What is being validated
 
-Stellar Praesidium is a closed loop around a Stellar payment, in four
-modules. GateCheck + SettleBack = Stellar Praesidium.
+Stellar Praesidium is one payment-assurance loop with exactly three
+pillars — **PROTECT → RECOVER → VERIFY**. (Gatecheck/SettleBack are
+separate sibling submissions; their engines informed this codebase,
+they are not modules of this product.)
+
+Obligation identity, one definition everywhere: a business
+obligation is `tenantId + businessReference`, and the code enforces
+`obligationId == businessReference` (`src/obligation.mjs`), bound to
+the exact execution payload (sender, destination, asset+issuer,
+amount in stroops, network, memo type+value). The Duplicate Guard's
+hard reservation key is a different, lower layer: `sender +
+idempotency_key`. Channel, request id, and transaction hash are
+never identity.
 
 | Module | Decision it makes | Where |
 |---|---|---|
@@ -243,11 +254,12 @@ modules. GateCheck + SettleBack = Stellar Praesidium.
 | Praesidium Recover (SettleBack engine) | Per-operation diagnosis, staged repair verification, unsigned recovery plan, one-to-one reconciliation of expected vs on-chain. | `rust/src/diagnosis.rs`, `rust/src/recovery.rs`; JS mirror `src/engines/recovery-verification.mjs` |
 | Praesidium Verify | Receipt binding verdict, gate, recovery, reconciliation; SHA-256 integrity, replay registry. Settlement proven from the ledger, never from a bare hash. | `rust/src/receipt.rs`, `rust/src/settlement.rs`; JS `src/evidence-receipt.mjs`, `src/engines/settlement.mjs` |
 
-Architecture rule a reviewer should test, not trust: the Rust kernel
-(`rust/`, crate `praesidium-kernel`) is the authoritative decision engine;
-the JavaScript layer is Horizon/XDR transport (live reads, unsigned
-XDR via the official Stellar JS SDK) and must not re-decide what the
-kernel decides. The Rust core has zero mandatory external
+Architecture rule a reviewer should test, not trust: the
+JavaScript engine runs the product (browser demo, SDK, CLI, REST,
+MCP); the Rust kernel (`rust/`, crate `praesidium-kernel`) is the
+decision specification/referee, bound to JS by parity +
+differential + property tests. The two never call each other at
+runtime — a rulebook and a referee, not a second engine. The Rust core has zero mandatory external
 dependencies; PostgreSQL is an optional feature (`postgres`) with
 additional dependencies.
 

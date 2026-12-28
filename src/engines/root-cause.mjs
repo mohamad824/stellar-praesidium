@@ -135,7 +135,19 @@ export function diagnoseTx(record, { expectedMemo } = {}) {
   try { tx = new S.Transaction(record.envelope_xdr, NETWORK); }
   catch { tx = new S.FeeBumpTransaction(record.envelope_xdr, NETWORK).innerTransaction; }
   const { txCode, ops: codes } = decodeResultCodes(record.result_xdr);
-  const memo = tx.memo.type === 'none' ? null : tx.memo.value instanceof Uint8Array ? new TextDecoder().decode(tx.memo.value) : String(tx.memo.value ?? '');
+  const memoType = tx.memo.type ?? 'none';
+  // Memo TYPE is material: an id/hash/return memo reissued as text
+  // settles on-chain but the anchor/exchange never credits it.
+  // Canonical form matches normalizeMemo: id as decimal string,
+  // hash/return as 32-byte hex (never TextDecoder-mangled bytes).
+  const memo = memoType === 'none' ? null
+    : memoType === 'text' ? (tx.memo.value instanceof Uint8Array
+        ? new TextDecoder().decode(tx.memo.value)
+        : String(tx.memo.value ?? ''))
+    : memoType === 'id' ? String(tx.memo.value)
+    : tx.memo.value instanceof Uint8Array
+      ? Buffer.from(tx.memo.value).toString('hex')
+      : String(tx.memo.value ?? '').toLowerCase();
   // Result XDR is authoritative; the Horizon `successful` flag is
   // not. A record claiming successful=true over failed result codes
   // previously diagnosed as "settled" — inconsistent evidence must
@@ -156,7 +168,7 @@ export function diagnoseTx(record, { expectedMemo } = {}) {
       detail: `Horizon successful flag (${String(record.successful)}) contradicts result XDR (${txCode}); result codes win and the outcome is not treated as settled.` });
   if (!derivedSuccessful && operations.length > 1 && failed.length < operations.length)
     findings.push({ kind: 'atomic_batch_rollback', detail: `${operations.length - failed.length} of ${operations.length} operations were healthy but rolled back because ${failed.length} failed. Recipients of the healthy operations were NOT paid.` });
-  if (expectedMemo && memo !== expectedMemo)
+  if (expectedMemo && (memoType !== 'text' || memo !== expectedMemo))
     findings.push({ kind: 'memo_missing_or_wrong', detail: `Expected memo "${expectedMemo}" but transaction memo is ${memo === null ? 'absent' : `"${memo}"`}. Exchange/anchor destinations typically cannot credit without the correct memo.` });
   if (memo === null && operations.some(o => o.type === 'payment'))
     findings.push({ kind: 'memo_absent', detail: 'Payment carries no memo. Fine for self-custody wallets; a common cause of uncredited deposits at exchanges/anchors.' });
@@ -165,7 +177,7 @@ export function diagnoseTx(record, { expectedMemo } = {}) {
   return { hash: record.hash, successful: derivedSuccessful,
     flagConsistent, ledger: record.ledger,
     createdAt: record.created_at, source: tx.source, feeChargedStroops: record.fee_charged,
-    memo, txResultCode: txCode, operationCount: operations.length,
+    memo, memoType, txResultCode: txCode, operationCount: operations.length,
     failedCount: failed.length, healthyCount: operations.length - failed.length,
     failureClasses: byClass, operations, findings,
     verdict: !flagConsistent ? 'inconsistent_evidence'

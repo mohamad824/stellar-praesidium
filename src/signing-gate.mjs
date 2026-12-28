@@ -137,17 +137,20 @@ export function inspectUnsignedXdr(xdr, networkPassphrase = NETWORK) {
     return fail('envelope already carries signatures; refusing duplicate signing');
   }
   const memoType = tx.memo?.type ?? 'none';
-  if (!['none', 'text'].includes(memoType)) {
+  if (!['none', 'text', 'id', 'hash', 'return'].includes(memoType)) {
     return fail(`memo type ${memoType} is not bound by Praesidium plans; refusing`);
   }
   const memo = memoType === 'text'
-    ? Buffer.from(tx.memo.value ?? '').toString('utf8') : '';
+    ? Buffer.from(tx.memo.value ?? '').toString('utf8')
+    : memoType === 'id' ? String(tx.memo.value)
+    : (memoType === 'hash' || memoType === 'return')
+      ? Buffer.from(tx.memo.value ?? []).toString('hex') : '';
   return {
     ok: true,
     source: tx.source,
     sequence: String(tx.sequence),
     feeStroops: String(tx.fee),
-    memo,
+    memo, memoType,
     timeBounds: tx.timeBounds
       ? { minTime: String(tx.timeBounds.minTime ?? '0'),
           maxTime: String(tx.timeBounds.maxTime ?? '0') }
@@ -221,10 +224,20 @@ function bindStep(step, plan, ctx) {
     err('step payments carry different memos but one envelope carries one memo');
   }
   const expectedMemo = payments.length ? (paymentMemos[0] ?? '') : (step.memo ?? '');
-  if (Buffer.byteLength(String(expectedMemo), 'utf8') > 28) {
+  const paymentMemoTypes = [...new Set(payments.map(p =>
+    p.memoType ?? plan.memoType ?? (p.memo ?? plan.memo ? 'text' : 'none')))];
+  const expectedMemoType = payments.length
+    ? (paymentMemoTypes[0] ?? 'none')
+    : (step.memoType ?? (step.memo ? 'text' : 'none'));
+  if (paymentMemoTypes.length > 1) {
+    err('step payments carry different memo types but one envelope carries one memo');
+  }
+  if (expectedMemoType === 'text'
+      && Buffer.byteLength(String(expectedMemo), 'utf8') > 28) {
     err('expected memo exceeds 28 bytes; silent truncation would mislabel the payment');
-  } else if (info.memo !== String(expectedMemo)) {
-    err(`envelope memo "${info.memo}" does not match planned memo "${expectedMemo}"`);
+  } else if (info.memoType !== expectedMemoType
+      || info.memo !== String(expectedMemo)) {
+    err(`envelope memo ${info.memoType}:"${info.memo}" does not match planned memo ${expectedMemoType}:"${expectedMemo}"`);
   }
 
   // Operation binding: every envelope operation must be claimed by
@@ -246,7 +259,11 @@ function bindStep(step, plan, ctx) {
       const wantType = step.action === 'sender_parks_claimable_for_missing_account'
         ? 'createClaimableBalance'
         : step.action === 'sender_reissues_payments' ? 'payment' : null;
-      if (wantType && op.type !== wantType) {
+      if (!wantType) {
+        err(`step action "${step.action}" is not a bound Praesidium payment action; refusing`);
+        return;
+      }
+      if (op.type !== wantType) {
         err(`operation ${i} is ${op.type}, planned action requires ${wantType}`);
         return;
       }
@@ -278,7 +295,7 @@ function bindStep(step, plan, ctx) {
           (pred && typeof pred === 'object' &&
            (pred.type === 'claimPredicateUnconditional' ||
             (Object.keys(pred).length === 1 &&
-             pred.unconditional !== undefined)));
+             pred.unconditional === true)));
         if (!predOk) {
           err(`operation ${i} claimant predicate ${JSON.stringify(pred)} is not the planned unconditional claim`);
         }

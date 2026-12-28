@@ -228,6 +228,19 @@ have the exact workflow (batch → retries → reconciliation), are
 identifiable through the public Stellar ecosystem, and can run a
 shadow-mode pilot beside SDP without moving custody or execution.
 
+| | Validation beachhead (first conversation) | Paid beachhead (hypothesis) |
+|---|---|---|
+| Who | SDP/anchor batch operator already on Stellar | Marketplace payout operator with multi-channel retries |
+| First user | Payout operations lead running batches | Payout operations / platform lead |
+| Budget holder | Often programme/ops budget, may be zero for tooling — unmeasured | Payments/platform budget owner — unmeasured |
+| What we ask | Shadow replay on their CSV (±1 min target), then shadow pilot | Paid pilot only after measured duplicate/UNKNOWN exposure |
+| Expansion trigger | A second channel/retry path outside the SDP record, or a duplicate/UNKNOWN incident in shadow data | Measured avoided exposure + recovery time above the $299/mo hypothesis |
+
+The $299/mo hypothesis is a marketplace SaaS price; it is **not**
+claimed to fit humanitarian SDP operators on a free SDF platform.
+Validation beachhead ≠ paid beachhead, and neither has produced a
+conversation yet.
+
 Contact status, honestly: **introductory outreach sent 25 Dec 2026
 drew zero replies as of 26 Dec; a shadow-replay follow-up was sent
 28 Dec 2026 to 8 operators (no reply recorded as of the 28 Dec

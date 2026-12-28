@@ -714,6 +714,13 @@ export function mapSdpPaymentToObligation(payment, { tenantId } = {}) {
     beneficiary: payment?.receiver_wallet?.stellar_address,
     asset, amount: payment?.amount,
     memo: payment?.receiver_wallet?.stellar_memo ?? '',
+    // SDP carries the memo type separately (TEXT/ID/HASH); dropping
+    // it made an ID-memo payout a text-memo obligation — changed
+    // type never CONFLICTed and ledger verification never matched.
+    memoType: ({ TEXT: 'text', ID: 'id', HASH: 'hash' })[
+      String(payment?.receiver_wallet?.stellar_memo_type ?? '')
+        .toUpperCase()]
+      ?? (payment?.receiver_wallet?.stellar_memo ? 'text' : 'none'),
   };
 }
 export function createSdpReferenceAdapter(client = new PraesidiumClient()) {

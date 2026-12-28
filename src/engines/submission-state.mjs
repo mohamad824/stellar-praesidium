@@ -66,10 +66,23 @@ export function classifySubmission({
   if (!(now instanceof Date) || !Number.isFinite(now.getTime())) {
     return verdict('UNKNOWN', 'malformed clock; outcome unproven (fail-closed)');
   }
+  if (!Number.isFinite(expiryGraceSec) || expiryGraceSec < 0) {
+    return verdict('UNKNOWN',
+      'malformed expiry grace; outcome unproven (fail-closed)');
+  }
   if (submitted === false && !record) {
     return verdict('NOT_SUBMITTED', 'no submission attempt recorded');
   }
   if (record) {
+    // A bare successful flag is not ledger evidence: terminal
+    // CONFIRMED/FAILED require a real hash + positive ledger.
+    if (!/^[0-9a-f]{64}$/i.test(String(record.hash ?? ''))
+        || !Number.isSafeInteger(Number(record.ledger))
+        || Number(record.ledger) <= 0) {
+      return verdict('UNKNOWN',
+        'ledger record lacks a 64-hex hash and positive ledger; ' +
+        'a bare successful flag proves nothing');
+    }
     if (expectedHash && record.hash && record.hash !== expectedHash) {
       return verdict('UNKNOWN',
         `ledger record hash ${record.hash} does not match expected ${expectedHash}; ` +

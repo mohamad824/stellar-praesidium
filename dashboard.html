@@ -114,6 +114,7 @@ receipt you can verify, and tampering with a copy is rejected.</p>
 </div>
 <div class="engine-actions"><button class="btn alt" type="button" id="engine-reset">Reset engine session</button></div>
 <p class="hint" id="engine-state">Engine session fresh — no attempt yet. The Protect form below shares this session.</p>
+<div id="engine-feedback" aria-live="polite"></div>
 <ol class="engine-log" id="engine-log" aria-live="polite"></ol>
 </div>
 <h3>Check a payment</h3>
@@ -429,7 +430,7 @@ function renderGuided() {
   $('guided-result').innerHTML = `<article class="card guided-step"><p><span class="env">${esc(r.env)}</span> <b>${esc(r.channel)}</b></p>
     <p class="guided-identity"><b>${esc(r.paymentId)}</b> · ${esc(r.amount)} ${esc(r.asset)} → ${esc(r.recipient)}</p>
     <h3>${done}. ${esc(r.title)}</h3><p class="decision ${esc(r.status.toLowerCase().replace('_','-'))}">${esc(JUDGE_DEMO_STATUS_LABELS[r.status])}</p>
-    <p>${esc(r.text)}</p><p class="hint"><b>Meaning:</b> ${esc(JUDGE_DEMO_STATUSES[r.status])}</p>${r.receiptHash ? `<p class="hint">Decision receipt <span class="mono">${esc(r.receiptHash.slice(0, 16))}…</span> (hash-chained, verifiable)</p>` : ''}</article>`;
+    <p>${esc(r.text)}</p><p class="hint"><b>Meaning:</b> ${esc(JUDGE_DEMO_STATUSES[r.status])}</p>${r.receiptHash ? `<p class="hint">Decision receipt <span class="mono">${esc(r.receiptHash.slice(0, 16))}…</span> (hash-chained, verifiable)</p>` : ''}${done >= guidedSteps.length ? '<p><a class="btn" href="#protect">Press the channels yourself</a> <a class="btn alt" href="#payment-evidence">See recorded testnet evidence</a></p>' : ''}</article>`;
 }
 $('guided-next').addEventListener('click', () => { if (guidedIndex < guidedSteps.length - 1) guidedIndex++; renderGuided(); });
 $('guided-restart').addEventListener('click', () => { guidedIndex = -1; renderGuided(); $('guided-next').focus(); });
@@ -466,19 +467,22 @@ $('engine-conflict').addEventListener('click', () => {
 });
 $('engine-unknown').addEventListener('click', () => {
   const r = engineSession.loseResponse();
-  if (!r.ok && r.detail)
-    $('engine-verify-result').innerHTML = `<div class="card"><p><span class="status unknown">${esc(r.decision)}</span></p><p>${esc(r.detail)}</p></div>`;
+  $('engine-feedback').innerHTML = (!r.ok && r.detail)
+    ? `<div class="card"><p><span class="status unknown">${esc(r.decision)}</span></p><p>${esc(r.detail)}</p></div>` : '';
   renderEngineLog();
 });
 $('engine-settle').addEventListener('click', () => {
   const r = engineSession.settleWithSimulatedEvidence();
-  if (r.status !== 'VERIFIED')
-    $('engine-verify-result').innerHTML = `<div class="card"><p><span class="status unknown">UNVERIFIED</span> <span class="env">${esc(ENGINE_DEMO_LABEL)}</span></p><p>Simulated evidence did not settle this obligation (${esc(r.reasonCode ?? r.outcome ?? 'not in a recoverable state')}). Nothing is upgraded to paid; press a channel, lose the response, then present evidence.</p></div>`;
-  else $('engine-verify-result').innerHTML = '';
+  $('engine-feedback').innerHTML = r.status !== 'VERIFIED'
+    ? `<div class="card"><p><span class="status unknown">UNVERIFIED</span> <span class="env">${esc(ENGINE_DEMO_LABEL)}</span></p><p>Simulated evidence did not settle this obligation (${esc(r.reasonCode ?? r.outcome ?? 'not in a recoverable state')}). Nothing is upgraded to paid; press a channel, lose the response, then present evidence.</p></div>` : '';
   renderEngineLog();
 });
 $('engine-verify').addEventListener('click', () => {
   const v = engineSession.verifyChain();
+  if (!v.length) {
+    $('engine-verify-result').innerHTML = `<div class="card"><p><span class="status unknown">No receipts yet</span></p><p>Nothing to verify — press a channel in Protect first; an empty chain is not a verified chain.</p></div>`;
+    return;
+  }
   $('engine-verify-result').innerHTML = `<div class="card"><p><span class="status ${v.ok ? 'ok' : 'bad'}">${v.ok ? 'Receipt chain verified' : 'Receipt chain INVALID'}</span> <span class="env">${esc(ENGINE_DEMO_LABEL)}</span></p>
     <p>${v.ok ? `${esc(v.length)} decision receipt(s) hash-chain from genesis to head <span class="mono">${esc(v.head.slice(0, 16))}…</span> — verified by the production verifyDecisionChain, not by this page's say-so.` : esc(v.detail ?? 'verification failed')}</p></div>`;
 });
@@ -492,6 +496,7 @@ $('engine-tamper').addEventListener('click', () => {
 $('engine-reset').addEventListener('click', () => {
   engineSession = createEngineDemoSession();
   $('engine-verify-result').innerHTML = '';
+  $('engine-feedback').innerHTML = '';
   $('pay-result').innerHTML = '';
   renderEngineLog();
 });

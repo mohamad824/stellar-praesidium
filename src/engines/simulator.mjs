@@ -38,7 +38,7 @@ export function simulatePlan(plan, states) {
     if (s.blocked) return { step: s.step, action: s.action, predicted: 'blocked_no_xdr',
       detail: `Step is blocked and has no XDR to sign: ${s.blocked}` };
     if (s.action === 'recipient_adds_trustline' || s.action === 'recipient_raises_trustline_limit') {
-      const m = s.why.match(/trustline for (\S+)|limit on (\S+)/);
+      const m = String(s.why ?? '').match(/trustline for (\S+)|limit on (\S+)/);
       const asset = m?.[1] || m?.[2];
       const acct = work[s.signer] ??= { exists: true, xlm: 0, balances: {}, trustlines: {} };
       const isNew = asset && !acct.trustlines[asset];
@@ -48,7 +48,7 @@ export function simulatePlan(plan, states) {
       // changeTrust itself lands, but for an AUTH_REQUIRED asset the new
       // trustline stays unauthorized until the issuer authorizes it — and
       // raising a limit never authorizes an existing unauthorized line.
-      const authorized = isNew ? !authRequired : acct.trustlines[asset].authorized !== false;
+      const authorized = !asset ? false : isNew ? !authRequired : acct.trustlines[asset]?.authorized !== false;
       if (ok && asset) { acct.trustlines[asset] = { limit: Number.MAX_SAFE_INTEGER, balance: acct.trustlines[asset]?.balance ?? 0, authorized };
         if (isNew) acct.subentryCount = (acct.subentryCount ?? 0) + 1; }
       return { step: s.step, action: s.action, predicted: ok ? 'success' : 'op_low_reserve',
@@ -97,7 +97,14 @@ export function simulatePlan(plan, states) {
         detail: bad.length ? `${bad.length}/${per.length} payments would still fail (${[...new Set(bad.map(b => b.predicted))].join(', ')}); signing now would roll back the whole batch again, so this chunk's spend is rolled back in simulation too.` :
           `All ${per.length} payments predicted to land against current state (sender balance/fees/reserve/authorization checked).`, payments: per };
     }
-    return { step: s.step, action: s.action, predicted: 'operator_action', detail: 'Human/operator step; nothing to simulate on-chain.' };
+    if (s.action === 'operator_tops_up_sender_before_retry'
+        || s.action === 'manual_review_required')
+      return { step: s.step, action: s.action, predicted: 'operator_action', detail: 'Human/operator step; nothing to simulate on-chain.' };
+    // Unknown actions are never predicted safe: an unrecognised
+    // step carrying payments/XDR previously sailed through as
+    // operator_action with safeToSign true.
+    return { step: s.step, action: s.action, predicted: 'unknown_action',
+      detail: `Unrecognised action "${s.action}"; not simulated, not safe to sign.` };
   });
   return { safeToSign: results.every(r => ['success', 'operator_action'].includes(r.predicted)), results };
 }

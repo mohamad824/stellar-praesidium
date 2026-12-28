@@ -8,6 +8,7 @@ import { simulatePlan } from './simulator.mjs';
 import { guardPlan, planPayouts, normalizeAssetLabel, planDigest, envelopeDigest, stroopsExact } from './guard.mjs';
 import { resolveNetworkName } from './settlement-evidence.mjs';
 import { validateAssetLabel } from '../validate.mjs';
+import { normalizeMemo } from '../cross-channel-intent.mjs';
 import { bindPlanXdr, issueSigningAuthorization, DEFAULT_SIGNING_AUTHORIZATION_TTL_MS } from '../signing-gate.mjs';
 export function assetFromLabel(label) {
   // Fail closed: an empty/missing label must never silently become
@@ -18,6 +19,7 @@ export function assetFromLabel(label) {
   return v.native ? S.Asset.native() : new S.Asset(v.code, v.issuer);
 }
 export function buildUnsigned({ source, sequence, operations, memo,
+  memoType = null,
   networkPassphrase = NETWORK, timeoutSec = 24 * 3600,
   maxTimeSec = null }) {
   // Envelope validity is capped at the default reservation lease
@@ -41,7 +43,20 @@ export function buildUnsigned({ source, sequence, operations, memo,
   let b = new S.TransactionBuilder(new S.Account(source, sequence),
     { fee: '100', networkPassphrase });
   for (const op of operations) b = b.addOperation(op);
-  if (memo) b = b.addMemo(S.Memo.text(String(memo).slice(0, 28)));
+  // Memo type is bound, never silently downgraded to text: an
+  // id/hash/return memo rebuilt as text settles but never credits.
+  const memoNorm = normalizeMemo({ memo: memo ?? '',
+    memoType: memoType ?? (memo ? 'text' : 'none') });
+  if (!memoNorm.ok)
+    throw new Error(`buildUnsigned: invalid memo: ${memoNorm.error}`);
+  if (memoNorm.memoType === 'text' && memoNorm.memo)
+    b = b.addMemo(S.Memo.text(memoNorm.memo));
+  else if (memoNorm.memoType === 'id')
+    b = b.addMemo(S.Memo.id(memoNorm.memo));
+  else if (memoNorm.memoType === 'hash')
+    b = b.addMemo(S.Memo.hash(Buffer.from(memoNorm.memo, 'hex')));
+  else if (memoNorm.memoType === 'return')
+    b = b.addMemo(S.Memo.return(Buffer.from(memoNorm.memo, 'hex')));
   return (maxTimeSec != null
     ? b.setTimebounds(0, maxTimeSec) : b.setTimeout(timeoutSec))
     .build().toEnvelope().toXDR('base64');
@@ -55,6 +70,24 @@ export function recoveryPlan(diag, { sequences = {}, networkPassphrase = NETWORK
       custody: 'none — SettleBack never holds keys and never submits; each XDR is unsigned and must be reviewed + signed by the named signer',
       steps: [],
       blocked: 'Malformed diagnosis: an object with operations[] of operation objects is required; no recovery step was built.' };
+  // A settled (or evidence-inconsistent) transaction must never
+  // produce a reissue plan: its healthy operations already landed,
+  // and reissuing them is a double-pay with a READY gate behind it.
+  if (diag.successful === true || diag.verdict === 'settled'
+      || diag.flagConsistent === false)
+    return { hash: diag.hash ?? null, memo: diag.memo ?? '',
+      memoType: diag.memoType ?? (diag.memo ? 'text' : 'none'),
+      networkPassphrase,
+      generatedFrom: 'settled/inconsistent diagnosis (refused)',
+      custody: 'none — SettleBack never holds keys and never submits; each XDR is unsigned and must be reviewed + signed by the named signer',
+      steps: [{ step: 1, requiresHumanApproval: true, signed: false,
+        action: 'manual_review_required',
+        signer: diag.source ?? null, signerRole: 'sender/operator',
+        xdr: null,
+        blocked: diag.flagConsistent === false
+          ? 'Diagnosis evidence is inconsistent (successful flag contradicts result XDR); no recovery step was built. Resolve the evidence first.'
+          : 'Transaction already settled on-chain; reissuing its operations would double-pay. No recovery step was built.' }],
+      blocked: 'Settled/inconsistent diagnosis: recovery reissue refused.' };
   const steps = []; let n = 0;
   const step = s => steps.push({ step: ++n, requiresHumanApproval: true, signed: false, ...s });
   const offset = {};
@@ -68,7 +101,11 @@ export function recoveryPlan(diag, { sequences = {}, networkPassphrase = NETWORK
   const failed = diag.operations.filter(o => o.class !== 'success');
   const eligiblePayment = o => o.type === 'payment' && o.destination && o.asset &&
     (stroopsExact(o.amount) ?? 0n) > 0n;
-  const healthyPays = diag.operations.filter(o => o.class === 'success' && eligiblePayment(o));
+  // Healthy ops are only "rolled back" when a sibling op failed
+  // (atomicity). All-success with no proven failure = already paid.
+  const healthyPays = failed.length
+    ? diag.operations.filter(o => o.class === 'success' && eligiblePayment(o))
+    : [];
   const seen = new Set();
   // Aggregate claimable parking per destination+asset: two failed payments
   // 5 + 7 XLM to one missing account park ONE claimable of 12 — never dedup
@@ -96,9 +133,11 @@ export function recoveryPlan(diag, { sequences = {}, networkPassphrase = NETWORK
       const total = claimableTotals.get(`${o.source ?? diag.source}:${o.destination}:${o.asset}`);
       const parkAmount = fmt(total.stroops);
       emit({ action: 'sender_parks_claimable_for_missing_account', signer: o.source ?? diag.source, signerRole: 'sender/operator',
-        payments: [{ destination: o.destination, asset: o.asset, amount: parkAmount, memo: diag.memo ?? '' }],
+        payments: [{ destination: o.destination, asset: o.asset, amount: parkAmount, memo: diag.memo ?? '',
+          memoType: diag.memoType ?? (diag.memo ? 'text' : 'none'),
+          ...(diag.hash ? { idempotencyKey: `recovery:${diag.hash}:claimable:${o.index ?? o.destination}` } : {}) }],
         why: `${o.destination} does not exist on-chain. A claimable balance reserves ${parkAmount} ${o.asset} (aggregated from ${total.count} failed payment(s)) for that address without needing the account to exist yet; the recipient claims after creating the account. (For XLM, createAccount with >=1 XLM is the alternative.)` },
-        seq => buildUnsigned({ networkPassphrase, maxTimeSec, source: o.source ?? diag.source, sequence: seq, memo: diag.memo,
+        seq => buildUnsigned({ networkPassphrase, maxTimeSec, source: o.source ?? diag.source, sequence: seq, memo: diag.memo, memoType: diag.memoType,
           operations: [S.Operation.createClaimableBalance({ asset: assetFromLabel(o.asset), amount: parkAmount,
             claimants: [new S.Claimant(o.destination, S.Claimant.predicateUnconditional())] })] }));
     } else if (o.class === 'op_underfunded') {
@@ -142,12 +181,14 @@ export function recoveryPlan(diag, { sequences = {}, networkPassphrase = NETWORK
       const chunk = ops.slice(i, i + 100);
       emit({ action: 'sender_reissues_payments', signer: src, signerRole: 'sender/operator',
         why: `Re-issues ${chunk.length} payment(s) from the failed transaction (${healthyPays.length} healthy-but-rolled-back, ${reissueFailed.length} previously failed (allowlisted classes only)) after recipient prerequisites above are signed. Original memo preserved. Verify no duplicate settlement in reconciliation before signing.`,
-        payments: chunk.map(o => ({ destination: o.destination, asset: o.asset, amount: o.amount, memo: diag.memo ?? '', sender: src })) },
-        seq => buildUnsigned({ networkPassphrase, maxTimeSec, source: src, sequence: seq, memo: diag.memo,
+        payments: chunk.map(o => ({ destination: o.destination, asset: o.asset, amount: o.amount, memo: diag.memo ?? '',
+          memoType: diag.memoType ?? (diag.memo ? 'text' : 'none'), sender: src,
+          ...(diag.hash ? { idempotencyKey: `recovery:${diag.hash}:${o.index ?? o.destination}` } : {}) })) },
+        seq => buildUnsigned({ networkPassphrase, maxTimeSec, source: src, sequence: seq, memo: diag.memo, memoType: diag.memoType,
           operations: chunk.map(o => S.Operation.payment({ destination: o.destination, asset: assetFromLabel(o.asset), amount: o.amount })) }));
     }
   }
-  return { hash: diag.hash, memo: diag.memo ?? '', networkPassphrase, generatedFrom: 'mainnet Horizon read-only diagnosis',
+  return { hash: diag.hash, memo: diag.memo ?? '', memoType: diag.memoType ?? (diag.memo ? 'text' : 'none'), networkPassphrase, generatedFrom: 'mainnet Horizon read-only diagnosis',
     custody: 'none — SettleBack never holds keys and never submits; each XDR is unsigned and must be reviewed + signed by the named signer', steps };
 }
 export function reportMarkdown(diag, plan) {

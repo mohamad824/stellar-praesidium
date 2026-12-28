@@ -73,7 +73,9 @@ introductory outreach sent 25 Dec 2026 drew zero replies as of
 Buyer: payments/platform lead. Technical decision-maker: backend
 lead. Daily operator: payout operations. Trigger: first timeout that
 forces a "did we pay twice?" investigation. Barrier: integration
-effort — answered by the five-minute SDK facade over the existing
+effort — answered by shadow replay first (target ±1 minute on the
+operator's own CSV, unmeasured with a real operator), then SDK
+wiring over the existing
 signer workflow (PAYMENT-OBLIGATION-STANDARD.md). Payroll and
 remittance are secondary expansion markets with starters already
 runnable (`examples/starters/`).
