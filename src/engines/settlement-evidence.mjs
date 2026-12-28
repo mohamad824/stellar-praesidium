@@ -2,11 +2,12 @@
 // final hardening). A reservation settles ONLY from structured ledger
 // evidence that binds, exactly: network, transaction hash, successful
 // flag, positive ledger, operation index (bound or unambiguous),
-// sender, destination, asset, amount to the stroop, and text memo.
+// sender, destination, asset, amount to the stroop, and memo type+value.
 // Forged, mismatched, ambiguous, partial, stale or expired evidence
 // proves nothing and leaves the reservation untouched (fail-closed).
 import { sha256Hex } from '../sha256.mjs';
 import { canonicalJson } from '../chain.mjs';
+import { normalizeMemo } from '../cross-channel-intent.mjs';
 
 export const normalizeAssetLabel = a => (a === 'native' ? 'XLM' : a);
 export const SETTLEMENT_NETWORKS = Object.freeze(['public', 'testnet']);
@@ -38,6 +39,36 @@ const opAsset = op => op.asset_type === 'native' ? 'XLM'
 export function settlementEvidenceDigest(binding, core) {
   return sha256Hex('stellar-aegis/settlement-evidence/v1\n' + canonicalJson({ binding, core }));
 }
+
+/**
+ * Normalize a memo as reported by ledger evidence. Horizon reports
+ * hash/return memo values base64-encoded; canonical Praesidium form
+ * is lowercase hex, so convert before comparing. Returns the
+ * normalizeMemo result ({ ok, memoType, memo } | { ok:false }).
+ */
+export function ledgerMemo(evidence = {}) {
+  const memoType = evidence.memoType ?? evidence.memo_type
+    ?? (evidence.memo ? 'text' : 'none');
+  let memo = evidence.memo ?? '';
+  if ((memoType === 'hash' || memoType === 'return')
+      && typeof memo === 'string' && !/^[0-9a-fA-F]{64}$/.test(memo)) {
+    try {
+      const bin = atob(memo);
+      if (bin.length === 32)
+        memo = [...bin].map(c => c.charCodeAt(0)
+          .toString(16).padStart(2, '0')).join('');
+    } catch { /* malformed base64: normalizeMemo rejects it below */ }
+  }
+  return normalizeMemo({ memo, memoType });
+}
+/** Exact memo type+value match between a payout and ledger evidence. */
+export function memoMatches(payout = {}, evidence = {}) {
+  const want = normalizeMemo(payout);
+  const got = ledgerMemo(evidence);
+  return want.ok && got.ok && want.memoType === got.memoType
+    && want.memo === got.memo;
+}
+
 export const evidenceIdentity = core => `${core.network}:${core.hash}:${core.operationIndex}`;
 
 // Validate evidence against a reservation record (its own payout +
@@ -89,12 +120,11 @@ export function validateLedgerEvidence(record, evidence, {
   if (evidence.operationsComplete !== true || !Array.isArray(evidence.operations))
     return reject('partial_evidence',
       'Operation list is not proven complete; partial evidence never settles.');
-  // Memo: only a text memo (or none) can bind. A hash/id/return memo
-  // whose printed form resembles the text memo is a different memo.
-  const wantMemo = payout.memo ?? '';
-  const memoType = evidence.memoType ?? (evidence.memo ? 'text' : 'none');
-  if (wantMemo ? (memoType !== 'text' || (evidence.memo ?? '') !== wantMemo)
-               : !(memoType === 'none' && !(evidence.memo ?? '')))
+  // Memo type AND value must match exactly: a hash/id/return memo
+  // whose printed form resembles the text memo is a different memo,
+  // and the same type carrying a different value is a mismatch.
+  const wantMemo = normalizeMemo(payout);
+  if (!wantMemo.ok || !memoMatches(payout, evidence))
     return reject('memo_mismatch', 'Evidence memo (or memo type) does not match the reservation memo.');
   const wantStroops = parseStroops(payout.amount);
   if (wantStroops === null || wantStroops <= 0n || !payout.sender || !payout.destination)
@@ -126,7 +156,8 @@ export function validateLedgerEvidence(record, evidence, {
   const core = { network: evidence.network, hash, ledger: evidence.ledger,
     operationIndex: chosen.index, sender: payout.sender,
     destination: payout.destination, asset: normalizeAssetLabel(payout.asset),
-    amountStroops: wantStroops.toString(), memo: wantMemo,
+    amountStroops: wantStroops.toString(), memo: wantMemo.memo,
+    memoType: wantMemo.memoType,
     createdAt: evidence.createdAt ?? null, fetchedAtMs: evidence.fetchedAtMs };
   const digestBinding = { reservationId: record.reservationId,
     idempotencyKey: payout.idempotencyKey ?? null,

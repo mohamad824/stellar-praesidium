@@ -5,10 +5,15 @@
 // Reuses canonical obligation identity (cross-channel-intent), input
 // validation (validate) and hash chaining (chain). Non-custodial:
 // never signs, never submits, approval never fabricates settlement.
-import { canonicalPaymentIntent, amountStroops }
+import { canonicalPaymentIntent, amountStroops, normalizeMemo }
   from './cross-channel-intent.mjs';
 import { canonicalJson, GENESIS_HASH } from './chain.mjs';
 import { sha256Hex } from './sha256.mjs';
+import { ledgerMemo } from './engines/settlement-evidence.mjs';
+import { withTransaction, serializeOnClient }
+  from './stores/postgres-store.mjs';
+import { brandCapability } from './capability.mjs';
+import { attachPoolErrorHandler } from './observability.mjs';
 
 export const BATCH_ENTRY_RESULTS = Object.freeze(
   ['READY', 'BLOCKED', 'REVIEW']);
@@ -22,25 +27,6 @@ export const EXCEPTION_DECISIONS = Object.freeze(
 
 const hashOf = (domain, v) => sha256Hex(domain + '\n' + canonicalJson(v));
 const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
-
-function memoProblem(entry) {
-  const type = entry.memoType ?? (entry.memo ? 'text' : 'none');
-  const memo = entry.memo ?? '';
-  if (type === 'none') return memo ? 'memo present but memoType is none' : null;
-  if (type === 'text') {
-    if (typeof memo !== 'string') return 'text memo must be a string';
-    return new TextEncoder().encode(memo).length > 28
-      ? 'text memo exceeds 28 bytes' : null;
-  }
-  if (type === 'id')
-    return /^\d+$/.test(String(memo))
-      && BigInt(memo) <= 18446744073709551615n
-      ? null : 'id memo must be an unsigned 64-bit integer';
-  if (type === 'hash' || type === 'return')
-    return /^[0-9a-fA-F]{64}$/.test(String(memo))
-      ? null : `${type} memo must be 32 bytes of hex`;
-  return `unsupported memo type "${type}"`;
-}
 
 /**
  * PROTECT — validate a whole payout batch before any execution.
@@ -56,10 +42,10 @@ export function validateBatchSafety(entries,
   if (!Array.isArray(entries))
     throw new TypeError('validateBatchSafety requires an entries array');
   const byObligation = new Map(), byPayload = new Map();
-  const payloadKey = c => hashOf('praesidium/batch-payload/v1',
+  const payloadKey = c => hashOf('praesidium/batch-payload/v2',
     { sender: c.sender, destination: c.destination, asset: c.asset,
       amountStroops: c.amountStroops, network: c.network,
-      memo: c.memo });
+      memo: c.memo, memoType: c.memoType });
   const seed = (canon, ref) => {
     byObligation.set(canon.canonical.obligationId,
       { hash: canon.canonicalPayloadHash, ref });
@@ -76,14 +62,13 @@ export function validateBatchSafety(entries,
     if (!isObj(entry))
       return { index, obligationId: null, status: 'BLOCKED',
         reasons: ['entry must be an object'] };
-    const memoErr = memoProblem(entry);
-    if (memoErr) reasons.push(memoErr);
     if (entry.tenantId && entry.tenantId !== tenantId)
       reasons.push('entry tenant differs from batch tenant (isolation)');
+    // Canonical identity binds memo type+value, so an id/hash/return
+    // memo change is a CONFLICT and an identical typed memo under a
+    // new obligation is REVIEW — never silently the same payload.
     const canon = canonicalPaymentIntent(
-      { ...entry, tenantId, network: entry.network ?? network,
-        memo: entry.memoType && entry.memoType !== 'text'
-          ? '' : (entry.memo ?? '') });
+      { ...entry, tenantId, network: entry.network ?? network });
     if (!canon.ok) reasons.push(...canon.errors);
     if (reasons.length)
       return { index, obligationId: entry.obligationId ?? null,
@@ -153,83 +138,166 @@ export function buildEvidenceTimeline({ obligationId, receipts = [],
 }
 
 const assetLabel = r => r.asset
-  ?? (r.assetCode === 'XLM' || !r.assetCode ? 'XLM'
-    : `${r.assetCode}:${r.assetIssuer ?? ''}`);
-const payKey = r => [r.sender ?? '', r.destination, assetLabel(r),
+  ?? (r.assetType === 'native' || r.asset_type === 'native'
+      || r.assetCode === 'XLM' || r.asset_code === 'XLM'
+      || (!r.assetCode && !r.asset_code) ? 'XLM'
+    : `${r.assetCode ?? r.asset_code}:${r.assetIssuer ?? r.asset_issuer ?? ''}`);
+const senderOf = r => r.sender ?? r.sourceAccount ?? r.source_account
+  ?? r.source ?? r.from ?? '';
+const destinationOf = r => r.destination ?? r.to ?? r.recipient ?? '';
+// Full payment-attribute key: sender, destination (muxed string and
+// any separate muxed id), asset code+issuer, exact stroops, and memo
+// type+value. Ledger rows are normalized through ledgerMemo so a
+// Horizon base64 hash memo matches the canonical hex form; expected
+// rows through normalizeMemo. obligationId is deliberately NOT part
+// of the key: real Stellar transactions do not carry Praesidium's
+// internal obligation id, so duplicate detection must work from
+// ledger attributes alone.
+const memoKey = (r, fromLedger) => {
+  const m = fromLedger ? ledgerMemo(r) : normalizeMemo(r);
+  return m.ok ? `${m.memoType}:${m.memo}` : `invalid:${r.memoType ?? r.memo_type ?? ''}:${r.memo ?? ''}`;
+};
+const payKey = (r, fromLedger = false) => [senderOf(r),
+  destinationOf(r), r.destinationMuxedId ?? r.muxedId ?? r.muxed_id ?? '',
+  assetLabel(r),
   String(amountStroops(r.amount) ?? `invalid:${r.amount}`),
-  r.memo ?? ''].join('|');
+  memoKey(r, fromLedger)].join('|');
 
 /**
  * VERIFY — deterministic, exact batch reconciliation. Amounts compare
- * in stroops (BigInt), asset code AND issuer must match, matching is
- * one-to-one so excess ledger payments surface as DUPLICATED and a
- * same-obligation payment with changed fields as MISMATCHED. Partial
- * settlement is a normal result, not an error.
+ * in stroops (BigInt), asset code AND issuer must match, memo type
+ * AND value must match. Matching is one-to-one over the full payment
+ * attributes: after every expected obligation is matched, any excess
+ * successful ledger payment identical in all attributes is a
+ * DUPLICATED payout — detected from ledger evidence alone, without
+ * requiring an internal obligationId on the ledger transaction
+ * (real Stellar transactions do not carry one). Two identical
+ * expected obligations matched by two identical ledger payments are
+ * both MATCHED (legitimate recurring payouts); only the excess
+ * beyond the expected count is duplication. The same ledger hash
+ * listed twice is duplicate evidence, not a duplicate payment, and
+ * is de-duplicated before matching. A remaining ledger payment that
+ * nearly matches an unmatched obligation (same sender/destination/
+ * memo, asset or amount changed) is MISMATCHED. Partial settlement
+ * is a normal result, not an error.
  */
 export function reconcileBatch(expected, ledgerTxs = []) {
   if (!Array.isArray(expected) || !Array.isArray(ledgerTxs))
     throw new TypeError('reconcileBatch requires expected/ledger arrays');
+  const seenHash = new Set();
+  const sorted = [...ledgerTxs]
+    .sort((a, b) => String(a.hash ?? '').localeCompare(String(b.hash ?? '')))
+    .filter(tx => {
+      if (!tx.hash) return true;
+      const h = String(tx.hash).toLowerCase();
+      if (seenHash.has(h)) return false;
+      seenHash.add(h); return true;
+    });
   const pool = new Map();
-  const sorted = [...ledgerTxs].sort((a, b) =>
-    String(a.hash ?? '').localeCompare(String(b.hash ?? '')));
   for (const tx of sorted) {
-    const k = payKey(tx);
+    const k = payKey(tx, true);
     if (!pool.has(k)) pool.set(k, []);
     pool.get(k).push(tx);
   }
   const consumed = new Set();
-  const rows = expected.map(e => {
-    const base = { obligationId: e.obligationId ?? null,
-      destination: e.destination, asset: assetLabel(e),
-      amount: e.amount,
-      amountStroops: amountStroops(e.amount)?.toString() ?? null };
-    if (base.amountStroops === null)
-      return { ...base, status: 'UNRESOLVED',
-        detail: 'expected amount is malformed; cannot reconcile exactly' };
-    const exact = (pool.get(payKey(e)) ?? [])
-      .filter(tx => !consumed.has(tx));
-    const good = exact.find(tx => tx.successful !== false);
+  const rows = expected.map(e => ({ obligationId: e.obligationId ?? null,
+    destination: destinationOf(e), asset: assetLabel(e),
+    amount: e.amount,
+    amountStroops: amountStroops(e.amount)?.toString() ?? null,
+    status: null, hash: null, ledger: null, detail: null, _key: payKey(e) }));
+  // Pass 1: exact one-to-one matching for every expected obligation.
+  rows.forEach((row, i) => {
+    if (row.amountStroops === null) {
+      row.status = 'UNRESOLVED';
+      row.detail = 'expected amount is malformed; cannot reconcile exactly';
+      return;
+    }
+    const good = (pool.get(row._key) ?? [])
+      .find(tx => !consumed.has(tx) && tx.successful !== false);
     if (good) {
       consumed.add(good);
-      const excess = exact.filter(tx => tx !== good
-        && tx.successful !== false && !consumed.has(tx));
-      if (excess.length && e.obligationId
-        && excess.some(tx => tx.obligationId === e.obligationId))
-        return { ...base, status: 'DUPLICATED', hash: good.hash ?? null,
-          ledger: good.ledger ?? null,
-          detail: `more than one successful ledger payment carries obligation "${e.obligationId}"` };
-      return { ...base, status: 'MATCHED', hash: good.hash ?? null,
-        ledger: good.ledger ?? null,
-        detail: 'matched exactly one successful ledger payment' };
+      row.status = 'MATCHED'; row.hash = good.hash ?? null;
+      row.ledger = good.ledger ?? null;
+      row.detail = 'matched exactly one successful ledger payment';
     }
-    const changed = sorted.find(tx => !consumed.has(tx)
-      && e.obligationId && tx.obligationId === e.obligationId);
-    if (changed)
-      return { ...base, status: 'MISMATCHED', hash: changed.hash ?? null,
-        detail: 'ledger payment for this obligation differs in sender/recipient/asset/issuer/amount/memo' };
-    const failedOnly = exact.find(tx => tx.successful === false);
-    if (failedOnly)
-      return { ...base, status: 'UNRESOLVED', hash: failedOnly.hash ?? null,
-        detail: 'only a failed ledger attempt matches; outcome needs recovery review, not blind retry' };
-    return { ...base, status: 'MISSING',
-      detail: 'no matching ledger payment in the supplied evidence — unknown outside this evidence set, not proof of non-payment' };
+    void i;
   });
-  // Excess successful payments identical to a matched row = duplication
-  // evidence even without an obligation tag on the ledger side.
+  // Pass 2: excess successful ledger payments identical in every
+  // attribute to a matched obligation = duplicate payout, whether
+  // or not the ledger rows carry an obligationId. Attributed to the
+  // last matched row with that attribute key (deterministic), and
+  // consumed so the excess is reported as duplication evidence on
+  // the row, not buried in unmatchedLedger.
+  const lastMatchedByKey = new Map();
+  for (const row of rows)
+    if (row.status === 'MATCHED') lastMatchedByKey.set(row._key, row);
+  for (const [key, row] of lastMatchedByKey) {
+    const excess = (pool.get(key) ?? [])
+      .filter(tx => !consumed.has(tx) && tx.successful !== false);
+    if (!excess.length) continue;
+    for (const tx of excess) consumed.add(tx);
+    row.status = 'DUPLICATED';
+    row.duplicateHashes = excess.map(tx => tx.hash ?? null);
+    row.duplicateLedgers = excess.map(tx => tx.ledger ?? null);
+    row.excessCount = excess.length;
+    row.detail = `${excess.length + 1} successful ledger payments match `
+      + 'this obligation in sender, recipient, asset, issuer, exact '
+      + 'amount and memo type+value; only one was expected — '
+      + 'duplicate payout evidence from ledger attributes alone';
+  }
+  // Pass 3: mismatch / failed-only / missing for the rest.
+  rows.forEach((row, i) => {
+    if (row.status) return;
+    const e = expected[i];
+    const tagged = sorted.find(tx => !consumed.has(tx)
+      && e.obligationId && tx.obligationId === e.obligationId);
+    const near = tagged ?? sorted.find(tx => !consumed.has(tx)
+      && tx.successful !== false
+      && senderOf(tx) && senderOf(tx) === senderOf(e)
+      && destinationOf(tx) === destinationOf(e)
+      && memoKey(tx, true) === memoKey(e)
+      && (assetLabel(tx) === assetLabel(e)
+        || amountStroops(tx.amount)?.toString() === row.amountStroops));
+    if (near) {
+      consumed.add(near);
+      row.status = 'MISMATCHED'; row.hash = near.hash ?? null;
+      row.ledger = near.ledger ?? null;
+      row.detail = 'ledger payment to this recipient from this sender '
+        + 'with this memo differs in asset/issuer or exact amount';
+      return;
+    }
+    const failedOnly = (pool.get(row._key) ?? [])
+      .find(tx => !consumed.has(tx) && tx.successful === false);
+    if (failedOnly) {
+      row.status = 'UNRESOLVED'; row.hash = failedOnly.hash ?? null;
+      row.ledger = failedOnly.ledger ?? null;
+      row.detail = 'only a failed ledger attempt matches; outcome needs recovery review, not blind retry';
+      return;
+    }
+    row.status = 'MISSING';
+    row.detail = 'no matching ledger payment in the supplied evidence — unknown outside this evidence set, not proof of non-payment';
+  });
+  for (const row of rows) delete row._key;
   const summary = { total: rows.length };
-  for (const s of RECONCILIATION_STATUSES) summary[s] = 0;
+  for (const st of RECONCILIATION_STATUSES) summary[st] = 0;
   for (const r of rows) summary[r.status]++;
   const unmatchedLedger = sorted.filter(tx => !consumed.has(tx))
-    .map(tx => ({ hash: tx.hash ?? null, destination: tx.destination,
-      asset: assetLabel(tx), amount: tx.amount,
-      successful: tx.successful ?? null }));
+    .map(tx => ({ hash: tx.hash ?? null,
+      destination: destinationOf(tx), asset: assetLabel(tx),
+      amount: tx.amount, successful: tx.successful ?? null }));
   return { pillar: 'VERIFY', rows, summary,
     partialSettlement: summary.MATCHED > 0
       && summary.MATCHED < summary.total,
     fullySettled: summary.MATCHED === summary.total && summary.total > 0,
     unmatchedLedger,
-    note: 'Deterministic over the supplied ledger evidence set.' };
+    note: 'Deterministic over the supplied ledger evidence set. '
+      + 'Duplicate detection uses full ledger payment attributes; '
+      + 'no internal obligationId on the ledger transaction is required.' };
 }
+
+const exceptionIdOf = (tenantId, obligationId, kind) =>
+  hashOf('praesidium/exception/v1', { tenantId, obligationId, kind })
+    .slice(0, 24);
 
 /**
  * RECOVER — exception & human-approval queue. Authorized operators
@@ -251,8 +319,7 @@ export class ExceptionQueue {
       return { ok: false, code: 'INVALID_EXCEPTION_KIND' };
     if (tenantId !== this.tenantId)
       return { ok: false, code: 'CROSS_TENANT_DENIED' };
-    const id = hashOf('praesidium/exception/v1',
-      { tenantId, obligationId, kind }).slice(0, 24);
+    const id = exceptionIdOf(tenantId, obligationId, kind);
     if (!this.items.has(id))
       this.items.set(id, { id, obligationId, kind, reason,
         status: 'OPEN', openedAtMs: atMs });
@@ -285,31 +352,233 @@ export class ExceptionQueue {
     .filter(i => i.status !== 'ACKNOWLEDGED'); }
 }
 
+export const POSTGRES_EXCEPTION_QUEUE_SCHEMA_SQL = `
+CREATE TABLE IF NOT EXISTS praesidium_exception_queue (
+  tenant_id TEXT NOT NULL,
+  exception_id TEXT NOT NULL,
+  obligation_id TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('UNKNOWN','CONFLICT','UNRESOLVED')),
+  reason TEXT,
+  status TEXT NOT NULL DEFAULT 'OPEN',
+  opened_at_ms BIGINT NOT NULL,
+  updated_at_ms BIGINT NOT NULL,
+  PRIMARY KEY (tenant_id, exception_id),
+  UNIQUE (tenant_id, obligation_id, kind)
+);
+CREATE TABLE IF NOT EXISTS praesidium_exception_history (
+  tenant_id TEXT NOT NULL,
+  seq BIGINT NOT NULL,
+  exception_id TEXT NOT NULL,
+  obligation_id TEXT NOT NULL,
+  operator_id TEXT NOT NULL,
+  second_operator_id TEXT,
+  decision TEXT NOT NULL,
+  at_ms BIGINT NOT NULL,
+  prev_hash TEXT NOT NULL,
+  hash TEXT NOT NULL,
+  PRIMARY KEY (tenant_id, seq),
+  UNIQUE (tenant_id, hash),
+  UNIQUE (tenant_id, prev_hash)
+);`;
+
+const exceptionRow = r => r && ({ id: r.exception_id,
+  tenantId: r.tenant_id, obligationId: r.obligation_id, kind: r.kind,
+  reason: r.reason, status: r.status,
+  openedAtMs: Number(r.opened_at_ms),
+  updatedAtMs: Number(r.updated_at_ms) });
+const historyRow = r => ({ seq: Number(r.seq),
+  exceptionId: r.exception_id, obligationId: r.obligation_id,
+  operatorId: r.operator_id, secondOperatorId: r.second_operator_id,
+  decision: r.decision, atMs: Number(r.at_ms),
+  prevHash: r.prev_hash, hash: r.hash });
+
+/**
+ * RECOVER — PostgreSQL-backed exception & human-approval queue.
+ * Same semantics as the in-memory ExceptionQueue (authorized
+ * operators, optional second operator, decisions are investigation
+ * steps only and can never fabricate settlement), but state is
+ * durable and shared: enqueue is insert-or-ignore on
+ * UNIQUE(tenant, obligation, kind), and every decision runs in one
+ * transaction under a per-tenant advisory lock that appends the
+ * hash-chained history record and updates the exception status
+ * atomically — concurrent instances cannot fork the chain or lose
+ * a decision, and a restart (new instance, same database) sees the
+ * same queue and history. Every query is tenant-scoped; another
+ * tenant's exceptions are invisible and undecidable here. Honest
+ * limit: one PostgreSQL server (or an HA pair the operator runs);
+ * DB credentials are inside the trust boundary; not production-HA
+ * proof. The in-memory ExceptionQueue remains single-process only.
+ */
+export class PostgresExceptionQueue {
+  constructor(client, { tenantId, authorizedOperators = [],
+    requireSecondOperator = false, logger = null } = {}) {
+    if (!client?.query)
+      throw new TypeError('PostgresExceptionQueue requires a pg Pool/Client');
+    if (typeof tenantId !== 'string' || !tenantId)
+      throw new TypeError('PostgresExceptionQueue requires a tenantId');
+    this.client = client;
+    this.tenantId = tenantId;
+    this.authorized = new Set(authorizedOperators);
+    this.requireSecondOperator = requireSecondOperator;
+    brandCapability(this, { persistent: true, shared: true,
+      durable: true, async: true, scope: 'postgres-shared' });
+    attachPoolErrorHandler(client, logger);
+  }
+  async init() {
+    await withTransaction(this.client, async q => {
+      await q('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))',
+        ['praesidium_exception_queue_schema']);
+      await q(POSTGRES_EXCEPTION_QUEUE_SCHEMA_SQL);
+    });
+    return this;
+  }
+  async enqueue({ obligationId, kind, reason,
+    tenantId = this.tenantId, atMs = Date.now() } = {}) {
+    if (!['UNKNOWN', 'CONFLICT', 'UNRESOLVED'].includes(kind))
+      return { ok: false, code: 'INVALID_EXCEPTION_KIND' };
+    if (tenantId !== this.tenantId)
+      return { ok: false, code: 'CROSS_TENANT_DENIED' };
+    if (typeof obligationId !== 'string' || !obligationId)
+      return { ok: false, code: 'INVALID_OBLIGATION' };
+    const id = exceptionIdOf(this.tenantId, obligationId, kind);
+    const { rows } = await serializeOnClient(this.client, () =>
+      this.client.query(
+        `INSERT INTO praesidium_exception_queue
+           (tenant_id, exception_id, obligation_id, kind, reason,
+            status, opened_at_ms, updated_at_ms)
+         VALUES ($1,$2,$3,$4,$5,'OPEN',$6,$6)
+         ON CONFLICT (tenant_id, obligation_id, kind) DO NOTHING
+         RETURNING *`,
+        [this.tenantId, id, obligationId, kind, reason ?? null, atMs]));
+    if (rows.length) return { ok: true, exception: exceptionRow(rows[0]) };
+    const existing = await this.get(id);
+    return { ok: true, exception: existing, alreadyQueued: true };
+  }
+  async get(exceptionId) {
+    const { rows } = await serializeOnClient(this.client, () =>
+      this.client.query(
+        `SELECT * FROM praesidium_exception_queue
+          WHERE tenant_id=$1 AND exception_id=$2`,
+        [this.tenantId, exceptionId]));
+    return rows.length ? exceptionRow(rows[0]) : null;
+  }
+  async decide({ exceptionId, operatorId, decision,
+    secondOperatorId = null, atMs = Date.now() } = {}) {
+    if (!EXCEPTION_DECISIONS.includes(decision))
+      return { ok: false, code: 'DECISION_NOT_ALLOWED',
+        detail: 'approval cannot fabricate settlement or bypass safety invariants; allowed: '
+          + EXCEPTION_DECISIONS.join(', ') };
+    if (!this.authorized.has(operatorId))
+      return { ok: false, code: 'UNAUTHORIZED_OPERATOR' };
+    if (this.requireSecondOperator
+      && (!secondOperatorId || secondOperatorId === operatorId
+        || !this.authorized.has(secondOperatorId)))
+      return { ok: false, code: 'SECOND_OPERATOR_REQUIRED' };
+    return withTransaction(this.client, async q => {
+      await q('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))',
+        [`praesidium_exception_queue:${this.tenantId}`]);
+      const { rows } = await q(
+        `SELECT * FROM praesidium_exception_queue
+          WHERE tenant_id=$1 AND exception_id=$2 FOR UPDATE`,
+        [this.tenantId, exceptionId]);
+      if (!rows.length)
+        return { ok: false, code: 'EXCEPTION_NOT_FOUND' };
+      const item = exceptionRow(rows[0]);
+      const last = await q(
+        `SELECT seq, hash FROM praesidium_exception_history
+          WHERE tenant_id=$1 ORDER BY seq DESC LIMIT 1`,
+        [this.tenantId]);
+      const seq = last.rows.length ? Number(last.rows[0].seq) + 1 : 0;
+      const prevHash = last.rows.length ? last.rows[0].hash : GENESIS_HASH;
+      const record = { exceptionId, obligationId: item.obligationId,
+        operatorId, secondOperatorId, decision, atMs, prevHash };
+      record.hash = hashOf('praesidium/exception-decision/v1', record);
+      await q(
+        `INSERT INTO praesidium_exception_history
+           (tenant_id, seq, exception_id, obligation_id, operator_id,
+            second_operator_id, decision, at_ms, prev_hash, hash)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+        [this.tenantId, seq, exceptionId, item.obligationId, operatorId,
+          secondOperatorId, decision, atMs, prevHash, record.hash]);
+      const status = decision === 'ACKNOWLEDGE'
+        ? 'ACKNOWLEDGED' : 'IN_REVIEW';
+      const upd = await q(
+        `UPDATE praesidium_exception_queue
+            SET status=$3, updated_at_ms=$4
+          WHERE tenant_id=$1 AND exception_id=$2 RETURNING *`,
+        [this.tenantId, exceptionId, status, atMs]);
+      return { ok: true, record: { seq, ...record },
+        exception: exceptionRow(upd.rows[0]),
+        settlementFabricated: false, blindRetryAllowed: false };
+    });
+  }
+  async open() {
+    const { rows } = await serializeOnClient(this.client, () =>
+      this.client.query(
+        `SELECT * FROM praesidium_exception_queue
+          WHERE tenant_id=$1 AND status <> 'ACKNOWLEDGED'
+          ORDER BY opened_at_ms, exception_id`, [this.tenantId]));
+    return rows.map(exceptionRow);
+  }
+  async history() {
+    const { rows } = await serializeOnClient(this.client, () =>
+      this.client.query(
+        `SELECT * FROM praesidium_exception_history
+          WHERE tenant_id=$1 ORDER BY seq`, [this.tenantId]));
+    return rows.map(historyRow);
+  }
+  /** Recompute the tenant decision chain from stored history. */
+  async verifyHistory() {
+    const history = await this.history();
+    let prevHash = GENESIS_HASH;
+    for (let i = 0; i < history.length; i++) {
+      const r = history[i];
+      const { seq, hash, ...record } = r;
+      if (seq !== i || r.prevHash !== prevHash
+          || hashOf('praesidium/exception-decision/v1', record) !== hash)
+        return { ok: false, code: 'HISTORY_CHAIN_BROKEN', atSeq: i };
+      prevHash = hash;
+    }
+    return { ok: true, length: history.length, head: prevHash };
+  }
+}
+
 const SECRET_KEY = /secret|private|seed|password|api[_-]?key|token/i;
 const scrub = v => Array.isArray(v) ? v.map(scrub)
   : isObj(v) ? Object.fromEntries(Object.entries(v)
       .filter(([k]) => !SECRET_KEY.test(k))
       .map(([k, x]) => [k, scrub(x)])) : v;
 const csvCell = v => `"${String(v ?? '').replaceAll('"', '""')}"`;
-
-/**
- * VERIFY — integrity-sealed audit export (JSON + CSV). Hash covers the
- * whole package; verification detects altered/missing evidence and
- * flags stale exports. Secrets are scrubbed before sealing.
- */
-export function exportAuditEvidence({ batch = null,
-  reconciliation = null, exceptions = [], timelines = [],
-  exportedAtMs = Date.now() } = {}) {
-  const body = scrub({ format: 'praesidium/audit-export/v1',
-    exportedAtMs, batch, reconciliation,
-    exceptionHistory: exceptions, timelines });
-  const auditHash = hashOf(body.format, body);
+// Deterministic CSV rendering of the reconciliation rows. The same
+// function renders at export and re-renders at verification, so the
+// CSV is bound to the hash-sealed JSON body: editing the CSV alone
+// (or swapping in another batch's CSV) fails verification.
+export function auditCsv(reconciliation) {
   const rows = reconciliation?.rows ?? [];
-  const csv = [['obligationId', 'status', 'destination', 'asset',
+  return [['obligationId', 'status', 'destination', 'asset',
     'amount', 'amountStroops', 'hash', 'ledger'].join(','),
     ...rows.map(r => [r.obligationId, r.status, r.destination, r.asset,
       r.amount, r.amountStroops, r.hash, r.ledger].map(csvCell).join(','))]
     .join('\n') + '\n';
+}
+
+/**
+ * VERIFY — integrity-sealed audit export (JSON + CSV). The audit hash
+ * covers the whole JSON package including csvHash; verification
+ * re-renders the CSV deterministically from the sealed
+ * reconciliation and compares it byte-for-byte, so CSV tampering is
+ * detected exactly like JSON tampering. Stale exports are flagged.
+ * Secrets are scrubbed before sealing.
+ */
+export function exportAuditEvidence({ batch = null,
+  reconciliation = null, exceptions = [], timelines = [],
+  labels = null, exportedAtMs = Date.now() } = {}) {
+  const csv = auditCsv(reconciliation);
+  const body = scrub({ format: 'praesidium/audit-export/v1',
+    exportedAtMs, batch, reconciliation,
+    exceptionHistory: exceptions, timelines, labels,
+    csvHash: sha256Hex(csv) });
+  const auditHash = hashOf(body.format, body);
   return { ...body, auditHash, csv };
 }
 export function verifyAuditEvidence(pkg,
@@ -321,9 +590,15 @@ export function verifyAuditEvidence(pkg,
   if (hashOf(body.format, body) !== auditHash)
     return { ok: false, code: 'EVIDENCE_ALTERED',
       detail: 'audit hash mismatch — evidence was altered or is incomplete' };
+  if (typeof csv !== 'string' || csv !== auditCsv(pkg.reconciliation)
+      || (pkg.csvHash != null && pkg.csvHash !== sha256Hex(csv)))
+    return { ok: false, code: 'CSV_MISMATCH',
+      detail: 'CSV does not match the deterministic rendering of the '
+        + 'sealed reconciliation — CSV was altered or swapped' };
   const stale = maxAgeMs != null
     && nowMs - pkg.exportedAtMs > maxAgeMs;
   return { ok: true, auditHash, stale,
     detail: stale ? 'integrity valid but export is stale'
-      : 'integrity valid; authenticity still requires a pinned hash/issuer' };
+      : 'integrity valid (JSON hash + CSV regeneration); authenticity '
+        + 'still requires a pinned hash/issuer' };
 }

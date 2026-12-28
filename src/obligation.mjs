@@ -47,7 +47,7 @@ export const SDK_ERROR_CODES = Object.freeze([
   'EVENT_REPLAY', 'PASSPORT_INVALID', 'STORE_UNAVAILABLE']);
 
 const MATERIAL = ['payer', 'beneficiary', 'asset', 'amountStroops',
-  'network', 'memo', 'businessReference'];
+  'network', 'memo', 'memoType', 'businessReference'];
 const stroopsToAmount = st => { const v = BigInt(st); return `${v / 10000000n}.${String(v % 10000000n).padStart(7, '0')}`; };
 const hashOf = (domain, value) =>
   sha256Hex(`${domain}\n${canonicalJson(value)}`);
@@ -55,10 +55,16 @@ const hashOf = (domain, value) =>
 // mutate through the lifecycle and are covered by receipts/passport.
 const CORE_FIELDS = ['schema', 'id', 'tenantId', 'applicationId',
   'businessReference', 'payer', 'beneficiary', 'asset',
-  'amountStroops', 'network', 'memo', 'expiresAtMs', 'policyVersion',
-  'createdAtMs', 'version', 'amendments', 'payloadHash'];
+  'amountStroops', 'network', 'memo', 'memoType', 'expiresAtMs',
+  'policyVersion', 'createdAtMs', 'version', 'amendments',
+  'payloadHash'];
+// Legacy obligations stored before memoType was bound have no such
+// field; omit it from their core so their obligationHash still
+// verifies, while removing it from a new obligation breaks the hash.
 const coreOf = o => Object.fromEntries(
-  CORE_FIELDS.map(f => [f, o[f]]));
+  CORE_FIELDS.filter(f => f !== 'memoType' || o.memoType != null)
+    .map(f => [f, o[f]]));
+const memoTypeOf = o => o.memoType ?? (o.memo ? 'text' : 'none');
 
 function normalizeInput(input = {}) {
   return {
@@ -72,6 +78,7 @@ function normalizeInput(input = {}) {
       ? `${input.assetCode}:${input.assetIssuer}` : input.assetCode),
     amount: input.amount, network: input.network ?? 'testnet',
     memo: input.memo ?? '',
+    memoType: input.memoType ?? input.memo_type,
   };
 }
 
@@ -100,6 +107,7 @@ export function createObligation(input = {}, { nowMs = Date.now() } = {}) {
     businessReference: n.businessReference,
     payer: c.sender, beneficiary: c.destination, asset: c.asset,
     amountStroops: c.amountStroops, network: c.network, memo: c.memo,
+    memoType: c.memoType,
     expiresAtMs, policyVersion, createdAtMs: nowMs,
     version: 1, amendments: [], status: 'CREATED',
     payloadHash: canon.canonicalPayloadHash,
@@ -148,13 +156,16 @@ export function amendObligation(obligation, changes = {},
     amount: changes.amount ?? stroopsToAmount(obligation.amountStroops),
     network: changes.network ?? obligation.network,
     memo: changes.memo ?? obligation.memo,
+    memoType: changes.memoType ?? changes.memo_type
+      ?? memoTypeOf(obligation),
     expiresAtMs: changes.expiresAtMs ?? obligation.expiresAtMs,
     policyVersion: changes.policyVersion ?? obligation.policyVersion,
   };
   const made = createObligation(merged, { nowMs: obligation.createdAtMs });
   if (!made.ok) return made;
   const next = made.obligation;
-  const changed = MATERIAL.filter(f => next[f] !== obligation[f]);
+  const changed = MATERIAL.filter(f => next[f]
+    !== (f === 'memoType' ? memoTypeOf(obligation) : obligation[f]));
   if (changed.length && (!authorized || !reason))
     return { ok: false, code: 'AMENDMENT_NOT_AUTHORIZED',
       errors: [`material change (${changed.join(', ')}) requires `
@@ -239,7 +250,7 @@ export function exportEvidencePassport({ obligation, receipts = [],
   const shown = redact ? { ...obligation,
     payer: `sha256:${sha256Hex(obligation.payer)}`,
     beneficiary: `sha256:${sha256Hex(obligation.beneficiary)}`,
-    memo: '' } : { ...obligation };
+    memo: '', memoType: 'none' } : { ...obligation };
   const mine = receipts.filter(r => r.intentId === obligation.id)
     .sort((a, b) => a.seq - b.seq);
   const passport = {
@@ -343,7 +354,7 @@ export function verifyEvidencePassport(passport) {
 // --- Ledger lookup (the only path to LEDGER_VERIFIED) -----------------
 const payoutOf = o => ({ sender: o.payer, destination: o.beneficiary,
   asset: o.asset, amount: stroopsToAmount(o.amountStroops),
-  memo: o.memo ?? '' });
+  memo: o.memo ?? '', memoType: memoTypeOf(o) });
 async function lookupLedgerProof(obligation, hash,
   { fetchFn = fetch, timeoutMs = 8000, baseUrl = null,
     nowMs = Date.now() } = {}) {

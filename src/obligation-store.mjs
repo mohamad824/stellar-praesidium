@@ -29,7 +29,8 @@ const canonOf = o => ({
   intentId: o.id, canonicalPayloadHash: o.payloadHash,
   canonical: { tenantId: o.tenantId, obligationId: o.businessReference,
     sender: o.payer, destination: o.beneficiary, asset: o.asset,
-    amountStroops: o.amountStroops, network: o.network, memo: o.memo },
+    amountStroops: o.amountStroops, network: o.network, memo: o.memo,
+    memoType: o.memoType ?? (o.memo ? 'text' : 'none') },
 });
 const STATUS_AFTER = { SETTLED: 'CONFIRMED',
   FAILED_CONFIRMED: 'FAILED', SAFE_TO_RETRY: 'VALIDATED',

@@ -5,7 +5,7 @@ status: current
 commit: 2bd26b3
 timestamp: 2026-12-26
 reproduction: node scripts/operator-batch.mjs -- payouts.csv --sender G... --out operator-out
-result: operator CLI shipped at anchor 2bd26b3; JS 722 pass / 0 fail / 34 skipped operator-run; pilot 0, no independent reviewer
+result: operator CLI shipped at anchor 2bd26b3; JS 725 pass / 0 fail / 35 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 

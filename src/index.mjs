@@ -8,7 +8,8 @@ export { TAGLINE, POSITIONING, STAGES, preflight, gatePlan, recover, receipt, cl
 export { KNOWN_NETWORK_PASSPHRASES, addressKind, validateDestination, validateIssuer, validateAsset, validateAssetLabel, validateNetworkPassphrase, validatePaymentInput } from './validate.mjs';
 // PROTECT: cross-channel obligation identity + atomic execution claim.
 export { INTENT_DECISIONS, INTENT_STATES, RECOVERY_OUTCOMES,
-  canonicalPaymentIntent, intentConflictFields, decideIntent,
+  canonicalPaymentIntent, normalizeMemo, MEMO_TYPES,
+  intentConflictFields, decideIntent,
   assessRecovery, transitionIntent, sealDecisionReceipt,
   verifyDecisionReceipt, verifyDecisionChain, MemoryIntentStore,
   FileIntentStore, CrossChannelIntentGuard, amountStroops }
@@ -49,5 +50,6 @@ export { capabilityOf, isBrandedPersistent, isBrandedAsync, isPostgresShared, CA
 export { BATCH_ENTRY_RESULTS, TIMELINE_STATUSES,
   RECONCILIATION_STATUSES, EXCEPTION_DECISIONS, validateBatchSafety,
   buildEvidenceTimeline, reconcileBatch, ExceptionQueue,
-  exportAuditEvidence, verifyAuditEvidence }
+  PostgresExceptionQueue, POSTGRES_EXCEPTION_QUEUE_SCHEMA_SQL,
+  auditCsv, exportAuditEvidence, verifyAuditEvidence }
   from './batch-assurance.mjs';

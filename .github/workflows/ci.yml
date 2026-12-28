@@ -265,6 +265,11 @@ jobs:
             grep -Fq "$marker" /tmp/js-postgres-tests.log || { echo "MISSING EXECUTED MARKER: $marker"; exit 1; }
           done
           echo "All 27 required JS PostgreSQL EXECUTED markers present"
+          node --test test/batch-assurance.test.mjs 2>&1 | tee /tmp/js-batch-postgres.log
+          grep -Fq "JS PG EXCEPTION QUEUE EXECUTED" /tmp/js-batch-postgres.log
+          grep -Fq "JS PG BATCH INTEGRATION EXECUTED" /tmp/js-batch-postgres.log
+          node scripts/batch-integration.mjs 2>&1 | tee /tmp/batch-integration.log
+          grep -Fq "BATCH INTEGRATION PASS" /tmp/batch-integration.log
           node --test test/multi-instance-failure.test.mjs 2>&1 | tee /tmp/js-multi-instance.log
           grep -Fq "MULTI-INSTANCE PG EXECUTED: exactly 1/8 winners" /tmp/js-multi-instance.log
           # Cross-channel intent: independent instance PROCESSES sharing

@@ -5,7 +5,7 @@ status: current
 commit: 2bd26b3
 timestamp: 2026-12-25T20:40:00Z
 reproduction: npm ci && npm run demo:60 && npm test && node scripts/docs-consistency.mjs
-result: synchronized to anchor 2bd26b3; JS 722 pass / 0 fail / 34 skipped operator-run; no security audit, pilot 0, independent reviewer 0
+result: synchronized to anchor 2bd26b3; JS 725 pass / 0 fail / 35 skipped operator-run; no security audit, pilot 0, independent reviewer 0
 validation: operator-run
 -->
 
@@ -71,7 +71,7 @@ live testnet facilitator settle (OpenZeppelin Channels, ledger
 6443840, 26 Dec 2026), while MPP remains mapping-only (fixture E2E
 is simulation-only, no wire protocol/facilitator/peer interop
 claimed). Operator-run at the current anchor `2bd26b3`: JS suite:
-722 pass / 0 fail / 34 skipped, Rust 65/0, demo:60 4/4, judge
+725 pass / 0 fail / 35 skipped, Rust 65/0, demo:60 4/4, judge
 8 PASS / 1 UNVERIFIED / 0 FAIL (TEST-RESULTS.md; the earlier
 clean-clone run at `2c23fd5` was 336/0/18 and is recorded there as
 history). This document describes the security design and its
@@ -421,4 +421,4 @@ committed.
 
 ## Batch assurance boundaries
 
-Exception approval authorizes investigation steps only — it cannot mark settlement, bypass idempotency, or create ledger evidence. Audit exports scrub secret-like fields before sealing; hash integrity does not prove authenticity without a pinned hash/issuer.
+Exception approval authorizes investigation steps only — it cannot mark settlement, bypass idempotency, or create ledger evidence. The in-memory exception queue is single-process; `PostgresExceptionQueue` is the durable form (tenant-scoped, atomic decision+history+status under a per-tenant advisory lock, restart/cross-instance; DB credentials inside the trust boundary, not production HA). Audit exports scrub secret-like fields before sealing; the CSV is bound by deterministic regeneration from the sealed reconciliation plus a sealed csvHash, so CSV-only tampering fails verification; hash integrity does not prove authenticity without a pinned hash/issuer. Canonical payload hash v2 binds memo type+value; reconciliation duplicate detection uses full ledger attributes and never requires an internal obligationId on a Stellar transaction.

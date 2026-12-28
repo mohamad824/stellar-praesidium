@@ -13,7 +13,7 @@
     {
       "expect": {
         "amountStroops": "2500000000",
-        "canonicalPayloadHash": "8a01779d03ce70a9312c025a6b64bb01ff7aeb15f621cea56a7d8128fed9c047",
+        "canonicalPayloadHash": "9053d2de70ded0f2ab6a9d6f3b622ffc18977d5ac5ddbf4e896a87cd428521e2",
         "intentId": "8411356eab7c6dff7da127964f8282708d4b007b5763beba9ea4a41038582f9c",
         "ok": true
       },
@@ -23,7 +23,7 @@
     {
       "expect": {
         "amountStroops": "2500000000",
-        "canonicalPayloadHash": "8a01779d03ce70a9312c025a6b64bb01ff7aeb15f621cea56a7d8128fed9c047",
+        "canonicalPayloadHash": "9053d2de70ded0f2ab6a9d6f3b622ffc18977d5ac5ddbf4e896a87cd428521e2",
         "intentId": "8411356eab7c6dff7da127964f8282708d4b007b5763beba9ea4a41038582f9c",
         "ok": true
       },
@@ -35,7 +35,7 @@
     {
       "expect": {
         "amountStroops": "1",
-        "canonicalPayloadHash": "dc67ce80af251c795fb352a2b9488758b972b6fd5b36505320c7a20fbc9e5b40",
+        "canonicalPayloadHash": "975a265e7997911ccc68462468cb59644a414448e362a485f33a22c27384aea8",
         "intentId": "8411356eab7c6dff7da127964f8282708d4b007b5763beba9ea4a41038582f9c",
         "ok": true
       },
@@ -199,6 +199,67 @@
         "memo": "12345678901234567890123456789"
       },
       "name": "memo over 28 chars rejected"
+    },
+    {
+      "expect": {
+        "canonicalPayloadHash": "cbc87a46c6fb24b81977fce8e909f24f65bf90ee4ad7af67e6bd56895e730115",
+        "ok": true
+      },
+      "mutate": {
+        "memo": "0001048",
+        "memoType": "id"
+      },
+      "name": "id memo bound by type and normalized value"
+    },
+    {
+      "expect": {
+        "canonicalPayloadHash": "24267289ebe49872e1fd80b33e33bf521d7f23fb0185ea3a6dd0109ce98f7252",
+        "ok": true
+      },
+      "mutate": {
+        "memo": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+        "memoType": "hash"
+      },
+      "name": "hash memo bound by type and lowercase hex value"
+    },
+    {
+      "expect": {
+        "ok": false
+      },
+      "mutate": {
+        "memo": "not-a-number",
+        "memoType": "id"
+      },
+      "name": "non-numeric id memo rejected"
+    },
+    {
+      "expect": {
+        "ok": false
+      },
+      "mutate": {
+        "memo": "18446744073709551616",
+        "memoType": "id"
+      },
+      "name": "id memo above uint64 rejected"
+    },
+    {
+      "expect": {
+        "ok": false
+      },
+      "mutate": {
+        "memo": "abcd",
+        "memoType": "return"
+      },
+      "name": "short return memo rejected"
+    },
+    {
+      "expect": {
+        "ok": false
+      },
+      "mutate": {
+        "memoType": "none"
+      },
+      "name": "memo value with memoType none rejected"
     }
   ],
   "decisions": [
@@ -347,14 +408,30 @@
         "network": "public"
       },
       "name": "network changed"
+    },
+    {
+      "existingState": "CLAIMED",
+      "expect": {
+        "conflictFields": [
+          "memo",
+          "memoType"
+        ],
+        "decision": "CONFLICT",
+        "reasonCode": "PAYLOAD_CHANGED"
+      },
+      "mutate": {
+        "memo": "1048",
+        "memoType": "id"
+      },
+      "name": "memo type and value changed on claimed intent"
     }
   ],
   "format": "praesidium/intent-differential/v1",
   "note": "Shared deterministic fixtures consumed by BOTH the JavaScript suite (test/intent-differential.test.mjs) and the Rust kernel suite (rust/tests/intent_differential.rs). Expected hashes were produced once by the JS canonicalizer and are asserted byte-identically by Rust; a divergence in canonicalization, amount normalization, asset/issuer handling, destination validation, decision semantics, recovery semantics, or receipt hashing fails one of the two suites. ASCII fixtures only: JS string length is UTF-16 code units and both implementations measure memo/id length that way, but non-ASCII whitespace classification is a documented boundary, not fixture-proven.",
   "receipt": {
-    "expectReceiptHash": "3e20289d41b8970d0beb19e87eb95dd6f994f9549b13219b7118c65c223a2ff7",
+    "expectReceiptHash": "ea77250087f1136202e9ecc53cf402b794cf0442b7df982e460b7681d8325429",
     "fields": {
-      "canonicalPayloadHash": "8a01779d03ce70a9312c025a6b64bb01ff7aeb15f621cea56a7d8128fed9c047",
+      "canonicalPayloadHash": "9053d2de70ded0f2ab6a9d6f3b622ffc18977d5ac5ddbf4e896a87cd428521e2",
       "channel": "api",
       "conflictFields": [],
       "decision": "ALLOW",

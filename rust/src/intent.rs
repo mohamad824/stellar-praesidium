@@ -42,6 +42,7 @@ pub struct IntentInput {
     pub amount: String,
     pub network: Option<String>,
     pub memo: Option<String>,
+    pub memo_type: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -54,6 +55,7 @@ pub struct CanonicalIntent {
     pub amount_stroops: i64,
     pub network: String,
     pub memo: String,
+    pub memo_type: String,
 }
 
 fn clean_id(v: &str) -> bool {
@@ -258,10 +260,52 @@ pub fn canonical_payment_intent(
     if network != "testnet" && network != "public" {
         errors.push("network must be testnet or public".into());
     }
-    let memo = input.memo.clone().unwrap_or_default();
-    if memo.encode_utf16().count() > 28 {
-        errors.push("memo must be at most 28 characters".into());
-    }
+    // Memo type AND value are bound, mirroring JS normalizeMemo:
+    // an id/hash/return memo is a different payload from a text
+    // memo that prints alike. id normalizes through u64 (leading
+    // zeros are the same memo); hash/return are 32 bytes as hex.
+    let raw_memo = input.memo.clone().unwrap_or_default();
+    let memo_type = input.memo_type.clone().unwrap_or_else(|| {
+        if raw_memo.is_empty() {
+            "none".into()
+        } else {
+            "text".into()
+        }
+    });
+    let memo = match memo_type.as_str() {
+        "none" => {
+            if !raw_memo.is_empty() {
+                errors.push("memo present but memoType is none".into());
+            }
+            String::new()
+        }
+        "text" => {
+            if raw_memo.len() > 28 {
+                errors.push("text memo exceeds 28 bytes".into());
+            }
+            raw_memo.clone()
+        }
+        "id" => {
+            let digits = !raw_memo.is_empty() && raw_memo.bytes().all(|b| b.is_ascii_digit());
+            match digits.then(|| raw_memo.parse::<u64>()).transpose() {
+                Ok(Some(v)) => v.to_string(),
+                _ => {
+                    errors.push("id memo must be an unsigned 64-bit integer".into());
+                    raw_memo.clone()
+                }
+            }
+        }
+        "hash" | "return" => {
+            if raw_memo.len() != 64 || !raw_memo.bytes().all(|b| b.is_ascii_hexdigit()) {
+                errors.push(format!("{memo_type} memo must be 32 bytes of hex"));
+            }
+            raw_memo.to_ascii_lowercase()
+        }
+        _ => {
+            errors.push("memoType must be one of none/text/id/hash/return".into());
+            raw_memo.clone()
+        }
+    };
     if !errors.is_empty() {
         return Err(errors);
     }
@@ -274,6 +318,7 @@ pub fn canonical_payment_intent(
         amount_stroops: stroops.unwrap(),
         network,
         memo,
+        memo_type,
     };
     let intent_id = sha256_hex(
         format!(
@@ -287,7 +332,7 @@ pub fn canonical_payment_intent(
     );
     let payload_hash = sha256_hex(
         format!(
-            "praesidium/intent-payload/v1\n{}",
+            "praesidium/intent-payload/v2\n{}",
             canonical_json(&obj(vec![
                 ("tenantId", Json::Str(canonical.tenant_id.clone())),
                 ("obligationId", Json::Str(canonical.obligation_id.clone())),
@@ -300,6 +345,7 @@ pub fn canonical_payment_intent(
                 ),
                 ("network", Json::Str(canonical.network.clone())),
                 ("memo", Json::Str(canonical.memo.clone())),
+                ("memoType", Json::Str(canonical.memo_type.clone())),
             ]))
         )
         .as_bytes(),
@@ -326,6 +372,9 @@ pub fn intent_conflict_fields(a: &CanonicalIntent, b: &CanonicalIntent) -> Vec<&
     }
     if a.memo != b.memo {
         fields.push("memo");
+    }
+    if a.memo_type != b.memo_type {
+        fields.push("memoType");
     }
     fields
 }

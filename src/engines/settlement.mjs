@@ -6,7 +6,8 @@
 // non-proof, never a settlement — and hands the structured evidence
 // to the guard, which validates it against the reservation itself.
 import { HORIZON, fetchWithTimeout, HORIZON_UNAVAILABLE_LABEL } from '../horizon.mjs';
-import { normalizeAssetLabel, HASH_RE } from './settlement-evidence.mjs';
+import { normalizeAssetLabel, HASH_RE, memoMatches }
+  from './settlement-evidence.mjs';
 
 export const HORIZON_URLS = { public: 'https://horizon.stellar.org', testnet: 'https://horizon-testnet.stellar.org' };
 
@@ -27,10 +28,7 @@ export function verifySettlement(payout, tx, operations, operationIndex = null) 
   const want = normalizeAssetLabel(payout.asset);
   const stroops = v => { const m = /^(\d+)(?:\.(\d{1,7}))?$/.exec(String(v ?? ''));
     return m ? BigInt(m[1]) * 10000000n + BigInt((m[2] || '').padEnd(7, '0') || '0') : null; };
-  const memoType = tx.memo_type ?? (tx.memo ? 'text' : 'none');
-  const memoOk = (payout.memo ?? '')
-    ? memoType === 'text' && (tx.memo ?? '') === payout.memo
-    : memoType === 'none' && !(tx.memo ?? '');
+  const memoOk = memoMatches(payout, tx);
   const matches = memoOk ? (operations || []).map((op, index) => ({ op, index })).filter(({ op }) =>
     op && typeof op === 'object' && op.type === 'payment' && payout.sender &&
     op.to === payout.destination &&

@@ -1,7 +1,7 @@
 {
   "kind": "stellar-praesidium/evidence-manifest",
-  "generatedAt": "2026-12-28T00:07:01.641Z",
-  "generatedFromCommit": "7c258baa7ef42b6f6c2b76306852276c54c0c8d2",
+  "generatedAt": "2026-12-28T00:30:11.759Z",
+  "generatedFromCommit": "2a89a82a89a3325cb251c3d6bb1b04849a13fb65",
   "validation": "operator-run",
   "pilot": 0,
   "independentReviewer": 0,
@@ -227,7 +227,7 @@
     },
     {
       "path": "docs/EVIDENCE-METRICS.json",
-      "sha256": "8fa6681d5fefd8588bc646a68079f4460aa196ebf1fa28c2c207a7d158d5bac9",
+      "sha256": "10c27e19a2600328b7ce068f3d3edb34931158cce67ee241d6b725f73c8052d5",
       "bytes": 1747,
       "classification": "OPERATOR-RUN",
       "validation": "operator-run",
@@ -240,7 +240,7 @@
     },
     {
       "path": "docs/INDEPENDENT-VALIDATION.json",
-      "sha256": "fef3ea005009657a22e55de3574451b460a8f0e377a8d7a9c7c5993fbae7c38c",
+      "sha256": "ee11bb2ec9bdd320a05d8190d7abb1d4eea6ebfe8e3636ee69a9d1c74a8dd990",
       "bytes": 13827,
       "classification": "OPERATOR-RUN",
       "validation": "operator-run",

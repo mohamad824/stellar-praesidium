@@ -20,6 +20,8 @@ export function bindPlanXdr(...args: any[]): any;
 export function buildEvidenceBundle(...args: any[]): any;
 export function canonicalJson(...args: any[]): any;
 export function canonicalPaymentIntent(...args: any[]): any;
+export function normalizeMemo(...args: any[]): any;
+export const MEMO_TYPES: readonly string[];
 export function canonicalReceiptBytes(...args: any[]): any;
 export const CAPABILITY_SCOPES: readonly string[];
 export function capabilityOf(...args: any[]): any;
@@ -152,5 +154,8 @@ export function validateBatchSafety(...args: any[]): any;
 export function buildEvidenceTimeline(...args: any[]): any;
 export function reconcileBatch(...args: any[]): any;
 export class ExceptionQueue { constructor(...args: any[]); [key: string]: any; }
+export class PostgresExceptionQueue { constructor(...args: any[]); [key: string]: any; }
+export const POSTGRES_EXCEPTION_QUEUE_SCHEMA_SQL: string;
+export function auditCsv(...args: any[]): any;
 export function exportAuditEvidence(...args: any[]): any;
 export function verifyAuditEvidence(...args: any[]): any;

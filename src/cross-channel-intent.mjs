@@ -44,6 +44,49 @@ export const RECOVERY_OUTCOMES = Object.freeze(['CONFIRMED_SUCCESS',
 const cleanId = v => typeof v === 'string' && v.length > 0
   && v.length <= 256 && !/[\s\u0000-\u001f\u007f]/.test(v);
 const HASH_RE = /^[0-9a-f]{64}$/;
+export const MEMO_TYPES = Object.freeze(
+  ['none', 'text', 'id', 'hash', 'return']);
+
+/**
+ * Normalize a Stellar memo to its canonical { memoType, memo } pair.
+ * Type AND value are bound: an id/hash/return memo is a different
+ * payment payload from a text memo that merely prints alike, and
+ * from the same type carrying a different value. id memos normalize
+ * through BigInt (leading zeros are the same memo), hash/return
+ * memos are 32 bytes written as lowercase hex. Returns
+ * { ok:true, memoType, memo } or { ok:false, error }.
+ */
+export function normalizeMemo(input = {}) {
+  const raw = input.memo ?? '';
+  const memoType = input.memoType ?? input.memo_type
+    ?? (raw === '' || raw == null ? 'none' : 'text');
+  if (!MEMO_TYPES.includes(memoType))
+    return { ok: false, error: `memoType must be one of ${MEMO_TYPES.join('/')}` };
+  if (memoType === 'none')
+    return raw === '' || raw == null
+      ? { ok: true, memoType, memo: '' }
+      : { ok: false, error: 'memo present but memoType is none' };
+  if (memoType === 'text') {
+    if (typeof raw !== 'string')
+      return { ok: false, error: 'text memo must be a string' };
+    return new TextEncoder().encode(raw).length > 28
+      ? { ok: false, error: 'text memo exceeds 28 bytes' }
+      : { ok: true, memoType, memo: raw };
+  }
+  if (memoType === 'id') {
+    const s = typeof raw === 'number' && Number.isSafeInteger(raw)
+      && raw >= 0 ? String(raw) : raw;
+    if (typeof s !== 'string' || !/^\d+$/.test(s)
+        || BigInt(s) > 18446744073709551615n)
+      return { ok: false,
+        error: 'id memo must be an unsigned 64-bit integer' };
+    return { ok: true, memoType, memo: BigInt(s).toString() };
+  }
+  // hash / return: 32 bytes as hex, case-insensitive on input.
+  if (typeof raw !== 'string' || !/^[0-9a-fA-F]{64}$/.test(raw))
+    return { ok: false, error: `${memoType} memo must be 32 bytes of hex` };
+  return { ok: true, memoType, memo: raw.toLowerCase() };
+}
 
 /** Exact stroops for a Stellar amount string, or null when malformed. */
 export function amountStroops(amount) {
@@ -81,15 +124,14 @@ export function canonicalPaymentIntent(input = {}) {
   const network = input.network ?? 'testnet';
   if (!['testnet', 'public'].includes(network))
     errors.push('network must be testnet or public');
-  const memo = input.memo ?? '';
-  if (typeof memo !== 'string' || memo.length > 28)
-    errors.push('memo must be a string of at most 28 characters');
+  const memo = normalizeMemo(input);
+  if (!memo.ok) errors.push(memo.error);
   if (errors.length) return { ok: false, errors };
   const canonical = {
     tenantId: input.tenantId, obligationId: input.obligationId,
     sender: sender.destination, destination: dest.destination,
     asset: asset.label, amountStroops: stroops.toString(),
-    network, memo,
+    network, memo: memo.memo, memoType: memo.memoType,
   };
   // Intent identity = business obligation only. Payload hash binds the
   // exact execution parameters, so a changed retry is a CONFLICT on
@@ -97,15 +139,22 @@ export function canonicalPaymentIntent(input = {}) {
   const intentId = sha256Hex('praesidium/intent-id/v1\n'
     + canonicalJson({ tenantId: canonical.tenantId,
       obligationId: canonical.obligationId }));
-  const canonicalPayloadHash = sha256Hex('praesidium/intent-payload/v1\n'
+  // v2 binds memoType alongside the memo value (v1 bound the value
+  // only, so non-text memos could not be represented at all).
+  const canonicalPayloadHash = sha256Hex('praesidium/intent-payload/v2\n'
     + canonicalJson(canonical));
   return { ok: true, canonical, intentId, canonicalPayloadHash };
 }
 
 const PAYLOAD_FIELDS = ['sender', 'destination', 'asset',
-  'amountStroops', 'network', 'memo'];
+  'amountStroops', 'network', 'memo', 'memoType'];
+// Records stored before memoType was bound carry no memoType; derive
+// it from the stored value so an unchanged retry is not a false
+// CONFLICT after upgrade (a genuinely changed type still conflicts).
+const memoTypeOf = c => c?.memoType ?? (c?.memo ? 'text' : 'none');
 export function intentConflictFields(a, b) {
-  return PAYLOAD_FIELDS.filter(f => a?.[f] !== b?.[f]);
+  return PAYLOAD_FIELDS.filter(f => f === 'memoType'
+    ? memoTypeOf(a) !== memoTypeOf(b) : a?.[f] !== b?.[f]);
 }
 
 /** Proof-carrying decision receipt: hash-chained, UI-independent. */

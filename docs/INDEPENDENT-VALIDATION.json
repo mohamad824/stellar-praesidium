@@ -159,7 +159,7 @@
     "customerPilot": 0,
     "expectedOutput": [
       "demo:60 4/4 PASS",
-      "JS suite: 722 pass / 0 fail / 34 skipped without PRAESIDIUM_PG_URL",
+      "JS suite: 725 pass / 0 fail / 35 skipped without PRAESIDIUM_PG_URL",
       "Rust 65 pass / 0 fail",
       "evidence verifier PASS",
       "demo PASS (simulated)",
@@ -214,7 +214,7 @@
   "testResults": {
     "ciMainRun": "https://github.com/mohamad824/stellar-praesidium/actions/runs/51727036204",
     "finalCommit": "2bd26b3",
-    "historicalStages": "JS123/Rust57 at f6191f9; JS251 at independent adversarial; JS308 pre-P0; JS318 P0; JS333 P1; JS336 P2 f051500; JS344 at anchor 4fbcdfa; JS365 at 666511d; JS391 at anchor 5529e69; JS489 at anchor a07e01d; JS512 at anchor 5607629; JS513 at anchor 23874ae; JS519 at anchor f3a6662; JS552 at anchor 275c595; JS584 at anchor c9d24b0 (all historical; current JS722/Rust65 at anchor 2bd26b3)",
+    "historicalStages": "JS123/Rust57 at f6191f9; JS251 at independent adversarial; JS308 pre-P0; JS318 P0; JS333 P1; JS336 P2 f051500; JS344 at anchor 4fbcdfa; JS365 at 666511d; JS391 at anchor 5529e69; JS489 at anchor a07e01d; JS512 at anchor 5607629; JS513 at anchor 23874ae; JS519 at anchor f3a6662; JS552 at anchor 275c595; JS584 at anchor c9d24b0 (all historical; current JS725/Rust65 at anchor 2bd26b3)",
     "independentValidation": false,
     "operatorRun": true,
     "runAt": "2026-12-25",
@@ -224,8 +224,8 @@
         "failed": 0,
         "name": "js-all",
         "note": "PostgreSQL tests skip without a server locally; run in CI with required markers",
-        "passed": 722,
-        "skipped": 33
+        "passed": 725,
+        "skipped": 35
       },
       {
         "command": "npm run demo:60",

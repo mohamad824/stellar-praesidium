@@ -9,9 +9,9 @@
   "categories": {
     "unitAndIntegration": {
       "jsSuite": {
-        "pass": 722,
+        "pass": 725,
         "fail": 0,
-        "skipped": 34,
+        "skipped": 35,
         "note": "skipped = PostgreSQL suites without a local server; they run in CI"
       },
       "rustKernel": {

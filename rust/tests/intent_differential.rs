@@ -214,6 +214,9 @@ fn input_from(base: &Json, mutate: &Json) -> IntentInput {
         amount: field("amount"),
         network: Some(field("network")),
         memo: Some(field("memo")),
+        memo_type: as_str(get(mutate, "memoType"))
+            .or_else(|| as_str(get(base, "memoType")))
+            .map(str::to_string),
     }
 }
 

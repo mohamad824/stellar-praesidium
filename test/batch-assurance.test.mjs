@@ -1,8 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { validateBatchSafety, buildEvidenceTimeline, reconcileBatch,
-  ExceptionQueue, exportAuditEvidence, verifyAuditEvidence }
-  from '../src/batch-assurance.mjs';
+  ExceptionQueue, PostgresExceptionQueue, exportAuditEvidence,
+  verifyAuditEvidence } from '../src/batch-assurance.mjs';
+import { canonicalPaymentIntent } from '../src/cross-channel-intent.mjs';
+import { recordedLedgerTx, INTEGRATION_LABELS, runBatchIntegration }
+  from '../scripts/batch-integration.mjs';
 
 const SENDER = 'GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF';
 const DEST = 'GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC6PV';
@@ -133,3 +136,166 @@ test('audit export: csv, scrub secrets, tamper and stale detected', () => {
   assert.equal(verifyAuditEvidence(pkg,
     { nowMs: 1000 + 10_000, maxAgeMs: 5000 }).stale, true);
 });
+
+test('reconcile: DUPLICATED from ledger attributes, no obligationId', () => {
+  // Real Stellar transactions carry no internal obligationId: strip
+  // it from the ledger rows entirely.
+  const { obligationId, ...attrs } = expected[0];
+  const dup = reconcileBatch([expected[0]], [
+    { ...attrs, hash: 'a'.repeat(64), ledger: 100, successful: true },
+    { ...attrs, hash: 'b'.repeat(64), ledger: 101, successful: true }]);
+  assert.equal(dup.rows[0].status, 'DUPLICATED');
+  assert.equal(dup.rows[0].excessCount, 1);
+  assert.deepEqual(dup.rows[0].duplicateHashes, ['b'.repeat(64)]);
+  assert.equal(dup.unmatchedLedger.length, 0);
+  // Two identical expected obligations + two identical ledger
+  // payments = legitimate recurring payouts, both MATCHED.
+  const pair = reconcileBatch(
+    [expected[0], { ...expected[0], obligationId: 'pay-1b' }],
+    [{ ...attrs, hash: 'a'.repeat(64), successful: true },
+     { ...attrs, hash: 'b'.repeat(64), successful: true }]);
+  assert.deepEqual(pair.rows.map(r => r.status), ['MATCHED', 'MATCHED']);
+  // Same hash listed twice is duplicate evidence, not a duplicate
+  // payment; a failed excess attempt is not a duplicate either.
+  const sameHash = reconcileBatch([expected[0]], [
+    { ...attrs, hash: 'a'.repeat(64), successful: true },
+    { ...attrs, hash: 'a'.repeat(64), successful: true }]);
+  assert.equal(sameHash.rows[0].status, 'MATCHED');
+  const failedExcess = reconcileBatch([expected[0]], [
+    { ...attrs, hash: 'a'.repeat(64), successful: true },
+    { ...attrs, hash: 'b'.repeat(64), successful: false }]);
+  assert.equal(failedExcess.rows[0].status, 'MATCHED');
+  // Recorded real-testnet ledger row (no obligationId) reconciles.
+  const recorded = reconcileBatch(
+    [{ obligationId: 'seller-1048-e2e', sender: recordedLedgerTx().sender,
+       destination: recordedLedgerTx().destination, asset: 'XLM',
+       amount: '1', memo: recordedLedgerTx().memo }],
+    [recordedLedgerTx()]);
+  assert.equal(recorded.rows[0].status, 'MATCHED');
+  assert.match(INTEGRATION_LABELS.ledgerEvidence, /REAL TESTNET RECORDED/);
+  assert.equal(INTEGRATION_LABELS.pilot, 0);
+});
+
+test('memo non-text: type+value bound in identity, gate, reconcile', () => {
+  const base = { tenantId: 'market', obligationId: 'pay-1',
+    sender: SENDER, destination: DEST, asset: 'XLM', amount: '10' };
+  const idMemo = canonicalPaymentIntent(
+    { ...base, memoType: 'id', memo: '0001048' });
+  const textMemo = canonicalPaymentIntent(
+    { ...base, memoType: 'text', memo: '1048' });
+  assert.equal(idMemo.ok, true);
+  assert.equal(idMemo.canonical.memo, '1048');
+  assert.notEqual(idMemo.canonicalPayloadHash,
+    textMemo.canonicalPayloadHash);
+  assert.equal(canonicalPaymentIntent(
+    { ...base, memoType: 'id', memo: '1049' }).canonicalPayloadHash
+    === idMemo.canonicalPayloadHash, false);
+  // Batch gate: same obligation, memo type changed = BLOCKED
+  // conflict; identical typed memo under a new obligation = REVIEW.
+  const r = gate([
+    entry({ memoType: 'id', memo: '1048' }),
+    entry({ memoType: 'text', memo: '1048' }),
+    entry({ obligationId: 'pay-2', memoType: 'id', memo: '1048' }),
+    entry({ obligationId: 'pay-3', memoType: 'id', memo: '1049' })]);
+  assert.deepEqual(r.results.map(x => x.status),
+    ['READY', 'BLOCKED', 'REVIEW', 'READY']);
+  // Reconcile: id memo matches only id memo; hash memo matches the
+  // Horizon base64 form of the same 32 bytes.
+  const exp = [{ obligationId: 'p', sender: SENDER, destination: DEST,
+    asset: 'XLM', amount: '10', memoType: 'id', memo: '1048' }];
+  const tx = { sender: SENDER, destination: DEST, asset: 'XLM',
+    amount: '10', hash: 'a'.repeat(64), successful: true };
+  assert.equal(reconcileBatch(exp,
+    [{ ...tx, memoType: 'id', memo: '1048' }]).rows[0].status, 'MATCHED');
+  assert.notEqual(reconcileBatch(exp,
+    [{ ...tx, memoType: 'text', memo: '1048' }]).rows[0].status, 'MATCHED');
+  const hashHex = 'ab'.repeat(32);
+  const hashB64 = Buffer.from(hashHex, 'hex').toString('base64');
+  const expHash = [{ ...exp[0], memoType: 'hash', memo: hashHex }];
+  assert.equal(reconcileBatch(expHash,
+    [{ ...tx, memoType: 'hash', memo: hashB64 }]).rows[0].status,
+    'MATCHED');
+});
+
+test('audit export: CSV tamper and CSV swap fail verification', () => {
+  const reconciliation = reconcileBatch(expected,
+    [{ ...expected[0], hash: 'b'.repeat(64), ledger: 100,
+      successful: true }]);
+  const pkg = exportAuditEvidence({ reconciliation, exportedAtMs: 1000 });
+  assert.equal(verifyAuditEvidence(pkg).ok, true);
+  const tampered = { ...pkg, csv: pkg.csv.replace('MATCHED', 'MISSING') };
+  assert.equal(verifyAuditEvidence(tampered).code, 'CSV_MISMATCH');
+  const other = exportAuditEvidence({
+    reconciliation: reconcileBatch(expected, []), exportedAtMs: 1000 });
+  assert.equal(verifyAuditEvidence({ ...pkg, csv: other.csv }).code,
+    'CSV_MISMATCH');
+  assert.equal(verifyAuditEvidence({ ...pkg, csv: undefined }).code,
+    'CSV_MISMATCH');
+});
+
+test('postgres exception queue + batch integration (CI-gated)',
+  async (t) => {
+    const url = process.env.PRAESIDIUM_PG_URL;
+    if (!url) {
+      if (process.env.PRAESIDIUM_PG_REQUIRE === '1')
+        throw new Error('PRAESIDIUM_PG_REQUIRE=1 but PRAESIDIUM_PG_URL unset');
+      t.skip('PRAESIDIUM_PG_URL unset (CI runs it against postgres:17)');
+      return;
+    }
+    const pg = (await import('pg')).default;
+    const tenantId = `batch-test-${Date.now()}-${Math.random()
+      .toString(36).slice(2, 8)}`;
+    const poolA = new pg.Pool({ connectionString: url });
+    const poolB = new pg.Pool({ connectionString: url });
+    try {
+      const opts = { tenantId, authorizedOperators: ['op-a', 'op-b'],
+        requireSecondOperator: true };
+      const qa = new PostgresExceptionQueue(poolA, opts);
+      await qa.init();
+      const { exception } = await qa.enqueue({ obligationId: 'pay-1',
+        kind: 'UNKNOWN', reason: 'response lost' });
+      // Cross-instance: B sees and decides; concurrent decisions
+      // serialize into one hash chain, neither is lost.
+      const qb = new PostgresExceptionQueue(poolB, opts);
+      assert.equal((await qb.open()).length, 1);
+      const [d1, d2] = await Promise.all([
+        qa.decide({ exceptionId: exception.id, operatorId: 'op-a',
+          decision: 'REQUEST_EVIDENCE', secondOperatorId: 'op-b' }),
+        qb.decide({ exceptionId: exception.id, operatorId: 'op-b',
+          decision: 'ESCALATE', secondOperatorId: 'op-a' })]);
+      assert.equal(d1.ok && d2.ok, true);
+      assert.notEqual(d1.record.seq, d2.record.seq);
+      // Unauthorized + cross-tenant are denied, history unchanged.
+      assert.equal((await qa.decide({ exceptionId: exception.id,
+        operatorId: 'stranger', decision: 'ESCALATE',
+        secondOperatorId: 'op-b' })).code, 'UNAUTHORIZED_OPERATOR');
+      const otherTenant = new PostgresExceptionQueue(poolB,
+        { ...opts, tenantId: `${tenantId}-other` });
+      assert.equal((await otherTenant.open()).length, 0);
+      assert.equal((await otherTenant.decide({
+        exceptionId: exception.id, operatorId: 'op-a',
+        decision: 'ESCALATE', secondOperatorId: 'op-b' })).code,
+        'EXCEPTION_NOT_FOUND');
+      assert.equal((await qa.enqueue({ obligationId: 'x',
+        kind: 'UNKNOWN', reason: 'r', tenantId: 'other' })).code,
+        'CROSS_TENANT_DENIED');
+      // Restart: fresh instance re-reads queue + verified history.
+      const restarted = new PostgresExceptionQueue(poolB, opts);
+      assert.equal((await restarted.history()).length, 2);
+      assert.equal((await restarted.verifyHistory()).ok, true);
+      assert.equal((await restarted.open())[0].status, 'IN_REVIEW');
+      console.log('JS PG EXCEPTION QUEUE EXECUTED: durable, atomic, '
+        + 'tenant-isolated, restart re-read');
+      // Full batch integration: gate -> PG cross-channel claim ->
+      // durable queue -> recorded real-testnet ledger -> audit.
+      const r = await runBatchIntegration(url);
+      assert.deepEqual(r.decisions,
+        ['ALLOW', 'DUPLICATE', 'DUPLICATE', 'CONFLICT']);
+      assert.equal(r.duplicateExcessSimulation, 'DUPLICATED');
+      console.log('JS PG BATCH INTEGRATION EXECUTED: batch -> claim '
+        + '-> queue -> recorded ledger -> audit export');
+    } finally {
+      await poolA.end().catch(() => {});
+      await poolB.end().catch(() => {});
+    }
+  });
