@@ -1,8 +1,8 @@
 {
   "kind": "stellar-praesidium/rivf-report/v1",
-  "commit": "256002d30c303f2e3006e6e17e1d93a4b467e6ad",
-  "ranAtUtc": "2026-12-27T23:35:50Z",
-  "generatedAtMs": 1798414561252,
+  "commit": "cba560493d17d170c4f50d6800f6710f6d97fd8d",
+  "ranAtUtc": "2026-12-28T11:44:34Z",
+  "generatedAtMs": 1798458284634,
   "environment": {
     "compilers": {
       "python3": "Python 3.12.3",
@@ -24,10 +24,10 @@
     },
     "python": "3.12.3",
     "platform": "Linux-7.0.0-58-generic-x86_64-with-glibc2.39",
-    "commit": "256002d30c303f2e3006e6e17e1d93a4b467e6ad",
+    "commit": "cba560493d17d170c4f50d6800f6710f6d97fd8d",
     "branch": "main",
     "remote": "https://github.com/mohamad824/stellar-praesidium.git",
-    "ranAtUtc": "2026-12-27T23:35:50Z",
+    "ranAtUtc": "2026-12-28T11:44:34Z",
     "validation": "operator-run until an outside reviewer publishes their own run; this script is the package they run",
     "networkUsed": false,
     "mainImplementationImported": false
@@ -494,11 +494,11 @@
   },
   "validation": "operator-run; NOT independent until an outside reviewer publishes their own run (see public challenge issue)",
   "disclaimer": "Internal receipt/chain/certificate integrity only \u2014 NOT proof of payment. Verify each ledger hash independently on Horizon/explorer. A fully rewritten bundle is only caught against an externally anchored head/count.",
-  "reportDigest": "bc8dc195f13719af6950cfdebb1145507d1f4c8d332ca1cf664de0f29cebcbf4",
+  "reportDigest": "3dc801cfd59373e5f9e117a0f466e74e0254cb91dd6647682b5bd6dd795c46e8",
   "signature": {
     "algorithm": "Ed25519",
     "issuerId": "praesidium-operator-2026",
     "publicKeyHex": "9a707ea542fa3e95058fdad3f26a3c3340d57e7b08fc93cf2cbaad748243337e",
-    "signatureHex": "67485df45966f258b0f299341575633cd945d1ce364c20faaabb98d1b2e79c3aad24feae18357e7abc1cee94c7b5df90153bc1873970c6c289022a0f8254fb0e"
+    "signatureHex": "681abdcac28ad27486eb916edca2d030f23cc5879bc0c9420cae2dfbce3276c58e57aa1c61b50f192c61d9d0b6dad30cd34af38cc4eb625a2958b53505fcdf0e"
   }
 }

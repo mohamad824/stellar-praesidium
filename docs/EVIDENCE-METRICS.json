@@ -1,7 +1,7 @@
 {
   "kind": "stellar-praesidium/evidence-metrics/v1",
   "generatedBy": "node scripts/evidence-metrics.mjs",
-  "anchorCommit": "c2730c3",
+  "anchorCommit": "cba5604",
   "anchorMeaning": "anchorCommit is the code anchor: the product commit whose code the counts were measured on. Documentation HEAD may be a later docs-only sync commit that cites this anchor; counts belong to the anchor, not to the docs commit.",
   "validation": "operator-run",
   "pilot": 0,

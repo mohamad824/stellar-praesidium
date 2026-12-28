@@ -2,14 +2,14 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: c2730c3
+commit: cba5604
 timestamp: 2026-12-28T11:13:40.738Z
 reproduction: node scripts/independent-validation.mjs -- --write
 result: author operator-run + CI workflows present; external/pilot/production NOT_PROVEN (pilot 0, reviewer 0); JS suite expected 806 pass
 validation: operator-run
 -->
 
-Generated 2026-12-28T11:13:40.738Z at commit `c2730c3c06b2171f6687b338731799c5aff37d12` by project operator (NOT an independent reviewer).
+Generated 2026-12-28T11:13:40.738Z at commit `cba560493d17d170c4f50d6800f6710f6d97fd8d` by project operator (NOT an independent reviewer).
 Machine-readable companion: docs/VALIDATION-RESULTS.json.
 Aggregated from committed evidence. Author/CI evidence is not external validation; external, pilot, and production stay NOT_PROVEN until real evidence exists. Publish pass or fail.
 
