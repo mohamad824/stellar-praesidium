@@ -2,15 +2,15 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: dfcf68b
+commit: 9b27cd1
 timestamp: 2026-12-28T15:25:00+07:00
 reproduction: npm run validate (reviewer fills this template)
-result: synchronized to anchor dfcf68b; JS 789 pass / 0 fail / 35 skipped expected; template only — no independent reviewer result published yet (25 Dec 2026)
+result: synchronized to anchor 9b27cd1; JS 799 pass / 0 fail / 35 skipped expected; template only — no independent reviewer result published yet (28 Dec 2026)
 validation: operator-run
 -->
 
 **Status: no independent reviewer has published a reproduction yet
-(25 Dec 2026). Pilot 0, independent reviewer 0, traction 0, no
+(28 Dec 2026). Pilot 0, independent reviewer 0, traction 0, no
 security audit, not production-ready.** This template
 (docs/REVIEWER-RESULT-TEMPLATE.md) is how that changes: the package
 is ready for an independent party, and independent reviewer
@@ -22,9 +22,12 @@ be read as claiming otherwise.
 Full package (threat model, assumptions, expected results, limits):
 [INDEPENDENT-VALIDATION.md](INDEPENDENT-VALIDATION.md).
 
-## One command
+## Primary path, then one secondary command
 
-From a clean machine, one command (clone + lockfile-exact install
+The primary external-reviewer path is `./verify.sh` (see "RIVF
+reviewer path" below): python3 stdlib only, no npm/network/secret.
+The secondary, deeper path is the full validation below. From a
+clean machine, one command (clone + lockfile-exact install
 + full validation):
 
 ```bash
@@ -42,7 +45,7 @@ and report lines:
 | Step | Expected |
 |---|---|
 | Judge path | `PASS Judge path (expect 4/4 PASS: success, duplicate rejected, UNKNOWN investigated, recovery repaired)` |
-| JS suite | `PASS JS suite (expect 789 pass / 0 fail / 35 skipped without PRAESIDIUM_PG_URL; PostgreSQL suites run in CI)` — JS suite: 789 pass / 0 fail / 35 skipped locally; the 18 PostgreSQL suites skip without a server and run in CI, a local skip is not a pass |
+| JS suite | `PASS JS suite (expect 799 pass / 0 fail / 35 skipped without PRAESIDIUM_PG_URL; PostgreSQL suites run in CI)` — JS suite: 799 pass / 0 fail / 35 skipped locally; the locally skipped tests are PostgreSQL-gated suites plus multihost/netns chaos gates; they run in CI where their environment exists, and a local skip is not a pass |
 | Rust kernel | `PASS Rust kernel (expect 65 pass / 0 fail)` |
 | Evidence verifier | `PASS Evidence verifier on sample bundle` |
 | Demo | `PASS Demo (simulated, nothing signed/submitted)` |
@@ -104,7 +107,7 @@ Name/handle: <> · Date: <> · Commit: <> · Environment: <>
 Result: PASS / FAIL · Deviations or failures (exact output): <>
 Link to published report + validation-report.json: <>
 
-## RIVF reviewer path (primary, Python-only)
+## RIVF reviewer path (primary path, Python-only)
 
 `./verify.sh` is the primary external-reviewer path: python3 stdlib only,
 no npm/network/secret. Expected: adversarial 11/11 suites (88 checks), blind 80/80
@@ -112,8 +115,9 @@ no npm/network/secret. Expected: adversarial 11/11 suites (88 checks), blind 80/
 [PASS] lines, `RESULT: PASS`, exit 0. Publish: your seed, exact commit
 (`git rev-parse HEAD`), SUMMARY block, issuer shown (stable pinned vs
 ephemeral — ephemeral proves integrity only, not identity), and link to
-your `reports/rivf-report.json`. Failures: publish them too — a FAIL with
+your `independent-validation/reports/rivf-report.json`. Failures: publish them too — a FAIL with
 the exact error is valid reviewer evidence. Note: the run rewrites
-`reports/environment.json` + `reports/rivf-report.json` in your clone;
+`independent-validation/reports/environment.json` +
+`independent-validation/reports/rivf-report.json` in your clone;
 that diff is your result. Three commits may be visible (HEAD, docs anchor,
 committed RIVF report anchor) — state HEAD as your reference.

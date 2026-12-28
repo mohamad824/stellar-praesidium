@@ -2,20 +2,20 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: dfcf68b
+commit: 9b27cd1
 timestamp: 2026-12-28T08:22:33.322Z
 reproduction: node scripts/independent-validation.mjs -- --write
-result: author operator-run + CI workflows present; external/pilot/production NOT_PROVEN (pilot 0, reviewer 0); JS suite expected 789 pass
+result: author operator-run + CI workflows present; external/pilot/production NOT_PROVEN (pilot 0, reviewer 0); JS suite expected 799 pass
 validation: operator-run
 -->
 
-Generated 2026-12-28T08:22:33.322Z at commit `dfcf68bb646df3c35b1b4947c8251152f42d9a8b` by project operator (NOT an independent reviewer).
+Generated 2026-12-28T08:22:33.322Z at commit `9b27cd14dba65b07acb8d619ab5bbe174502cea0` by project operator (NOT an independent reviewer).
 Machine-readable companion: docs/VALIDATION-RESULTS.json.
 Aggregated from committed evidence. Author/CI evidence is not external validation; external, pilot, and production stay NOT_PROVEN until real evidence exists. Publish pass or fail.
 
 | Category | Status | Evidence / how it changes |
 |---|---|---|
-| Author (operator-run) | PROVEN_OPERATOR_RUN | JS suite expected 789 pass (scripts/validate.mjs); evidence: TEST-RESULTS.md, docs/INDEPENDENT-VALIDATION.json, node scripts/proof.mjs |
+| Author (operator-run) | PROVEN_OPERATOR_RUN | JS suite expected 799 pass (scripts/validate.mjs); evidence: TEST-RESULTS.md, docs/INDEPENDENT-VALIDATION.json, node scripts/proof.mjs |
 | CI | WORKFLOWS_PRESENT_GREEN_VERIFIED_ON_GITHUB | 8 workflows in .github/workflows/; This aggregator does not assert a green run; check GitHub Actions for the commit above. Two-VM chaos run id is recorded in docs/DISTRIBUTED-RELIABILITY.json. |
 | External (independent reviewer) | NOT_PROVEN | reviewer 0, no security audit. To change: someone other than the author clones, runs npm run validate, and publishes validation-report.json via docs/REVIEWER-RESULT-TEMPLATE.md (pass or fail) |
 | Pilot (customer/operator) | NOT_PROVEN | external operators 0, willingness-to-pay not measured. To change: one external operator runs the self-serve testnet pilot kit (docs/PILOT-KIT.md) and publishes metrics/feedback; a dry run is not a pilot |

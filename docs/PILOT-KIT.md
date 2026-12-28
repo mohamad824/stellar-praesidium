@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: dfcf68b
+commit: 9b27cd1
 timestamp: 2026-12-28T15:25:00+07:00
 reproduction: npm ci; node scripts/pilot.mjs -- --operator <name> --network testnet --destination G... --amount 25 --asset XLM --memo pay-1 --key <stable-idempotency-key>
-result: customer pilot count 0 (28 Dec 2026); JS 789 pass / 0 fail / 35 skipped at anchor dfcf68b; onboarding checklist, operator-reported integration-time measurement and structured feedback added; no pilot, feedback, or integration-time data exists yet
+result: customer pilot count 0 (28 Dec 2026); JS 799 pass / 0 fail / 35 skipped at anchor 9b27cd1; onboarding checklist, operator-reported integration-time measurement and structured feedback added; no pilot, feedback, or integration-time data exists yet
 validation: operator-run
 -->
 
@@ -155,24 +155,28 @@ or any mainnet-value pressure stops the pilot immediately.
 Security boundary: ../SECURITY.md; the pilot
 runs one arbiter (one PostgreSQL primary or one host file store).
 
-## Shadow-mode package — ready to send, NOT sent (merged 28 Dec 2026)
+## Shadow-mode package — follow-up sent 28 Dec 2026
 
-**Status: prepared, not sent.** No operator has received this package
-in this round, pilot operators 0, interviews 0. Sending it is the
-owner's decision; nothing here claims a pilot exists.
+**Status: sent, no pilot.** Introductory outreach sent 25 Dec 2026
+drew zero replies as of 26 Dec; a shadow-replay follow-up was sent
+28 Dec 2026 to 8 operators (no reply recorded as of the 28 Dec
+check); pilot 0, interviews 0. Nothing here claims a pilot exists.
 
 ### The ask (one paragraph, sendable as-is)
 
 We built Stellar Praesidium, a non-custodial payment-intent layer
 that stops one payout obligation being executed twice when retries
 arrive through different channels, and holds uncertain outcomes
-instead of blind-retrying. We are looking for one marketplace payout
-operator to run it in **shadow mode on testnet with synthetic data**
-— no real funds, no signing, no production change. It takes one
-command to reproduce our evidence (`node scripts/operator-need-comparison.mjs`)
-and about 30 minutes to run the shadow check against your own
-synthetic payout list. We publish the result either way, including
-"this does not solve a problem we have."
+instead of blind-retrying. We are looking for one batch disbursement
+operator already on Stellar (SDP operator class) or an anchor/batch
+sender — the reachable beachhead; marketplace payout operators are
+the expansion segment. First step is **Shadow Replay, about one
+minute**: paste or open your own payout-attempt CSV in the dashboard
+and the production guard replays it locally in your browser tab —
+no upload, no account, no integration, no funds, no keys. Running
+it is not a pilot and nothing is published without your approval.
+We publish the result either way, including "this does not solve a
+problem we have."
 
 ### What the operator runs (shadow, testnet, synthetic)
 
@@ -242,7 +246,8 @@ no external pilot, feedback, or willingness-to-pay exists yet.
 operators, testimonials, or adoption numbers may be entered here.
 
 Respondent profile: runs recurring Stellar payouts to many recipients
-(marketplace sellers first; payroll/remittance/batch second), can
+(batch disbursement / anchor sender first — the reachable beachhead;
+marketplace sellers are the expansion segment), can
 describe their retry/reconciliation flow, consents to notes.
 Selection: named role + payout volume band + channels used recorded;
 exclude anyone paid to praise the product.

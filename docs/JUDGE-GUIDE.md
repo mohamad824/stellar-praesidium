@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: dfcf68b
+commit: 9b27cd1
 timestamp: 2026-12-28T15:25:00+07:00
 reproduction: npm run demo:60
-result: synchronized to anchor dfcf68b; JS 789 pass / 0 fail / 35 skipped operator-run; pilot 0, independent reviewer 0, no security audit, not production-ready
+result: synchronized to anchor 9b27cd1; JS 799 pass / 0 fail / 35 skipped operator-run; pilot 0, independent reviewer 0, no security audit, not production-ready
 validation: operator-run
 -->
 
@@ -21,7 +21,7 @@ A marketplace pays hundreds of sellers on Stellar. A payout can be sent twice, a
 
 ## Who needs it?
 
-Marketplace payout operators paying many sellers through Stellar — especially when the same payout can arrive through an API, a worker retry, a recovery process, a second instance, or a manual re-send. The reachable first design partner is narrower: a batch disbursement operator already on Stellar (the SDP operator class) or an anchor/batch sender; introductory outreach sent 25 Dec 2026 drew zero replies as of 26 Dec, pilot 0; marketplace is the expansion segment.
+Marketplace payout operators paying many sellers through Stellar — especially when the same payout can arrive through an API, a worker retry, a recovery process, a second instance, or a manual re-send. The reachable first design partner is narrower: a batch disbursement operator already on Stellar (the SDP operator class) or an anchor/batch sender; introductory outreach sent 25 Dec 2026 drew zero replies as of 26 Dec; a shadow-replay follow-up was sent 28 Dec 2026 to 8 operators (no reply recorded as of the 28 Dec check); pilot 0; marketplace is the expansion segment.
 
 Honest status: no customers yet, pilot 0, willingness-to-pay unmeasured. What can be checked today:
 
@@ -56,7 +56,7 @@ Why trust the decisions? JavaScript runs the product; the same rules written ind
 
 | Category | What it covers |
 |---|---|
-| Proven (operator-run) | JS 789 pass / 0 fail / 35 skipped (PostgreSQL suites in CI), Rust 65 pass; real testnet: 100-payment operator run, SDP 7.2.0 disbursement at ledger 6434451 (archived secondary: x402 settlement at ledger 6443840) |
+| Proven (operator-run) | JS 799 pass / 0 fail / 35 skipped locally (PostgreSQL-gated + multihost/netns chaos gates, run in CI), Rust 65 pass; real testnet: 100-payment operator run, SDP 7.2.0 disbursement at ledger 6434451 (archived secondary: x402 settlement at ledger 6443840) |
 | Simulated (labelled) | The demo payment itself (engine and receipts are production code), the 500-payment scenario, browser-flow fixtures, fault injection |
 | Not yet validated | Pilot operator 0, independent reviewer 0, security audit 0, willingness-to-pay not measured, not production-ready, shared PostgreSQL is not proof of production HA |
 

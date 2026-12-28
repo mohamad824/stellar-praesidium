@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: dfcf68b
+commit: 9b27cd1
 timestamp: 2026-12-28T15:25:00+07:00
 reproduction: node scripts/operator-batch.mjs -- payouts.csv --sender G... --out operator-out
-result: operator CLI shipped at anchor dfcf68b; JS 789 pass / 0 fail / 35 skipped operator-run; pilot 0, no independent reviewer
+result: operator CLI shipped at anchor 9b27cd1; JS 799 pass / 0 fail / 35 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
@@ -66,8 +66,10 @@ recurring bulk seller payments, several retry paths, real duplicate
 exposure. **First reachable design partner (beachhead):** a batch
 disbursement operator already on Stellar (the SDP operator class)
 or an anchor/batch sender — same workflow, identifiable today;
-introductory outreach sent 25 Dec 2026, zero replies as of 26 Dec,
-pilot 0 (docs/MARKET-FIT.md beachhead section).
+introductory outreach sent 25 Dec 2026 drew zero replies as of
+26 Dec; a shadow-replay follow-up was sent 28 Dec 2026 to
+8 operators (no reply recorded as of the 28 Dec check); pilot 0
+(docs/MARKET-FIT.md beachhead section).
 Buyer: payments/platform lead. Technical decision-maker: backend
 lead. Daily operator: payout operations. Trigger: first timeout that
 forces a "did we pay twice?" investigation. Barrier: integration

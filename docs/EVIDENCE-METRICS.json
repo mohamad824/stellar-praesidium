@@ -1,7 +1,7 @@
 {
   "kind": "stellar-praesidium/evidence-metrics/v1",
   "generatedBy": "node scripts/evidence-metrics.mjs",
-  "anchorCommit": "dfcf68b",
+  "anchorCommit": "9b27cd1",
   "anchorMeaning": "anchorCommit is the code anchor: the product commit whose code the counts were measured on. Documentation HEAD may be a later docs-only sync commit that cites this anchor; counts belong to the anchor, not to the docs commit.",
   "validation": "operator-run",
   "pilot": 0,
@@ -9,7 +9,7 @@
   "categories": {
     "unitAndIntegration": {
       "jsSuite": {
-        "pass": 789,
+        "pass": 799,
         "fail": 0,
         "skipped": 35,
         "note": "skipped = PostgreSQL suites without a local server; they run in CI"

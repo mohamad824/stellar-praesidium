@@ -1,8 +1,8 @@
 {
   "kind": "stellar-praesidium/validation-run",
-  "commit": "dfcf68bb646df3c35b1b4947c8251152f42d9a8b",
+  "commit": "9b27cd14dba65b07acb8d619ab5bbe174502cea0",
   "commitMeaning": "commit is the exact HEAD this run executed on (the code anchor when run at the anchor). Documentation HEAD may later be a docs-only sync commit citing this anchor; the counts in this report belong to commit, not to any later docs commit.",
-  "at": "2026-12-28T08:26:51.567Z",
+  "at": "2026-12-28T09:41:30.507Z",
   "reviewer": "UNSET — set PRAESIDIUM_REVIEWER to your name/handle before publishing",
   "independent": false,
   "note": "Independent only if run and published by someone other than the author. Publish pass or fail with this file.",
@@ -13,7 +13,7 @@
       "ok": true,
       "tail": [
         "      label: LOCAL SIMULATION; real testnet counterpart: TESTNET-EVIDENCE-10 S3 (referenced, not contacted)",
-        "Result: 4/4 PASS in 0.07s — judge path OK.",
+        "Result: 4/4 PASS in 0.10s — judge path OK.",
         "Evidence close: prevention left a verified receipt chain, recovery resolved only on ledger proof, settlement verified against bound hash/ledger/operation — re-checkable, not asserted.",
         "Repo: https://github.com/mohamad824/stellar-praesidium · Demo: https://mohamad824.github.io/stellar-praesidium/",
         "Testnet evidence (real, not contacted by this run): docs/TESTNET-EVIDENCE-10.json (real testnet, hash-chained, Soroban-anchored; referenced, not contacted by this run — see docs/TESTNET-DEPLOYMENT.md)",
@@ -21,24 +21,24 @@
       ]
     },
     {
-      "label": "JS suite (expect 789 pass / 0 fail / 35 skipped without PRAESIDIUM_PG_URL; PostgreSQL suites run in CI)",
+      "label": "JS suite (expect 799 pass / 0 fail / 35 skipped without PRAESIDIUM_PG_URL; PostgreSQL suites run in CI)",
       "cmd": "npm test",
       "ok": true,
       "tail": [
-        "ℹ pass 789",
+        "ℹ pass 799",
         "ℹ fail 0",
         "ℹ cancelled 0",
         "ℹ skipped 35",
         "ℹ todo 0",
-        "ℹ duration_ms 124045.84404"
+        "ℹ duration_ms 117189.817605"
       ],
       "actual": {
-        "pass": 789,
+        "pass": 799,
         "fail": 0,
         "skipped": 35
       },
       "expected": {
-        "pass": 789,
+        "pass": 799,
         "fail": 0,
         "skipped": 35
       }

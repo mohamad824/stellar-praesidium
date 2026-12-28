@@ -4,6 +4,37 @@ Five most recent updates. Full history: git log. Product workflow
 throughout: **PROTECT → RECOVER → VERIFY**. Pilot 0, independent
 reviewer 0, not production-ready.
 
+## 28 Dec 2026 — Master upgrade: settlement uniqueness + fail-closed evidence
+Three-direction audit (technical / judge / market-docs) reproduced
+15 defect classes, all closed with 16 new regression tests
+(`test/master-upgrade-20261228.test.mjs`): one ledger operation now
+settles exactly one obligation (hash+operation-index uniqueness in
+memory/file/PostgreSQL stores, second settlement refused UNKNOWN);
+malformed obligations and passports fail closed instead of ALLOW /
+throw; submission tracker and recovery autopilot no longer accept
+caller-overridden maxTime or non-boolean success flags; secret-shaped
+material is refused and never persisted by the guard; REST fee cap
+is server-side only and caller-supplied settlement evidence returns
+CALLER_ASSERTED, never proven; payment-intent settlement requires a
+valid signature from a trusted key; Horizon timeouts cover the body
+read; receipts reject garbage hashes, over-int64 amounts and
+freshness windows over 24h (JS+Rust); recovery preconditions require
+fresh timestamps and fee headroom; absence proofs require an
+observation timestamp; diagnosis trusts result XDR over the Horizon
+flag; batch reconciliation never matches on amount alone; unsigned
+envelopes are capped at 24h so they cannot outlive a reservation
+lease. Market/docs: outreach status corrected everywhere
+(introductory outreach 25 Dec, zero replies as of 26 Dec;
+shadow-replay follow-up sent 28 Dec to 8 operators, no reply
+recorded as of the 28 Dec check; pilot 0) with a semantic docs
+gate; PILOT-KIT ask moved to the reachable SDP/anchor beachhead;
+THREAT-MODEL refreshed (T15-T19); INTEGRATION archived surfaces
+labelled; CLAIMS gained cross-channel/shadow-replay/batch rows;
+skipped-test composition stated exactly; enterprise RBAC/retention
+qualified as internal not-yet-wired; second ROI calculator deleted.
+JS 799 pass / 0 fail / 35 skipped locally; Rust 65 pass. Pilot 0,
+reviewer 0, audit 0, WTP unmeasured — unchanged.
+
 ## 28 Dec 2026 — Big-impact audit sweep: false-settlement paths closed
 Three-direction audit (technical / judge experience / market-docs)
 found real defects, all closed: muxed destination/sender no longer
@@ -87,27 +118,9 @@ CONFLICT receipt. Market fit made honest: one ROI model with the
 zero-benefit case first (second model and its $69,825 high case
 deleted), MRR table and Enterprise tier deleted, APQC demoted to a
 footnote, mainnet scan relabelled not-a-rate, reachable beachhead
-(SDP batch operators / anchors, none contacted), build-vs-buy table,
+(SDP batch operators / anchors; outreach status in the entry above), build-vs-buy table,
 small bottom-up sizing labelled ASSUMPTION. INTERFACES/ARCHITECTURE
 framing fixed to three pillars, JS runs / Rust referees.
 JS 768 pass / 0 fail / 35 skipped; Rust 65. Pilot 0, reviewer 0,
 audit 0, WTP unmeasured — unchanged.
-
-## 28 Dec 2026 — Real-engine browser demo; simulation classifier removed
-The dashboard guided demo and Protect form now run the production
-`PraesidiumClient` (in-memory store) in the browser: press API /
-Worker retry / Manual resend in any order on seller-1048-june
-250.00 USDC — ALLOW once, DUPLICATE, CONFLICT on changed amount,
-UNKNOWN held fail-closed, SETTLED via simulated ledger evidence
-through the real VERIFY path, hash-chained receipts verifiable and
-tamper-rejected in front of the judge. Labelled REAL ENGINE ·
-SIMULATION payment — no money moves. Deleted: the separate demo
-classifier and the hardcoded activity dataset (rows now generated
-by running the engine). Core split browser-safe (file/PostgreSQL
-stores Node-only; WebCrypto claim ids); new
-`PraesidiumClient.evaluateAttempt` for re-presented channel
-attempts. Fresh REAL TESTNET OPERATOR-RUN E2E 28 Dec: ledger
-6483203, tx `242e4a52…45ca2`, settled exactly once, unguarded
-control arm double-paid. JS 755 pass / 0 fail / 35 skipped;
-Rust 65. Pilot 0, reviewer 0, audit 0 — unchanged.
 

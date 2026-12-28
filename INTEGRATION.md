@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: dfcf68b
+commit: 9b27cd1
 timestamp: 2026-12-28T15:25:00+07:00
 reproduction: npm run demo:60
-result: synchronized to anchor dfcf68b; JS 789 pass / 0 fail / 35 skipped operator-run; pilot 0, no independent reviewer
+result: synchronized to anchor 9b27cd1; JS 799 pass / 0 fail / 35 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
@@ -31,13 +31,14 @@ Marketplace payout operator
 │  RECOVER  reconcile UNKNOWN, │
 │           refuse blind retry │
 │  VERIFY   ledger evidence,   │
-│           signed receipt     │
+│           hash-chained       │
+│           receipt            │
 └──────┬───────────────┬───────┘
        │ unsigned XDR  │ read-only evidence queries
        ▼               ▼
 Operator signer    Horizon / RPC ──► Stellar ledger
 (SDP / wallet)          ▲
-       │ signed tx      │ Soroban receipt anchor (testnet)
+       │ signed tx      │
        └────────────────┘
 ```
 
@@ -48,18 +49,21 @@ Operator signer    Horizon / RPC ──► Stellar ledger
 | Settlement & finality | Yes | — | No — verifies it |
 | Disbursement workflow | — | Yes | No — guards it |
 | Signing & submission | — | Yes (operator) | Never |
-| Duplicate-execution prevention across retries | No | Partial | Yes — intent reservation + signing gate |
-| UNKNOWN outcome recovery without blind resend | Raw data only | Partial | Yes — reconcile-first decision |
-| Verifiable settlement receipt for sellers/auditors | Raw data only | No | Yes — signed, hash-chained, anchored |
+| Duplicate-execution prevention across retries | No | Inside its own workflow only (SDP payment state / wallet send flow); no cross-channel business-obligation claim | Yes — cross-channel intent claim + signing gate |
+| UNKNOWN outcome recovery without blind resend | Raw data only | Workflow status only; no evidence-based retry policy across channels | Yes — reconcile-first decision |
+| Verifiable settlement receipt for sellers/auditors | Raw data only | No | Yes — hash-chained decision receipts + evidence passport; anchored only where an external chain head is pinned |
 
 ## Verified integration evidence (operator-run, testnet)
 
 - SDP 7.2.0 local deployment: disbursement testnet SUCCESS, Praesidium
   smoke ledger-verified 1/1. Not a third-party tenant, not mainnet.
-- x402 via OpenZeppelin Channels facilitator: settle 0.1 USDC on
-  testnet, replay rejected. MPP is mapping-only — not claimed live.
-- Soroban receipt anchor on testnet: proves a digest existed at a
-  ledger, not that a verdict was correct.
+- Archived historical evidence (not active product surfaces):
+  x402 via OpenZeppelin Channels facilitator settled 0.1 USDC on
+  testnet with replay rejected (26 Dec 2026 record; dependency and
+  scripts since removed). MPP was mapping-only — never claimed live.
+- Archived historical evidence: Soroban receipt anchor on testnet
+  proved a digest existed at a ledger, not that a verdict was
+  correct; anchoring is not an active feature.
 
 ## Where Praesidium stops
 

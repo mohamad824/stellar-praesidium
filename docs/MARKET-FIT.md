@@ -2,7 +2,7 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: dfcf68b
+commit: 9b27cd1
 timestamp: 2026-12-28T15:25:00+07:00
 reproduction: npm run demo:channels
 result: merged market-need evidence, verdict, ROI and commercial hypotheses, assumption-labelled; pilot 0, no independent reviewer, willingness-to-pay unmeasured
@@ -65,8 +65,8 @@ them, and this model says so before any positive number.
 This is the **only** ROI model on the judge surface. An earlier
 second model with different inputs (and a much larger high case)
 was removed 28 Dec 2026 because two colliding models read as
-cherry-picking; `scripts/roi-model.mjs` remains an editable
-internal calculator, not a second published claim.
+cherry-picking; the second calculator script was deleted the same
+day, so no second model remains in the repository.
 
 Reading: at the low assumption corner the product does not pay for
 itself; at base/high it does. Which corner is real is exactly what
@@ -228,12 +228,11 @@ have the exact workflow (batch → retries → reconciliation), are
 identifiable through the public Stellar ecosystem, and can run a
 shadow-mode pilot beside SDP without moving custody or execution.
 
-Contact status, honestly: **introductory outreach emails were sent
-to a small number of payout operators on 25 Dec 2026; as of the
-last check (26 Dec 2026) there were zero replies and zero bounces,
-no interview, and no pilot** — outreach is not demand evidence.
-The shadow-mode package itself (docs/PILOT-KIT.md) has not been
-sent to anyone. GIZ/UNDP/WFP are named here only as public
+Contact status, honestly: **introductory outreach sent 25 Dec 2026
+drew zero replies as of 26 Dec; a shadow-replay follow-up was sent
+28 Dec 2026 to 8 operators (no reply recorded as of the 28 Dec
+check); pilot 0** — outreach is not demand evidence, and no
+interview has happened. GIZ/UNDP/WFP are named here only as public
 evidence that SDP batch disbursement exists — not as prospects,
 leads, or endorsements. The first step is one design-partner
 conversation, and it has not happened yet.
@@ -268,12 +267,15 @@ retries escape any one record.
   marketplace payout operators — also unmeasured. Anyone quoting a
   large TAM for this today would be inventing it.
 
-Enterprise-style controls that function today (REST tenant/API-key
-auth fail-closed, RBAC, signed operator policy/approvals, evidence
-retention floors, HMAC-signed webhooks, PostgreSQL multi-instance
-coordination, audit exports, evidence passport) are implementation
-detail inside PROTECT/RECOVER/VERIFY, not separate products and not
-a sales tier. Not claimed: SSO/SAML, SCIM, compliance
+Enterprise-style controls wired into product surfaces today (REST
+tenant/API-key auth fail-closed, signed operator policy/approvals,
+HMAC-signed webhooks, PostgreSQL multi-instance coordination, audit
+exports, evidence passport) are implementation detail inside
+PROTECT/RECOVER/VERIFY, not separate products and not a sales tier.
+RBAC role checks and evidence-retention floors exist as tested
+internal decision functions (`src/internal/enterprise.mjs`) that are
+not yet wired into the REST/product surfaces — retention decides, it
+does not yet enforce deletion. Not claimed: SSO/SAML, SCIM, compliance
 certification, production HA, SLA, customer, pilot, or
 willingness-to-pay. Cryptographic integrity is not legal or
 regulatory compliance certification; passport authenticity stays
