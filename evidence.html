@@ -3,55 +3,44 @@
 <meta name="description" content="Stellar Praesidium protects marketplace payouts against duplicate payments, uncertain settlement outcomes, and unsafe recovery. PROTECT, RECOVER, VERIFY. Evidence page: live-fetched receipts checked in your browser; ledger hashes link out for independent checking.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%230b1020%27/%3E%3Cpath d=%27M8 2l5 2v4c0 3-2 5-5 6-3-1-5-3-5-6V4z%27 fill=%27%236ee7a0%27/%3E%3C/svg%3E">
 <meta name="theme-color" content="#0b1020">
-<title>Stellar Praesidium evidence — Secure Every Payment. Recover Every Failure.</title>
-<style>body{font-family:system-ui;background:#0b1020;color:#e8ecf8;margin:0;padding:32px;max-width:1000px;margin:auto}
-.tag{color:#6ee7a0}table{width:100%;border-collapse:collapse;font-size:13px}
-td,th{border-bottom:1px solid #2a3468;padding:7px;text-align:left;vertical-align:top}
-a{color:#8ab4ff}pre{background:#141a33;padding:16px;border-radius:10px;white-space:pre-wrap;word-break:break-word}
-a:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
-/* Technical UI/UX pass 28 Dec 2026 */
-.tablewrap{overflow-x:auto;max-width:100%}
-.tablewrap table{min-width:560px}
-:root{color-scheme:dark}
-html{scroll-behavior:smooth}
-.skip{position:absolute;left:-9999px;top:0;background:#111833;color:#e9edfb;padding:12px 16px;z-index:50;border-radius:8px}
-.skip:focus{left:8px;top:8px}
-nav[aria-label="Primary"] details{border:0;background:none;padding:0;margin:0}
-nav[aria-label="Primary"] a,nav[aria-label="Primary"] summary{display:inline-flex;align-items:center;min-height:44px;padding:6px 4px}
-summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
-a:focus-visible,summary:focus-visible,button:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
-code{overflow-wrap:anywhere}
-pre{max-width:100%}
-h1{font-size:clamp(28px,6vw,40px);line-height:1.12;text-wrap:balance}
-@media(max-width:640px){main{padding:20px 14px 44px}body{padding:0}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
-@media print{nav[aria-label="Primary"],.skip{display:none!important}body{background:#fff;color:#000}}
-</style>
-</head><body><a class="skip" href="#main">Skip to main content</a><main id="main">
-<nav aria-label="Primary" style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:20px">
+<title>Payment Evidence — Stellar Praesidium</title>
+<link rel="stylesheet" href="assets/praesidium.css">
+</head><body><a class="skip" href="#main">Skip to main content</a><header class="topnav"><div class="wrap">
+<a class="brand" href="index.html"><span class="mark" aria-hidden="true">P</span>Stellar Praesidium</a>
+<nav aria-label="Primary">
 <a href="dashboard.html#protect">Protect</a>
 <a href="dashboard.html#recovery">Recover</a>
-<a href="dashboard.html#payment-evidence">Evidence</a>
-<details><summary>More</summary>
+<a href="evidence.html" aria-current="page">Evidence</a>
+<details class="nav-advanced"><summary>More</summary>
 <a href="dashboard.html#overview">Overview</a>
 <a href="dashboard.html#guided-demo">Guided Demo</a>
 <a href="dashboard.html#verify">Verify</a>
-<a href="dashboard.html#integrations">Integrations</a> ·
-<a href="dashboard.html#security">Security</a> ·
-<a href="evidence.html">Settlement evidence</a> ·
-<a href="start.html">Documentation</a> ·
+<a href="dashboard.html#integrations">Integrations</a>
+<a href="dashboard.html#security">Security</a>
+<a href="start.html">Documentation</a>
 <a href="dashboard.html#settings">Settings</a>
 </details>
-</nav>
+</nav><button class="theme-btn" type="button" data-theme-toggle aria-pressed="false">Light theme</button></div></header><main id="main">
 
-<h1>Stellar Praesidium — evidence</h1>
-<p class="tag"><b>Stellar Praesidium protects marketplace payouts against duplicate payments, uncertain settlement outcomes, and unsafe recovery.</b></p>
-<p><b>PROTECT → RECOVER → VERIFY</b> (validation is the first step inside Protect). Simulated results are labelled simulation; testnet results below are operator-run testnet evidence.</p>
-<p><b>Payment Assurance Infrastructure</b> — Stellar Praesidium — payment assurance for payout operators.
-Rows below are fetched live from the committed evidence files and checked
-with the production verifier in your browser — nothing hardcoded.
-An internal receipt is not proof of payment; ledger hashes link out for
-independent checking.</p>
+<div class="evidence-head">
+<h1>Payment Evidence</h1>
+<p class="lede">What actually settled, checked against Stellar ledger
+evidence — and what is still unproven. An internal receipt is not proof
+of payment; ledger hashes link out for independent checking.</p>
+<div class="env-row">
+<span class="env-item"><span class="env testnet">REAL TESTNET</span> recorded operator-run evidence below</span>
+<span class="env-item"><span class="env">DEMO SIMULATION</span> labelled simulation only — never a real transaction</span>
+</div>
+<p class="hint"><b>PROTECT → RECOVER → VERIFY</b> (validation is the first step inside Protect). Pilot 0 · independent reviewer 0 · not production-ready.</p>
+</div>
+<section aria-label="Payment status summary"><h2>Payment status summary</h2>
+<div class="status-legend">
+<div class="card"><span class="status ok">SETTLED</span><p>Ledger evidence confirms this payout settled exactly once.</p></div>
+<div class="card"><span class="status warn">UNKNOWN</span><p>Submitted, settlement unconfirmed. Held — never blindly retried.</p></div>
+<div class="card"><span class="status bad">CONFLICT</span><p>Same obligation, changed recipient or amount. A person must review.</p></div>
+<div class="card"><span class="status bad">DUPLICATE</span><p>Same obligation already claimed. Blocked before signing.</p></div>
+<div class="card"><span class="status unknown">UNVERIFIED</span><p>Evidence unavailable or insufficient. Shown as unverified, never assumed valid.</p></div>
+</div></section>
 <h2>Pain evidence — operator-run daily scan (public mainnet data)</h2>
 <p><b>Pilot 0.</b> Operator-run daily scan of public mainnet data
 (daily-scan branch; each row labelled by how it
@@ -117,4 +106,4 @@ try {
 } catch (e) {
   out.innerHTML = `<pre>Evidence load failed: ${esc(e.message)} — UNVERIFIED, never assumed valid.</pre>`;
 }
-</script></main></body></html>
+</script></main><script type="module" src="assets/theme.mjs"></script></body></html>

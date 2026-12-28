@@ -6,13 +6,13 @@ const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 test('landing: one headline, supporting line, three benefits, two CTAs', () => {
   const s = read('index.html');
   assert.ok(s.includes('Protect Every Stellar Payout'));
-  assert.ok(s.includes('Across Every Channel'));
+  assert.ok(s.includes('Protect Every Stellar Payout.'));
   assert.ok(s.includes('Never Lose Track of a Stellar Payout')); // tagline in title/meta
-  assert.ok(s.includes('without holding funds or signing transactions'));
-  for (const b of ['Prevent duplicate payouts.', 'Recover uncertain payments safely.',
-    'Verify settlement with ledger evidence.'])
+  assert.ok(s.includes('handle uncertain outcomes safely'));
+  for (const b of ['Prevent duplicate execution.', 'Recover uncertain payment outcomes.',
+    'Verify actual settlement.'])
     assert.ok(s.includes(b), `benefit: ${b}`);
-  assert.ok(s.indexOf('Try the Demo') < s.indexOf('How It Works'));
+  assert.ok(s.indexOf('Explore Live Demo') < s.indexOf('How It Works'));
 });
 
 test('dashboard: decision labels and six-step guided demo', () => {

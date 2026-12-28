@@ -30,7 +30,7 @@ test('INDEX judge/user set is exactly seven documents',()=>{
   assert.equal((tech.match(/^\d+\. /gm)||[]).length,6,'six technical documents');
   assert.ok(!l1.includes('archive/'),'archive reports not in judge set');
   const s=read('index.html');
-  assert.ok(s.includes('safely investigate uncertain outcomes'));
+  assert.ok(s.includes('handle uncertain outcomes safely'));
   for(const b of ['PROTECT','RECOVER','VERIFY']) assert.ok(s.includes(b));
 });
 test('README judge order: problem, scenario, benefits, workflow, demo, evidence',()=>{

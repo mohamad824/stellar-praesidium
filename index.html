@@ -7,43 +7,34 @@
 <link rel="stylesheet" href="assets/praesidium.css">
 <title>Stellar Praesidium — Never Lose Track of a Stellar Payout</title>
 <style>
-:root{--bg:#0a1120;--card:#101a30;--card2:#0d1628;--line:#22345c;--fg:#e8eefc;--mut:#a7b6d9;--acc:#34d399;--acc2:#6ea8fe;--warn:#fbbf24;--bad:#f87171}
+:root{--card:var(--surface);--card2:var(--surface-2);--acc2:var(--blue)}
 *{box-sizing:border-box}
-body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--fg);margin:0;
- background:
-  radial-gradient(900px 480px at 85% -10%,rgba(110,231,160,.14),transparent 60%),
-  radial-gradient(800px 500px at -10% 20%,rgba(138,180,255,.16),transparent 60%),
-  radial-gradient(2px 2px at 12% 8%,#cfe0ff 50%,transparent 51%),
-  radial-gradient(1.5px 1.5px at 72% 14%,#cfe0ff 50%,transparent 51%),
-  radial-gradient(1.5px 1.5px at 38% 4%,#9fd8ff 50%,transparent 51%),
-  radial-gradient(2px 2px at 92% 30%,#cfe0ff 50%,transparent 51%),
-  radial-gradient(1.5px 1.5px at 55% 22%,#cfe0ff 50%,transparent 51%),
-  var(--bg)}
-main{max-width:1120px;margin:auto;padding:36px 24px 56px}
+body{font-family:var(--font)}
+
 .hero{display:flex;gap:22px;align-items:flex-start}
-.shield{flex:0 0 auto;filter:drop-shadow(0 0 18px rgba(110,231,160,.45));animation:float 5s ease-in-out infinite}
+.shield{flex:0 0 auto;margin-top:6px}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 h1{font-size:48px;line-height:1.02;margin:0;letter-spacing:-.5px}
-h1 .grad{background:linear-gradient(92deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+
 .tag{color:var(--acc);font-size:22px;font-weight:650;margin:8px 0 4px}
 .lede{color:var(--mut);max-width:76ch;line-height:1.55}
 .lede b{color:var(--fg)}
 a{color:var(--acc2)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
-.chip{border:1px solid var(--line);background:rgba(17,24,51,.75);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--mut)}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--mut)}
 .chip b{color:var(--fg)}
 .chip .dot{color:var(--acc)}
 h2{font-size:24px;margin:38px 0 6px}
 .sub{color:var(--mut);margin:0 0 16px;max-width:80ch;line-height:1.55}
 button{min-height:44px;font-size:15px;padding:11px 18px;border-radius:10px;border:0;background:var(--acc);color:#06240f;cursor:pointer;margin:4px 6px 4px 0;font-weight:700;transition:transform .12s,box-shadow .12s}
 button:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(110,231,160,.25)}
-button.alt{background:#24306b;color:var(--fg)}
+button.alt{background:var(--surface);color:var(--fg);border:1px solid var(--line)}
 button.alt:hover{box-shadow:0 6px 18px rgba(138,180,255,.22)}
 button:disabled{opacity:.55;cursor:wait;transform:none;box-shadow:none}
 button:focus-visible,a:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
 /* 60-second judge flow */
 .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:18px 0 8px;position:relative}
-.stage{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin:0 6px;position:relative;opacity:.55;transition:opacity .35s,border-color .35s,box-shadow .35s}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin:0 6px;position:relative;opacity:.55;transition:opacity .35s,border-color .35s,box-shadow .35s}
 .stage:first-child{margin-left:0}.stage:last-child{margin-right:0}
 .stage .n{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;color:var(--mut);margin-bottom:10px;background:var(--bg)}
 .stage h3{margin:0 0 6px;font-size:18px}
@@ -60,12 +51,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--warn);outline-offse
 .RISKY,.UNVERIFIED{color:var(--warn);font-weight:700}
 .flow-note{color:var(--mut);font-size:13.5px;line-height:1.55}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:18px 0}
-.card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:14px;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
 .card h3,.card h2{margin:0 0 6px;font-size:16px}
 .card p{color:var(--mut);margin:0;font-size:13.5px;line-height:1.55}
 .card .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);font-weight:700}
 pre{background:var(--card2);border:1px solid var(--line);padding:16px;border-radius:12px;white-space:pre-wrap;word-break:break-word;font-size:13px;line-height:1.6}
-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;color:#c9d8ff}
+code{font-family:var(--mono);font-size:.92em}
 .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
 table{width:100%;border-collapse:collapse;font-size:13px;background:var(--card2)}
 td,th{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
@@ -97,9 +88,8 @@ footer{margin-top:40px;color:var(--mut);font-size:13.5px;line-height:1.7;border-
 <a href="start.html">Documentation</a>
 <a href="dashboard.html#settings">Settings</a>
 </details>
-</nav></div></header>
+</nav><button class="theme-btn" type="button" data-theme-toggle aria-pressed="false">Light theme</button></div></header>
 <main id="main">
-<p class="primary-actions"><b>Three primary actions:</b> <a href="dashboard.html#protect">Protect a payout</a> <a href="dashboard.html#recovery">Recover a payment</a> <a href="dashboard.html#verify">Verify settlement</a></p>
 <header class="hero">
 <svg class="shield" width="76" height="88" viewBox="0 0 76 88" role="img" aria-label="Praesidium shield">
  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
@@ -108,18 +98,21 @@ footer{margin-top:40px;color:var(--mut);font-size:13.5px;line-height:1.7;border-
  <path d="M24 44l10 10 18-20" fill="none" stroke="url(#g)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
 <div>
-<h1>Protect Every Stellar Payout <span class="grad">Across Every Channel.</span></h1>
-<p class="lede">Prevent duplicate payouts, safely investigate uncertain outcomes, and verify settlement — without holding funds or signing transactions.</p>
-<p><a class="btn" href="dashboard.html#guided-demo">Try the Demo</a><a class="btn alt" href="#how">How It Works</a></p>
+<h1>Protect Every Stellar Payout.</h1>
+<p class="lede">Prevent duplicate payouts, handle uncertain outcomes safely, and verify settlement with Stellar ledger evidence.</p>
+<p class="hero-ctas"><a class="btn" href="dashboard.html#guided-demo">Explore Live Demo</a><a class="btn alt" href="#how">How It Works</a></p>
 <div class="chips">
-<span class="chip">JS suite: <b>730 pass / 0 fail / 35 skipped</b> (PostgreSQL suites run in CI)</span>
+<span class="chip">JS suite: <b>733 pass / 0 fail / 35 skipped</b> (PostgreSQL suites run in CI)</span>
 <span class="chip">Pilot <b>0</b> · independent reviewer <b>0</b> · not production-ready</span>
 <span class="chip"><a href="https://github.com/mohamad824/stellar-praesidium">GitHub repo</a></span>
 </div>
 </div></header>
 <section class="card canonical-payment" aria-label="Canonical simulated payment"><span class="k">SIMULATION · one payment identity</span><h2 style="margin-top:4px">seller-1048-june · 250.00 USDC → Seller 1048</h2><p class="sub">The homepage, dashboard, and guided demo all follow this same simulated payout. A changed amount of 500.00 USDC demonstrates CONFLICT. Recorded Stellar testnet evidence is separate: an actual 1 XLM execution, never relabelled as this USDC scenario.</p><p><a class="btn" href="dashboard.html#guided-demo">Follow this payout</a></p></section>
-<section aria-label="Three primary benefits"><h2>Three primary benefits</h2><ul class="benefits" aria-label="Three primary benefits"><li><b>PROTECT</b> — Prevent duplicate payouts.</li><li><b>RECOVER</b> — Recover uncertain payments safely.</li><li><b>VERIFY</b> — Verify settlement with ledger evidence.</li></ul>
-</section>
+<section aria-label="Three primary benefits"><ul class="benefits" aria-label="Three primary benefits">
+<li><span class="pillar">Protect</span><p>Prevent duplicate execution.</p><p class="sub">One payout obligation, one execution claim — across API, worker retries, and manual resend.</p><p class="sub"><a href="dashboard.html#protect">Protect a payout →</a></p></li>
+<li><span class="pillar">Recover</span><p>Recover uncertain payment outcomes.</p><p class="sub">UNKNOWN stays held until ledger evidence answers. Never a blind retry.</p><p class="sub"><a href="dashboard.html#recovery">Recover a payment →</a></p></li>
+<li><span class="pillar">Verify</span><p>Verify actual settlement.</p><p class="sub">Sender, recipient, asset, and exact amount checked against Stellar ledger evidence.</p><p class="sub"><a href="dashboard.html#verify">Verify settlement →</a></p></li>
+</ul></section>
 
 <section aria-label="Who, problem, and why existing tools are not enough"><h2>Who this is for — and why SDK/Horizon/SDP alone are not enough</h2>
 <p class="sub"><b>Who:</b> marketplace and disbursement operators paying many sellers/recipients from more than one channel (API, worker retries, manual re-send, recovery process). <b>Problem:</b> each channel can prepare a genuinely valid, distinct transaction for the same business obligation; a lost response leaves the outcome UNKNOWN, and blind retry can pay twice. <b>Why existing tools are insufficient:</b> the SDK builds transactions, Horizon records what settled, SDP moves disbursements, and the wallet signs — none of them owns the business-obligation identity across channels <i>before</i> signing, or holds UNKNOWN fail-closed until ledger evidence resolves it. Praesidium adds exactly that layer and complements SDK/Horizon/SDP/wallet/signer: non-custodial, no keys, never signs, never submits. <b>Verify it yourself:</b> <code>npm run demo:channels</code> (SIMULATION, in-memory single-process store), <code>npm run demo:postgres:channels</code> (shared PostgreSQL, independent API/worker/recovery processes), <code>node scripts/demo-e2e-external.mjs</code> (REAL TESTNET, operator-run, external signer). Memory-store evidence is single-process only and is never presented as multi-instance proof; pilot 0, not independently validated.</p></section>
@@ -294,4 +287,4 @@ async function runFlow() {
   }
 }
 document.getElementById('btn-flow').addEventListener('click', runFlow);
-</script></body></html>
+</script><script type="module" src="assets/theme.mjs"></script></body></html>

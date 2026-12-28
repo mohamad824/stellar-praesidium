@@ -155,3 +155,46 @@ p,li{text-wrap:pretty}
   .card,.stage,.channel,.guided,.payout-hero{box-shadow:none;break-inside:avoid}
   a{color:#000;text-decoration:underline}
 }
+
+/* Professional redesign 28 Dec 2026: one accent, quieter surfaces,
+   compact nav, clear active state, benefit cards, evidence header. */
+:root{--bg:#0b1220;--surface:#111a2e;--surface-2:#0e1626;--line:#24365e;
+  --fg:#edf2fc;--mut:#a9b8d6;--shadow:0 6px 20px rgba(2,6,18,.35)}
+html[data-theme="light"]{--bg:#f6f8fc;--surface:#ffffff;--surface-2:#eef2f9;
+  --line:#d3deef;--fg:#14213d;--mut:#47597c;--shadow:0 6px 20px rgba(20,33,61,.08)}
+body{font-size:16px}
+.topnav .wrap{padding:6px 20px;gap:14px}
+.topnav nav a{padding:7px 10px;border-radius:7px;position:relative}
+.topnav nav a[aria-current="page"]{background:var(--surface);color:var(--fg);
+  box-shadow:inset 0 -2px 0 var(--acc)}
+.theme-btn{margin-left:2px;padding:7px 11px;font-size:13.5px}
+.btn{transition:background .15s,border-color .15s,transform .15s}
+.btn:hover{filter:brightness(1.07)}
+.btn:active{transform:translateY(1px)}
+.btn.alt:hover{border-color:var(--acc)}
+.hero{padding:34px 0 8px}
+.hero h1{font-size:clamp(34px,5vw,52px);max-width:18ch}
+.hero .lede{font-size:18px;max-width:62ch}
+.hero-ctas{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 14px}
+.hero-ctas .btn{margin:0;padding:13px 22px;font-size:16px}
+.benefits{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+  list-style:none;padding:0;margin:18px 0}
+.benefits li{background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);padding:16px}
+.benefits .pillar{color:var(--acc);font-size:12px;font-weight:800;
+  letter-spacing:.1em;text-transform:uppercase}
+.benefits p{margin:6px 0 0;color:var(--fg);font-weight:650}
+.benefits .sub{color:var(--mut);font-weight:400;font-size:14px}
+.env-row{display:flex;flex-wrap:wrap;gap:18px;margin:14px 0}
+.env-row .env-item{display:flex;gap:8px;align-items:center;color:var(--mut);font-size:14px}
+.evidence-head{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:8px}
+.status-legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:16px 0}
+.status-legend .card{box-shadow:none}
+.status-legend p{color:var(--mut);font-size:14px;margin:8px 0 0}
+.card{box-shadow:none}
+.payout-hero,.guided{box-shadow:none}
+@media(max-width:860px){.benefits{grid-template-columns:1fr}}
+@media(max-width:520px){.hero{padding-top:18px}.hero-ctas .btn{width:100%;text-align:center}
+  .topnav .wrap{padding:6px 12px}.theme-btn{margin-left:auto}}
+
+.theme-btn{width:auto}

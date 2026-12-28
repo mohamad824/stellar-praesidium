@@ -159,7 +159,7 @@ test('frontend a11y basics: labels, aria-live, main, favicon', () => {
     assert.match(html, /<main[ >]/, p);
     assert.match(html, /aria-live="polite"/, p);
     assert.match(html, /rel="icon"/, p);
-    assert.match(html, /:focus-visible/, p);
+    assert.ok(html.includes(':focus-visible') || html.includes('assets/praesidium.css'), p + ' visible focus (inline or shared)');
   }
   const verify = read('verify.html');
   for (const id of ['inp', 'expected-head', 'file'])

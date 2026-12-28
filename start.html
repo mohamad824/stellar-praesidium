@@ -44,7 +44,7 @@ code{background:#1a2348;padding:2px 7px;border-radius:6px;font-size:.92em}
 <a href="start.html">Documentation</a>
 <a href="dashboard.html#settings">Settings</a>
 </details>
-</nav></div></header>
+</nav><button class="theme-btn" type="button" data-theme-toggle aria-pressed="false">Light theme</button></div></header>
 <main id="main">
 <p><a href="index.html">← Back to the main page</a></p>
 <h1>Start here.<br>No technical background needed.</h1>
@@ -153,4 +153,4 @@ document.getElementById('err').addEventListener('change',e=>{
   const out=document.getElementById('err-out'),v=ERRORS[e.target.value];
   if(!v){out.classList.add('hidden');return;}
   out.innerHTML='<h3>'+v[0]+'</h3><p>'+v[1]+'</p>';out.classList.remove('hidden');});
-</script></body></html>
+</script><script type="module" src="assets/theme.mjs"></script></body></html>

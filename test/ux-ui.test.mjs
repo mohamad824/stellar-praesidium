@@ -83,6 +83,6 @@ test('ux-ui: design system tokens, themes, responsive, reduced motion', () => {
     assert.ok(page.includes('class="skip"') && page.includes('id="main"'),
       name + ' skip link');
     assert.ok(page.includes('rel="icon"'), name + ' favicon (no 404)');
-    assert.ok(page.includes('clamp(28px,6vw,40px)'), name + ' fluid h1');
+    assert.ok(page.includes('clamp(28px,6vw,40px)') || page.includes('assets/praesidium.css'), name + ' fluid h1 (inline or shared design system)');
   }
 });

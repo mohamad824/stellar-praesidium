@@ -14,7 +14,7 @@ test('homepage hero: one headline, one explanation, two CTAs, benefits stated on
  const ctas=[...hero.matchAll(/<a class="btn/g)].length;
  assert.equal(ctas,2,'two semantic CTA links');
  assert.ok(!hero.includes('onclick='),'no onclick CTAs');
- assert.match(hero,/Try the Demo/); assert.match(hero,/How It Works/);
+ assert.match(hero,/Explore Live Demo/); assert.match(hero,/How It Works/);
  // One headline and exactly one explanation paragraph; the three
  // benefits appear once, inside that paragraph — no tagline, no
  // repeated lede, no benefit cards restating them in the hero.
