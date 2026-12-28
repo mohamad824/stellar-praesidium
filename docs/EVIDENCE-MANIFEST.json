@@ -1,7 +1,7 @@
 {
   "kind": "stellar-praesidium/evidence-manifest",
-  "generatedAt": "2026-12-28T10:20:14.661Z",
-  "generatedFromCommit": "9ac645057d98fab8dfee10c7d859b2c0705be982",
+  "generatedAt": "2026-12-28T10:20:36.698Z",
+  "generatedFromCommit": "b12639bd726792a223e04e1f219f8c7f9e606d8a",
   "validation": "operator-run",
   "pilot": 0,
   "independentReviewer": 0,
@@ -233,7 +233,7 @@
       "validation": "operator-run",
       "commit": "9ac6450",
       "commitSource": "recorded in artifact",
-      "timestamp": "2026-12-28T09:55:11+00:00",
+      "timestamp": "2026-12-28T10:20:18+00:00",
       "timestampSource": "last-touch commit time (artifact records none)",
       "environment": "generated from repo state at the anchor commit",
       "proves": "headline metrics single generated source"

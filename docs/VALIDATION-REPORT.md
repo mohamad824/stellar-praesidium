@@ -9,7 +9,7 @@ result: author operator-run + CI workflows present; external/pilot/production NO
 validation: operator-run
 -->
 
-Generated 2026-12-28T08:22:33.322Z at commit `9ac645025f0c49b5649f7677ef2bc38eefc8f5fe` by project operator (NOT an independent reviewer).
+Generated 2026-12-28T08:22:33.322Z at commit `9ac645057d98fab8dfee10c7d859b2c0705be982` by project operator (NOT an independent reviewer).
 Machine-readable companion: docs/VALIDATION-RESULTS.json.
 Aggregated from committed evidence. Author/CI evidence is not external validation; external, pilot, and production stay NOT_PROVEN until real evidence exists. Publish pass or fail.
 
