@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 // Strategic simplification 27 Dec 2026: primary nav is the three pillars only.
-const pages = ['index.html','start.html','compare.html','dashboard.html','evidence.html','judge.html','live.html','verify.html'];
+const pages = ['index.html','start.html','compare.html','evidence.html','judge.html','live.html','verify.html']; // dashboard: enterprise sidebar (28 Dec brief), tested separately
 test('every HTML page: primary nav Protect/Recover/Evidence only, rest under More', () => {
   for (const f of pages) {
     const s = readFileSync(f, 'utf8');

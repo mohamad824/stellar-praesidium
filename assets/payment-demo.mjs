@@ -27,12 +27,12 @@ export const DEMO_RECIPIENT = 'GAAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBA
 // not real transactions. Recipients are checksum-valid test
 // vectors so the demo never teaches a fake address format.
 export const DEMO_PAYMENTS = [
-  { ref: 'seller-1042-june', recipient: 'GAAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQDZ7H', amount: '250.00', asset: 'USDC', status: 'verified',  ts: '2026-06-30 09:14', evidence: 'sim-tx-8f31' },
-  { ref: 'seller-1043-june', recipient: 'GABAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEJXA', amount: '180.50', asset: 'USDC', status: 'ready',     ts: '2026-06-30 09:15', evidence: null },
-  { ref: 'seller-1044-june', recipient: 'GABQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQHGPC', amount: '320.00', asset: 'USDC', status: 'blocked',   ts: '2026-06-30 09:15', evidence: null },
-  { ref: 'seller-1045-june', recipient: 'GACAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAJJHP', amount: '95.25',  asset: 'USDC', status: 'unknown',   ts: '2026-06-30 09:16', evidence: 'sim-tx-91aa' },
-  { ref: 'seller-1046-june', recipient: 'GACQKBIFAUCQKBIFAUCQKBIFAUCQKBIFAUCQKBIFAUCQKBIFAUCQKG7N', amount: '410.00', asset: 'USDC', status: 'attention', ts: '2026-06-30 09:17', evidence: null },
-  { ref: 'seller-1047-june', recipient: 'GADAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDANWXK', amount: '60.00',  asset: 'XLM',  status: 'verified',  ts: '2026-06-30 09:18', evidence: 'sim-tx-77c2' },
+  { ref: 'seller-1042-june', channel: 'API', recipient: 'GAAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQDZ7H', amount: '250.00', asset: 'USDC', status: 'verified',  ts: '2026-06-30 09:14', evidence: 'sim-tx-8f31' },
+  { ref: 'seller-1043-june', channel: 'API', recipient: 'GABAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEJXA', amount: '180.50', asset: 'USDC', status: 'ready',     ts: '2026-06-30 09:15', evidence: null },
+  { ref: 'seller-1044-june', channel: 'Worker retry', recipient: 'GABQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQHGPC', amount: '320.00', asset: 'USDC', status: 'blocked',   ts: '2026-06-30 09:15', evidence: null },
+  { ref: 'seller-1045-june', channel: 'Manual resend', recipient: 'GACAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAJJHP', amount: '95.25',  asset: 'USDC', status: 'unknown',   ts: '2026-06-30 09:16', evidence: 'sim-tx-91aa' },
+  { ref: 'seller-1046-june', channel: 'Worker retry', recipient: 'GACQKBIFAUCQKBIFAUCQKBIFAUCQKBIFAUCQKBIFAUCQKBIFAUCQKG7N', amount: '410.00', asset: 'USDC', status: 'attention', ts: '2026-06-30 09:17', evidence: null },
+  { ref: 'seller-1047-june', channel: 'API', recipient: 'GADAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDANWXK', amount: '60.00',  asset: 'XLM',  status: 'verified',  ts: '2026-06-30 09:18', evidence: 'sim-tx-77c2' },
 ];
 
 export function summarize(payments) {

@@ -8,25 +8,41 @@
 <link rel="stylesheet" href="assets/praesidium.css">
 </head><body>
 <a class="skip" href="#main">Skip to main content</a>
-<header class="topnav"><div class="wrap">
-<a class="brand" href="index.html"><span class="mark" aria-hidden="true">P</span>Stellar Praesidium</a>
+<div class="shell">
+<aside class="sidebar">
+<a class="brand" href="index.html"><span class="mark" aria-hidden="true">P</span><span>Stellar<br>Praesidium</span></a>
 <nav aria-label="Primary">
-<a href="#protect">Protect</a>
-<a href="#recovery">Recover</a>
-<a href="#payment-evidence">Evidence</a>
-<details class="nav-advanced"><summary>More</summary>
+<p class="side-group tier1-label">Core <span class="tier-badge">Primary</span></p>
+<a href="#overview" aria-current="page">Overview</a>
+<a href="#protect" class="side-core">Protect</a>
+<a href="#recovery" class="side-core">Recover</a>
+<a href="#verify" class="side-core">Verify</a>
+<p class="side-group">Operations <span class="tier-badge secondary">Secondary</span></p>
+<a href="#verify">Payment Activity</a>
+<a href="#recovery">Exceptions</a>
+<a href="#batch">Reconciliation</a>
+<p class="side-group">Evidence</p>
+<a href="#payment-evidence">Evidence Timeline</a>
+<a href="evidence.html">Audit Records</a>
+<p class="side-group">System</p>
+<a href="#integrations">Integrations</a>
+<a href="#settings">Settings</a>
+<a href="start.html">Documentation</a>
+</nav>
+<p class="side-note">Non-custodial. Never holds keys, signs, or submits.</p>
+</aside>
+<div class="work">
+<header class="topbar">
+<div><p class="crumb">Dashboard / Overview</p><strong>Payment Assurance</strong></div>
+<nav class="tabs" aria-label="Dashboard sections">
 <a href="#overview" aria-current="page">Overview</a>
 <a href="#guided-demo">Guided Demo</a>
-<a href="#verify">Verify</a>
-<a href="#integrations">Integrations</a>
-<a href="#security">Security</a>
-<a href="evidence.html">Settlement evidence</a>
-<a href="start.html">Documentation</a>
-<a href="#settings">Settings</a>
-</details>
+<a href="#verify">Activity</a>
+<a href="#payment-evidence">Evidence</a>
 </nav>
+<span class="env">SIMULATION</span>
 <button class="theme-btn" id="theme" type="button" aria-pressed="false">Dark theme</button>
-</div></header>
+</header>
 <main id="main">
 <p><span class="env">SIMULATION — DEMO DATA</span>
 <span class="env testnet">REAL TESTNET</span> evidence lives on the
@@ -38,11 +54,19 @@ payment going twice, investigates unclear outcomes instead of resending, and
 proves settlement from Stellar ledger evidence. <b>It never holds keys, never
 signs, and never submits</b> — you approve every payment in your own wallet.</p>
 <p class="hint"><b>Is this payment safe? Has it already been paid? What if the result is uncertain? Can settlement be verified?</b></p>
-<ul class="benefits">
-<li><span class="pillar">Protect</span><p>Prevent duplicate execution.</p><p class="sub">One payout, one execution permission — across API, worker, and manual channels.</p><p><a href="#protect">Protect a payout →</a></p></li>
-<li><span class="pillar">Recover</span><p>Recover uncertain payment outcomes.</p><p class="sub">UNKNOWN is investigated from ledger evidence, never blindly resent.</p><p><a href="#recovery">Recover a payment →</a></p></li>
-<li><span class="pillar">Verify</span><p>Verify actual settlement.</p><p class="sub">Ledger evidence and a receipt anyone can check.</p><p><a href="#verify">Verify settlement →</a></p></li>
-</ul>
+<section aria-labelledby="tier1-h"><p class="tier-kicker"><span class="tier-badge">Primary features</span> Tier 1 — Core Payment Assurance</p>
+<h2 id="tier1-h" class="tier-title">The three reasons to use Praesidium</h2>
+<ul class="benefits tier1">
+<li><span class="pillar">Protect</span><p>Prevent duplicate execution.</p><p class="sub">Payment validation, cross-channel intent protection, conflict detection, and one execution permission per obligation.</p><p class="tier-status"><span class="status ok">Gate active in demo</span></p><p><a class="btn" href="#protect">Protect a payout →</a></p></li>
+<li><span class="pillar">Recover</span><p>Recover uncertain payment outcomes.</p><p class="sub">UNKNOWN investigation, retry protection, and operator decision support — never a blind resend.</p><p class="tier-status"><span class="status unknown">UNKNOWN held</span></p><p><a class="btn" href="#recovery">Recover a payment →</a></p></li>
+<li><span class="pillar">Verify</span><p>Verify actual settlement.</p><p class="sub">Stellar ledger verification, receipt validation, and evidence integrity anyone can re-check.</p><p class="tier-status"><span class="status ok">Receipt verifier available</span></p><p><a class="btn" href="#verify">Verify settlement →</a></p></li>
+</ul></section>
+<section aria-labelledby="ops-h" class="ops"><p class="tier-kicker"><span class="tier-badge secondary">Secondary</span> Payment Operations</p>
+<h2 id="ops-h" class="tier-title">Operations summary <span class="env">SIMULATION — DEMO DATASET</span></h2>
+<p class="hint">Counts below are computed live from the labelled demo dataset on this page — not production metrics, not customer data.</p>
+<div class="ops-grid" id="ops-grid"></div>
+<div class="ops-chart card"><h3>Demo payments by status</h3><div id="ops-chart" role="img" aria-label="Bar chart of simulated demo payments by status"></div></div>
+</section>
 <p><a class="btn" href="#guided-demo">▶ Start the guided demo</a>
 <a class="btn alt" href="compare.html">See the difference vs SDP/Horizon</a></p>
 
@@ -177,10 +201,18 @@ labelled; the address checksum check inside it is real.</p>
 </div>
 <div class="tablewrap" tabindex="0" role="region" aria-label="Recent payment activity table"><table>
 <caption class="hint" style="text-align:left;padding:10px 12px">Simulated recent payment activity</caption>
-<thead><tr><th scope="col">Reference</th><th scope="col">Recipient</th><th scope="col" class="num">Amount</th><th scope="col">Status</th><th scope="col">Time</th><th scope="col">Evidence</th><th scope="col">Action</th></tr></thead>
+<thead><tr><th scope="col">Payment ID</th><th scope="col">Recipient</th><th scope="col" class="num">Amount</th><th scope="col">Channel</th><th scope="col">Status</th><th scope="col">Last updated</th><th scope="col">Evidence</th><th scope="col">Action</th></tr></thead>
 <tbody id="rows"></tbody></table></div>
 <div class="empty" id="empty" hidden>No payments match. Clear the search or filter to see the demo activity again.</div>
 </section>
+
+<section aria-labelledby="tier2-h"><p class="tier-kicker"><span class="tier-badge secondary">Secondary features</span> Tier 2 — Operational Support</p>
+<h2 id="tier2-h" class="tier-title">Support that strengthens the core</h2>
+<div class="tier2-grid">
+<div class="card"><h3>Payment Operations</h3><p class="hint">Batch safety gate (READY / BLOCKED / REVIEW), payment activity, exception queue, and reconciliation — implemented in the core module, shown in simulation above.</p><p><a href="#batch">Batch &amp; reconciliation →</a> · <a href="#recovery">Exceptions →</a></p></div>
+<div class="card"><h3>Evidence &amp; Audit</h3><p class="hint">Evidence timeline, receipt inspection, and hash-sealed JSON/CSV audit export that detects tampering.</p><p><a href="#payment-evidence">Evidence timeline →</a> · <a href="verify.html">Verify a receipt →</a></p></div>
+<div class="card"><h3>Operational Insights</h3><p class="hint">Status counts from the demo dataset only (above). No production analytics exist yet — pilot 0, so none are claimed.</p><p><a href="#ops-h">Demo status counts →</a></p></div>
+</div></section>
 
 <section aria-labelledby="recovery-h" id="recovery"><h2 id="recovery-h">Recover Payments — when the outcome is UNKNOWN</h2>
 <div class="card">
@@ -283,8 +315,9 @@ In the real product you would approve this payment in your own wallet.</p>
 Demo data on this page is simulation; real testnet evidence is labelled and linked.
 Pilot 0 · independent reviewer 0 · no security audit yet.</footer>
 </main>
+</div></div>
 <script type="module">
-import { DEMO_PAYMENTS, DEMO_RECIPIENT, STATUS_META, classifyDemoPayment,
+import { DEMO_PAYMENTS, summarize, DEMO_RECIPIENT, STATUS_META, classifyDemoPayment,
   filterPayments, escapeHtml as esc, investigateHorizonTransaction, runDemoScenario, runJudgeDemo, JUDGE_DEMO_STATUSES, JUDGE_DEMO_STATUS_LABELS, CANONICAL_PAYMENT, validateBackendUrl, renderBackendPaymentsHtml }
   from './assets/payment-demo.mjs';
 const $ = (id) => document.getElementById(id);
@@ -295,7 +328,7 @@ function renderRows() {
   const rows = filterPayments(DEMO_PAYMENTS, { query: $('q').value, status: $('status-filter').value, sort: $('sort').value });
   $('rows').innerHTML = rows.map((p) => `<tr>
     <td class="mono">${esc(p.ref)}</td><td class="mono">${esc(p.recipient.slice(0, 10))}…</td>
-    <td class="num">${esc(p.amount)} ${esc(p.asset)}</td><td>${statusHtml(p.status)}</td>
+    <td class="num">${esc(p.amount)} ${esc(p.asset)}</td><td>${esc(p.channel || '—')}</td><td>${statusHtml(p.status)}</td>
     <td>${esc(p.ts)}</td><td>${p.evidence ? `<span class="mono">${esc(p.evidence)}</span>` : '—'}</td>
     <td><button class="btn alt" type="button" data-detail="${esc(p.ref)}">View details</button></td></tr>`).join('');
   $('empty').hidden = rows.length > 0;
@@ -482,7 +515,30 @@ $('guided-next').addEventListener('click', () => { if (guidedIndex < guidedSteps
 $('guided-restart').addEventListener('click', () => { guidedIndex = -1; renderGuided(); $('guided-next').focus(); });
 renderGuided();
 
-// Theme: dark product default; an explicit toggle choice persists
+
+// Operations summary + status chart, computed from the labelled
+// demo dataset only (SIMULATION — never production metrics).
+{
+  const s = summarize(DEMO_PAYMENTS);
+  const cards = [
+    ['Total payment intents', s.total], ['Allowed executions', s.ready + s.verified],
+    ['Blocked before signing', s.blocked], ['UNKNOWN cases', s.unknown],
+    ['Verified settlements', s.verified],
+  ];
+  $('ops-grid').innerHTML = cards.map(([l, n]) =>
+    `<div class="card ops-card"><div class="ops-n">${n}</div><div class="ops-l">${l}</div></div>`).join('');
+  const max = Math.max(1, s.ready, s.attention, s.blocked, s.unknown, s.verified);
+  $('ops-chart').innerHTML = ['ready','attention','blocked','unknown','verified'].map((k) =>
+    `<div class="bar-row"><span>${STATUS_META[k].label}</span><span class="bar"><i style="width:${(s[k]/max)*100}%"></i></span><b>${s[k]}</b></div>`).join('');
+}
+// Sidebar/topbar active state follows the section being opened.
+document.querySelectorAll('.sidebar nav a[href^="#"], .tabs a').forEach((a) =>
+  a.addEventListener('click', () => {
+    document.querySelectorAll('.sidebar nav a, .tabs a').forEach((x) => x.removeAttribute('aria-current'));
+    a.setAttribute('aria-current', 'page');
+  }));
+
+// Theme: light product default (Zul); an explicit toggle choice persists
 // so returning judges keep their setting.
 function applyTheme(light, persist) {
   document.documentElement.dataset.theme = light ? '' : 'dark';

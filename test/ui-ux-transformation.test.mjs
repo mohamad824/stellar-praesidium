@@ -66,8 +66,11 @@ test('status semantics: duplicate risk is never UNKNOWN', () => {
 });
 
 test('shared navigation, guided-first hierarchy, responsive and accessibility hooks', () => {
-  for (const page of [home, dash]) for (const label of ['Protect','Recover','Evidence','More'])
-    assert.ok(page.includes(label), label);
+  for (const label of ['Protect','Recover','Evidence','More'])
+    assert.ok(home.includes(label), label);
+  // dashboard: enterprise sidebar supersedes More (28 Dec brief)
+  for (const label of ['Protect','Recover','Verify','class="sidebar"','class="tabs"'])
+    assert.ok(dash.includes(label), label);
   assert.ok(home.includes("dashboard.html#guided-demo"));
   assert.ok(dash.includes('id="guided-demo"')); assert.ok(dash.includes('id="payment-evidence"'));
   for (const x of ['@media(max-width:768px)','@media(max-width:390px)','prefers-reduced-motion',

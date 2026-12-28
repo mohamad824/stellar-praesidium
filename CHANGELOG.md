@@ -4,14 +4,22 @@ Five most recent updates. Full history: git log. Product workflow
 throughout: **PROTECT → RECOVER → VERIFY**. Pilot 0, independent
 reviewer 0, not production-ready.
 
-## ## 28 Dec 2026 — Light theme primary, dashboard on new UI/UX
+## 28 Dec 2026 — Enterprise dashboard: Tier 1 dominant, Tier 2 support
+Sidebar (Core/Operations/Evidence/System) + topbar tabs; three large
+Tier 1 PROTECT/RECOVER/VERIFY panels; Tier 2 operational support cards;
+operations summary and status chart computed from the labelled demo
+dataset (SIMULATION, no production analytics claimed). Light theme
+remains primary. Presentation only.
+JS 736 pass / 0 fail / 35 skipped; Rust 65.
+
+## 28 Dec 2026 — Light theme primary, dashboard on new UI/UX
 Light theme is now the default on every page (dark opt-in via toggle);
 judge, live, verify, and start migrated from inline dark styles to the
 shared design system. Dashboard hero uses the new benefit cards with
 direct Protect/Recover/Verify actions. Presentation only.
 JS 734 pass / 0 fail / 35 skipped; Rust 65.
 
-28 Dec 2026 — Professional UI/UX redesign
+## 28 Dec 2026 — Professional UI/UX redesign
 Concise hero ("Protect Every Stellar Payout."), one primary CTA
 (Explore Live Demo), three benefit cards, compact nav with clear
 active state, Payment Evidence page with its own identity and
@@ -30,10 +38,3 @@ no longer collide with null/{}), decision receipts refuse malformed
 fields, non-finite clocks refuse before any claim, and the evidence
 timeline reports UNKNOWN on contradictory or unbound ledger evidence
 instead of SUCCESS. JS 730 pass / 0 fail / 35 skipped; Rust 65.
-## 28 Dec 2026 — Documentation reduction to judge/technical/evidence/archive
-Market, commercial, innovation, onboarding, and pilot documents each
-merged into one authoritative document (MARKET-FIT,
-INNOVATION-DIFFERENTIATION, OPERATOR, PILOT-KIT); benchmark, x402,
-and Soroban records archived as historical evidence in
-`docs/archive/`; unused documents deleted. README, evidence, and
-security documents retained. Index: `docs/INDEX.md`.

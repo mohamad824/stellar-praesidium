@@ -53,7 +53,7 @@ test('redesign: light theme is primary on every page, dashboard uses new UI', ()
     assert.doesNotMatch(html, /color-scheme:dark|--bg:#0/, p + ' no inline dark theme');
   }
   const dash = read('dashboard.html');
-  assert.ok(dash.includes('class="benefits"'), 'dashboard benefit cards');
+  assert.ok(dash.includes('class="benefits tier1"'), 'dashboard benefit cards');
   for (const b of ['Prevent duplicate execution.','Recover uncertain payment outcomes.',
                    'Verify actual settlement.']) assert.ok(dash.includes(b), b);
   assert.match(dash, /praesidium-theme'\) !== 'dark'/, 'dashboard light by default');

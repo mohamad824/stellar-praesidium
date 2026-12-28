@@ -66,9 +66,11 @@ test('ux-ui: design system tokens, themes, responsive, reduced motion', () => {
   assert.ok(css.includes('@media(max-width:520px)') && css.includes('@media(max-width:860px)'));
   assert.ok(css.includes('prefers-reduced-motion'));
   assert.ok(css.includes(':focus-visible'), 'visible keyboard focus');
-  for (const page of [index, start, dashboard])
+  for (const page of [index, start])
     assert.ok(page.includes('assets/praesidium.css') && page.includes('class="topnav"'),
       'every main page uses the shared design system and nav');
+  assert.ok(dashboard.includes('assets/praesidium.css') && dashboard.includes('class="sidebar"'),
+    'dashboard uses shared design system + enterprise sidebar');
   // Technical UI/UX pass 28 Dec 2026.
   assert.ok(css.includes('color-scheme:light') && css.includes('scroll-margin-top'),
     'theme-aware controls + anchor offset under sticky nav');
