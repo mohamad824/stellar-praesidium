@@ -47,13 +47,23 @@ export function validateBatchSafety(entries,
       amountStroops: c.amountStroops, network: c.network,
       memo: c.memo, memoType: c.memoType });
   const seed = (canon, ref) => {
-    byObligation.set(canon.canonical.obligationId,
-      { hash: canon.canonicalPayloadHash, ref });
+    // First claim wins: a later row never overwrites the obligation
+    // or payload already seeded for this tenant.
+    if (!byObligation.has(canon.canonical.obligationId))
+      byObligation.set(canon.canonical.obligationId,
+        { hash: canon.canonicalPayloadHash, ref });
     const k = payloadKey(canon.canonical);
     if (!byPayload.has(k)) byPayload.set(k, ref);
   };
   for (const e of existing) {
-    const c = canonicalPaymentIntent({ tenantId, network, ...e });
+    // Tenant isolation: an existing obligation explicitly belonging
+    // to another tenant is not this batch's claim — it must neither
+    // block nor overwrite this tenant's obligations. Only an
+    // explicit same-tenant (or tenantless, caller-scoped) existing
+    // obligation seeds the gate, under the batch tenant.
+    if (!isObj(e) || (e.tenantId && e.tenantId !== tenantId)) continue;
+    const c = canonicalPaymentIntent(
+      { ...e, tenantId, network: e.network ?? network });
     if (c.ok) seed(c, e.obligationId);
   }
   const results = entries.map((entry, index) => {
@@ -157,11 +167,19 @@ const memoKey = (r, fromLedger) => {
   const m = fromLedger ? ledgerMemo(r) : normalizeMemo(r);
   return m.ok ? `${m.memoType}:${m.memo}` : `invalid:${r.memoType ?? r.memo_type ?? ''}:${r.memo ?? ''}`;
 };
-const payKey = (r, fromLedger = false) => [senderOf(r),
+// Length-prefixed field serialization: a plain delimiter join is
+// ambiguous when a field itself contains the delimiter (memo text,
+// asset labels), so shifting a delimiter across a field boundary
+// could collide two different payments into one key. Prefixing
+// every field with its length makes the encoding injective.
+const lengthPrefixed = fields => fields
+  .map(f => { const s = String(f ?? ''); return `${s.length}:${s}`; })
+  .join('');
+const payKey = (r, fromLedger = false) => lengthPrefixed([senderOf(r),
   destinationOf(r), r.destinationMuxedId ?? r.muxedId ?? r.muxed_id ?? '',
   assetLabel(r),
   String(amountStroops(r.amount) ?? `invalid:${r.amount}`),
-  memoKey(r, fromLedger)].join('|');
+  memoKey(r, fromLedger)]);
 
 /**
  * VERIFY — deterministic, exact batch reconciliation. Amounts compare
@@ -174,7 +192,10 @@ const payKey = (r, fromLedger = false) => [senderOf(r),
  * (real Stellar transactions do not carry one). Two identical
  * expected obligations matched by two identical ledger payments are
  * both MATCHED (legitimate recurring payouts); only the excess
- * beyond the expected count is duplication. The same ledger hash
+ * beyond the expected count is duplication. Only an explicit
+ * successful === true is settlement evidence: a missing, null, or
+ * non-boolean successful flag is unknown outcome evidence and makes
+ * the row UNRESOLVED, never MATCHED or DUPLICATED. The same ledger hash
  * listed twice is duplicate evidence, not a duplicate payment, and
  * is de-duplicated before matching. A remaining ledger payment that
  * nearly matches an unmatched obligation (same sender/destination/
@@ -213,7 +234,7 @@ export function reconcileBatch(expected, ledgerTxs = []) {
       return;
     }
     const good = (pool.get(row._key) ?? [])
-      .find(tx => !consumed.has(tx) && tx.successful !== false);
+      .find(tx => !consumed.has(tx) && tx.successful === true);
     if (good) {
       consumed.add(good);
       row.status = 'MATCHED'; row.hash = good.hash ?? null;
@@ -233,7 +254,7 @@ export function reconcileBatch(expected, ledgerTxs = []) {
     if (row.status === 'MATCHED') lastMatchedByKey.set(row._key, row);
   for (const [key, row] of lastMatchedByKey) {
     const excess = (pool.get(key) ?? [])
-      .filter(tx => !consumed.has(tx) && tx.successful !== false);
+      .filter(tx => !consumed.has(tx) && tx.successful === true);
     if (!excess.length) continue;
     for (const tx of excess) consumed.add(tx);
     row.status = 'DUPLICATED';
@@ -245,19 +266,37 @@ export function reconcileBatch(expected, ledgerTxs = []) {
       + 'amount and memo type+value; only one was expected — '
       + 'duplicate payout evidence from ledger attributes alone';
   }
-  // Pass 3: mismatch / failed-only / missing for the rest.
+  // Pass 3: unknown-status / mismatch / failed-only / missing.
+  // Only successful === true (pass 1/2) proves settlement and only
+  // successful === false proves failure. A missing, null, or
+  // non-boolean flag is unknown evidence: the row is UNRESOLVED,
+  // never MATCHED, DUPLICATED, or MISMATCHED on that evidence.
+  const unknownStatus = tx => tx.successful !== true
+    && tx.successful !== false;
   rows.forEach((row, i) => {
     if (row.status) return;
     const e = expected[i];
+    const exactUnknown = (pool.get(row._key) ?? [])
+      .find(tx => !consumed.has(tx) && unknownStatus(tx));
+    if (exactUnknown) {
+      consumed.add(exactUnknown);
+      row.status = 'UNRESOLVED'; row.hash = exactUnknown.hash ?? null;
+      row.ledger = exactUnknown.ledger ?? null;
+      row.detail = 'a ledger payment matches every attribute but its '
+        + 'successful flag is missing or not a boolean; settlement is '
+        + 'unproven — investigate, never blindly retry';
+      return;
+    }
     const tagged = sorted.find(tx => !consumed.has(tx)
       && e.obligationId && tx.obligationId === e.obligationId);
-    const near = tagged ?? sorted.find(tx => !consumed.has(tx)
-      && tx.successful !== false
-      && senderOf(tx) && senderOf(tx) === senderOf(e)
+    const nearMatch = tx => senderOf(tx) && senderOf(tx) === senderOf(e)
       && destinationOf(tx) === destinationOf(e)
       && memoKey(tx, true) === memoKey(e)
       && (assetLabel(tx) === assetLabel(e)
-        || amountStroops(tx.amount)?.toString() === row.amountStroops));
+        || amountStroops(tx.amount)?.toString() === row.amountStroops);
+    const near = (tagged?.successful === true ? tagged : null)
+      ?? sorted.find(tx => !consumed.has(tx)
+        && tx.successful === true && nearMatch(tx));
     if (near) {
       consumed.add(near);
       row.status = 'MISMATCHED'; row.hash = near.hash ?? null;
@@ -266,8 +305,25 @@ export function reconcileBatch(expected, ledgerTxs = []) {
         + 'with this memo differs in asset/issuer or exact amount';
       return;
     }
+    // A near unknown-status payment that exactly matches a later
+    // unresolved row belongs to that row, not to this one.
+    const exactForOther = tx => rows.some((r, j) => j !== i
+      && !r.status && r._key === payKey(tx, true));
+    const nearUnknown = (tagged && unknownStatus(tagged) ? tagged : null)
+      ?? sorted.find(tx => !consumed.has(tx)
+        && unknownStatus(tx) && nearMatch(tx) && !exactForOther(tx));
+    if (nearUnknown) {
+      consumed.add(nearUnknown);
+      row.status = 'UNRESOLVED'; row.hash = nearUnknown.hash ?? null;
+      row.ledger = nearUnknown.ledger ?? null;
+      row.detail = 'a possibly related ledger payment has no boolean '
+        + 'successful flag; neither settlement nor mismatch is proven '
+        + '— investigate, never blindly retry';
+      return;
+    }
     const failedOnly = (pool.get(row._key) ?? [])
-      .find(tx => !consumed.has(tx) && tx.successful === false);
+      .find(tx => !consumed.has(tx) && tx.successful === false)
+      ?? (tagged?.successful === false ? tagged : null);
     if (failedOnly) {
       row.status = 'UNRESOLVED'; row.hash = failedOnly.hash ?? null;
       row.ledger = failedOnly.ledger ?? null;
@@ -298,6 +354,32 @@ export function reconcileBatch(expected, ledgerTxs = []) {
 const exceptionIdOf = (tenantId, obligationId, kind) =>
   hashOf('praesidium/exception/v1', { tenantId, obligationId, kind })
     .slice(0, 24);
+
+// Explicit exception state machine, shared by both queues:
+//   OPEN / IN_REVIEW --ACKNOWLEDGE--> ACKNOWLEDGED
+//   OPEN / IN_REVIEW --other-------> IN_REVIEW
+//   ACKNOWLEDGED     --ACKNOWLEDGE--> rejected (no repeat, no
+//                                     duplicate history record)
+//   ACKNOWLEDGED     --other-------> IN_REVIEW (valid reopen: new
+//                                     evidence/escalation resumes
+//                                     investigation; settlement is
+//                                     still never fabricated)
+export const EXCEPTION_STATUSES = Object.freeze(
+  ['OPEN', 'IN_REVIEW', 'ACKNOWLEDGED']);
+const exceptionTransition = (from, decision) => {
+  if (!EXCEPTION_STATUSES.includes(from))
+    return { ok: false, code: 'INVALID_TRANSITION',
+      detail: `unknown exception status "${from}"` };
+  if (from === 'ACKNOWLEDGED' && decision === 'ACKNOWLEDGE')
+    return { ok: false, code: 'ALREADY_ACKNOWLEDGED',
+      detail: 'exception is already ACKNOWLEDGED; repeating '
+        + 'ACKNOWLEDGE appends no history — use ESCALATE, '
+        + 'REQUEST_EVIDENCE, or APPROVE_RECOVERY_INVESTIGATION '
+        + 'to reopen it' };
+  return { ok: true, from,
+    to: decision === 'ACKNOWLEDGE' ? 'ACKNOWLEDGED' : 'IN_REVIEW',
+    reopened: from === 'ACKNOWLEDGED' };
+};
 
 /**
  * RECOVER — exception & human-approval queue. Authorized operators
@@ -339,13 +421,15 @@ export class ExceptionQueue {
       && (!secondOperatorId || secondOperatorId === operatorId
         || !this.authorized.has(secondOperatorId)))
       return { ok: false, code: 'SECOND_OPERATOR_REQUIRED' };
+    const transition = exceptionTransition(item.status, decision);
+    if (!transition.ok) return transition;
     const prevHash = this.history.at(-1)?.hash ?? GENESIS_HASH;
     const record = { exceptionId, obligationId: item.obligationId,
       operatorId, secondOperatorId, decision, atMs, prevHash };
     record.hash = hashOf('praesidium/exception-decision/v1', record);
     this.history.push(record);
-    item.status = decision === 'ACKNOWLEDGE' ? 'ACKNOWLEDGED' : 'IN_REVIEW';
-    return { ok: true, record, exception: item,
+    item.status = transition.to;
+    return { ok: true, record, exception: item, transition,
       settlementFabricated: false, blindRetryAllowed: false };
   }
   open() { return [...this.items.values()]
@@ -484,6 +568,8 @@ export class PostgresExceptionQueue {
       if (!rows.length)
         return { ok: false, code: 'EXCEPTION_NOT_FOUND' };
       const item = exceptionRow(rows[0]);
+      const transition = exceptionTransition(item.status, decision);
+      if (!transition.ok) return transition;
       const last = await q(
         `SELECT seq, hash FROM praesidium_exception_history
           WHERE tenant_id=$1 ORDER BY seq DESC LIMIT 1`,
@@ -500,15 +586,13 @@ export class PostgresExceptionQueue {
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
         [this.tenantId, seq, exceptionId, item.obligationId, operatorId,
           secondOperatorId, decision, atMs, prevHash, record.hash]);
-      const status = decision === 'ACKNOWLEDGE'
-        ? 'ACKNOWLEDGED' : 'IN_REVIEW';
       const upd = await q(
         `UPDATE praesidium_exception_queue
             SET status=$3, updated_at_ms=$4
           WHERE tenant_id=$1 AND exception_id=$2 RETURNING *`,
-        [this.tenantId, exceptionId, status, atMs]);
+        [this.tenantId, exceptionId, transition.to, atMs]);
       return { ok: true, record: { seq, ...record },
-        exception: exceptionRow(upd.rows[0]),
+        exception: exceptionRow(upd.rows[0]), transition,
         settlementFabricated: false, blindRetryAllowed: false };
     });
   }

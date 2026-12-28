@@ -48,7 +48,8 @@ export { capabilityOf, isBrandedPersistent, isBrandedAsync, isPostgresShared, CA
 // Batch assurance inside the pillars: PROTECT gate, RECOVER timeline
 // + exception queue, VERIFY reconciliation + audit export.
 export { BATCH_ENTRY_RESULTS, TIMELINE_STATUSES,
-  RECONCILIATION_STATUSES, EXCEPTION_DECISIONS, validateBatchSafety,
+  RECONCILIATION_STATUSES, EXCEPTION_DECISIONS, EXCEPTION_STATUSES,
+  validateBatchSafety,
   buildEvidenceTimeline, reconcileBatch, ExceptionQueue,
   PostgresExceptionQueue, POSTGRES_EXCEPTION_QUEUE_SCHEMA_SQL,
   auditCsv, exportAuditEvidence, verifyAuditEvidence }

@@ -46,6 +46,22 @@ test('batch gate: issuer, precision, memo, muxed, cross-tenant', () => {
 test('batch gate: existing claimed obligation blocks cross-channel', () => {
   const r = gate([entry()], { existing: [entry()] });
   assert.equal(r.results[0].status, 'BLOCKED');
+  // Explicit same-tenant existing obligation seeds the gate.
+  const same = gate([entry()],
+    { existing: [entry({ tenantId: 'market' })] });
+  assert.equal(same.results[0].status, 'BLOCKED');
+  // Explicit cross-tenant existing data must not block, overwrite,
+  // or leak into this tenant's gate — the entry stays READY, and a
+  // cross-tenant row listed first cannot shadow the same-tenant
+  // claim that follows it.
+  const cross = gate([entry()],
+    { existing: [entry({ tenantId: 'other' })] });
+  assert.equal(cross.results[0].status, 'READY');
+  const shadow = gate([entry({ amount: '251.00' })],
+    { existing: [entry({ tenantId: 'other', amount: '251.00' }),
+        entry({ tenantId: 'market' })] });
+  assert.equal(shadow.results[0].status, 'BLOCKED');
+  assert.match(shadow.results[0].reasons[0], /conflicting payload/);
 });
 
 test('timeline: pending, unknown never failed, success, failed', () => {
@@ -96,6 +112,62 @@ test('reconcile: duplicated, mismatched issuer, 1-stroop mismatch', () => {
   assert.equal(stroop.rows[0].status, 'MISMATCHED');
 });
 
+test('reconcile: only successful===true settles; unknown is UNRESOLVED', () => {
+  const { obligationId, ...attrs } = expected[0];
+  // Missing, null, and non-boolean flags are unknown evidence:
+  // never MATCHED, never fully settled.
+  for (const flag of [undefined, null, 'true', 1]) {
+    const tx = { ...attrs, hash: 'a'.repeat(64), ledger: 100 };
+    if (flag !== undefined) tx.successful = flag;
+    const r = reconcileBatch([expected[0]], [tx]);
+    assert.equal(r.rows[0].status, 'UNRESOLVED', `flag=${String(flag)}`);
+    assert.equal(r.rows[0].hash, 'a'.repeat(64));
+    assert.match(r.rows[0].detail, /successful flag is missing/);
+    assert.equal(r.fullySettled, false);
+    assert.equal(r.summary.MATCHED, 0);
+    assert.equal(r.summary.UNRESOLVED, 1);
+  }
+  // A proven payment settles even when an unknown-status identical
+  // payment sorts first; the unknown excess is not duplicate proof
+  // and stays visible in unmatchedLedger.
+  const mixed = reconcileBatch([expected[0]], [
+    { ...attrs, hash: 'a'.repeat(64), successful: null },
+    { ...attrs, hash: 'b'.repeat(64), successful: true }]);
+  assert.equal(mixed.rows[0].status, 'MATCHED');
+  assert.equal(mixed.rows[0].hash, 'b'.repeat(64));
+  assert.equal(mixed.unmatchedLedger.length, 1);
+  assert.equal(mixed.unmatchedLedger[0].successful, null);
+  // Unknown-status near payment (amount differs) proves neither
+  // settlement nor mismatch.
+  const near = reconcileBatch([expected[0]], [
+    { ...attrs, amount: '251.00', hash: 'c'.repeat(64) }]);
+  assert.equal(near.rows[0].status, 'UNRESOLVED');
+  // Two identical obligations, one proven + one unknown-status
+  // payment: MATCHED + UNRESOLVED, not two MATCHED.
+  const pair = reconcileBatch(
+    [expected[0], { ...expected[0], obligationId: 'pay-1b' }],
+    [{ ...attrs, hash: 'a'.repeat(64), successful: true },
+     { ...attrs, hash: 'b'.repeat(64), successful: null }]);
+  assert.deepEqual(pair.rows.map(r => r.status),
+    ['MATCHED', 'UNRESOLVED']);
+  // Delimiter collision: shifting '|' across the sender/destination
+  // boundary (or inside memo text) must not collide two different
+  // payments into one reconciliation key — length-prefixed fields.
+  const shifted = reconcileBatch(
+    [{ obligationId: 'p', sender: 'A|B', destination: 'C',
+       asset: 'XLM', amount: '10', memo: 'x|y' }],
+    [{ sender: 'A', destination: 'B|C', asset: 'XLM', amount: '10',
+       memo: 'x|y', hash: 'd'.repeat(64), successful: true }]);
+  assert.notEqual(shifted.rows[0].status, 'MATCHED');
+  const memoShifted = reconcileBatch(
+    [{ obligationId: 'p', sender: SENDER, destination: DEST,
+       asset: 'XLM', amount: '10', memo: 'a|10' }],
+    [{ sender: SENDER, destination: DEST, asset: 'XLM',
+       amount: '10', memo: 'a', hash: 'e'.repeat(64),
+       successful: true }]);
+  assert.notEqual(memoShifted.rows[0].status, 'MATCHED');
+});
+
 test('exception queue: auth, second operator, no fabricated settlement', () => {
   const q = new ExceptionQueue({ tenantId: 'market',
     authorizedOperators: ['op-a', 'op-b'],
@@ -119,6 +191,29 @@ test('exception queue: auth, second operator, no fabricated settlement', () => {
   assert.equal(ok.ok, true);
   assert.equal(ok.settlementFabricated, false);
   assert.equal(q.history.length, 1);
+  assert.deepEqual(ok.transition,
+    { ok: true, from: 'OPEN', to: 'IN_REVIEW', reopened: false });
+  // ACKNOWLEDGE once; repeating it is rejected with no new history.
+  const ack = q.decide({ exceptionId: exception.id,
+    operatorId: 'op-a', decision: 'ACKNOWLEDGE',
+    secondOperatorId: 'op-b' });
+  assert.equal(ack.exception.status, 'ACKNOWLEDGED');
+  assert.equal(q.open().length, 0);
+  const repeat = q.decide({ exceptionId: exception.id,
+    operatorId: 'op-a', decision: 'ACKNOWLEDGE',
+    secondOperatorId: 'op-b' });
+  assert.equal(repeat.ok, false);
+  assert.equal(repeat.code, 'ALREADY_ACKNOWLEDGED');
+  assert.equal(q.history.length, 2);
+  // Reopen is valid: a non-ACKNOWLEDGE decision resumes review.
+  const reopened = q.decide({ exceptionId: exception.id,
+    operatorId: 'op-b', decision: 'REQUEST_EVIDENCE',
+    secondOperatorId: 'op-a' });
+  assert.equal(reopened.ok, true);
+  assert.equal(reopened.transition.reopened, true);
+  assert.equal(reopened.exception.status, 'IN_REVIEW');
+  assert.equal(q.open().length, 1);
+  assert.equal(q.history.length, 3);
 });
 
 test('audit export: csv, scrub secrets, tamper and stale detected', () => {
@@ -284,6 +379,25 @@ test('postgres exception queue + batch integration (CI-gated)',
       assert.equal((await restarted.history()).length, 2);
       assert.equal((await restarted.verifyHistory()).ok, true);
       assert.equal((await restarted.open())[0].status, 'IN_REVIEW');
+      // Explicit transitions: ACKNOWLEDGE once, repeat rejected
+      // with history unchanged, reopen via ESCALATE is valid.
+      const ack = await restarted.decide({
+        exceptionId: exception.id, operatorId: 'op-a',
+        decision: 'ACKNOWLEDGE', secondOperatorId: 'op-b' });
+      assert.equal(ack.exception.status, 'ACKNOWLEDGED');
+      assert.equal((await restarted.open()).length, 0);
+      assert.equal((await restarted.decide({
+        exceptionId: exception.id, operatorId: 'op-a',
+        decision: 'ACKNOWLEDGE', secondOperatorId: 'op-b' })).code,
+        'ALREADY_ACKNOWLEDGED');
+      assert.equal((await restarted.history()).length, 3);
+      const reopened = await restarted.decide({
+        exceptionId: exception.id, operatorId: 'op-b',
+        decision: 'ESCALATE', secondOperatorId: 'op-a' });
+      assert.equal(reopened.transition.reopened, true);
+      assert.equal(reopened.exception.status, 'IN_REVIEW');
+      assert.equal((await restarted.history()).length, 4);
+      assert.equal((await restarted.verifyHistory()).ok, true);
       console.log('JS PG EXCEPTION QUEUE EXECUTED: durable, atomic, '
         + 'tenant-isolated, restart re-read');
       // Full batch integration: gate -> PG cross-channel claim ->

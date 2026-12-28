@@ -150,6 +150,7 @@ export const BATCH_ENTRY_RESULTS: readonly string[];
 export const TIMELINE_STATUSES: readonly string[];
 export const RECONCILIATION_STATUSES: readonly string[];
 export const EXCEPTION_DECISIONS: readonly string[];
+export const EXCEPTION_STATUSES: readonly string[];
 export function validateBatchSafety(...args: any[]): any;
 export function buildEvidenceTimeline(...args: any[]): any;
 export function reconcileBatch(...args: any[]): any;
