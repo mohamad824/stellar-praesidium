@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: a23e14a
-timestamp: 2026-12-28T13:45:00+07:00
+commit: a6b2076
+timestamp: 2026-12-28T14:05:00+07:00
 reproduction: npm run demo:60
-result: synchronized to anchor a23e14a; JS 755 pass / 0 fail / 35 skipped operator-run; pilot 0, independent reviewer 0, no security audit, not production-ready
+result: synchronized to anchor a6b2076; JS 768 pass / 0 fail / 35 skipped operator-run; pilot 0, independent reviewer 0, no security audit, not production-ready
 validation: operator-run
 -->
 
@@ -49,14 +49,14 @@ Why trust the decisions? JavaScript runs the product; the same rules written ind
 
 ## How can I verify the demo?
 
-- **Browser, no install:** [live demo](https://mohamad824.github.io/stellar-praesidium/) (60-second flow), then the [dashboard](https://mohamad824.github.io/stellar-praesidium/dashboard.html) guided demo — the production engine decides in your browser (press API/Worker/Manual in any order; REAL ENGINE · SIMULATION payment, no money moves; receipts verifiable, tamper rejected).
+- **Browser, no install:** [live demo](https://mohamad824.github.io/stellar-praesidium/) (60-second flow), then the [dashboard](https://mohamad824.github.io/stellar-praesidium/dashboard.html) guided demo — the production engine decides in your browser (press API/Worker/Manual in any order; REAL ENGINE · SIMULATION payment, no money moves; receipts verifiable, tamper rejected; **Attack the gate** panel: race/one-stroop/cancel-resubmit against the same engine). Developer golden path: `npm run example` (package not on npm yet — git install in QUICKSTART).
 - **Terminal:** `npm ci && npm run demo:60` — offline, exit 0 only on 4/4 PASS. Innovation: `npm run demo:channels` (the same payout via API, worker retry, and manual resend — exactly one execution permission); independent processes sharing one PostgreSQL: `npm run demo:postgres:channels` (NOT RUN without a database, executed in CI). Claims and evidence: [PROOF-MATRIX.md](PROOF-MATRIX.md). Full validation: `npm run validate`.
 
 ## What is proven, simulated, and not yet validated?
 
 | Category | What it covers |
 |---|---|
-| Proven (operator-run) | JS 755 pass / 0 fail / 35 skipped (PostgreSQL suites in CI), Rust 65 pass; real testnet: 100-payment operator run, SDP 7.2.0 disbursement at ledger 6434451 (archived secondary: x402 settlement at ledger 6443840) |
+| Proven (operator-run) | JS 768 pass / 0 fail / 35 skipped (PostgreSQL suites in CI), Rust 65 pass; real testnet: 100-payment operator run, SDP 7.2.0 disbursement at ledger 6434451 (archived secondary: x402 settlement at ledger 6443840) |
 | Simulated (labelled) | The demo payment itself (engine and receipts are production code), the 500-payment scenario, browser-flow fixtures, fault injection |
 | Not yet validated | Pilot operator 0, independent reviewer 0, security audit 0, willingness-to-pay not measured, not production-ready, shared PostgreSQL is not proof of production HA |
 

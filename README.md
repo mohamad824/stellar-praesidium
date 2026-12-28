@@ -4,10 +4,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: a23e14a
-timestamp: 2026-12-28T13:45:00+07:00
+commit: a6b2076
+timestamp: 2026-12-28T14:05:00+07:00
 reproduction: npm ci && npm run demo:60 && npm test && node scripts/docs-consistency.mjs
-result: synchronized to anchor a23e14a; JS 755 pass / 0 fail / 35 skipped operator-run; pilot 0, no independent reviewer
+result: synchronized to anchor a6b2076; JS 768 pass / 0 fail / 35 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
@@ -18,7 +18,7 @@ Payment assurance infrastructure for marketplace payout operators. It prevents d
 
 ## Judge path — 60 seconds
 
-Run `npm ci && npm run demo:60` — the one judge demo command. It works offline and is labelled SIMULATION, but it runs the real decision code: a duplicate is blocked, an uncertain outcome is held, and settlement is verified. It passes only at 4/4. No PostgreSQL, no Rust needed for this demo (Rust is the decision specification, not invoked by the demo). If Stellar records cannot be reached, the result is `HORIZON_UNAVAILABLE_STALE` — unverified, never a pass.
+Run `npm ci && npm run demo:60` — the one judge demo command. It works offline and is labelled SIMULATION, but it runs the real decision code: stage 2 is the core cross-channel engine itself (API ALLOW, worker+manual DUPLICATE, changed amount CONFLICT, receipt chain verified), an uncertain outcome is held, and settlement is verified. In the browser, the dashboard's **Attack the gate** panel races 24 channels and tries four other attacks against the same engine; developers start from `npm run example` (golden path; package not on npm yet — git install, see QUICKSTART). It passes only at 4/4. No PostgreSQL, no Rust needed for this demo (Rust is the decision specification, not invoked by the demo). If Stellar records cannot be reached, the result is `HORIZON_UNAVAILABLE_STALE` — unverified, never a pass.
 
 ## The problem
 
@@ -57,7 +57,7 @@ The product is the three pillars — **PROTECT, RECOVER, VERIFY**. All other sur
 
 ## Proof and honest status
 
-- **Tests (anchor `a23e14a`):** JS suite: 755 pass / 0 fail / 35 skipped (PostgreSQL suites run in CI); Rust 65 pass / 0 fail. The anchor is the latest commit that changed product code or tests — later commits touch documentation/validation records only, so these counts describe the current code; `node scripts/docs-consistency.mjs` recomputes the anchor from git history and fails if this README cites an older one. Claim-by-claim: [docs/PROOF-MATRIX.md](docs/PROOF-MATRIX.md).
+- **Tests (anchor `a6b2076`):** JS suite: 768 pass / 0 fail / 35 skipped (PostgreSQL suites run in CI); Rust 65 pass / 0 fail. The anchor is the latest commit that changed product code or tests — later commits touch documentation/validation records only, so these counts describe the current code; `node scripts/docs-consistency.mjs` recomputes the anchor from git history and fails if this README cites an older one. Claim-by-claim: [docs/PROOF-MATRIX.md](docs/PROOF-MATRIX.md).
 - **REAL TESTNET** (real Stellar test network, run by the operator, not a simulation): a 100-payment run and an SDP disbursement at ledger 6434451. SIMULATION proves no real payment settled; CI proves no adoption; PRODUCTION use: none yet.
 - **Not yet validated:** pilot 0, independent reviewer 0, security audit 0, willingness-to-pay not measured. Not production-ready; shared PostgreSQL is not proof of production HA. Market evidence: [docs/MARKET-FIT.md](docs/MARKET-FIT.md).
 - **Who can approve signing, in plain terms:** approval can be kept in memory (one program only), in a file (one computer), or in a shared database (several computers). The exact scopes: A. In-memory unsigned authorization is single-process only. B. File-backed signed authorization and the file burn registry are cross-process on one host/shared filesystem, not multi-host. C. PostgreSQL-backed signed authorization and the PostgreSQL burn registry are shared across hosts using the same PostgreSQL database; not proof of production HA.
