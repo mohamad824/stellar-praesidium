@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 2bd26b3
+commit: 81fec46
 timestamp: 2026-12-27
 reproduction: node scripts/docs-consistency.mjs
-result: documentation navigation index at anchor 2bd26b3; JS 725 pass / 0 fail / 35 skipped operator-run; pilot 0, no independent reviewer
+result: documentation navigation index at anchor 81fec46; JS 725 pass / 0 fail / 35 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
