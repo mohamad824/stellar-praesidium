@@ -21,8 +21,9 @@ import * as S from '@stellar/stellar-sdk';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { CrossChannelIntentGuard, MemoryIntentStore, FileIntentStore,
+import { CrossChannelIntentGuard, MemoryIntentStore,
   verifyDecisionChain } from '../src/cross-channel-intent.mjs';
+import { FileIntentStore } from '../src/file-intent-store.mjs';
 
 const enc = b => S.StrKey.encodeEd25519PublicKey(Buffer.alloc(32, b));
 const NOW = Date.UTC(2026, 11, 27, 0, 0, 0);

@@ -10,7 +10,7 @@ const guide = read('docs/JUDGE-GUIDE.md');
 test('judge-first: README order is problem, solution, how, screenshot, quick start, proof', () => {
   const order = ['Never Lose Track of a Stellar Payout', '## The problem',
     '## The solution — three benefits', '## How it works',
-    'docs/ux/after-dashboard-1280.png', '## Quick start (5 steps)',
+    'docs/ux/engine-demo-1280.png', '## Quick start (5 steps)',
     '## Proof and honest status', '## Plain-language glossary',
     '## Technical documentation'];
   let last = -1;
@@ -26,7 +26,7 @@ test('judge-first: README order is problem, solution, how, screenshot, quick sta
   for (const benefit of ['Prevent duplicate payments',
     'Recover uncertain payments', 'Verify payment settlement'])
     assert.ok(front.includes(benefit), `benefit missing: ${benefit}`);
-  assert.ok(existsSync(new URL('../docs/ux/after-dashboard-1280.png', import.meta.url)),
+  assert.ok(existsSync(new URL('../docs/ux/engine-demo-1280.png', import.meta.url)),
     'README screenshot must be a real app screenshot file');
 });
 

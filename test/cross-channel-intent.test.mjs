@@ -10,9 +10,10 @@ import { join } from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import * as S from '@stellar/stellar-sdk';
-import { CrossChannelIntentGuard, MemoryIntentStore, FileIntentStore,
+import { CrossChannelIntentGuard, MemoryIntentStore,
   canonicalPaymentIntent, assessRecovery, verifyDecisionChain,
   verifyDecisionReceipt } from '../src/cross-channel-intent.mjs';
+import { FileIntentStore } from '../src/file-intent-store.mjs';
 import { runThreeChannelDemo } from '../scripts/demo-three-channels.mjs';
 
 const execFileP = promisify(execFile);
@@ -228,8 +229,11 @@ test('cross-process claim race on one host: exactly one ALLOW', async () => {
   try {
     const file = join(dir, 'intents.json');
     const child = `
-      import { CrossChannelIntentGuard, FileIntentStore }
+      import { CrossChannelIntentGuard }
         from ${JSON.stringify(new URL('../src/cross-channel-intent.mjs',
+          import.meta.url).href)};
+      import { FileIntentStore }
+        from ${JSON.stringify(new URL('../src/file-intent-store.mjs',
           import.meta.url).href)};
       const g = new CrossChannelIntentGuard(
         new FileIntentStore(process.argv[1]));

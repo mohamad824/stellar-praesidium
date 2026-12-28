@@ -23,12 +23,11 @@
 // secrets, keys, or raw business payloads.
 //
 // Coordination scope is honest per store: memory = one process,
-// file = one host (lockfile), PostgreSQL (src/stores/
-// postgres-intent.mjs) = shared database across instances. No store
-// claims distributed safety it does not have.
-import { randomUUID } from 'node:crypto';
-import { readFileSync, writeFileSync, existsSync, openSync, closeSync,
-  unlinkSync, renameSync } from 'node:fs';
+// file = one host (lockfile, src/file-intent-store.mjs — Node-only,
+// split out so this decision core is browser-safe), PostgreSQL
+// (src/stores/postgres-intent.mjs) = shared database across
+// instances. No store claims distributed safety it does not have.
+import { randomUUID } from './random-id.mjs';
 import { canonicalJson, sha256Hex, GENESIS_HASH } from './chain.mjs';
 import { validateDestination, validateAssetLabel } from './validate.mjs';
 import { brandCapability, capabilityOf } from './capability.mjs';
@@ -471,54 +470,6 @@ export class MemoryIntentStore {
       receipts: () => [...this.chain] });
   }
   receipts() { return [...this.chain]; }
-}
-
-/** Single-host file store: lockfile + reload-inside-lock + atomic
- *  rename, so two processes on one host claim exactly once and the
- *  decision chain survives restart. NOT multi-host. */
-export class FileIntentStore {
-  constructor(file) { this.file = file;
-    brandCapability(this, { persistent: true, durable: true,
-      scope: 'single-host-file' }); }
-  #load() {
-    if (!existsSync(this.file)) return { records: {}, chain: [] };
-    const doc = JSON.parse(readFileSync(this.file, 'utf8'));
-    if (!doc || typeof doc !== 'object' || !doc.records
-        || !Array.isArray(doc.chain))
-      throw new Error(`intent store malformed (fail-closed): ${this.file}`);
-    const v = verifyDecisionChain(doc.chain);
-    if (!v.ok) throw new Error(`intent decision chain invalid (fail-closed): ${v.detail}`);
-    return doc;
-  }
-  #save(doc) {
-    const tmp = `${this.file}.tmp-${process.pid}-${randomUUID()}`;
-    writeFileSync(tmp, JSON.stringify(doc, null, 2));
-    renameSync(tmp, this.file);
-  }
-  transact(fn) {
-    const lock = `${this.file}.lock`, deadline = Date.now() + 10000;
-    for (;;) {
-      try { const fd = openSync(lock, 'wx'); closeSync(fd); break; }
-      catch (e) {
-        if (e.code !== 'EEXIST' || Date.now() > deadline) throw e;
-        const until = Date.now() + 5; while (Date.now() < until);
-      }
-    }
-    try {
-      const doc = this.#load();
-      let dirty = false;
-      const out = fn({
-        get: id => doc.records[id] ?? null,
-        put: r => { doc.records[r.intentId] = r; dirty = true; },
-        lastReceipt: () => doc.chain[doc.chain.length - 1] ?? null,
-        appendReceipt: r => { doc.chain.push(r); dirty = true; },
-        receipts: () => [...doc.chain],
-      });
-      if (dirty) this.#save(doc);
-      return out;
-    } finally { try { unlinkSync(lock); } catch {} }
-  }
-  receipts() { return this.#load().chain; }
 }
 
 export class CrossChannelIntentGuard {

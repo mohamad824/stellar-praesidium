@@ -12,8 +12,9 @@ export { INTENT_DECISIONS, INTENT_STATES, RECOVERY_OUTCOMES,
   intentConflictFields, decideIntent,
   assessRecovery, transitionIntent, sealDecisionReceipt,
   verifyDecisionReceipt, verifyDecisionChain, MemoryIntentStore,
-  FileIntentStore, CrossChannelIntentGuard, amountStroops }
+  CrossChannelIntentGuard, amountStroops }
   from './cross-channel-intent.mjs';
+export { FileIntentStore } from './file-intent-store.mjs';
 export { DuplicateGuard, MemoryGuardStore, FileGuardStore, guardPlan, reservePlan, reservePlanAsync, releasePlanReservations, validateBinding } from './engines/guard.mjs';
 export { verifyBeforeSigning, verifyBeforeSigningAsync } from './engines/planner.mjs';
 export { inspectUnsignedXdr, bindPlanXdr, issueSigningAuthorization, consumeSigningAuthorization, consumeSigningAuthorizationAsync, isLiveSigningAuthorization, verifySigningAuthorization, registerSigningAuthorization, registerSigningAuthorizationAsync, signingAuthorizationRecord, signingTxFingerprint, SIGNING_AUTHORIZATION_DOMAIN, DEFAULT_SIGNING_AUTHORIZATION_TTL_MS, MAX_SIGNING_AUTHORIZATION_TTL_MS } from './signing-gate.mjs';

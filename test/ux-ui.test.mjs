@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   DEMO_PAYMENTS, STATUS_META, summarize, validatePaymentInput,
-  classifyDemoPayment, filterPayments,
+  filterPayments, createEngineDemoSession,
 } from '../assets/payment-demo.mjs';
 
 const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
@@ -12,7 +12,7 @@ const css = read('assets/praesidium.css');
 const index = read('index.html');
 const start = read('start.html');
 
-test('ux-ui: demo logic — validation, duplicate blocked, large needs attention', () => {
+test('ux-ui: form validation + real-engine decisions (no demo classifier)', () => {
   const good = { recipient: 'GAAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQDZ7H', asset: 'USDC', amount: '10.5', reference: 'r-1', memo: '' };
   assert.equal(validatePaymentInput(good).ok, true);
   assert.ok(validatePaymentInput({ ...good, recipient: 'nope' }).errors.recipient);
@@ -20,10 +20,20 @@ test('ux-ui: demo logic — validation, duplicate blocked, large needs attention
   assert.ok(validatePaymentInput({ ...good, amount: '1.12345678' }).errors.amount);
   assert.ok(validatePaymentInput({ ...good, reference: '' }).errors.reference);
   assert.ok(validatePaymentInput({ ...good, memo: 'x'.repeat(29) }).errors.memo);
-  assert.equal(classifyDemoPayment(good, []).status, 'ready');
-  assert.equal(classifyDemoPayment(good, ['r-1']).status, 'blocked', 'duplicate reference blocked before signing');
-  assert.equal(classifyDemoPayment({ ...good, amount: '5000' }, []).status, 'attention');
-  assert.equal(classifyDemoPayment({ ...good, recipient: 'bad' }, []).status, 'blocked');
+  // Decisions come from the production engine, not a demo policy:
+  // first presentation ALLOWs (any valid amount — the engine has
+  // no large-amount demo rule), the identical retry DUPLICATEs,
+  // changed terms CONFLICT, malformed input HOLDs.
+  const session = createEngineDemoSession();
+  assert.equal(session.attemptForm(good).decision, 'ALLOW');
+  assert.equal(session.attemptForm(good).decision, 'DUPLICATE',
+    'duplicate reference blocked before signing');
+  assert.equal(session.attemptForm({ ...good, amount: '5000' }).decision,
+    'CONFLICT', 'same reference, changed amount');
+  assert.equal(session.attemptForm({ ...good, reference: 'r-2',
+    amount: '5000' }).decision, 'ALLOW', 'no invented amount policy');
+  assert.equal(session.attemptForm({ ...good, reference: 'r-3',
+    recipient: 'bad' }).decision, 'HOLD');
 });
 
 test('ux-ui: summary and filtering computed from labelled demo data', () => {

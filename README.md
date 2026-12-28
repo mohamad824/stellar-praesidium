@@ -41,9 +41,9 @@ The product is the three pillars — **PROTECT, RECOVER, VERIFY**. All other sur
 
 - **PROTECT** — check the payment is valid and safe, reserve it once; repeats are blocked before signing.
 - **RECOVER** — investigate an unclear outcome from Stellar records; never resend blindly.
-- **VERIFY** — prove the outcome with ledger evidence anyone can check. **Batch payouts, same pillars:** safety gate READY/BLOCKED/REVIEW (PROTECT), evidence timeline + exception queue (RECOVER), exact stroop reconciliation (duplicate excess detected from full ledger attributes, no internal obligation id needed on the ledger transaction) + JSON/CSV audit export with CSV bound by deterministic regeneration (VERIFY); the exception queue has a durable PostgreSQL form (`PostgresExceptionQueue`, tenant-scoped, restart-safe) beside the single-process in-memory one. Memo type+value (text/id/hash/return) is bound in canonical identity. Integration: `node scripts/batch-integration.mjs` (batch gate SIMULATION → PostgreSQL cross-channel claim → durable queue → recorded REAL TESTNET ledger 6471202 reconciliation → sealed audit export; labels inside the export). Unit/CI-tested, not independently validated.
+- **VERIFY** — prove the outcome with ledger evidence anyone can check. **Batch payouts, same pillars:** safety gate READY/BLOCKED/REVIEW (PROTECT), evidence timeline + exception queue (RECOVER), exact stroop reconciliation (duplicate excess detected from full ledger attributes, no internal obligation id needed on the ledger transaction) + JSON/CSV audit export with CSV bound by deterministic regeneration (VERIFY); the exception queue has a durable PostgreSQL form (`PostgresExceptionQueue`, tenant-scoped, restart-safe) beside the single-process in-memory one. Memo type+value (text/id/hash/return) is bound in canonical identity. Integration: `node scripts/batch-integration.mjs` (batch gate SIMULATION → PostgreSQL cross-channel claim → durable queue → recorded REAL TESTNET ledger 6483203 reconciliation → sealed audit export; labels inside the export). Unit/CI-tested, not independently validated.
 
-![Praesidium dashboard, simulation data labelled](docs/ux/after-dashboard-1280.png)
+![Praesidium dashboard guided demo: production engine deciding channel attempts in the browser, simulated payment labelled](docs/ux/engine-demo-1280.png)
 
 ## Quick start (5 steps)
 

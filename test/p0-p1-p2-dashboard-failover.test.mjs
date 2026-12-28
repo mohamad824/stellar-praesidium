@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as S from '@stellar/stellar-sdk';
 import {
-  DEMO_PAYMENTS, DEMO_RECIPIENT, validatePaymentInput, classifyDemoPayment,
+  DEMO_PAYMENTS, DEMO_RECIPIENT, validatePaymentInput,
   isValidStellarAddress, escapeHtml, investigateHorizonTransaction, runDemoScenario,
 } from '../assets/payment-demo.mjs';
 import { createRestHandler, createPraesidiumServer } from '../src/rest.mjs';
@@ -85,7 +85,9 @@ test('p0/p1: demo UNKNOWN vs real Horizon clearly separated; scenario computed +
     'ops counts computed from labelled demo data; nothing sounds like real settlements');
   const steps = runDemoScenario();
   assert.equal(steps.length, 5);
-  assert.ok(steps.every(s => s.env === 'SIMULATION'));
+  assert.ok(steps.every(s => s.env.includes('REAL ENGINE')
+    && s.env.includes('SIMULATION') && s.env.includes('no money moves')),
+    'real engine, simulated payment, labelled');
   assert.deepEqual(steps.map(s => s.status), ['ready', 'blocked', 'blocked', 'unknown', 'verified']);
   assert.ok(compare.includes('Praesidium vs SDP vs Horizon'));
   assert.ok(compare.includes('Never.') && compare.includes('Pilot 0'));

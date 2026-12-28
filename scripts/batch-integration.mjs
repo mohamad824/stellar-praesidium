@@ -13,7 +13,7 @@
 //            fresh instance (restart) with history chain verified.
 //   VERIFY   reconciliation against the recorded REAL TESTNET ledger
 //            evidence (docs/e2e-external-workflow-evidence.json,
-//            operator-run 27 Dec 2026, ledger 6471202) — the ledger
+//            operator-run 28 Dec 2026, ledger 6483203) — the ledger
 //            row carries no internal obligationId, exactly like a
 //            real Stellar transaction. Not re-fetched here; the
 //            recorded hash/ledger are the evidence, labelled as such.

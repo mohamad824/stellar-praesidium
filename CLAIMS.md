@@ -88,7 +88,7 @@ across hosts sharing one PostgreSQL database.
 | Verifier classifies VERIFIED/INVALID/INCOMPLETE/EXPIRED/UNVERIFIED incl. duplicate/missing/tamper/replay | `src/verifier.mjs`, `test/verifier.test.mjs`, CLI exit codes |
 | Sample receipt/bundle downloadable; JS-built bundle verifies in Rust | `docs/sample-*.json`, Rust `sample_bundle_from_js_verifies_in_rust` |
 | 10 testnet scenarios, all proven settlements reservation-bound + digest | `docs/TESTNET-EVIDENCE-10.json`, `test/testnet-evidence-10.test.mjs`, Horizon links |
-| Dashboard/simulator/portal compute live, not hardcoded | `index.html`/`verify.html` module imports, `test/dashboard.test.mjs` |
+| Dashboard guided demo + Protect form run the production engine in the browser (any-order channels, hash-chained receipts, tamper rejected); activity rows engine-generated | `assets/engine-demo.mjs`, `src/obligation.mjs`, `test/real-engine-demo.test.mjs`, browser-graph gate in `test/dashboard.test.mjs` |
 | Internal receipt is not claimed as payment proof | verifier disclaimer, README honest limits, DEMO.md |
 
 ## V2 claims (operator-run, 25 Dec 2026)

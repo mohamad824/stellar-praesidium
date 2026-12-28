@@ -5,7 +5,7 @@
 // or cross-origin operation pagination all yield UNKNOWN-style
 // non-proof, never a settlement — and hands the structured evidence
 // to the guard, which validates it against the reservation itself.
-import { HORIZON, fetchWithTimeout, HORIZON_UNAVAILABLE_LABEL } from '../horizon.mjs';
+import { HORIZON, fetchWithTimeout, HORIZON_UNAVAILABLE_LABEL } from '../horizon-fetch.mjs';
 import { normalizeAssetLabel, HASH_RE, memoMatches }
   from './settlement-evidence.mjs';
 

@@ -14,7 +14,7 @@ import { sha256Hex } from './sha256.mjs';
 import {
   canonicalPaymentIntent, assessRecovery, verifyDecisionReceipt,
 } from './cross-channel-intent.mjs';
-import { MemoryObligationStore } from './obligation-store.mjs';
+import { MemoryObligationStore } from './obligation-store-core.mjs';
 import { fetchLedgerEvidence,
   verifySettlement as verifyLedgerOperation }
   from './engines/settlement.mjs';
@@ -478,6 +478,25 @@ export class PraesidiumClient {
   authorizeAttempt(id, { channel = 'api', nowMs = Date.now() } = {}) {
     return guardStore(() => this.store.authorize(id, { channel, nowMs }),
       { decision: 'HOLD' });
+  }
+  /**
+   * Evaluate one channel's re-presented attempt payload (28 Dec
+   * 2026): first presentation registers the obligation and
+   * authorizes; identical terms authorize against the live claim
+   * (ALLOW once, then DUPLICATE/UNKNOWN); changed material terms on
+   * the same obligation identity return CONFLICT with a chained
+   * decision receipt. Malformed attempts HOLD before any store
+   * write. This is the per-channel entry point operators actually
+   * receive payloads through — authorizeAttempt(id) remains for
+   * callers that already hold the registered obligation.
+   */
+  evaluateAttempt(input, { channel = 'api', nowMs = Date.now() } = {}) {
+    const made = createObligation(input, { nowMs });
+    if (!made.ok)
+      return { decision: 'HOLD', code: made.code ?? 'INVALID_OBLIGATION',
+        reasonCode: 'MALFORMED_ATTEMPT', errors: made.errors };
+    return guardStore(() => this.store.evaluate(made.obligation,
+      { channel, nowMs }), { decision: 'HOLD' });
   }
   recordSubmission(id, { claimId, txHash = null, uncertain = false,
     channel = 'api', nowMs = Date.now() } = {}) {

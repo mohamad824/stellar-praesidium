@@ -1,0 +1,374 @@
+// Real-engine browser demo (28 Dec 2026).
+//
+// The guided demo, the Protect form and the activity table run the
+// production decision engine in the browser: PraesidiumClient on
+// the in-memory obligation store (src/obligation.mjs +
+// src/obligation-store-core.mjs), deciding through the same
+// decideIntent reducer and sealing the same hash-chained decision
+// receipts as the Node/PostgreSQL deployment. There is no second
+// simulation classifier: press the channels in any order and the
+// ALLOW / DUPLICATE / CONFLICT / UNKNOWN / SETTLED outcomes are
+// whatever the product code decides.
+//
+// What is simulated is only the payment itself: the obligation is
+// a demo payout, no wallet signs, no transaction is submitted, no
+// money moves, and the "ledger evidence" that resolves UNKNOWN is
+// fabricated demo evidence fed to the real verifySettlement path
+// (labelled SIMULATION wherever shown; it proves the workflow, not
+// a settlement). Recorded testnet evidence is separate and real.
+import { PraesidiumClient } from '../src/obligation.mjs';
+import { MemoryObligationStore }
+  from '../src/obligation-store-core.mjs';
+import { verifyDecisionChain } from '../src/cross-channel-intent.mjs';
+import { sha256Hex } from '../src/sha256.mjs';
+
+export const ENGINE_DEMO_LABEL =
+  'REAL ENGINE · SIMULATION payment — no money moves';
+
+// Checksum-valid test vectors only — not anyone's funded accounts.
+export const DEMO_PAYER =
+  'GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF';
+export const DEMO_RECIPIENT =
+  'GAAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQDZ7H';
+export const DEMO_ISSUER =
+  'GABAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEJXA';
+export const DEMO_TENANT = 'demo-marketplace';
+
+// Canonical simulated business payment. Every judge surface uses
+// this identity; recorded testnet evidence is a separate 1 XLM
+// execution and is never relabelled as this 250 USDC scenario.
+export const CANONICAL_PAYMENT = Object.freeze({
+  id: 'seller-1048-june', recipientName: 'Seller 1048',
+  recipient: DEMO_RECIPIENT, asset: 'USDC', amount: '250.00',
+  changedAmount: '500.00', environment: 'SIMULATION',
+});
+
+const canonicalInput = (overrides = {}) => ({
+  tenantId: DEMO_TENANT, applicationId: 'payouts',
+  businessReference: CANONICAL_PAYMENT.id, payer: DEMO_PAYER,
+  beneficiary: CANONICAL_PAYMENT.recipient,
+  asset: `USDC:${DEMO_ISSUER}`, amount: CANONICAL_PAYMENT.amount,
+  network: 'testnet', memo: '', ...overrides,
+});
+
+/**
+ * One interactive engine session over the canonical obligation.
+ * attempt(channel) re-presents the payout exactly as that channel
+ * would; the first attempt in ANY order gets the one ALLOW, later
+ * identical attempts DUPLICATE (or UNKNOWN while the outcome is
+ * uncertain), changed terms CONFLICT. loseResponse() records a
+ * simulated submission whose response never arrived (UNKNOWN,
+ * fail-closed); settleWithSimulatedEvidence() feeds fabricated
+ * demo ledger evidence to the real verifySettlement path.
+ */
+export function createEngineDemoSession({ nowMs = null } = {}) {
+  const client = new PraesidiumClient(
+    { store: new MemoryObligationStore() });
+  let tick = nowMs ?? Date.now();
+  const nextMs = () => (tick += 1000);
+  let obligationId = null;
+  let claimId = null;
+  let submitted = false;
+  const log = [];
+  // Fabricated demo evidence identity, derived from the obligation
+  // so it is stable per session and obviously not a real tx hash
+  // anyone could look up as settlement proof.
+  const simHash = () => sha256Hex(
+    'praesidium/demo-simulated-ledger-evidence\n'
+    + (obligationId ?? CANONICAL_PAYMENT.id));
+  const SIM_LEDGER = 42424242;
+
+  function attempt(channel, overrides = {}) {
+    const r = client.evaluateAttempt(canonicalInput(overrides),
+      { channel, nowMs: nextMs() });
+    if (r.intentId) obligationId = r.intentId;
+    if (r.decision === 'ALLOW' && r.claimId) claimId = r.claimId;
+    const entry = { kind: 'attempt', channel,
+      decision: r.decision, reasonCode: r.reasonCode ?? null,
+      conflictFields: r.conflictFields ?? [], state: r.state ?? null,
+      errors: r.errors ?? null,
+      receiptHash: r.receipt?.receiptHash ?? null,
+      seq: r.receipt?.seq ?? null };
+    log.push(entry);
+    return { ...r, entry };
+  }
+
+  function attemptForm({ recipient, asset, amount, reference, memo }) {
+    return attempt('dashboard-form', {
+      businessReference: String(reference ?? '').trim(),
+      beneficiary: recipient,
+      asset: asset === 'USDC' ? `USDC:${DEMO_ISSUER}` : asset,
+      amount, memo: memo ?? '',
+    });
+  }
+
+  function loseResponse() {
+    if (!obligationId || !claimId)
+      return { ok: false, decision: 'HOLD',
+        reasonCode: 'NO_CLAIM_YET',
+        detail: 'No channel has been allowed yet, so there is no '
+          + 'submission whose response could be lost. Press a '
+          + 'channel first.' };
+    if (submitted)
+      return { ok: false, decision: 'UNKNOWN',
+        reasonCode: 'ALREADY_UNKNOWN',
+        detail: 'The outcome is already UNKNOWN. It stays '
+          + 'fail-closed until ledger evidence resolves it — '
+          + 'never a blind retry.' };
+    const r = client.recordSubmission(obligationId,
+      { claimId, txHash: simHash(), uncertain: true,
+        channel: 'recovery', nowMs: nextMs() });
+    if (r.ok) submitted = true;
+    const entry = { kind: 'unknown', channel: 'recovery',
+      decision: r.ok ? 'UNKNOWN' : 'HOLD',
+      reasonCode: r.reasonCode ?? null, state: r.state ?? null,
+      receiptHash: r.receipt?.receiptHash ?? null,
+      seq: r.receipt?.seq ?? null };
+    log.push(entry);
+    return { ...r, entry };
+  }
+
+  function settleWithSimulatedEvidence() {
+    if (!obligationId)
+      return { status: 'UNVERIFIED', outcome: 'NO_OBLIGATION',
+        detail: 'No attempt yet — nothing to settle.' };
+    const r = client.verifySettlement(obligationId, {
+      found: true, complete: true, operationMatches: true,
+      hash: simHash(), ledger: SIM_LEDGER, successful: true,
+    }, { channel: 'ledger-evidence', nowMs: nextMs() });
+    const settled = r.status === 'VERIFIED';
+    const entry = { kind: 'settle', channel: 'ledger-evidence',
+      decision: settled ? 'SETTLED' : 'UNKNOWN',
+      reasonCode: r.reasonCode ?? null,
+      state: settled ? 'SETTLED' : null,
+      receiptHash: r.transition?.receipt?.receiptHash ?? null,
+      seq: r.transition?.receipt?.seq ?? null };
+    log.push(entry);
+    return { ...r, entry, simulatedEvidence: {
+      hash: simHash(), ledger: SIM_LEDGER, environment: 'SIMULATION',
+    } };
+  }
+
+  const receipts = () => (obligationId
+    ? client.getAssuranceRecord(obligationId)?.receipts ?? []
+    : []);
+  const state = () => (obligationId
+    ? client.getAssuranceRecord(obligationId)?.guardRecord?.state
+      ?? null
+    : null);
+
+  return {
+    attempt, attemptForm, loseResponse, settleWithSimulatedEvidence,
+    receipts, state, log,
+    get obligationId() { return obligationId; },
+    verifyChain: () => verifyDecisionChain(receipts()),
+    // Tamper demonstration: flip one decision in a COPY of the
+    // chain; the production verifier must reject it while the
+    // untouched chain verifies.
+    tamperCheck() {
+      const chain = receipts();
+      if (!chain.length)
+        return { ok: false, detail: 'no receipts yet — press a '
+          + 'channel first', genuine: verifyDecisionChain(chain) };
+      const copy = chain.map(r => ({ ...r }));
+      copy[0] = { ...copy[0],
+        decision: copy[0].decision === 'ALLOW' ? 'DUPLICATE' : 'ALLOW' };
+      return { genuine: verifyDecisionChain(chain),
+        tampered: verifyDecisionChain(copy) };
+    },
+  };
+}
+
+export const JUDGE_DEMO_STATUSES = {
+  ALLOW: 'One execution attempt is permitted.',
+  DUPLICATE: 'The same business payment has already been claimed; this attempt is blocked.',
+  DUPLICATE_RISK: 'Multiple equivalent payment attempts could execute without protection.',
+  CONFLICT: 'The same payment identity has different material payment details.',
+  UNKNOWN: 'Submission may have occurred, but settlement is not yet confirmed.',
+  SETTLED: 'Ledger evidence confirms settlement.',
+};
+export const JUDGE_DEMO_STATUS_LABELS = {
+  ALLOW: 'ALLOW', DUPLICATE: 'DUPLICATE',
+  DUPLICATE_RISK: 'DUPLICATE RISK', CONFLICT: 'CONFLICT',
+  UNKNOWN: 'UNKNOWN', SETTLED: 'SETTLED',
+};
+
+/**
+ * The six-step guided walkthrough, computed by running the real
+ * engine through the story (fresh session per call). Step 2 is the
+ * unprotected counterfactual model — labelled SIMULATION — MODEL,
+ * the only step no engine decides, because without protection
+ * there is no decision to make.
+ */
+export function runJudgeDemo() {
+  const s = createEngineDemoSession({ nowMs: Date.UTC(2026, 5, 30, 9, 20) });
+  const p = CANONICAL_PAYMENT;
+  const first = s.attempt('api');
+  const worker = s.attempt('worker-retry');
+  const manual = s.attempt('manual-resend');
+  const conflict = s.attempt('manual-resend',
+    { amount: p.changedAmount });
+  const lost = s.loseResponse();
+  const heldRetry = s.attempt('worker-retry');
+  const settled = s.settleWithSimulatedEvidence();
+  const chain = s.verifyChain();
+  const steps = [
+    { title: 'Original marketplace payout', env: ENGINE_DEMO_LABEL,
+      status: first.decision, channel: 'API',
+      receiptHash: first.receipt?.receiptHash ?? null,
+      text: `${p.id}: ${p.amount} ${p.asset} to ${p.recipientName}. The production engine in your browser validated the obligation and gave this attempt the one execution claim (${first.decision}, receipt #${first.receipt.seq}).` },
+    { title: 'Duplicate execution risk without protection',
+      env: 'SIMULATION — MODEL', status: 'DUPLICATE_RISK',
+      channel: 'Worker Retry + Manual Retry', receiptHash: null,
+      text: `Without a shared claim, retries of ${p.id} can become separate valid Stellar transactions and could pay ${p.amount} ${p.asset} more than once. This is duplicate risk, not an uncertain settlement outcome.` },
+    { title: 'One ALLOW and two DUPLICATE decisions',
+      env: ENGINE_DEMO_LABEL,
+      status: worker.decision === 'DUPLICATE'
+        && manual.decision === 'DUPLICATE' ? 'DUPLICATE' : 'ALLOW',
+      channel: 'API · Worker Retry · Manual Retry',
+      receiptHash: manual.receipt?.receiptHash ?? null,
+      text: `For ${p.id}, API received ${first.decision}. Worker Retry received ${worker.decision} and Manual Retry received ${manual.decision} from the same engine — both stop before signing, each with its own chained receipt.` },
+    { title: 'Changed payment details produce CONFLICT',
+      env: ENGINE_DEMO_LABEL, status: conflict.decision,
+      channel: 'Manual Retry',
+      receiptHash: conflict.receipt?.receiptHash ?? null,
+      text: `${p.id} returns as ${p.changedAmount} ${p.asset} instead of ${p.amount} ${p.asset}. The engine answered ${conflict.decision} (${(conflict.conflictFields ?? []).join(', ')}) — same identity, changed material details, a person must review it.` },
+    { title: 'Response loss after submission produces UNKNOWN',
+      env: ENGINE_DEMO_LABEL, status: lost.entry.decision,
+      channel: 'Recovery',
+      receiptHash: heldRetry.receipt?.receiptHash ?? null,
+      text: `The response for ${p.id} is lost after submission. The engine holds UNKNOWN and a worker retry during UNKNOWN is answered ${heldRetry.decision} — retry remains blocked while RECOVER looks for ledger evidence. UNKNOWN is neither failed nor settled.` },
+    { title: 'Ledger evidence resolves the payment to SETTLED',
+      env: ENGINE_DEMO_LABEL,
+      status: settled.status === 'VERIFIED' ? 'SETTLED' : 'UNKNOWN',
+      channel: 'Ledger evidence',
+      receiptHash: settled.entry.receiptHash,
+      text: `Simulated ledger evidence fed to the real VERIFY path settles ${p.id}: ${p.amount} ${p.asset} to ${p.recipientName}, exactly once. The ${chain.length}-receipt hash chain verifies (${chain.ok ? 'chain OK' : 'chain BROKEN'}). Recorded testnet evidence below is separate and real.` },
+  ];
+  return steps.map(step => ({ ...step, paymentId: p.id,
+    recipient: p.recipientName, asset: p.asset, amount: p.amount,
+    changedAmount: p.changedAmount,
+    statusLabel: JUDGE_DEMO_STATUS_LABELS[step.status] }));
+}
+
+/**
+ * Guided scenario for the dashboard scenario section: same engine,
+ * dashboard status vocabulary (ready/blocked/unknown/verified).
+ */
+export function runDemoScenario() {
+  const s = createEngineDemoSession({ nowMs: Date.UTC(2026, 5, 30, 9, 30) });
+  const p = CANONICAL_PAYMENT;
+  const first = s.attempt('api');
+  const duplicate = s.attempt('worker-retry');
+  const typo = s.attempt('manual-resend',
+    { beneficiary: DEMO_RECIPIENT.slice(0, -1) + 'A' });
+  const lost = s.loseResponse();
+  const settled = s.settleWithSimulatedEvidence();
+  const map = { ALLOW: 'ready', DUPLICATE: 'blocked',
+    CONFLICT: 'attention', HOLD: 'blocked', UNKNOWN: 'unknown' };
+  return [
+    { step: '1. VALIDATE', env: ENGINE_DEMO_LABEL,
+      status: map[first.decision] ?? 'blocked',
+      receiptHash: first.receipt?.receiptHash ?? null,
+      text: `Payout ${p.id} for ${p.amount} ${p.asset}: the production engine validated the obligation (StrKey checksum included) and answered ${first.decision} — the one execution claim.` },
+    { step: '2. PROTECT', env: ENGINE_DEMO_LABEL,
+      status: map[duplicate.decision] ?? 'blocked',
+      receiptHash: duplicate.receipt?.receiptHash ?? null,
+      text: `The same obligation through the worker channel is answered ${duplicate.decision} before signing — the seller cannot be paid twice.` },
+    { step: '3. VALIDATE (typo guard, same payout)',
+      env: ENGINE_DEMO_LABEL,
+      status: map[typo.decision] ?? 'blocked', receiptHash: null,
+      text: `One changed character in the address fails the StrKey checksum inside the engine's canonicalization: ${typo.decision} (${typo.reasonCode}), nothing claimed, nothing signed.` },
+    { step: '4. RECOVER', env: ENGINE_DEMO_LABEL,
+      status: map[lost.entry.decision] ?? 'unknown',
+      receiptHash: lost.entry.receiptHash,
+      text: 'The simulated submission response never comes back: outcome UNKNOWN, held fail-closed. The real investigation below queries Horizon by transaction hash. Never blindly resend.' },
+    { step: '5. VERIFY', env: ENGINE_DEMO_LABEL,
+      status: settled.status === 'VERIFIED' ? 'verified' : 'unknown',
+      receiptHash: settled.entry.receiptHash,
+      text: 'Simulated ledger evidence through the real VERIFY path settles the payout exactly once, so the correct action is to do nothing. Real settlement proof is the Horizon investigation and the recorded testnet evidence — not this demo payment.' },
+  ];
+}
+
+/**
+ * Activity rows generated by running the engine (fixed clock, so
+ * receipts are reproducible): each row is the outcome of an actual
+ * session, labelled SIMULATION. No hardcoded status table.
+ */
+export function buildDemoActivity() {
+  const base = Date.UTC(2026, 5, 30, 9, 14);
+  const rows = [];
+  const add = (minute, row, run) => {
+    const s = createEngineDemoSession({ nowMs: base + minute * 60000 });
+    const out = run(s);
+    rows.push({ ...row, status: out.status,
+      ts: `2026-06-30 09:${String(14 + minute).padStart(2, '0')}`,
+      evidence: out.receiptHash
+        ? `receipt:${out.receiptHash.slice(0, 12)}` : null,
+      environment: 'SIMULATION' });
+  };
+  const input = (ref, recipient, amount, asset = 'USDC') => ({
+    businessReference: ref, beneficiary: recipient,
+    asset: asset === 'USDC' ? `USDC:${DEMO_ISSUER}` : asset, amount });
+  add(0, { ref: 'seller-1042-june', channel: 'API',
+    recipient: DEMO_RECIPIENT, amount: '250.00', asset: 'USDC' }, s => {
+    s.attempt('api', input('seller-1042-june', DEMO_RECIPIENT, '250.00'));
+    s.loseResponse();
+    const r = s.settleWithSimulatedEvidence();
+    return { status: r.status === 'VERIFIED' ? 'verified' : 'unknown',
+      receiptHash: r.entry.receiptHash };
+  });
+  add(1, { ref: 'seller-1043-june', channel: 'API',
+    recipient: DEMO_ISSUER, amount: '180.50', asset: 'USDC' }, s => {
+    const r = s.attempt('api',
+      input('seller-1043-june', DEMO_ISSUER, '180.50'));
+    return { status: r.decision === 'ALLOW' ? 'ready' : 'blocked',
+      receiptHash: r.receipt?.receiptHash };
+  });
+  add(1, { ref: 'seller-1044-june', channel: 'Worker retry',
+    recipient: 'GABQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQHGPC',
+    amount: '320.00', asset: 'USDC' }, s => {
+    const inp = input('seller-1044-june',
+      'GABQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQHGPC',
+      '320.00');
+    s.attempt('api', inp);
+    const r = s.attempt('worker-retry', inp);
+    return { status: r.decision === 'DUPLICATE' ? 'blocked' : 'ready',
+      receiptHash: r.receipt?.receiptHash };
+  });
+  add(2, { ref: 'seller-1045-june', channel: 'Manual resend',
+    recipient: 'GACAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAJJHP',
+    amount: '95.25', asset: 'USDC' }, s => {
+    const inp = input('seller-1045-june',
+      'GACAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAJJHP',
+      '95.25');
+    s.attempt('api', inp);
+    s.loseResponse();
+    const r = s.attempt('manual-resend', inp);
+    return { status: r.decision === 'UNKNOWN' ? 'unknown' : 'blocked',
+      receiptHash: r.receipt?.receiptHash };
+  });
+  add(3, { ref: 'seller-1046-june', channel: 'Worker retry',
+    recipient: 'GACQKBIFAUCQKBIFAUCQKBIFAUCQKBIFAUCQKBIFAUCQKBIFAUCQKG7N',
+    amount: '410.00', asset: 'USDC' }, s => {
+    const inp = input('seller-1046-june',
+      'GACQKBIFAUCQKBIFAUCQKBIFAUCQKBIFAUCQKBIFAUCQKBIFAUCQKG7N',
+      '410.00');
+    s.attempt('api', inp);
+    const r = s.attempt('worker-retry', { ...inp, amount: '820.00' });
+    return { status: r.decision === 'CONFLICT' ? 'attention' : 'ready',
+      receiptHash: r.receipt?.receiptHash };
+  });
+  add(4, { ref: 'seller-1047-june', channel: 'API',
+    recipient: 'GADAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDANWXK',
+    amount: '60.00', asset: 'XLM' }, s => {
+    s.attempt('api', input('seller-1047-june',
+      'GADAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDANWXK',
+      '60.00', 'XLM'));
+    s.loseResponse();
+    const r = s.settleWithSimulatedEvidence();
+    return { status: r.status === 'VERIFIED' ? 'verified' : 'unknown',
+      receiptHash: r.entry.receiptHash };
+  });
+  return rows;
+}

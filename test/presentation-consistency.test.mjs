@@ -17,7 +17,8 @@ test('one transaction end to end in guided scenario, simulation labelled', () =>
   const steps = runDemoScenario();
   assert.deepEqual(steps.map((s) => s.step.split(' ')[1]),
     ['VALIDATE', 'PROTECT', 'VALIDATE', 'RECOVER', 'VERIFY']);
-  assert.ok(steps.every((s) => s.env === 'SIMULATION'));
+  assert.ok(steps.every((s) => s.env.includes('REAL ENGINE')
+    && s.env.includes('SIMULATION')));
   assert.ok(read('dashboard.html').includes('seller-1048-june'));
   assert.ok(read('DEMO.md').includes('One transaction, end to end'));
 });
