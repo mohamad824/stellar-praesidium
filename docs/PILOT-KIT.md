@@ -146,6 +146,115 @@ pilot count at 0.
   reported as inconclusive, pilot count still increments only if
   the operator actually ran it; rates stay unclaimed.
 
+### Acceptance criteria — operational detail (agreed before the run)
+
+The thresholds above only become evidence under these rules, fixed
+in writing before the first gated payout. Pilot count is still 0;
+nothing here describes a pilot that has happened.
+
+**Minimum sample.** A success/failure verdict requires **all** of:
+≥300 legitimate payouts presented through the gate, ≥20 retry /
+duplicate presentations (real retries, or testnet-injected retries
+labelled as injected and reported separately), and ≥5 UNKNOWN /
+timeout cases (natural, or testnet-injected and labelled as such),
+over ≥10 business days of operation. Below any minimum the result
+is **inconclusive** by definition: counts are published, rates are
+not claimed, and the pilot does not retroactively become a success
+by lowering the bar. Every published rate carries its numerator,
+denominator, and a 95% Wilson score interval — with 300 payouts,
+3 false blocks is 1.0% with an interval that still includes rates
+well above 1%, and the write-up must say so.
+
+**False-block rate — denominator and adjudication.**
+`false-block rate = adjudicated false blocks / adjudicated
+legitimate first presentations`. The denominator is every
+legitimate payout presented through the gate for the first time
+that reached a decision; correctly blocked duplicates, changed-
+terms CONFLICTs, and payouts refused for the operator's own input
+errors (bad destination, insufficient funds, missing trustline)
+are excluded from both numerator and denominator and counted
+separately. A false block is a legitimate first presentation
+refused (`DUPLICATE`/`CONFLICT`/`HOLD` attributable to Praesidium)
+that should have been allowed. Each disputed case is adjudicated
+independently by two named people — the operator's payout-
+operations lead and the Praesidium maintainer — from the decision
+receipt and the operator's payout record, within 5 business days;
+**disagreement counts as a false block** (conservative rule), and
+every adjudication (case id, both verdicts, final) is listed in
+the published results. Duplicate settlements through the gate are
+counted the same way: numerator over the same denominator, zero
+tolerance per the thresholds above.
+
+**Publication consent (template — sign before the run, not after).**
+
+> Publication consent — Stellar Praesidium pilot
+> Operator (legal name): ______  Segment (if anonymised): ______
+> Named technical contact: ______  Date: ______
+> We agree that the pilot results — integration time, payouts
+> gated, duplicates blocked, UNKNOWNs and resolution times,
+> false blocks with adjudications, incident-cost baseline,
+> willingness-to-pay answer, and failures including a failure
+> verdict — may be published by the Praesidium project
+> [ ] under our operator name  [ ] anonymised by segment only.
+> Testnet transaction hashes from the pilot may be published;
+> mainnet hashes, account balances, beneficiary identities and
+> commercially sensitive volumes may not. We get 5 business days
+> to review the write-up for factual errors and confidential
+> information; corrections of fact are incorporated, the verdict
+> and measurements are not subject to approval. Either party may
+> withdraw this consent in writing before first publication;
+> after publication, withdrawal stops future use but cannot
+> retract copies already published. No payment or consideration
+> was exchanged for this pilot or for a favourable result.
+> Signed (operator): ______  Signed (project): ______
+
+**CSV data — retention and privacy (shadow replay and pilot data).**
+Shadow-replay CSVs are processed locally (browser tab or the
+operator's own machine) and are never uploaded to the project.
+For any CSV or export the operator does share for analysis:
+columns are limited to the documented schema
+(`obligation_id,payer,beneficiary,amount,channel,asset,outcome`);
+no secret keys (refused by the tooling), no beneficiary names,
+emails, or other personal data — pseudonymise obligation ids and
+beneficiaries before sharing. Shared raw files are held only by
+the named contacts below, used only for the pilot measurements,
+and **deleted within 30 days after the results write-up or on the
+operator's written request, whichever is sooner**; only aggregates,
+hashes, and the published write-up are retained. Suspected
+unauthorised access to shared pilot data is notified to the other
+party within 72 hours of discovery. The operator's own payout
+records remain the operator's; nothing in the pilot transfers
+ownership of operator data.
+
+**Rollback and exit.** The operator may stop the pilot at any
+time, for any reason, without penalty or fee: stop presenting new
+attempts through the gate and revert to the pre-pilot signer path
+(the gate sits beside the signer, so removal is a configuration
+change on the operator's side, target ≤1 business day). In-flight
+UNKNOWN obligations are listed and resolved from ledger evidence
+or manually by the operator before exit completes — never blindly
+resent to "clear the queue". On exit the project exports the
+operator's obligations, decision receipts and assurance records
+(JSON/CSV) to the operator, keeps the store read-only for 90 days
+for dispute resolution, then deletes or returns it as the operator
+directs. Stop rules above (duplicate settlement, key-sharing
+request, mainnet-value pressure) trigger this same exit
+immediately.
+
+**Contacts and response times (fill in before the run; the pilot
+does not start with blanks).**
+
+| Role | Name | Contact | Covers |
+|---|---|---|---|
+| Operator technical contact | ______ | ______ | integration, adjudication |
+| Operator payout-operations lead | ______ | ______ | false-block adjudication |
+| Project maintainer | ______ | ______ (repo issue tracker for non-sensitive items) | gate behaviour, write-up |
+
+Blockers (gate refusing legitimate payouts, UNKNOWN not resolving)
+are acknowledged within 1 business day; suspected security issues
+the same business day, by the fastest channel in the table, not
+only a public issue. Routine questions: 3 business days.
+
 ### Timeline and safety
 
 Week 0: recruitment + entry criteria. Week 1: testnet integration

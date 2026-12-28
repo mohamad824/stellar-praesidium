@@ -10,13 +10,19 @@ validation: operator-run
 -->
 
 
-Judges need exactly two: `npm run demo:60` (60-second offline demo) and
-`npm run validate` (full validation). Everything else is engineering
-tooling, grouped below; nothing here is required to evaluate the product.
+Judges need exactly two commands: `npm run demo:60` (60-second offline
+demo) and `npm run validate` (full validation; needs a Rust toolchain
+for the kernel step and overwrites `validation-report.json` — see
+QUICKSTART §2). The judge group below lists those two required
+commands plus four optional judge-adjacent ones (channels demo,
+PostgreSQL channels demo, developer example, passport verifier) for
+judges who want to go further; none of the four is required.
+Everything else is engineering tooling, grouped below; nothing else
+here is required to evaluate the product.
 A regression test asserts every `package.json` script appears in exactly
 one group, so this map cannot silently drift.
 
-## Judge — the only commands a judge needs
+## Judge — two required commands, plus four optional
 
 - `npm run demo:60` — `node scripts/judge-path.mjs` (the one judge demo: offline, 4/4 PASS or exit 1)
 - `npm run validate` — `node scripts/validate.mjs` (full validation: demo, JS suite, Rust, evidence verifier)

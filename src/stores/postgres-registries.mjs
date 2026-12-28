@@ -443,7 +443,7 @@ export class PostgresFencingAuthority {
       if (token !== state.highestToken)
         return refuse(`token ${token} is not the current epoch ${state.highestToken}`);
       const at = state.fenced[nodeId];
-      if (at != null && token < at)
+      if (at != null && token <= at)
         return refuse(`node ${nodeId} is fenced at ${at}`);
       if (state.holder && state.holder.nodeId !== nodeId && state.holder.token === token)
         return refuse(`holder is already ${state.holder.nodeId} at this epoch`);
@@ -454,14 +454,14 @@ export class PostgresFencingAuthority {
   async isFenced(nodeId, token) {
     const state = await this.#read();
     const at = state.fenced[nodeId];
-    return at != null && (!Number.isSafeInteger(token) || token < at);
+    return at != null && (!Number.isSafeInteger(token) || token <= at);
   }
   async validateWrite({ nodeId, token } = {}) {
     const state = await this.#read();
     if (!nodeId || !Number.isSafeInteger(token))
       return { ok: false, reason: 'write requires nodeId + integer fencing token' };
     const at = state.fenced[nodeId];
-    if (at != null && token < at)
+    if (at != null && token <= at)
       return { ok: false, reason: `node ${nodeId} fenced at token ${at}; token ${token} is dead` };
     if (!state.holder) return { ok: false, reason: 'no current token holder; failover not completed' };
     if (state.holder.nodeId !== nodeId)

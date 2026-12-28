@@ -64,9 +64,15 @@ test('UNKNOWN fails closed; only ledger evidence settles', () => {
   assert.equal(weak.status, 'UNVERIFIED');
   const strong = c.verifySettlement(obligation.id, {
     found: true, complete: true, operationMatches: true,
-    hash: HASH, ledger: 6465424, successful: true });
+    hash: HASH, ledger: 6465424, successful: true,
+    // Evidence closes after the obligation was created (dynamic,
+    // never a fixed past date): predating evidence is rejected.
+    createdAtMs: Date.now() });
   assert.equal(strong.status, 'VERIFIED');
-  assert.equal(obligation.status, 'CONFIRMED');
+  // The returned obligation is a snapshot; committed status is
+  // read back from the store's assurance record.
+  assert.equal(c.getAssuranceRecord(obligation.id).obligation.status,
+    'CONFIRMED');
 });
 
 test('recovery decisions are explicit and never blind-retry', () => {

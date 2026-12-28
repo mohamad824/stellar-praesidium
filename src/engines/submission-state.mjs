@@ -155,8 +155,9 @@ export function classifySubmission({
 // Stateful tracker: legal transitions only, evidence-gated terminal
 // states, duplicate submission refused, full audit trail.
 export class SubmissionTracker {
-  constructor({ payout = null } = {}) {
+  constructor({ payout = null, clock = () => Date.now() } = {}) {
     this.payout = payout;
+    this.clock = typeof clock === 'function' ? clock : () => Date.now();
     this.state = 'NOT_SUBMITTED';
     this.hash = null;
     this.maxTime = null;
@@ -224,6 +225,15 @@ export class SubmissionTracker {
     for (const k of ['record', 'operations', 'operationIndex',
         'lookup', 'now'])
       if (k in e) out[k] = e[k];
+    // A caller-supplied future `now` must not manufacture FAILED
+    // (envelope "expired" only in the caller's imagined future).
+    // Bound it to the tracker's real clock plus small skew; past
+    // timestamps stay usable for deterministic classification.
+    if (out.now != null) {
+      const t = out.now instanceof Date ? out.now.getTime() : NaN;
+      if (!Number.isFinite(t) || t > this.clock() + 120_000)
+        out.now = new Date(this.clock());
+    }
     return out;
   }
   confirm(evidence = {}) {

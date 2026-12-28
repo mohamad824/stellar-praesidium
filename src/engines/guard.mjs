@@ -178,7 +178,7 @@ export class MemoryGuardStore {
   findSimilar(fp, sender) { return Object.values(this.state).filter(e => e.fingerprint === fp &&
     (!sender || !e.payout?.sender || e.payout.sender === sender)); }
   insert(record) { if (this.state[record.storeKey]) return false;
-    this.state[record.storeKey] = record; return true; }
+    this.state[record.storeKey] = structuredClone(record); return true; }
   getByReservationId(id) { if (!id || typeof id !== 'string') return null;
     return Object.values(this.state).find(e => e.reservationId === id) ?? null; }
   settle(id, hash) { const e = this.getByReservationId(id);
@@ -310,7 +310,7 @@ export class DuplicateGuard {
       }
       if (!e) return { key, digest: key, fingerprint, allowed: true, blocked: false, requiresConfirmation: false,
         detail: 'No prior reservation or settlement for this sender + idempotency key.' };
-      return { key, digest: key, fingerprint, allowed: false, blocked: true, requiresConfirmation: false, existing: e,
+      return { key, digest: key, fingerprint, allowed: false, blocked: true, requiresConfirmation: false, existing: structuredClone(e),
         detail: e.status === 'settled' ? `Already settled (tx ${e.hash}) under this idempotency key; sending again would double-pay.` :
           `Already reserved by ${e.reservedBy} at ${e.reservedAt} under this idempotency key; a second send would risk double-pay.` };
     }
@@ -358,7 +358,8 @@ export class DuplicateGuard {
       // and this reserve is refused — never a double reservation.
       if (!this.store.insert(record)) {
         const e = c.key ? this.store.getByKey(c.key) : null;
-        return { ...c, reserved: false, blocked: true, existing: e,
+        return { ...c, reserved: false, blocked: true,
+          existing: e == null ? null : structuredClone(e),
           detail: e?.status === 'settled' ? `Already settled (tx ${e.hash}) under this idempotency key; sending again would double-pay.`
             : `Already reserved by ${e?.reservedBy} at ${e?.reservedAt} under this idempotency key; a second send would risk double-pay.` };
       }
@@ -398,7 +399,10 @@ export class DuplicateGuard {
     this.store.refresh?.();
     const e = this.store.getByReservationId(reservationId);
     if (!e) return null;
-    return reservationExpired(e) ? { ...e, status: 'expired' } : { ...e };
+    // Deep clone: nested payout/binding/settlement must not be
+    // mutable through the returned reference.
+    const copy = structuredClone(e);
+    return reservationExpired(e) ? { ...copy, status: 'expired' } : copy;
   }
   // Settle/release address a reservation ONLY by the unique ID reserve()
   // returned. No fingerprint fallback.

@@ -98,28 +98,33 @@ test('reconcile: matched, missing, partial, deterministic', () => {
 });
 
 test('reconcile: duplicated, mismatched issuer, 1-stroop mismatch', () => {
-  const dup = reconcileBatch([expected[0]], [
-    { ...expected[0], hash: 'a'.repeat(64), successful: true },
-    { ...expected[0], hash: 'b'.repeat(64), successful: true }]);
+  // MATCHED/DUPLICATED require a bound ledger identity: 64-hex hash,
+  // positive ledger, and network agreement on both sides.
+  const exp0 = { ...expected[0], network: 'testnet' };
+  const dup = reconcileBatch([exp0], [
+    { ...exp0, hash: 'a'.repeat(64), ledger: 100, successful: true },
+    { ...exp0, hash: 'b'.repeat(64), ledger: 101, successful: true }]);
   assert.equal(dup.rows[0].status, 'DUPLICATED');
-  const wrongIssuer = reconcileBatch([expected[0]],
-    [{ ...expected[0], asset: `USDC:${DEST}`,
-      hash: 'c'.repeat(64), successful: true }]);
+  const wrongIssuer = reconcileBatch([exp0],
+    [{ ...exp0, asset: `USDC:${DEST}`,
+      hash: 'c'.repeat(64), ledger: 100, successful: true }]);
   assert.equal(wrongIssuer.rows[0].status, 'MISMATCHED');
-  const stroop = reconcileBatch([expected[0]],
-    [{ ...expected[0], amount: '250.0000001',
-      hash: 'd'.repeat(64), successful: true }]);
+  const stroop = reconcileBatch([exp0],
+    [{ ...exp0, amount: '250.0000001',
+      hash: 'd'.repeat(64), ledger: 100, successful: true }]);
   assert.equal(stroop.rows[0].status, 'MISMATCHED');
 });
 
 test('reconcile: only successful===true settles; unknown is UNRESOLVED', () => {
-  const { obligationId, ...attrs } = expected[0];
+  const { obligationId, ...attrs } = { ...expected[0],
+    network: 'testnet' };
+  const exp0 = { ...expected[0], network: 'testnet' };
   // Missing, null, and non-boolean flags are unknown evidence:
   // never MATCHED, never fully settled.
   for (const flag of [undefined, null, 'true', 1]) {
     const tx = { ...attrs, hash: 'a'.repeat(64), ledger: 100 };
     if (flag !== undefined) tx.successful = flag;
-    const r = reconcileBatch([expected[0]], [tx]);
+    const r = reconcileBatch([exp0], [tx]);
     assert.equal(r.rows[0].status, 'UNRESOLVED', `flag=${String(flag)}`);
     assert.equal(r.rows[0].hash, 'a'.repeat(64));
     assert.match(r.rows[0].detail, /successful flag is missing/);
@@ -130,24 +135,24 @@ test('reconcile: only successful===true settles; unknown is UNRESOLVED', () => {
   // A proven payment settles even when an unknown-status identical
   // payment sorts first; the unknown excess is not duplicate proof
   // and stays visible in unmatchedLedger.
-  const mixed = reconcileBatch([expected[0]], [
-    { ...attrs, hash: 'a'.repeat(64), successful: null },
-    { ...attrs, hash: 'b'.repeat(64), successful: true }]);
+  const mixed = reconcileBatch([exp0], [
+    { ...attrs, hash: 'a'.repeat(64), ledger: 100, successful: null },
+    { ...attrs, hash: 'b'.repeat(64), ledger: 101, successful: true }]);
   assert.equal(mixed.rows[0].status, 'MATCHED');
   assert.equal(mixed.rows[0].hash, 'b'.repeat(64));
   assert.equal(mixed.unmatchedLedger.length, 1);
   assert.equal(mixed.unmatchedLedger[0].successful, null);
   // Unknown-status near payment (amount differs) proves neither
   // settlement nor mismatch.
-  const near = reconcileBatch([expected[0]], [
-    { ...attrs, amount: '251.00', hash: 'c'.repeat(64) }]);
+  const near = reconcileBatch([exp0], [
+    { ...attrs, amount: '251.00', hash: 'c'.repeat(64), ledger: 100 }]);
   assert.equal(near.rows[0].status, 'UNRESOLVED');
   // Two identical obligations, one proven + one unknown-status
   // payment: MATCHED + UNRESOLVED, not two MATCHED.
   const pair = reconcileBatch(
-    [expected[0], { ...expected[0], obligationId: 'pay-1b' }],
-    [{ ...attrs, hash: 'a'.repeat(64), successful: true },
-     { ...attrs, hash: 'b'.repeat(64), successful: null }]);
+    [exp0, { ...exp0, obligationId: 'pay-1b' }],
+    [{ ...attrs, hash: 'a'.repeat(64), ledger: 100, successful: true },
+     { ...attrs, hash: 'b'.repeat(64), ledger: 101, successful: null }]);
   assert.deepEqual(pair.rows.map(r => r.status),
     ['MATCHED', 'UNRESOLVED']);
   // Delimiter collision: shifting '|' across the sender/destination
@@ -155,16 +160,17 @@ test('reconcile: only successful===true settles; unknown is UNRESOLVED', () => {
   // payments into one reconciliation key — length-prefixed fields.
   const shifted = reconcileBatch(
     [{ obligationId: 'p', sender: 'A|B', destination: 'C',
-       asset: 'XLM', amount: '10', memo: 'x|y' }],
+       asset: 'XLM', amount: '10', memo: 'x|y', network: 'testnet' }],
     [{ sender: 'A', destination: 'B|C', asset: 'XLM', amount: '10',
-       memo: 'x|y', hash: 'd'.repeat(64), successful: true }]);
+       memo: 'x|y', hash: 'd'.repeat(64), ledger: 100,
+       network: 'testnet', successful: true }]);
   assert.notEqual(shifted.rows[0].status, 'MATCHED');
   const memoShifted = reconcileBatch(
     [{ obligationId: 'p', sender: SENDER, destination: DEST,
-       asset: 'XLM', amount: '10', memo: 'a|10' }],
+       asset: 'XLM', amount: '10', memo: 'a|10', network: 'testnet' }],
     [{ sender: SENDER, destination: DEST, asset: 'XLM',
-       amount: '10', memo: 'a', hash: 'e'.repeat(64),
-       successful: true }]);
+       amount: '10', memo: 'a', hash: 'e'.repeat(64), ledger: 100,
+       network: 'testnet', successful: true }]);
   assert.notEqual(memoShifted.rows[0].status, 'MATCHED');
 });
 
@@ -235,8 +241,10 @@ test('audit export: csv, scrub secrets, tamper and stale detected', () => {
 test('reconcile: DUPLICATED from ledger attributes, no obligationId', () => {
   // Real Stellar transactions carry no internal obligationId: strip
   // it from the ledger rows entirely.
-  const { obligationId, ...attrs } = expected[0];
-  const dup = reconcileBatch([expected[0]], [
+  const { obligationId, ...attrs } = { ...expected[0],
+    network: 'testnet' };
+  const exp0 = { ...expected[0], network: 'testnet' };
+  const dup = reconcileBatch([exp0], [
     { ...attrs, hash: 'a'.repeat(64), ledger: 100, successful: true },
     { ...attrs, hash: 'b'.repeat(64), ledger: 101, successful: true }]);
   assert.equal(dup.rows[0].status, 'DUPLICATED');
@@ -246,19 +254,19 @@ test('reconcile: DUPLICATED from ledger attributes, no obligationId', () => {
   // Two identical expected obligations + two identical ledger
   // payments = legitimate recurring payouts, both MATCHED.
   const pair = reconcileBatch(
-    [expected[0], { ...expected[0], obligationId: 'pay-1b' }],
-    [{ ...attrs, hash: 'a'.repeat(64), successful: true },
-     { ...attrs, hash: 'b'.repeat(64), successful: true }]);
+    [exp0, { ...exp0, obligationId: 'pay-1b' }],
+    [{ ...attrs, hash: 'a'.repeat(64), ledger: 100, successful: true },
+     { ...attrs, hash: 'b'.repeat(64), ledger: 101, successful: true }]);
   assert.deepEqual(pair.rows.map(r => r.status), ['MATCHED', 'MATCHED']);
   // Same hash listed twice is duplicate evidence, not a duplicate
   // payment; a failed excess attempt is not a duplicate either.
-  const sameHash = reconcileBatch([expected[0]], [
-    { ...attrs, hash: 'a'.repeat(64), successful: true },
-    { ...attrs, hash: 'a'.repeat(64), successful: true }]);
+  const sameHash = reconcileBatch([exp0], [
+    { ...attrs, hash: 'a'.repeat(64), ledger: 100, successful: true },
+    { ...attrs, hash: 'a'.repeat(64), ledger: 100, successful: true }]);
   assert.equal(sameHash.rows[0].status, 'MATCHED');
-  const failedExcess = reconcileBatch([expected[0]], [
-    { ...attrs, hash: 'a'.repeat(64), successful: true },
-    { ...attrs, hash: 'b'.repeat(64), successful: false }]);
+  const failedExcess = reconcileBatch([exp0], [
+    { ...attrs, hash: 'a'.repeat(64), ledger: 100, successful: true },
+    { ...attrs, hash: 'b'.repeat(64), ledger: 101, successful: false }]);
   assert.equal(failedExcess.rows[0].status, 'MATCHED');
   // Recorded real-testnet ledger row (no obligationId) reconciles.
   const recorded = reconcileBatch(
@@ -297,9 +305,11 @@ test('memo non-text: type+value bound in identity, gate, reconcile', () => {
   // Reconcile: id memo matches only id memo; hash memo matches the
   // Horizon base64 form of the same 32 bytes.
   const exp = [{ obligationId: 'p', sender: SENDER, destination: DEST,
-    asset: 'XLM', amount: '10', memoType: 'id', memo: '1048' }];
+    asset: 'XLM', amount: '10', memoType: 'id', memo: '1048',
+    network: 'testnet' }];
   const tx = { sender: SENDER, destination: DEST, asset: 'XLM',
-    amount: '10', hash: 'a'.repeat(64), successful: true };
+    amount: '10', hash: 'a'.repeat(64), ledger: 100,
+    network: 'testnet', successful: true };
   assert.equal(reconcileBatch(exp,
     [{ ...tx, memoType: 'id', memo: '1048' }]).rows[0].status, 'MATCHED');
   assert.notEqual(reconcileBatch(exp,

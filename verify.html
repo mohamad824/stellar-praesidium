@@ -11,11 +11,10 @@
 <nav aria-label="Primary">
 <a href="dashboard.html#protect">Protect</a>
 <a href="dashboard.html#recovery">Recover</a>
-<a href="dashboard.html#payment-evidence">Evidence</a>
+<a href="dashboard.html#verify">Verify</a>
 <details class="nav-advanced"><summary>More</summary>
 <a href="dashboard.html#overview">Overview</a>
 <a href="dashboard.html#guided-demo">Guided Demo</a>
-<a href="dashboard.html#verify">Verify</a>
 <a href="evidence.html">Settlement evidence</a>
 <a href="start.html">Plain-language guide</a>
 </details>
@@ -46,6 +45,7 @@ them to <b>INVALID</b>.</p>
 <button class="alt" id="btn-sample-bundle">Load historical sample bundle (expect EXPIRED)</button>
 <button class="alt" id="btn-sample-receipt">Load sample receipt</button>
 <button class="alt" id="btn-testnet">Load recorded testnet evidence (10)</button>
+<button class="alt" id="btn-tamper">Tamper one field &amp; re-verify</button>
 <button class="alt" id="btn-export">Export result JSON</button>
 <p>Download examples:
 <a href="docs/sample-receipt.json" download>sample-receipt.json</a> ·
@@ -53,16 +53,25 @@ them to <b>INVALID</b>.</p>
 <a href="docs/TESTNET-EVIDENCE-10.json" download>TESTNET-EVIDENCE-10.json</a></p>
 <p id="out-summary" aria-live="polite"></p>
 <pre id="out" aria-live="polite">Awaiting input. CLI equivalent: node bin/praesidium-verify.mjs &lt;file.json&gt; [--expected-head &lt;hash&gt;] [--network testnet]</pre>
-<p><a href="dashboard.html">← Dashboard</a> · <a href="evidence.html">Evidence</a></p>
+<p><a href="dashboard.html">← Dashboard</a> · <a href="evidence.html">Settlement evidence</a></p>
 <script type="module">
 import { verifyEvidence } from './src/verifier.mjs';
 let lastResult = null;
 const inp = document.getElementById('inp');
 const out = document.getElementById('out');
+function resetVerificationState() {
+  // Loading a sample/file must not inherit a previous expected
+  // head or summary — that could upgrade or mislabel the result.
+  document.getElementById('expected-head').value = '';
+  document.getElementById('out-summary').textContent = '';
+  lastResult = null;
+}
 document.getElementById('file').onchange = async e => {
+  resetVerificationState();
   inp.value = await e.target.files[0].text();
 };
 async function load(path) {
+  resetVerificationState();
   try {
     const r = await fetch(path);
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -95,6 +104,45 @@ function verify() {
     `${lastResult.status}: ${MEANING[lastResult.status] ?? 'See details below.'}`;
 }
 document.getElementById('btn-verify').onclick = verify;
+document.getElementById('btn-tamper').onclick = () => {
+  // Flip exactly one bound field, then re-verify: a genuine
+  // bundle/receipt/chain must flip to INVALID.
+  let doc;
+  try { doc = JSON.parse(inp.value); }
+  catch {
+    out.textContent = 'Load a sample (or paste evidence JSON) first — '
+      + 'then tamper one field and watch verification fail.';
+    return;
+  }
+  const bumpAmount = (holder, label) => {
+    if (!holder || typeof holder.amount !== 'string') return null;
+    const before = holder.amount;
+    holder.amount = before.replace(/\d(?=\D*$)/,
+      c => String((Number(c) + 1) % 10));
+    return holder.amount !== before
+      ? `${label}.amount ${before} → ${holder.amount}` : null;
+  };
+  let changed = bumpAmount(doc?.receipts?.[0]?.receipt, 'receipts[0].receipt')
+    || bumpAmount(doc?.receipt, 'receipt');
+  if (!changed && typeof doc?.chain?.chain?.[0]?.payload?.hash === 'string') {
+    const h = doc.chain.chain[0].payload.hash;
+    doc.chain.chain[0].payload.hash =
+      (h[0] === '0' ? '1' : '0') + h.slice(1);
+    changed = `chain[0].payload.hash ${h.slice(0, 12)}… → `
+      + `${doc.chain.chain[0].payload.hash.slice(0, 12)}…`;
+  }
+  if (!changed) {
+    out.textContent = 'No bound amount/hash field found to tamper in '
+      + 'this input — load a sample bundle, receipt, or the recorded '
+      + 'testnet evidence and try again.';
+    return;
+  }
+  inp.value = JSON.stringify(doc, null, 2);
+  verify();
+  document.getElementById('out-summary').textContent =
+    `Tampered one field (${changed}) and re-verified: `
+    + document.getElementById('out-summary').textContent;
+};
 document.getElementById('btn-sample-bundle').onclick =
   () => load('docs/sample-evidence-bundle.json');
 document.getElementById('btn-sample-receipt').onclick =

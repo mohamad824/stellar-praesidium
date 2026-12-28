@@ -23,6 +23,12 @@ export const resolveNetworkName = identifier =>
 export const networkFromPassphrase = resolveNetworkName;
 export const DEFAULT_MAX_EVIDENCE_AGE_MS = 10 * 60 * 1000;
 const CLOCK_SKEW_MS = 60 * 1000;
+// A ledger transaction that closed long before the reservation/claim
+// existed cannot be the execution of that reservation: it is a
+// pre-existing (replayed) payment with matching attributes. Ledger
+// close timestamps and operator clocks can disagree by a little, so
+// a bounded skew is allowed; anything older is refused fail-closed.
+export const EVIDENCE_PREDATES_SKEW_MS = 5 * 60 * 1000;
 export const HASH_RE = /^[0-9a-f]{64}$/;
 
 export function parseStroops(value) {
@@ -112,10 +118,22 @@ export function validateLedgerEvidence(record, evidence, {
     return reject('expired_evidence', 'Evidence fetch timestamp is in the future; refusing.');
   if (nowMs - evidence.fetchedAtMs > maxEvidenceAgeMs)
     return reject('expired_evidence', 'Evidence is stale; re-fetch from Horizon before settling.');
-  if (evidence.createdAt != null) {
-    const createdMs = Date.parse(evidence.createdAt);
+  const anchorRaw = record.reservedAt ?? record.claimedAt
+    ?? record.reservedAtMs ?? record.claimedAtMs ?? null;
+  const anchorMs = anchorRaw == null ? null
+    : typeof anchorRaw === 'number' ? anchorRaw : Date.parse(anchorRaw);
+  if (anchorRaw != null && !Number.isFinite(anchorMs))
+    return reject('malformed_reservation',
+      'Reservation timestamp is unparsable; cannot prove the ledger transaction did not predate the reservation.');
+  if (evidence.createdAt != null || anchorMs != null) {
+    const createdMs = evidence.createdAt == null ? NaN
+      : typeof evidence.createdAt === 'number' ? evidence.createdAt
+      : Date.parse(evidence.createdAt);
     if (!Number.isFinite(createdMs) || createdMs > evidence.fetchedAtMs + CLOCK_SKEW_MS)
-      return reject('malformed_evidence', 'Evidence createdAt is unparsable or after the fetch time.');
+      return reject('malformed_evidence', 'Evidence createdAt is missing, unparsable or after the fetch time; a transaction of unknown age cannot settle a reservation.');
+    if (anchorMs != null && createdMs < anchorMs - EVIDENCE_PREDATES_SKEW_MS)
+      return reject('evidence_predates_reservation',
+        'Ledger transaction closed before this reservation existed (beyond clock skew); a pre-existing payment cannot settle a later reservation.');
   }
   if (evidence.operationsComplete !== true || !Array.isArray(evidence.operations))
     return reject('partial_evidence',

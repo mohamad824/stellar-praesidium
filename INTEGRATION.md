@@ -65,6 +65,101 @@ Operator signer    Horizon / RPC ──► Stellar ledger
   proved a digest existed at a ledger, not that a verdict was
   correct; anchoring is not an active feature.
 
+## Real integration code (PostgreSQL, strict mode)
+
+Install pinned to the reviewed commit (the package is not on npm
+yet), plus the `pg` driver the operator owns — `pg` is not a
+Praesidium runtime dependency:
+
+```bash
+npm install git+https://github.com/mohamad824/stellar-praesidium.git#e2b12859dba229d9caad550590c036557d451c17
+npm install pg@^8.23.1
+```
+
+```bash
+# Strict deployment mode (opt-in; the unconfigured default is the
+# permissive single-operator mode, warned on every evaluation).
+# Production/multi-operator deployments must set these explicitly:
+export PRAESIDIUM_PRODUCTION=1
+export PRAESIDIUM_DEPLOYMENT_MODE=strict
+# Equivalent alternative: PRAESIDIUM_STRICT_DEFAULT=1 makes strict
+# the default when no mode is named. Add
+# PRAESIDIUM_REQUIRE_EXPLICIT_DEPLOYMENT_MODE=1 to fail closed when
+# no mode is configured at all. Boolean env values accept only
+# 1/true/0/false; anything else is malformed and fails closed.
+export DATABASE_URL=postgres://praesidium:***@db.internal:5432/praesidium
+```
+
+```js
+// postgres-integration.mjs — production-shaped wiring.
+// `pg` is NOT a Praesidium runtime dependency: the operator installs
+// and owns the driver, pool sizing, credentials and TLS.
+import pg from 'pg';
+import { PraesidiumClient, PostgresObligationStore,
+  assertProductionDeployment } from 'stellar-praesidium';
+
+// Fail closed at startup: with PRAESIDIUM_PRODUCTION=1 and
+// PRAESIDIUM_DEPLOYMENT_MODE=strict (see env block below) this
+// throws unless strict/multi-operator mode is really configured.
+assertProductionDeployment();
+
+const pool = new pg.Pool({
+  connectionString: process.env.DATABASE_URL, // operator-supplied
+  max: 10,
+});
+try {
+  const store = new PostgresObligationStore(pool);
+  await store.init(); // idempotent schema creation (advisory-locked)
+  // PraesidiumClient.create() also calls store.init() before use,
+  // so the explicit init above is belt-and-braces, not required.
+  const client = await PraesidiumClient.create({ store });
+
+  const made = await client.createObligation({
+    tenantId: 'my-marketplace', applicationId: 'payouts',
+    businessReference: 'seller-1048-june', // stable idempotency identity
+    payer: process.env.PAYER_ACCOUNT,       // G... (your sender)
+    beneficiary: process.env.BENEFICIARY_ACCOUNT, // G... (recipient)
+    asset: 'XLM', amount: '250.0000000', network: 'testnet', memo: '',
+  });
+  if (!made.ok) throw new Error(`obligation refused: ${made.code}`);
+  const obligation = made.obligation;
+
+  const attempt = await client.authorizeAttempt(obligation.id,
+    { channel: 'api' });
+  if (attempt.decision !== 'ALLOW') {
+    // DUPLICATE / CONFLICT / UNKNOWN / HOLD: do NOT sign. UNKNOWN is
+    // unproven, not FAILED — resolve from ledger evidence first.
+    throw new Error(`gate refused: ${attempt.decision}`);
+  }
+  // >>> SIGNER BOUNDARY: only now may YOUR wallet/SDP sign+submit.
+  // >>> Praesidium holds no keys and never signs or submits.
+  // After submission (or a lost response), record the outcome:
+  //   await client.recordSubmission(obligation.id,
+  //     { claimId: attempt.claimId, txHash, uncertain: true });
+  // then verify settlement from Horizon evidence before any retry.
+} finally {
+  await pool.end();
+}
+```
+
+Reading the flow: `createObligation` registers the stable business
+reference once in the shared store; `authorizeAttempt` grants the
+single execution claim (`ALLOW`) or refuses (`DUPLICATE` /
+`CONFLICT` / `UNKNOWN` / `HOLD`) **before** your signer sees the
+payout; a lost submission response is recorded `uncertain: true`
+and held as UNKNOWN — unproven, not FAILED — until Horizon ledger
+evidence resolves it; settlement is then verified from that
+evidence and exported as a hash-sealed passport
+(`client.exportPassport(id)` / `verifyEvidencePassport(...)`,
+integrity verifiable offline, authenticity
+`AUTHENTICITY_UNVERIFIED` unless an external anchor is pinned).
+Retries from any channel re-present the same tenant + business
+reference through the gate against the same database; a manual
+payment, a new reference, or a separate store is outside the
+boundary. Full golden path with every decision checked:
+[examples/quickstart.mjs](examples/quickstart.mjs); operator
+journey: [docs/OPERATOR.md](docs/OPERATOR.md).
+
 ## Where Praesidium stops
 
 - No custody, no keys, no signing, no submission — the operator's

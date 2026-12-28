@@ -15,6 +15,15 @@
 # (npm ci && npm run demo:60 && npm test) when node/npm exist.
 # Fresh-seed run (any seed string; recorded verbatim in the reports):
 #   RIVF_SEED=<your-own-seed> ./verify.sh        # from repo root
+# Without RIVF_SEED the run uses the AUTHOR SEED "20261225" and is
+# labelled seedSource=author-seed-default in the reports: that is a
+# reproduction of the author's run, NOT a fresh-seed blind run. An
+# outside reviewer claiming independent validation MUST set their
+# own RIVF_SEED (a seed the author never saw).
+# Fixture anchors (bundle head/count, certificate issuer key) are
+# pinned as constants in this script, OUTSIDE the fixture documents,
+# so a rewritten fixture cannot re-anchor itself: editing a fixture
+# without updating these pins fails verification here.
 # Raw results: reports/test-results.json (adversarial per-suite output
 # + blindCases.raw per-check JSON) and reports/rivf-report.json
 # (signed). Publish seed + commit + those files; author-run results
@@ -57,7 +66,10 @@ environment = {
            "machine": platform.machine()},
     "dependencies": "python3 standard library only (verifier+adversarial+blind); "
                     "no pip packages, no npm packages imported",
-    "config": {"seed": os.environ.get("RIVF_SEED", "20261225"), "full": full},
+    "config": {"seed": os.environ.get("RIVF_SEED", "20261225"),
+               "seedSource": ("reviewer-supplied" if os.environ.get("RIVF_SEED")
+                              else "author-seed-default"),
+               "full": full},
     "python": platform.python_version(),
     "platform": platform.platform(),
     "commit": git("rev-parse", "HEAD"),
@@ -71,15 +83,28 @@ environment = {
 }
 
 # --- verification of shipped fixtures (cross-language evidence) ---
+# Pinned fixture anchors -- constants in THIS script, deliberately
+# NOT read from the fixture documents. A head/count or issuer key
+# taken from the document under test proves nothing against a fully
+# rewritten fixture (self-anchoring); these pins are the external
+# anchor. If a fixture is ever regenerated, update the pins in the
+# same reviewed change and say so in the commit message.
+PINNED_BUNDLE_HEAD = ("917a9c0b1a87c56ab109b6446e40ab904ca5ab75fea5f9c1c"
+                      "5ed47a5098723d6")
+PINNED_BUNDLE_COUNT = 1
+PINNED_CERT_TRUSTED_ISSUERS = {
+    "fixture-issuer-operator-run":
+        "50578612715c3eec33b862e9279dd13995eea1f2ac51a42fd99fc94addd9a68f",
+}
 bundle = json.loads((root / "fixtures/sample-evidence-bundle.json")
                     .read_text(encoding="utf-8"))
 bundle_verdict = formats.verify_bundle(
-    bundle, NOW, expected_head=bundle["headDigest"],
-    expected_count=bundle["receiptCount"], expected_network="testnet")
+    bundle, NOW, expected_head=PINNED_BUNDLE_HEAD,
+    expected_count=PINNED_BUNDLE_COUNT, expected_network="testnet")
 cert_doc = json.loads((root / "fixtures/sample-certificate.json")
                       .read_text(encoding="utf-8"))
 cert_verdict = formats.verify_certificate(
-    cert_doc["certificate"], cert_doc["trustedIssuers"], NOW)
+    cert_doc["certificate"], PINNED_CERT_TRUSTED_ISSUERS, NOW)
 recovery_doc = json.loads((root / "fixtures/recovery-evidence.json")
                           .read_text(encoding="utf-8"))
 recovery_verdict = formats.verify_recovery_evidence(recovery_doc, NOW)
@@ -93,6 +118,11 @@ verification = {
 }
 print("Stellar Praesidium — independent verification (judge run)")
 print(f"commit: {environment['commit']}")
+if environment["config"]["seedSource"] == "author-seed-default":
+    print("seed: AUTHOR SEED default (20261225) -- reproduction only; "
+          "set RIVF_SEED=<your-own-seed> for a fresh-seed blind run")
+else:
+    print(f"seed: reviewer-supplied ({environment['config']['seed']})")
 print("No secret/account/config needed. PASS = check held; "
       "FAIL = attack accepted or evidence rejected.")
 print(f"[{'PASS' if bundle_verdict['ok'] else 'FAIL'}] evidence bundle: "

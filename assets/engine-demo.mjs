@@ -68,24 +68,38 @@ export function createEngineDemoSession({ nowMs = null } = {}) {
   const nextMs = () => (tick += 1000);
   let obligationId = null;
   const obligationIds = [];
+  // The try-it panel is about ONE canonical obligation. Track it
+  // separately so a Protect-form attempt under a different
+  // reference cannot unlock (or settle) the canonical story.
+  let canonicalId = null;
+  let canonicalClaimId = null;
   let claimId = null;
   let submitted = false;
   const log = [];
   // Fabricated demo evidence identity, derived from the obligation
   // so it is stable per session and obviously not a real tx hash
   // anyone could look up as settlement proof.
+  const targetId = () => canonicalId ?? obligationId;
+  const stateOf = id => (id
+    ? client.getAssuranceRecord(id)?.guardRecord?.state ?? null
+    : null);
   const simHash = () => sha256Hex(
     'praesidium/demo-simulated-ledger-evidence\n'
-    + (obligationId ?? CANONICAL_PAYMENT.id));
+    + (targetId() ?? CANONICAL_PAYMENT.id));
   const SIM_LEDGER = 42424242;
 
   function attempt(channel, overrides = {}) {
-    const r = client.evaluateAttempt(canonicalInput(overrides),
+    const input = canonicalInput(overrides);
+    const r = client.evaluateAttempt(input,
       { channel, nowMs: nextMs() });
     if (r.intentId) { obligationId = r.intentId;
       if (!obligationIds.includes(r.intentId))
-        obligationIds.push(r.intentId); }
-    if (r.decision === 'ALLOW' && r.claimId) claimId = r.claimId;
+        obligationIds.push(r.intentId);
+      if (input.businessReference === CANONICAL_PAYMENT.id)
+        canonicalId = r.intentId; }
+    if (r.decision === 'ALLOW' && r.claimId) { claimId = r.claimId;
+      if (input.businessReference === CANONICAL_PAYMENT.id)
+        canonicalClaimId = r.claimId; }
     const entry = { kind: 'attempt', channel,
       decision: r.decision, reasonCode: r.reasonCode ?? null,
       conflictFields: r.conflictFields ?? [], state: r.state ?? null,
@@ -106,20 +120,29 @@ export function createEngineDemoSession({ nowMs = null } = {}) {
   }
 
   function loseResponse() {
-    if (!obligationId || !claimId)
+    const id = targetId();
+    const claim = canonicalId ? canonicalClaimId : claimId;
+    if (!id || !claim)
       return { ok: false, decision: 'HOLD',
         reasonCode: 'NO_CLAIM_YET',
         detail: 'No channel has been allowed yet, so there is no '
           + 'submission whose response could be lost. Press a '
           + 'channel first.' };
-    if (submitted)
+    if (stateOf(id) === 'UNKNOWN'
+        || (submitted && stateOf(id) !== 'SETTLED'))
       return { ok: false, decision: 'UNKNOWN',
         reasonCode: 'ALREADY_UNKNOWN',
         detail: 'The outcome is already UNKNOWN. It stays '
           + 'fail-closed until ledger evidence resolves it — '
           + 'never a blind retry.' };
-    const r = client.recordSubmission(obligationId,
-      { claimId, txHash: simHash(), uncertain: true,
+    if (stateOf(id) === 'SETTLED')
+      return { ok: false, decision: 'HOLD',
+        reasonCode: 'ALREADY_SETTLED',
+        detail: 'This obligation is already settled on evidence; '
+          + 'there is no uncertain submission to lose. Reset the '
+          + 'session to run the story again.' };
+    const r = client.recordSubmission(id,
+      { claimId: claim, txHash: simHash(), uncertain: true,
         channel: 'recovery', nowMs: nextMs() });
     if (r.ok) submitted = true;
     const entry = { kind: 'unknown', channel: 'recovery',
@@ -132,10 +155,23 @@ export function createEngineDemoSession({ nowMs = null } = {}) {
   }
 
   function settleWithSimulatedEvidence() {
-    if (!obligationId)
+    const id = targetId();
+    if (!id)
       return { status: 'UNVERIFIED', outcome: 'NO_OBLIGATION',
+        entry: null,
         detail: 'No attempt yet — nothing to settle.' };
-    const r = client.verifySettlement(obligationId, {
+    // Evidence may only resolve an UNKNOWN outcome. Settling a
+    // merely-claimed (or already-settled) obligation must not
+    // write a log entry — an earlier version logged a false
+    // UNKNOWN decision here. Fail closed, log nothing.
+    if (stateOf(id) !== 'UNKNOWN')
+      return { status: 'UNVERIFIED', outcome: 'NOT_UNKNOWN',
+        reasonCode: `NOT_UNKNOWN_${stateOf(id) ?? 'NONE'}`,
+        entry: null,
+        detail: 'Simulated ledger evidence can only resolve an '
+          + 'UNKNOWN outcome. Press a channel, lose the response, '
+          + 'then present evidence.' };
+    const r = client.verifySettlement(id, {
       found: true, complete: true, operationMatches: true,
       hash: simHash(), ledger: SIM_LEDGER, successful: true,
     }, { channel: 'ledger-evidence', nowMs: nextMs() });
@@ -168,14 +204,14 @@ export function createEngineDemoSession({ nowMs = null } = {}) {
     return { ...verifyDecisionChain(chain),
       obligations: obligationIds.length };
   };
-  const state = () => (obligationId
-    ? client.getAssuranceRecord(obligationId)?.guardRecord?.state
-      ?? null
-    : null);
+  const state = () => stateOf(obligationId);
+  // State of the canonical try-it obligation only (null until a
+  // channel/form attempt presents seller-1048-june).
+  const canonicalState = () => stateOf(canonicalId);
 
   return {
     attempt, attemptForm, loseResponse, settleWithSimulatedEvidence,
-    receipts, state, log,
+    receipts, state, canonicalState, log,
     get obligationId() { return obligationId; },
     verifyChain,
     // Tamper demonstration: flip one decision in a COPY of the
@@ -216,8 +252,11 @@ export const JUDGE_DEMO_STATUS_LABELS = {
  * the only step no engine decides, because without protection
  * there is no decision to make.
  */
-export function runJudgeDemo() {
-  const s = createEngineDemoSession({ nowMs: Date.UTC(2026, 5, 30, 9, 20) });
+export function runJudgeDemo({ nowMs = null } = {}) {
+  // Computed when called (the dashboard calls this on the Start
+  // click, so receipts carry the click-time clock, not a fixed
+  // page-load clock). Pass nowMs only for reproducible tests.
+  const s = createEngineDemoSession({ nowMs });
   const p = CANONICAL_PAYMENT;
   const first = s.attempt('api');
   const worker = s.attempt('worker-retry');
@@ -261,9 +300,12 @@ export function runJudgeDemo() {
       receiptHash: settled.entry.receiptHash,
       text: `Simulated ledger evidence fed to the real VERIFY path settles ${p.id}: ${p.amount} ${p.asset} to ${p.recipientName} in this simulation. The ${chain.length}-receipt hash chain verifies (${chain.ok ? 'chain OK' : 'chain BROKEN'}). Recorded testnet evidence below is separate and real.` },
   ];
-  return steps.map(step => ({ ...step, paymentId: p.id,
+  const expected = ['ALLOW', 'DUPLICATE_RISK', 'DUPLICATE',
+    'CONFLICT', 'UNKNOWN', 'SETTLED'];
+  return steps.map((step, i) => ({ ...step, paymentId: p.id,
     recipient: p.recipientName, asset: p.asset, amount: p.amount,
     changedAmount: p.changedAmount,
+    expected: expected[i], pass: step.status === expected[i],
     statusLabel: JUDGE_DEMO_STATUS_LABELS[step.status] }));
 }
 

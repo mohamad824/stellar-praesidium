@@ -13,6 +13,7 @@ import { brandCapability } from './capability.mjs';
 
 export const canonOf = o => ({
   intentId: o.id, canonicalPayloadHash: o.payloadHash,
+  applicationId: o.applicationId ?? 'default',
   canonical: { tenantId: o.tenantId, obligationId: o.businessReference,
     sender: o.payer, destination: o.beneficiary, asset: o.asset,
     amountStroops: o.amountStroops, network: o.network, memo: o.memo,
@@ -70,6 +71,14 @@ export function appendReceipt(doc, fields) {
   doc.chain.push(receipt);
   return receipt;
 }
+// applicationId namespace enforcement (intentId derivation is
+// unchanged for stored-record/Rust parity): the same tenant +
+// business reference under a different application is a CONFLICT,
+// never an idempotent hit on the first application's obligation.
+export const applicationIdOf = o => o?.applicationId ?? 'default';
+export const sameApplication = (a, b) =>
+  applicationIdOf(a) === applicationIdOf(b);
+
 export function createInDoc(doc, obligation) {
   if (!wellFormedObligation(obligation))
     return { ok: false, code: 'MALFORMED_OBLIGATION',
@@ -77,12 +86,16 @@ export function createInDoc(doc, obligation) {
   const existing = doc.obligations[obligation.id];
   if (existing) {
     return existing.payloadHash === obligation.payloadHash
-      ? { ok: true, obligation: existing, idempotent: true }
+        && sameApplication(existing, obligation)
+      ? { ok: true, obligation: structuredClone(existing),
+          idempotent: true }
       : { ok: false, code: 'OBLIGATION_CONFLICT',
-        errors: ['same obligation id, different material details'] };
+        errors: [sameApplication(existing, obligation)
+          ? 'same obligation id, different material details'
+          : 'same obligation id under a different applicationId namespace'] };
   }
-  doc.obligations[obligation.id] = obligation;
-  return { ok: true, obligation };
+  doc.obligations[obligation.id] = structuredClone(obligation);
+  return { ok: true, obligation: structuredClone(obligation) };
 }
 export function authorizeInDoc(doc, id, { channel = 'api',
   nowMs = Date.now() } = {}) {
@@ -109,7 +122,8 @@ export function authorizeInDoc(doc, id, { channel = 'api',
     intentId: id, canonicalPayloadHash: o.payloadHash,
     conflictFields: d.conflictFields ?? [],
     claimId: d.claimId ?? null, generation: d.generation ?? null,
-    state: d.record?.state ?? existing?.state ?? null, receipt };
+    state: d.record?.state ?? existing?.state ?? null,
+    receipt: structuredClone(receipt) };
 }
 export function transitionInDoc(doc, id, event, opts = {}) {
   const o = doc.obligations[id];
@@ -154,14 +168,17 @@ export function transitionInDoc(doc, id, event, opts = {}) {
   return { ok: t.ok, decision: t.decision, reasonCode: t.reasonCode,
     recoveryOutcome: t.recoveryOutcome ?? null,
     ...(t.boundTo ? { boundTo: t.boundTo } : {}),
-    state: t.record?.state ?? existing?.state ?? null, receipt };
+    state: t.record?.state ?? existing?.state ?? null,
+    receipt: structuredClone(receipt) };
 }
+// Deep-cloned snapshot: mutating a returned assurance record must
+// never rewrite the stored obligation/guard record/receipts.
 export const recordOf = (doc, id) => doc.obligations[id]
-  ? { obligation: doc.obligations[id],
+  ? structuredClone({ obligation: doc.obligations[id],
       guardRecord: doc.records[id] ?? null,
       receipts: doc.chain.filter(r => r.intentId === id),
       chainHead: doc.chain[doc.chain.length - 1]?.receiptHash ?? null,
-      chainLength: doc.chain.length }
+      chainLength: doc.chain.length })
   : null;
 
 
@@ -183,24 +200,32 @@ export function evaluateInDoc(doc, candidate, { channel = 'api',
       obligation: null, receipt: null };
   const stored = doc.obligations[candidate.id];
   if (!stored) {
-    doc.obligations[candidate.id] = candidate;
+    doc.obligations[candidate.id] = structuredClone(candidate);
     return { ...authorizeInDoc(doc, candidate.id, { channel, nowMs }),
-      created: true, obligation: candidate };
+      created: true, obligation: structuredClone(candidate) };
   }
-  if (stored.payloadHash === candidate.payloadHash)
+  if (stored.payloadHash === candidate.payloadHash
+      && sameApplication(stored, candidate))
     return { ...authorizeInDoc(doc, candidate.id, { channel, nowMs }),
-      created: false, obligation: stored };
-  if (stored.expiresAtMs != null && nowMs >= stored.expiresAtMs)
+      created: false, obligation: structuredClone(stored) };
+  if (stored.expiresAtMs != null && nowMs >= stored.expiresAtMs
+      && sameApplication(stored, candidate))
     return { ...authorizeInDoc(doc, candidate.id, { channel, nowMs }),
-      created: false, obligation: stored };
+      created: false, obligation: structuredClone(stored) };
   // Changed terms on a known obligation: decide against the stored
   // terms (or the live claim record when one exists) so the
   // CONFLICT and its conflictFields come from the shared reducer.
   const existing = doc.records[candidate.id] ?? {
-    canonical: canonOf(stored).canonical, state: 'CLAIMED',
+    canonical: canonOf(stored).canonical,
+    applicationId: applicationIdOf(stored), state: 'CLAIMED',
     generation: 0 };
-  const d = decideIntent(existing, canonOf(candidate),
+  let d = decideIntent(existing, canonOf(candidate),
     { channel, nowMs });
+  if (!sameApplication(stored, candidate)
+      && d.decision !== 'CONFLICT')
+    d = { ...d, decision: 'CONFLICT', reasonCode: 'PAYLOAD_CHANGED',
+      conflictFields: [...new Set(['applicationId',
+        ...(d.conflictFields ?? [])])], record: null };
   const receipt = appendReceipt(doc, { intentId: candidate.id,
     canonicalPayloadHash: candidate.payloadHash,
     decision: d.decision, reasonCode: d.reasonCode, channel,
@@ -214,22 +239,25 @@ export function evaluateInDoc(doc, candidate, { channel = 'api',
     conflictFields: d.conflictFields ?? [], claimId: null,
     generation: null,
     state: doc.records[candidate.id]?.state ?? stored.status,
-    created: false, obligation: stored, receipt };
+    created: false, obligation: structuredClone(stored),
+    receipt: structuredClone(receipt) };
 }
 
 export class MemoryObligationStore {
   constructor() { this.doc = emptyDoc(); this.isAsync = false;
     brandCapability(this, { scope: 'in-process-memory' }); }
   create(o) { return createInDoc(this.doc, o); }
-  get(id) { return this.doc.obligations[id] ?? null; }
-  updateStatus(id, status) { const o = this.get(id);
-    if (o) o.status = status; return o; }
+  get(id) { const o = this.doc.obligations[id] ?? null;
+    return o == null ? null : structuredClone(o); }
+  updateStatus(id, status) { const o = this.doc.obligations[id];
+    if (o) o.status = status;
+    return o == null ? null : structuredClone(o); }
   authorize(id, opts) { return authorizeInDoc(this.doc, id, opts); }
   evaluate(candidate, opts) {
     return evaluateInDoc(this.doc, candidate, opts); }
   transition(id, event, opts) {
     return transitionInDoc(this.doc, id, event, opts); }
   record(id) { return recordOf(this.doc, id); }
-  receipts() { return [...this.doc.chain]; }
+  receipts() { return structuredClone(this.doc.chain); }
 }
 

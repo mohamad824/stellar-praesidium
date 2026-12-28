@@ -115,7 +115,8 @@ export function validateBatchSafety(entries,
  * proves SUCCESS or FAILED. Provenance is preserved per event.
  */
 export function buildEvidenceTimeline({ obligationId, receipts = [],
-  attempts = [], ledgerEvidence = [] } = {}) {
+  attempts = [], ledgerEvidence = [], expected = null,
+  network = null } = {}) {
   const events = [];
   for (const r of receipts)
     events.push({ atMs: r.timestampMs ?? null, kind: 'protection-decision',
@@ -138,8 +139,36 @@ export function buildEvidenceTimeline({ obligationId, receipts = [],
   const bound = e => typeof (e.hash ?? e.txHash) === 'string'
     && /^[0-9a-fA-F]{64}$/.test(e.hash ?? e.txHash)
     && Number.isSafeInteger(e.ledger) && e.ledger > 0;
-  const proven = ledgerEvidence.find(e => e.successful === true && bound(e));
-  const failed = ledgerEvidence.find(e => e.successful === false && bound(e));
+  // SUCCESS/FAILED require the evidence to belong to THIS
+  // obligation: hash among the recorded attempts (when attempts
+  // carry hashes), network matching the expected network (when
+  // either side asserts one), and terms matching `expected` (when
+  // supplied). Unrelated/mismatched evidence is UNKNOWN, never
+  // SUCCESS. Hash+ledger are always required (bound above).
+  const attemptHashSet = new Set(attempts
+    .map(a => String(a.txHash ?? a.hash ?? '').toLowerCase())
+    .filter(h => /^[0-9a-f]{64}$/.test(h)));
+  const normNet = n => n === 'Public Global Stellar Network ; September 2015'
+    ? 'public' : n === 'Test SDF Network ; September 2015'
+    ? 'testnet' : n ?? null;
+  const expectedNetwork = normNet(expected?.network ?? network);
+  const termsOk = e => {
+    if (!expected) return true;
+    const amt = amountStroops(e.amount);
+    return senderOf(e) === senderOf(expected)
+      && destinationOf(e) === destinationOf(expected)
+      && assetLabel(e) === assetLabel(expected)
+      && amt !== null && amt === amountStroops(expected.amount)
+      && memoKey(e, true) === memoKey(expected);
+  };
+  const belongs = e => bound(e)
+    && (attemptHashSet.size === 0
+      || attemptHashSet.has(String(e.hash ?? e.txHash).toLowerCase()))
+    && (expectedNetwork == null && e.network == null
+      || (expectedNetwork != null && normNet(e.network) === expectedNetwork))
+    && termsOk(e);
+  const proven = ledgerEvidence.find(e => e.successful === true && belongs(e));
+  const failed = ledgerEvidence.find(e => e.successful === false && belongs(e));
   // Contradiction is per-transaction: the SAME hash proven both
   // successful and failed. Distinct hashes are sequential attempts
   // — a proven failure followed by a proven success is ordinary
@@ -232,6 +261,23 @@ const payKey = (r, fromLedger = false) => lengthPrefixed([senderOf(r),
  * memo, asset or amount changed) is MISMATCHED. Partial settlement
  * is a normal result, not an error.
  */
+const normNetwork = n => n === 'Public Global Stellar Network ; September 2015'
+  ? 'public' : n === 'Test SDF Network ; September 2015'
+  ? 'testnet' : n ?? null;
+// MATCHED/DUPLICATED require a bound ledger identity: valid hash,
+// positive ledger, network agreement (when either side asserts a
+// network, both must assert the same one), and the expected hash
+// when the expected row carries one. Terms equality is the payKey.
+const ledgerBound = (tx, e) => typeof tx.hash === 'string'
+  && /^[0-9a-fA-F]{64}$/.test(tx.hash)
+  && Number.isSafeInteger(tx.ledger) && tx.ledger > 0
+  && (normNetwork(e?.network) == null && normNetwork(tx.network) == null
+    || (normNetwork(e?.network) != null
+      && normNetwork(tx.network) === normNetwork(e.network)))
+  && ((e?.hash ?? e?.txHash) == null
+    || String(tx.hash).toLowerCase()
+      === String(e.hash ?? e.txHash).toLowerCase());
+
 export function reconcileBatch(expected, ledgerTxs = []) {
   if (!Array.isArray(expected) || !Array.isArray(ledgerTxs))
     throw new TypeError('reconcileBatch requires expected/ledger arrays');
@@ -280,7 +326,8 @@ export function reconcileBatch(expected, ledgerTxs = []) {
     }
     const good = (pool.get(row._key) ?? [])
       .find(tx => !consumed.has(tx) && tx.successful === true
-        && senderOf(tx) && destinationOf(tx));
+        && senderOf(tx) && destinationOf(tx)
+        && ledgerBound(tx, expected[i]));
     if (good) {
       consumed.add(good);
       row.status = 'MATCHED'; row.hash = good.hash ?? null;
@@ -300,7 +347,8 @@ export function reconcileBatch(expected, ledgerTxs = []) {
     if (row.status === 'MATCHED') lastMatchedByKey.set(row._key, row);
   for (const [key, row] of lastMatchedByKey) {
     const excess = (pool.get(key) ?? [])
-      .filter(tx => !consumed.has(tx) && tx.successful === true);
+      .filter(tx => !consumed.has(tx) && tx.successful === true
+        && ledgerBound(tx, expected[rows.indexOf(row)]));
     if (!excess.length) continue;
     for (const tx of excess) consumed.add(tx);
     row.status = 'DUPLICATED';
@@ -322,6 +370,18 @@ export function reconcileBatch(expected, ledgerTxs = []) {
   rows.forEach((row, i) => {
     if (row.status) return;
     const e = expected[i];
+    const exactUnbound = (pool.get(row._key) ?? [])
+      .find(tx => !consumed.has(tx) && tx.successful === true
+        && !ledgerBound(tx, e));
+    if (exactUnbound) {
+      consumed.add(exactUnbound);
+      row.status = 'UNRESOLVED'; row.hash = exactUnbound.hash ?? null;
+      row.ledger = exactUnbound.ledger ?? null;
+      row.detail = 'a ledger payment matches every term but lacks a '
+        + 'bound hash/ledger/network identity; settlement is '
+        + 'unproven — investigate, never blindly retry';
+      return;
+    }
     const exactUnknown = (pool.get(row._key) ?? [])
       .find(tx => !consumed.has(tx) && unknownStatus(tx));
     if (exactUnknown) {
@@ -732,7 +792,14 @@ export function exportAuditEvidence({ batch = null,
   const auditHash = hashOf(body.format, body);
   return { ...body, auditHash, csv };
 }
-export function verifyAuditEvidence(pkg,
+export function verifyAuditEvidence(pkg, opts = {}) {
+  // Hostile packages (BigInt/circular/getter-throwing fields, null
+  // opts) return an INVALID verdict, never a throw.
+  try { return verifyAuditEvidenceInner(pkg, opts ?? {}); }
+  catch { return { ok: false, code: 'MALFORMED_EXPORT',
+    detail: 'audit package cannot be validated (hostile input)' }; }
+}
+function verifyAuditEvidenceInner(pkg,
   { nowMs = Date.now(), maxAgeMs = null } = {}) {
   if (!isObj(pkg)
     || !['praesidium/audit-export/v1', 'praesidium/audit-export/v2']

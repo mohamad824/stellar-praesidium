@@ -184,9 +184,15 @@ export function issueSignedCertificate(
  * Without pinned trust the result is INVALID (fail-closed) — a
  * self-embedded key proves nothing.
  */
-export function verifySignedCertificate(cert,
+export function verifySignedCertificate(cert, opts = {}) {
+  // Hostile certificates return INVALID, never a throw.
+  try { return verifySignedCertificateInner(cert, opts ?? {}); }
+  catch { return { result: 'INVALID',
+    reasons: ['MALFORMED_CERTIFICATE'] }; }
+}
+function verifySignedCertificateInner(cert,
   { trustedIssuers = null, nowMs = Date.now() } = {}) {
-  if (!cert || typeof cert !== 'object')
+  if (!cert || typeof cert !== 'object' || Array.isArray(cert))
     return { result: 'INVALID', reasons: ['MALFORMED_CERTIFICATE'] };
   if (!cert.signature)
     return { result: 'INVALID',

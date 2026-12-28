@@ -26,7 +26,7 @@ import { brandCapability } from './capability.mjs';
 import { attachPoolErrorHandler } from './observability.mjs';
 import { canonOf, emptyDoc, createInDoc, authorizeInDoc,
   evaluateInDoc, transitionInDoc, recordOf, wellFormedObligation,
-  settlementAlreadyBound,
+  settlementAlreadyBound, sameApplication,
   MemoryObligationStore } from './obligation-store-core.mjs';
 
 export { MemoryObligationStore };
@@ -190,12 +190,15 @@ export class PostgresObligationStore {
       const existing = await this.#obligation(q, o.id);
       if (existing) {
         return existing.payloadHash === o.payloadHash
+            && sameApplication(existing, o)
           ? { ok: true, obligation: existing, idempotent: true }
           : { ok: false, code: 'OBLIGATION_CONFLICT',
-            errors: ['same obligation id, different material details'] };
+            errors: [sameApplication(existing, o)
+              ? 'same obligation id, different material details'
+              : 'same obligation id under a different applicationId namespace'] };
       }
       await this.#saveObligation(q, o);
-      return { ok: true, obligation: o };
+      return { ok: true, obligation: structuredClone(o) };
     });
   }
   async get(id) {
@@ -269,15 +272,24 @@ export class PostgresObligationStore {
           { channel, nowMs }), created: true,
           obligation: candidate };
       }
-      if (stored.payloadHash === candidate.payloadHash
-          || (stored.expiresAtMs != null && nowMs >= stored.expiresAtMs))
+      if ((stored.payloadHash === candidate.payloadHash
+            && sameApplication(stored, candidate))
+          || (stored.expiresAtMs != null && nowMs >= stored.expiresAtMs
+            && sameApplication(stored, candidate)))
         return { ...await this.#authorizeLocked(q, stored,
           { channel, nowMs }), created: false, obligation: stored };
       const existing = await this.#record(q, candidate.id) ?? {
-        canonical: canonOf(stored).canonical, state: 'CLAIMED',
-        generation: 0 };
-      const d = decideIntent(existing, canonOf(candidate),
+        canonical: canonOf(stored).canonical,
+        applicationId: stored.applicationId ?? 'default',
+        state: 'CLAIMED', generation: 0 };
+      let d = decideIntent(existing, canonOf(candidate),
         { channel, nowMs });
+      if (!sameApplication(stored, candidate)
+          && d.decision !== 'CONFLICT')
+        d = { ...d, decision: 'CONFLICT',
+          reasonCode: 'PAYLOAD_CHANGED',
+          conflictFields: [...new Set(['applicationId',
+            ...(d.conflictFields ?? [])])], record: null };
       const receipt = await this.#appendReceipt(q, {
         intentId: candidate.id,
         canonicalPayloadHash: candidate.payloadHash,

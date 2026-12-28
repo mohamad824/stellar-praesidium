@@ -369,48 +369,80 @@ export class CrossSystemIdempotencyGuard {
 // an operator indexer — see docs/RECONCILIATION-DESIGN.md.
 export function reconcileIndependent(instructions, ledgerEvidence = []) {
   const byIdentity = new Map();
-  for (const ev of ledgerEvidence) {
+  for (const ev of ledgerEvidence ?? []) {
+    if (!ev || typeof ev !== 'object') continue;
     const key = ev.paymentIdentity || ev.idempotencyKey;
     if (!byIdentity.has(key)) byIdentity.set(key, []);
     byIdentity.get(key).push(ev);
   }
-  const rows = instructions.map(ins => {
+  const normNet = n => n === 'Public Global Stellar Network ; September 2015'
+    ? 'public' : n === 'Test SDF Network ; September 2015'
+    ? 'testnet' : n ?? null;
+  const normAsset = a => a === 'native' ? 'XLM' : a;
+  // SETTLED_VERIFIED requires a bound ledger identity (hash +
+  // positive ledger), network agreement when evidence asserts a
+  // network, and exact terms: destination, asset, amount, plus
+  // sender/memo whenever evidence carries them. Anything less is
+  // UNRESOLVED, never verified.
+  const bound = e => typeof (e.txHash ?? e.hash) === 'string'
+    && (e.txHash ?? e.hash).length > 0
+    && Number.isSafeInteger(e.ledger) && e.ledger > 0;
+  const rows = (instructions ?? []).map(ins => {
     const evs = byIdentity.get(ins.paymentIdentity)
       || byIdentity.get(ins.idempotencyKey) || [];
-    const settled = evs.filter(e => e.successful === true);
+    const settledAll = evs.filter(e => e.successful === true);
+    const settled = settledAll.filter(bound);
     let status, detail;
     if (settled.length > 1) {
       status = 'DUPLICATE_PAYOUT';
       detail = `${settled.length} successful ledger operations for one instruction.`;
     } else if (settled.length === 1) {
       const e = settled[0];
+      const evSender = e.sender ?? e.sourceAccount ?? e.source_account
+        ?? e.from ?? null;
+      const evMemo = e.memo ?? null;
       if (e.destination !== ins.destination) {
         status = 'INCORRECT_DESTINATION';
         detail = `Ledger destination ${e.destination} != instructed ${ins.destination}.`;
-      } else if (e.asset !== ins.asset) {
+      } else if (normAsset(e.asset) !== normAsset(ins.asset)) {
         status = 'INCORRECT_ASSET';
         detail = `Ledger asset ${e.asset} != instructed ${ins.asset}.`;
       } else if (stroopsOf(e.amount) == null
           || stroopsOf(e.amount) !== stroopsOf(ins.amount)) {
         status = 'INCORRECT_AMOUNT';
         detail = `Ledger amount ${e.amount} != instructed ${ins.amount} (stroop-exact).`;
+      } else if (evSender != null && ins.sender
+          && evSender !== ins.sender) {
+        status = 'INCORRECT_SENDER';
+        detail = `Ledger sender ${evSender} != instructed ${ins.sender}.`;
+      } else if (evMemo != null && evMemo !== (ins.memo ?? '')) {
+        status = 'INCORRECT_MEMO';
+        detail = 'Ledger memo differs from the instructed memo.';
+      } else if (normNet(e.network) != null
+          && normNet(e.network) !== normNet(ins.network)) {
+        status = 'UNRESOLVED_UNKNOWN';
+        detail = `Ledger evidence is from ${e.network} but the instruction is bound to ${ins.network}; settlement unproven.`;
       } else {
         status = 'SETTLED_VERIFIED';
-        detail = `Settled in ledger ${e.ledger} tx ${e.txHash}.`;
+        detail = `Settled in ledger ${e.ledger} tx ${e.txHash ?? e.hash}.`;
       }
-    } else if (evs.some(e => e.successful === false)) {
+    } else if (settledAll.length > 0) {
+      status = 'UNRESOLVED_UNKNOWN';
+      detail = 'Successful-flag evidence lacks a bound hash/ledger identity; settlement unproven — investigate, never blindly resubmit.';
+    } else if (evs.some(e => e.successful === false && bound(e))) {
       status = 'FAILED_ON_LEDGER';
       detail = 'Authoritative evidence shows a failed transaction; diagnose before any retry.';
-    } else if (evs.some(e => e.status === 'UNKNOWN')) {
+    } else if (evs.some(e => e.successful === false
+        || e.status === 'UNKNOWN')) {
       status = 'UNRESOLVED_UNKNOWN';
-      detail = 'Outcome unknown; investigate by hash, never blindly resubmit.';
+      detail = 'Outcome unknown or failure evidence unbound; investigate by hash, never blindly resubmit.';
     } else {
       status = 'MISSING_EVIDENCE';
       detail = 'No authoritative ledger evidence found (may be outside RPC retention; use archival/indexer source).';
     }
     return { paymentIdentity: ins.paymentIdentity,
       externalId: ins.externalId, status, detail,
-      txHashes: evs.map(e => e.txHash).filter(Boolean) };
+      txHashes: evs.map(e => e.txHash ?? e.hash).filter(Boolean) };
   });
   const count = s => rows.filter(r => r.status === s).length;
   return { rows, summary: {
@@ -418,7 +450,8 @@ export function reconcileIndependent(instructions, ledgerEvidence = []) {
     settledVerified: count('SETTLED_VERIFIED'),
     duplicatePayout: count('DUPLICATE_PAYOUT'),
     incorrect: count('INCORRECT_DESTINATION') + count('INCORRECT_ASSET')
-      + count('INCORRECT_AMOUNT'),
+      + count('INCORRECT_AMOUNT') + count('INCORRECT_SENDER')
+      + count('INCORRECT_MEMO'),
     failed: count('FAILED_ON_LEDGER'),
     unresolved: count('UNRESOLVED_UNKNOWN') + count('MISSING_EVIDENCE'),
   } };
@@ -461,9 +494,24 @@ export function verifyVerifiableReceipt(receipt, ledgerEvidence = null) {
     return { integrity, settlement: 'UNVERIFIED',
       detail: 'Receipt tampered or corrupted; integrity digest mismatch.' };
   if (!ledgerEvidence || ledgerEvidence.successful !== true
-      || ledgerEvidence.txHash !== receipt.txHash
+      || !receipt.txHash
+      || (ledgerEvidence.txHash ?? ledgerEvidence.hash) !== receipt.txHash
+      || !Number.isSafeInteger(ledgerEvidence.ledger)
+      || ledgerEvidence.ledger <= 0
+      || (receipt.ledger != null
+        && ledgerEvidence.ledger !== receipt.ledger)
+      || (ledgerEvidence.network != null && receipt.network != null
+        && ledgerEvidence.network !== receipt.network)
       || ledgerEvidence.destination !== receipt.instructed.destination
-      || ledgerEvidence.asset !== receipt.instructed.asset
+      || (ledgerEvidence.asset === 'native' ? 'XLM' : ledgerEvidence.asset)
+        !== (receipt.instructed.asset === 'native'
+          ? 'XLM' : receipt.instructed.asset)
+      || ((ledgerEvidence.sender ?? ledgerEvidence.sourceAccount) != null
+        && receipt.instructed.sender
+        && (ledgerEvidence.sender ?? ledgerEvidence.sourceAccount)
+          !== receipt.instructed.sender)
+      || (ledgerEvidence.memo != null
+        && ledgerEvidence.memo !== (receipt.instructed.memo ?? ''))
       || stroopsOf(ledgerEvidence.amount) !== stroopsOf(receipt.instructed.amount))
     return { integrity, settlement: 'UNVERIFIED',
       detail: 'Receipt integrity verified, but no matching authoritative ledger evidence supplied; a valid digest alone never proves payment.' };

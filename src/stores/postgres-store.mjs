@@ -50,6 +50,9 @@ ALTER TABLE settleback_reservations ADD COLUMN IF NOT EXISTS settlement_hash TEX
 ALTER TABLE settleback_reservations ADD COLUMN IF NOT EXISTS settlement_operation_index BIGINT;
 ALTER TABLE settleback_reservations ADD COLUMN IF NOT EXISTS settlement_digest TEXT;
 ALTER TABLE settleback_reservations ADD COLUMN IF NOT EXISTS settled_at_ms BIGINT;
+ALTER TABLE settleback_reservations ADD COLUMN IF NOT EXISTS tenant_id TEXT;
+CREATE INDEX IF NOT EXISTS idx_settleback_tenant
+  ON settleback_reservations (tenant_id, fingerprint);
 CREATE INDEX IF NOT EXISTS idx_settleback_fingerprint
   ON settleback_reservations (fingerprint);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_settleback_evidence_identity
@@ -175,8 +178,23 @@ const advisoryLock = (q, key) =>
   q('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [key]);
 
 export class PostgresGuardStore {
-  constructor(client, { logger = null } = {}) {
+  // tenantId namespaces every reservation query/write in the shared
+  // table (tenant_id column + namespaced store_key/idempotency_key
+  // columns, so the legacy UNIQUE constraints arbitrate per tenant).
+  // Two stores over one database with different tenantIds are
+  // isolated; the same store object shared across tenants is not
+  // (REST refuses that configuration). tenantId null is the legacy
+  // single-operator namespace. The settlement evidence-identity
+  // unique index stays global on purpose: one ledger operation
+  // settles at most one reservation across ALL tenants. The hash
+  // chain table remains operator-global audit state and is never a
+  // tenant-facing surface.
+  constructor(client, { logger = null, tenantId = null } = {}) {
+    if (tenantId != null && (typeof tenantId !== 'string'
+        || !/^[A-Za-z0-9._-]{1,64}$/.test(tenantId)))
+      throw new TypeError('PostgresGuardStore tenantId must match [A-Za-z0-9._-]{1,64}');
     this.client = client;
+    this.tenantId = tenantId;
     brandCapability(this, { persistent: true, shared: true,
       durable: true, async: true, scope: 'postgres-shared' });
     // Idle pool connections dying in a partition must be a logged
@@ -191,17 +209,31 @@ export class PostgresGuardStore {
       await q(POSTGRES_SCHEMA_SQL);
     });
   }
+  #ns(value) {
+    return this.tenantId && value != null
+      ? `tenant:${this.tenantId}:${value}` : value;
+  }
+  #own(record) {
+    return record != null
+      && (record.tenantId ?? null) === this.tenantId;
+  }
   async #getByKey(q, storeKey) {
     const { rows } = await q(
-      'SELECT record FROM settleback_reservations WHERE store_key = $1', [storeKey]);
-    return rows[0]?.record ?? null;
+      `SELECT record FROM settleback_reservations
+        WHERE store_key = $1 AND tenant_id IS NOT DISTINCT FROM $2`,
+      [this.#ns(storeKey), this.tenantId]);
+    const record = rows[0]?.record ?? null;
+    return this.#own(record) ? record : null;
   }
   async getByKey(storeKey) { return serializeOnClient(this.client, () => this.#getByKey((t, p) => this.client.query(t, p), storeKey)); }
   async #findSimilar(q, fingerprint, sender) {
     const { rows } = await q(
-      'SELECT record FROM settleback_reservations WHERE fingerprint = $1', [fingerprint]);
+      `SELECT record FROM settleback_reservations
+        WHERE fingerprint = $1 AND tenant_id IS NOT DISTINCT FROM $2`,
+      [fingerprint, this.tenantId]);
     return rows.map(r => r.record)
-      .filter(e => !sender || !e.payout?.sender || e.payout.sender === sender);
+      .filter(e => this.#own(e)
+        && (!sender || !e.payout?.sender || e.payout.sender === sender));
   }
   async findSimilar(fingerprint, sender) {
     return serializeOnClient(this.client, () => this.#findSimilar((t, p) => this.client.query(t, p), fingerprint, sender));
@@ -209,20 +241,26 @@ export class PostgresGuardStore {
   async #insert(q, record) {
     const { rowCount } = await q(
       `INSERT INTO settleback_reservations
-         (reservation_id, store_key, sender, idempotency_key, fingerprint, status, record)
-       VALUES ($1,$2,$3,$4,$5,$6,$7)
+         (reservation_id, store_key, sender, idempotency_key, fingerprint, status, record, tenant_id)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
        ON CONFLICT DO NOTHING`,
-      [record.reservationId, record.storeKey, record.sender ?? '',
-       record.idempotencyKey ?? null, record.fingerprint, record.status,
-       JSON.stringify(record)]);
+      [record.reservationId, this.#ns(record.storeKey),
+       record.sender ?? '',
+       record.idempotencyKey == null ? null
+         : this.#ns(record.idempotencyKey),
+       record.fingerprint, record.status,
+       JSON.stringify(record), this.tenantId]);
     return rowCount === 1;
   }
   async insert(record) { return serializeOnClient(this.client, () => this.#insert((t, p) => this.client.query(t, p), record)); }
   async #getByReservationId(q, id) {
     if (!id || typeof id !== 'string') return null;
     const { rows } = await q(
-      'SELECT record FROM settleback_reservations WHERE reservation_id = $1', [id]);
-    return rows[0]?.record ?? null;
+      `SELECT record FROM settleback_reservations
+        WHERE reservation_id = $1 AND tenant_id IS NOT DISTINCT FROM $2`,
+      [id, this.tenantId]);
+    const record = rows[0]?.record ?? null;
+    return this.#own(record) ? record : null;
   }
   async getByReservationId(id) {
     return serializeOnClient(this.client, () => this.#getByReservationId((t, p) => this.client.query(t, p), id));
@@ -244,7 +282,7 @@ export class PostgresGuardStore {
         requiresConfirmation: false,
         detail: 'No prior reservation or settlement for this sender + idempotency key.' };
       return { key, digest: key, fingerprint, allowed: false, blocked: true,
-        requiresConfirmation: false, existing: e,
+        requiresConfirmation: false, existing: structuredClone(e),
         detail: e.status === 'settled'
           ? `Already settled (tx ${e.hash}) under this idempotency key; sending again would double-pay.`
           : `Already reserved by ${e.reservedBy} at ${e.reservedAt} under this idempotency key; a second send would risk double-pay.` };
@@ -268,8 +306,10 @@ export class PostgresGuardStore {
   async listAll() {
     return serializeOnClient(this.client, async () => {
       const { rows } = await this.client.query(
-        'SELECT record FROM settleback_reservations LIMIT 500');
-      return rows.map(r => r.record);
+        `SELECT record FROM settleback_reservations
+          WHERE tenant_id IS NOT DISTINCT FROM $1 LIMIT 500`,
+        [this.tenantId]);
+      return rows.map(r => r.record).filter(e => this.#own(e));
     });
   }
 
@@ -290,8 +330,9 @@ export class PostgresGuardStore {
     if (!vb.ok) return { reserved: false, blocked: true,
       detail: `Malformed reservation binding (${vb.detail}); refusing fail-closed.` };
     const key = payoutKey(payout);
-    const lockKey = key ? `aegis:key:${payout.sender ?? ''}:${payout.idempotencyKey}`
-      : `aegis:similar:${payoutDigest(payout)}`;
+    const lockKey = key
+      ? `aegis:key:${this.tenantId ?? ''}:${payout.sender ?? ''}:${payout.idempotencyKey}`
+      : `aegis:similar:${this.tenantId ?? ''}:${payoutDigest(payout)}`;
     return withTransaction(this.client, async q => {
       await advisoryLock(q, lockKey);
       const c = await this.#check(q, payout);
@@ -301,7 +342,8 @@ export class PostgresGuardStore {
       const storeKey = c.key ?? `sim:${c.fingerprint}:${reservationId}`;
       const expiresAt = ttlMs == null ? null
         : new Date(Date.parse(now) + ttlMs).toISOString();
-      const record = { storeKey, reservationId, status: 'reserved', reservedBy,
+      const record = { storeKey, reservationId, tenantId: this.tenantId,
+        status: 'reserved', reservedBy,
         reservedAt: now, expiresAt, sender: payout.sender ?? '',
         idempotencyKey: payout.idempotencyKey ?? null, fingerprint: c.fingerprint,
         keyed: !!c.key, confirmedSimilar: !!c.requiresConfirmation,
@@ -310,7 +352,8 @@ export class PostgresGuardStore {
         payout: storedPayoutOf(payout), binding: vb.binding };
       if (!await this.#insert(q, record)) {
         const e = c.key ? await this.#getByKey(q, c.key) : null;
-        return { ...c, reserved: false, blocked: true, existing: e,
+        return { ...c, reserved: false, blocked: true,
+          existing: e == null ? null : structuredClone(e),
           detail: e?.status === 'settled'
             ? `Already settled (tx ${e.hash}) under this idempotency key; sending again would double-pay.`
             : `Already reserved by ${e?.reservedBy} at ${e?.reservedAt} under this idempotency key; a second send would risk double-pay.` };
@@ -330,8 +373,10 @@ export class PostgresGuardStore {
     try {
       return await withTransaction(this.client, async q => {
         const { rows } = await q(
-          'SELECT record FROM settleback_reservations WHERE reservation_id=$1 FOR UPDATE', [id]);
-        const e = rows[0]?.record ?? null;
+          `SELECT record FROM settleback_reservations
+            WHERE reservation_id=$1 AND tenant_id IS NOT DISTINCT FROM $2
+            FOR UPDATE`, [id, this.tenantId]);
+        const e = this.#own(rows[0]?.record) ? rows[0].record : null;
         if (!e) return { outcome: 'unknown', record: null };
         const { core } = settlement;
         if (e.status === 'settled')
@@ -345,9 +390,11 @@ export class PostgresGuardStore {
           `UPDATE settleback_reservations SET status='settled', record=$2,
              settlement_network=$3, settlement_hash=$4,
              settlement_operation_index=$5, settlement_digest=$6, settled_at_ms=$7
-           WHERE reservation_id=$1 AND status='reserved'`,
+           WHERE reservation_id=$1 AND status='reserved'
+             AND tenant_id IS NOT DISTINCT FROM $8`,
           [id, JSON.stringify(next), core.network, core.hash,
-           core.operationIndex, settlement.digest, settlement.settledAtMs]);
+           core.operationIndex, settlement.digest, settlement.settledAtMs,
+           this.tenantId]);
         if (rowCount === 0) {
           const cur = await this.#getByReservationId(q, id);
           return { outcome: cur?.status === 'settled' ? 'conflict' : 'unknown', record: cur };
@@ -379,7 +426,9 @@ export class PostgresGuardStore {
     const next = { ...e, status: 'settled', hash, settledAt: new Date().toISOString() };
     const { rowCount } = await this.client.query(
       `UPDATE settleback_reservations SET status='settled', record=$2
-       WHERE reservation_id=$1 AND status='reserved'`, [id, JSON.stringify(next)]);
+       WHERE reservation_id=$1 AND status='reserved'
+         AND tenant_id IS NOT DISTINCT FROM $3`,
+      [id, JSON.stringify(next), this.tenantId]);
     if (rowCount === 0) { const cur = await this.#getByReservationId((t, p) => this.client.query(t, p), id);
       return { outcome: cur?.status === 'settled' ? 'already' : 'unknown', record: cur }; }
     return { outcome: 'settled', record: next };
@@ -389,7 +438,9 @@ export class PostgresGuardStore {
     if (!e) return { outcome: 'unknown', record: null };
     if (e.status === 'settled') return { outcome: 'settled', record: e };
     const { rowCount } = await q(
-      "DELETE FROM settleback_reservations WHERE reservation_id=$1 AND status='reserved'", [id]);
+      `DELETE FROM settleback_reservations WHERE reservation_id=$1
+         AND status='reserved' AND tenant_id IS NOT DISTINCT FROM $2`,
+      [id, this.tenantId]);
     if (rowCount === 0) { const cur = await this.#getByReservationId(q, id);
       return { outcome: cur?.status === 'settled' ? 'settled' : 'unknown', record: cur }; }
     return { outcome: 'released', record: e };
@@ -446,6 +497,13 @@ export class AsyncDuplicateGuard {
     if (store instanceof PostgresGuardStore)
       brandCapability(this, { persistent: true, shared: true,
         durable: true, async: true, scope: 'postgres-shared' }); }
+  get tenantId() { return this.store?.tenantId ?? null; }
+  set tenantId(value) {
+    if (!this.store || typeof this.store !== 'object'
+        || !('tenantId' in this.store))
+      throw new TypeError('AsyncDuplicateGuard store cannot be tenant-namespaced');
+    this.store.tenantId = value;
+  }
   async check(payout) { return this.store.check(payout); }
   async listReservations() {
     const records = await this.store.listAll();
@@ -469,7 +527,8 @@ export class AsyncDuplicateGuard {
   }
   async getReservation(id) { const e = await this.store.getByReservationId(id);
     if (!e) return null;
-    return reservationExpired(e) ? { ...e, status: 'expired' } : { ...e }; }
+    const copy = structuredClone(e);
+    return reservationExpired(e) ? { ...copy, status: 'expired' } : copy; }
   async releasePlanReservations(reservationIds = []) {
     const results = [];
     for (const id of reservationIds || []) results.push(await this.release(id));

@@ -104,12 +104,15 @@ export async function fetchLedgerEvidence(hash, {
     if (!res.ok) return { error: 'horizon_error', status: res.status,
       label: HORIZON_UNAVAILABLE_LABEL, stale: true,
       detail: `${HORIZON_UNAVAILABLE_LABEL}: Horizon HTTP ${res.status}; outcome UNKNOWN, no data substituted.` };
+    if (!json || typeof json !== 'object' || Array.isArray(json))
+      return { error: 'malformed_evidence',
+        detail: 'Horizon returned a non-object JSON body; outcome UNKNOWN, no data substituted.' };
     return { json };
   };
   const txR = await get(`${base}/transactions/${wantHash}`);
   if (txR.error) return { ok: false, outcome: txR.error, status: txR.status ?? null, label: txR.label ?? null, stale: txR.stale ?? false, detail: txR.detail };
   const tx = txR.json;
-  if ((tx.hash || '').toLowerCase() !== wantHash)
+  if (String(tx.hash ?? '').toLowerCase() !== wantHash)
     return { ok: false, outcome: 'hash_mismatch',
       detail: 'Horizon returned a different hash than requested; forged/mismatched evidence rejected.' };
   // Page through ALL operations. Pagination must stay on the same

@@ -31,7 +31,7 @@ validation: independent reviewer 0. Product-market fit is NOT
 claimed until an operator runs a pilot and the measurements in
 the pilot plan exist. Instruments ready: operator interview
 (docs/PILOT-KIT.md), pilot onboarding + success criteria
-(docs/PILOT-KIT.md, docs/PILOT-KIT.md),
+(docs/PILOT-KIT.md),
 willingness-to-pay (this document (ROI section)), pain evidence from
 public mainnet data (this document (market-need evidence section)), competitor comparison
 (docs/INNOVATION-DIFFERENTIATION.md).

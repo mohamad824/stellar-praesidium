@@ -34,6 +34,20 @@ npm test
 node scripts/docs-consistency.mjs
 ```
 
+**Full validation — prerequisites and side effects.**
+`npm run validate` runs the demo, the JS suite, the **Rust kernel
+suite (`cargo test`)**, and the evidence verifier, so it requires a
+Rust toolchain (`rustc`/`cargo` on `PATH`) in addition to Node —
+without cargo that step FAILs, it is not skipped. It also **writes
+(overwrites) `validation-report.json` in the repository root** with
+the run's commit, reviewer (`PRAESIDIUM_REVIEWER`) and per-step
+results; publish that file pass or fail, and expect a dirty working
+tree afterwards. Separately, `./verify.sh` (the independent-
+validation package) **overwrites the four JSON files under
+`independent-validation/reports/`** — that diff in your clone is
+your result, not something to commit blindly. Neither command needs
+a secret or an account.
+
 PostgreSQL-gated tests skip without a database and run in CI; skipped
 is never counted as passed. With Docker, one command runs them against
 the same digest-pinned PostgreSQL CI uses — no manual install:
@@ -76,8 +90,13 @@ reproduction): [examples/README.md](examples/README.md).
 `npm install stellar-praesidium` expecting this code. Install from git:
 
 ```bash
-npm install git+https://github.com/mohamad824/stellar-praesidium.git
+npm install git+https://github.com/mohamad824/stellar-praesidium.git#e2b12859dba229d9caad550590c036557d451c17
 ```
+
+The install is **pinned to commit `e2b1285`** — the exact code this
+page describes. Do not install an unpinned moving branch for
+anything beyond a look; review a newer commit, then move the pin
+deliberately.
 
 The golden path below is [`examples/quickstart.mjs`](examples/quickstart.mjs)
 — run it in a clone with `npm run example` (offline, simulation
@@ -87,8 +106,8 @@ exactly as written:
 
 ```js
 // Golden path — one payout obligation, protected end to end.
-// Install (not on npm yet): npm install \
-//   git+https://github.com/mohamad824/stellar-praesidium.git
+// Install (not on npm yet), pinned to the reviewed commit:
+//   npm install git+https://github.com/mohamad824/stellar-praesidium.git#e2b12859dba229d9caad550590c036557d451c17
 // Then: node quickstart.mjs   (in a clone: npm run example)
 // Offline simulation evidence; no keys, nothing signed/submitted.
 // Every decision is checked: a wrong decision exits non-zero.
@@ -143,6 +162,89 @@ works unchanged on both, and the TypeScript declarations
 (`MaybePromise<...>`). Memory = one process, file = one host,
 PostgreSQL = the shared claim across instances — coordination scope is
 the only difference; decisions never differ.
+
+### Production shape: PostgreSQL + strict mode
+
+The memory store above is one process. Multi-instance deployments
+share one PostgreSQL database: `pg` is **not** a Praesidium runtime
+dependency (it is a devDependency here), so the operator installs
+the driver (`npm install pg@^8.23.1`, the range this repo tests
+against), owns the `Pool`, credentials and TLS, and passes the pool
+to `PostgresObligationStore`. `PraesidiumClient.create({ store })`
+initializes the schema before use; `store.init()` is idempotent if
+you prefer to run it explicitly (e.g. in a migration step).
+
+```bash
+# Strict deployment mode (opt-in; the unconfigured default is the
+# permissive single-operator mode, warned on every evaluation).
+# Production/multi-operator deployments must set these explicitly:
+export PRAESIDIUM_PRODUCTION=1
+export PRAESIDIUM_DEPLOYMENT_MODE=strict
+# Equivalent alternative: PRAESIDIUM_STRICT_DEFAULT=1 makes strict
+# the default when no mode is named. Add
+# PRAESIDIUM_REQUIRE_EXPLICIT_DEPLOYMENT_MODE=1 to fail closed when
+# no mode is configured at all. Boolean env values accept only
+# 1/true/0/false; anything else is malformed and fails closed.
+export DATABASE_URL=postgres://praesidium:***@db.internal:5432/praesidium
+```
+
+```js
+// postgres-integration.mjs — production-shaped wiring.
+// `pg` is NOT a Praesidium runtime dependency: the operator installs
+// and owns the driver, pool sizing, credentials and TLS.
+import pg from 'pg';
+import { PraesidiumClient, PostgresObligationStore,
+  assertProductionDeployment } from 'stellar-praesidium';
+
+// Fail closed at startup: with PRAESIDIUM_PRODUCTION=1 and
+// PRAESIDIUM_DEPLOYMENT_MODE=strict (see env block below) this
+// throws unless strict/multi-operator mode is really configured.
+assertProductionDeployment();
+
+const pool = new pg.Pool({
+  connectionString: process.env.DATABASE_URL, // operator-supplied
+  max: 10,
+});
+try {
+  const store = new PostgresObligationStore(pool);
+  await store.init(); // idempotent schema creation (advisory-locked)
+  // PraesidiumClient.create() also calls store.init() before use,
+  // so the explicit init above is belt-and-braces, not required.
+  const client = await PraesidiumClient.create({ store });
+
+  const made = await client.createObligation({
+    tenantId: 'my-marketplace', applicationId: 'payouts',
+    businessReference: 'seller-1048-june', // stable idempotency identity
+    payer: process.env.PAYER_ACCOUNT,       // G... (your sender)
+    beneficiary: process.env.BENEFICIARY_ACCOUNT, // G... (recipient)
+    asset: 'XLM', amount: '250.0000000', network: 'testnet', memo: '',
+  });
+  if (!made.ok) throw new Error(`obligation refused: ${made.code}`);
+  const obligation = made.obligation;
+
+  const attempt = await client.authorizeAttempt(obligation.id,
+    { channel: 'api' });
+  if (attempt.decision !== 'ALLOW') {
+    // DUPLICATE / CONFLICT / UNKNOWN / HOLD: do NOT sign. UNKNOWN is
+    // unproven, not FAILED — resolve from ledger evidence first.
+    throw new Error(`gate refused: ${attempt.decision}`);
+  }
+  // >>> SIGNER BOUNDARY: only now may YOUR wallet/SDP sign+submit.
+  // >>> Praesidium holds no keys and never signs or submits.
+  // After submission (or a lost response), record the outcome:
+  //   await client.recordSubmission(obligation.id,
+  //     { claimId: attempt.claimId, txHash, uncertain: true });
+  // then verify settlement from Horizon evidence before any retry.
+} finally {
+  await pool.end();
+}
+```
+
+Every instance must point at the **same** database for the claim to
+be shared; separate stores are outside the execution boundary.
+Shared PostgreSQL is coordination, not proof of production HA —
+failover/replication/backup remain operator-validated
+([LIMITATIONS.md](LIMITATIONS.md)).
 
 See [INTEGRATION.md](INTEGRATION.md) for where Praesidium sits beside
 SDP, wallets, signers, and Horizon/RPC — and where it (Soroban anchoring and x402 are archived, not active integrations)

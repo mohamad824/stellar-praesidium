@@ -77,13 +77,12 @@ footer{margin-top:40px;color:var(--mut);font-size:13.5px;line-height:1.7;border-
 <nav aria-label="Primary">
 <a href="dashboard.html#protect">Protect</a>
 <a href="dashboard.html#recovery">Recover</a>
-<a href="dashboard.html#payment-evidence">Evidence</a>
+<a href="dashboard.html#verify">Verify</a>
 <details class="nav-advanced"><summary>More</summary>
 <a href="dashboard.html#overview">Overview</a>
 <a href="dashboard.html#guided-demo">Guided Demo</a>
-<a href="dashboard.html#verify">Verify</a>
 <a href="evidence.html">Settlement evidence</a>
-<a href="start.html">Documentation</a>
+<a href="start.html">Plain-language guide</a>
 </details>
 </nav><button class="theme-btn" type="button" data-theme-toggle aria-pressed="false">Dark theme</button></div></header>
 <main id="main">
@@ -99,7 +98,7 @@ footer{margin-top:40px;color:var(--mut);font-size:13.5px;line-height:1.7;border-
 <p class="lede">Prevent duplicate execution of the same obligation through the gate, handle uncertain outcomes safely, and verify settlement with Stellar ledger evidence.</p>
 <p class="hero-ctas"><a class="btn" href="dashboard.html#guided-demo">Explore guided demo (Simulation)</a><a class="btn alt" href="#how">How It Works</a></p>
 <div class="chips">
-<span class="chip">JS suite: <b>806 pass / 0 fail / 35 skipped</b> locally (PostgreSQL-gated + multihost/netns chaos gates run in CI)</span>
+<span class="chip">JS suite: <b>818 pass / 0 fail / 35 skipped</b> locally (PostgreSQL-gated + multihost/netns chaos gates run in CI)</span>
 <span class="chip">Pilot <b>0</b> · independent reviewer <b>0</b> · not production-ready</span>
 <span class="chip"><a href="https://github.com/mohamad824/stellar-praesidium">GitHub repo</a></span>
 </div>
@@ -116,7 +115,7 @@ footer{margin-top:40px;color:var(--mut);font-size:13.5px;line-height:1.7;border-
 
 <section class="card" aria-label="Core innovation"><span class="k">The core innovation</span><h2 style="margin-top:4px">Cross-Channel Payment Intent Protection</h2><p class="sub">The rule: one business obligation, at most one execution permission per tenant + obligation, whichever channel presents the same stable business reference through the gate against the same shared store — API, worker retry, recovery process, second instance, or manual re-send. Execution boundary: at most one execution permission per tenant + obligation (stable business reference), only for attempts through the gate against the same shared store. Not a network-wide exactly-once guarantee — a manual/out-of-gate payment, a new reference, or separate stores cannot be prevented. UNKNOWN is unproven, not FAILED, and not safe to retry until ledger evidence resolves it. Everything else in Praesidium serves that single mechanism. Reproduce: <code>npm run demo:channels</code>.</p></section>
 
-<p class="flow-note">More ways in, when you want them: <a href="start.html">plain-language guide</a> · <a href="live.html">live testnet demo</a> · <a href="compare.html">difference vs SDP/Horizon</a> · <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/TECHNICAL-REFERENCE.md">technical reference</a>.</p>
+<p class="flow-note">More ways in, when you want them: <a href="start.html">Plain-language guide</a> · <a href="live.html">live testnet demo</a> · <a href="compare.html">difference vs SDP/Horizon</a> · <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/TECHNICAL-REFERENCE.md">technical reference</a>.</p>
 <h2>The problem</h2>
 <p class="sub">When a network timeout leaves a marketplace unsure whether a seller was paid, three things can go wrong.</p>
 <div class="grid" aria-label="Three payout problems">
@@ -194,7 +193,7 @@ proves commitment, not evidence correctness.</div>
 <a href="https://github.com/mohamad824/stellar-praesidium">Repo</a> ·
 <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/JUDGE-GUIDE.md">Judge briefing</a> ·
 <a href="verify.html">Verification portal</a> ·
-<a href="evidence.html">Testnet evidence</a> ·
+<a href="evidence.html">Settlement evidence</a> ·
 Secure Every Payment. Recover Every Failure. — no custody, no keys, never signs, never submits.</footer>
 </main>
 <script type="module">

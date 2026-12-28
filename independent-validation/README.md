@@ -46,6 +46,17 @@ python3 -m json.tool independent-validation/reports/test-results.json
 python3 -m json.tool independent-validation/reports/rivf-report.json
 ```
 
+Without `RIVF_SEED` the script falls back to the **author seed**
+`20261225`, labelled `seedSource: "author-seed-default"` in
+`reports/environment.json` and printed at startup — that reproduces
+the author's run and is **not** a fresh-seed blind run. A reviewer
+claiming independent validation must supply their own seed.
+Fixture anchors are likewise not taken from the fixtures:
+`reproduce.sh` pins the sample bundle head/count and the fixture
+certificate issuer key as constants in the script, outside the
+fixture documents, so a rewritten fixture fails instead of
+re-anchoring itself.
+
 Any seed string works (words, not just numbers); it is recorded
 verbatim as `blindCases.raw.rawSeed` in `reports/test-results.json`,
 together with the derived numeric `seed`, the per-check outcomes in

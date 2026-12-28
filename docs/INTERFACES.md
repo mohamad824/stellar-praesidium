@@ -2,8 +2,8 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 2480274
-timestamp: 2026-12-25T01:40:23Z
+commit: cba5604
+timestamp: 2026-12-28T15:25:00+07:00
 reproduction: npm run typecheck (interface inventory in body)
 result: n/a — living interface inventory, no measured result claimed here
 validation: operator-run
@@ -22,8 +22,8 @@ the same decision rules written independently — a rulebook and a
 referee for parity/differential testing. The two never call each other
 at runtime. Companion:
 [TECHNICAL-REFERENCE.md](TECHNICAL-REFERENCE.md) (audit,
-exactly-once definition, STRIDE), [TECHNICAL-REFERENCE.md](TECHNICAL-REFERENCE.md)
-(shared semantics), [../CLAIMS.md](../CLAIMS.md). Status honesty applies
+exactly-once definition, STRIDE, shared semantics),
+[../CLAIMS.md](../CLAIMS.md). Status honesty applies
 throughout: pilot 0, independent reviewer 0, testnet evidence only, not
 production-ready. Items marked **proposed** are policy this document
 recommends; they are not yet enforced by code or CI.
@@ -348,47 +348,97 @@ schema creation is idempotent and advisory-lock serialized.
   anchor vars above. No other env configuration; no config
   files.
 
-## 8b. V2 outcome/stage interfaces (25 Dec 2026)
+## 8b. Internal-only modules — NOT public exports (corrected 28 Dec 2026)
 
-All exported from `src/index.mjs` and declared in `types/praesidium.d.ts`:
+An earlier revision of this section wrongly claimed the names below
+were exported from `src/index.mjs` and declared in
+`types/praesidium.d.ts`. They are not: verified against the runtime
+namespace of `src/index.mjs` (160 core names, none of these), and
+`package.json`'s `files` whitelist explicitly excludes `src/internal`
+(`"!src/internal"`), so they are not even in the published tarball.
+In-repo tests and demos import them by relative path; external
+consumers must not depend on them, and no compatibility is promised.
 
 - `runDistributed2Sweep(opts)` / `classifyDistributedOutcome(result)` /
   `formatDistributed2Markdown(report)` (`src/internal/distributed2.mjs`):
-  deterministic sweep, outcome RECOVERED/HELD_SAFE/VIOLATION per run,
-  invariant gate in `report.ok`. Simulation-labelled in every report.
+  deterministic simulation sweep, outcome RECOVERED/HELD_SAFE/VIOLATION
+  per run, invariant gate in `report.ok`. Simulation-labelled in every
+  report; internal evidence tooling only.
 - `runSentinelOutcomes({variantsPerClass})` /
   `formatSentinelOutcomesMarkdown(report)`
-  (`src/internal/sentinel-outcomes.mjs`): labelled corpus confusion counts;
-  `falseAllow` is the gated dangerous error.
+  (`src/internal/sentinel-outcomes.mjs`): labelled corpus confusion
+  counts; `falseAllow` is the gated dangerous error. Internal only.
 - `verifyPublicVerificationPackageStaged(json, opts)` /
-  `...StagedAsync` / `PROOF_STAGES` (`src/internal/proof-network.mjs`):
-  8 stages, `anchored`/`trustLevel` never upgrade an unanchored or
-  signature-unverified package.
-- `validateApiKey(apiKey)` (`src/rest.mjs`): throws on a
-  present-but-invalid key; REST auth is checked before body parsing
-  on the wire and 401 carries `code: "UNAUTHORIZED"` +
-  `WWW-Authenticate: Bearer`.
+  `verifyPublicVerificationPackageStagedAsync` / `PROOF_STAGES`
+  (`src/internal/proof-network.mjs`): 8 stages;
+  `anchored`/`trustLevel` never upgrade an unanchored or
+  signature-unverified package. Internal only.
+- `validateApiKey(apiKey)` (`src/rest.mjs`): internal REST tooling, not
+  re-exported from the entry. Throws on a present-but-invalid key
+  (empty/whitespace/non-string) so auth is never silently disabled;
+  `null`/`undefined` means auth explicitly off (documented, gateway
+  required). REST auth is checked before body parsing on the wire and
+  401 carries `code: "UNAUTHORIZED"` + `WWW-Authenticate: Bearer`.
 - `checkClaimConsistency(docs)` (`src/claim-consistency.mjs`):
-  cross-document headline/limit gate used by the test suite.
+  cross-document headline/limit gate used by the test suite and the
+  docs-consistency tooling. Internal only.
 
-## 9. Known interface gaps (tracked in audit report)
+The same applies to the other `src/internal/*` modules and to
+non-entry `src/*.mjs` modules (REST, MCP, integrations, commercial/
+analytics, experiments): imported by path in-repo, not public API
+(§4). The public surface is exactly the `src/index.mjs` re-exports
+plus the packaged `praesidium` bin; `exports` exposes only `.` and
+`./package.json`.
 
-1. Package `exports`/`types`/`bin` incomplete — typed subpath not
-   consumable as packaged (P2-6).
-2. Signature-layer decisions (firewall/autopilot/certificate/threat)
-   are JS-only; Rust parity covers constants, not verdicts (P1-2).
-3. Signing authorization cannot cross process/REST boundary by design;
-   REST serializes it anyway (P1-1).
-4. Approvals/policies/certificates/receipts are unauthenticated values
-   (P0-2/P0-3); actor identity strings are caller-asserted.
-5. Settlement proof interface accepts classic `payment` operations
-   only; path-payment/create-account payouts cannot reach proven
-   settlement (P1-6).
-6. Horizon helpers differ in unknown-propagation discipline (P1-5);
-   JS amount handling is float-based in digest/matching/simulation
-   paths (P1-4).
-7. JS and Rust PostgreSQL schemas use different table names; backends
-   are not interchangeable against one database (§2).
+## 9. Known interface gaps (current state, 28 Dec 2026)
+
+1. **No external validation of any interface:** pilot 0, independent
+   reviewer 0, security audit 0. Every interface above is
+   operator-run/testnet evidence only; the package is not published
+   on npm and is not production-ready.
+2. **Packaging is entry-only by design:** `exports` exposes `.` and
+   `./package.json`; `bin` ships only `praesidium`
+   (`praesidium-verify` / `praesidium-mcp` exist in-repo but are not
+   packaged bins). Transactional stores (§4) are import-by-path
+   in-repo; external consumers get the obligation stores re-exported
+   from the entry (`Memory/File/PostgresObligationStore`).
+3. **Authenticity is not proven by receipts/passports:** integrity is
+   hash-verifiable, origin stays `AUTHENTICITY_UNVERIFIED` unless an
+   external anchor/issuer key is pinned out-of-band. Actor/tenant
+   identity strings are caller-asserted; REST tenant identity comes
+   from the API key only, and REST auth is reference-grade — deploy
+   behind a real gateway (§5).
+4. **Signing authorization scope is bounded:** in-memory unsigned
+   authorization is single-process only; file-backed signed
+   authorization/burn registry is one host/shared filesystem;
+   PostgreSQL-backed is shared across hosts on the same database.
+   None of this is proof of production HA, and no authorization
+   crosses to a signer that does not consume it through the gate.
+5. **Settlement proof covers classic `payment` operations only;**
+   path-payment and create-account payouts cannot reach proven
+   settlement through the current verifier and stay UNKNOWN/HOLD
+   rather than being guessed.
+6. **Horizon is trusted ledger evidence.** Dual-source and
+   stale-cache-labelled fallback exist, but a single Horizon source
+   answering consistently wrong data is a residual trust assumption;
+   stale evidence is labelled `UNVERIFIED_STALE_CACHE`, never a
+   fresh pass.
+7. **JS and Rust PostgreSQL schemas use different table names;**
+   backends are not interchangeable against one database (§2).
+   Shared-PostgreSQL coordination is one database primary — failover,
+   replication and backup/restore are operator-validated, not
+   claimed (see [../LIMITATIONS.md](../LIMITATIONS.md)).
+8. **Strict deployment mode is opt-in:** the unconfigured default is
+   permissive `single-operator` (warned on every evaluation).
+   Production must explicitly configure strict/multi-operator mode
+   (`PRAESIDIUM_DEPLOYMENT_MODE=strict` or
+   `PRAESIDIUM_STRICT_DEFAULT=1`, with
+   `assertProductionDeployment()` at startup) or startup refuses
+   when production is declared — see QUICKSTART §5.
+9. **Archived surfaces are not interfaces:** Soroban anchoring, x402,
+   auto-failover and the other `docs/archive/` material are
+   historical evidence, not active product surfaces; nothing in
+   §8b or the archive may be cited as a shipped integration.
 
 *End. When an interface changes, update this file in the same change —
 an undocumented interface change is a breaking change.*

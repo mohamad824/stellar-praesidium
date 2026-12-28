@@ -65,7 +65,11 @@ function horizonFixture() {
       : { hash: HASH, successful: true, ledger: 7001048,
           operation_count: 1, source_account: F.source,
           memo: payout.memo, memo_type: 'text',
-          created_at: new Date(F.nowMs - 60000).toISOString() } });
+          // Reservation is stamped at real run time, so the fixture
+          // tx must close after it: created_at is dynamic (fetch
+          // time), never the fixed 27 Dec scenario clock — a fixed
+          // past created_at is evidence_predates_reservation.
+          created_at: new Date(Date.now()).toISOString() } });
 }
 
 export async function runWhyScenario() {
@@ -116,7 +120,7 @@ export async function runWhyScenario() {
   const timedOut = await fetchHorizonSettlement(
     { reservationId: first.reservationId,
       payout: { ...payout, amount: '250.0000000' } },
-    HASH, { network: 'testnet', nowMs: F.nowMs,
+    HASH, { network: 'testnet', nowMs: Date.now(),
       fetchFn: async () => { throw new Error('simulated timeout'); } });
   check(timedOut.settled === false && machine.state === 'UNKNOWN',
     'unavailable evidence must stay UNKNOWN, never PASS');
@@ -127,7 +131,8 @@ export async function runWhyScenario() {
 
   const settled = await settleReservationFromLedger(guard,
     { reservationId: first.reservationId }, HASH,
-    { network: 'testnet', nowMs: F.nowMs, fetchFn: horizonFixture() });
+    { network: 'testnet', nowMs: Date.now(),
+      fetchFn: horizonFixture() });
   check(settled.settled === true, 'bound ledger evidence must settle');
   check(machine.transition('CONFIRMED', { ledgerProven: true },
     F.nowMs).ok, 'ledger-proven confirm');

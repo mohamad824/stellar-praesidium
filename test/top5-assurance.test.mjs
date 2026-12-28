@@ -62,7 +62,22 @@ test('chain tamper/reorder/truncate/replay/expiry detected', () => {
   const tampered = structuredClone(c); tampered[0].payload.n = 99;
   assert.equal(verifyChain(tampered, { nowMs: now }).ok, false);
   assert.equal(verifyChain([c[1], c[0]], { nowMs: now }).ok, false);
-  assert.equal(importAndVerifyChain(exportChain(c), { nowMs: now }).ok, true);
+  // Import without an externally pinned head is UNANCHORED:
+  // internally consistent, but ok:false — the document's own head
+  // never anchors itself. Anchored import requires expectedHead.
+  const unanchored = importAndVerifyChain(exportChain(c),
+    { nowMs: now });
+  assert.equal(unanchored.ok, false);
+  assert.equal(unanchored.status, 'UNANCHORED');
+  assert.equal(unanchored.anchored, false);
+  assert.equal(unanchored.internalOk, true);
+  const anchored = importAndVerifyChain(exportChain(c),
+    { nowMs: now, expectedHead: c[c.length - 1].hash });
+  assert.equal(anchored.ok, true);
+  assert.equal(anchored.status, 'ANCHORED');
+  assert.equal(anchored.anchored, true);
+  assert.equal(importAndVerifyChain(exportChain(c),
+    { nowMs: now, expectedHead: 'f'.repeat(64) }).ok, false);
   assert.equal(verifyChain(c.slice(0, 1), { nowMs: now, expectedLength: 2 }).ok, false);
   assert.equal(verifyChain([c[0], c[0]], { nowMs: now }).ok, false);
 });

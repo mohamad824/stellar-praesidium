@@ -131,6 +131,17 @@ export function canonicalPaymentIntent(input = {}) {
     errors.push('network must be testnet or public');
   const memo = normalizeMemo(input);
   if (!memo.ok) errors.push(memo.error);
+  // applicationId is an explicit namespace, enforced on every
+  // re-presentation (see decideIntent / obligation stores), but it
+  // is deliberately NOT folded into intentId: intentId is the
+  // tenant+obligation identity already persisted in stores,
+  // receipts and the Rust parity vectors, so changing its derivation
+  // would orphan every existing record. Enforcement instead makes a
+  // different applicationId on the same identity a CONFLICT, never
+  // a silent second claim under the first application's record.
+  const applicationId = input.applicationId ?? input.appId ?? null;
+  if (applicationId != null && !cleanId(applicationId))
+    errors.push('applicationId must be a clean namespace id when supplied');
   if (errors.length) return { ok: false, errors };
   const canonical = {
     tenantId: input.tenantId, obligationId: input.obligationId,
@@ -148,7 +159,8 @@ export function canonicalPaymentIntent(input = {}) {
   // only, so non-text memos could not be represented at all).
   const canonicalPayloadHash = sha256Hex('praesidium/intent-payload/v2\n'
     + canonicalJson(canonical));
-  return { ok: true, canonical, intentId, canonicalPayloadHash };
+  return { ok: true, canonical, intentId, canonicalPayloadHash,
+    applicationId };
 }
 
 const PAYLOAD_FIELDS = ['sender', 'destination', 'asset',
@@ -158,8 +170,12 @@ const PAYLOAD_FIELDS = ['sender', 'destination', 'asset',
 // CONFLICT after upgrade (a genuinely changed type still conflicts).
 const memoTypeOf = c => c?.memoType ?? (c?.memo ? 'text' : 'none');
 export function intentConflictFields(a, b) {
-  return PAYLOAD_FIELDS.filter(f => f === 'memoType'
+  const fields = PAYLOAD_FIELDS.filter(f => f === 'memoType'
     ? memoTypeOf(a) !== memoTypeOf(b) : a?.[f] !== b?.[f]);
+  const appA = a?.applicationId ?? null, appB = b?.applicationId ?? null;
+  if (appA != null && appB != null && appA !== appB)
+    fields.push('applicationId');
+  return fields;
 }
 
 /** Proof-carrying decision receipt: hash-chained, UI-independent. */
@@ -276,14 +292,18 @@ export function decideIntent(existing, canon, { channel = null,
     canonicalPayloadHash: canon.canonicalPayloadHash, channel };
   if (!existing) {
     const record = { intentId: canon.intentId, canonical: canon.canonical,
+      applicationId: canon.applicationId ?? null,
       canonicalPayloadHash: canon.canonicalPayloadHash, state: 'CLAIMED',
       generation: 1, claimId, channel, txHash: null, ledger: null,
       createdAtMs: nowMs, updatedAtMs: nowMs };
     return { ...base, decision: 'ALLOW', reasonCode: 'FIRST_CLAIM',
       claimId, generation: 1, record };
   }
-  const conflictFields = intentConflictFields(existing.canonical,
-    canon.canonical);
+  const conflictFields = intentConflictFields(
+    { ...existing.canonical,
+      applicationId: existing.applicationId
+        ?? existing.canonical?.applicationId ?? null },
+    { ...canon.canonical, applicationId: canon.applicationId ?? null });
   if (conflictFields.length)
     return { ...base, decision: 'CONFLICT',
       reasonCode: 'PAYLOAD_CHANGED', conflictFields, record: null };
@@ -361,6 +381,15 @@ export function assessRecovery(record, evidence = {}) {
   if (ev.ledger != null && record.ledger != null
       && ev.ledger !== record.ledger)
     return out('UNKNOWN', 'EVIDENCE_LEDGER_MISMATCH');
+  // A transaction that closed long before this claim existed is a
+  // pre-existing payment, not this obligation's execution, however
+  // well its attributes match (settlement replay). Bounded clock
+  // skew only; undated evidence is judged by the other bindings.
+  const evCreatedMs = Number.isFinite(ev.createdAtMs) ? ev.createdAtMs
+    : ev.createdAt != null ? Date.parse(ev.createdAt) : NaN;
+  if (Number.isFinite(evCreatedMs) && Number.isFinite(record.createdAtMs)
+      && evCreatedMs < record.createdAtMs - 5 * 60 * 1000)
+    return out('UNKNOWN', 'EVIDENCE_PREDATES_CLAIM');
   // Stale evidence (observed before the record last advanced, e.g. a
   // pre-submission scan replayed after UNKNOWN) proves nothing now.
   if (Number.isFinite(ev.observedAtMs)
@@ -525,7 +554,7 @@ export class CrossChannelIntentGuard {
           canonicalPayloadHash: null, decision: 'HOLD',
           reasonCode: 'MALFORMED_INTENT', channel, timestampMs: nowMs });
         return { decision: 'HOLD', reasonCode: 'MALFORMED_INTENT',
-          errors: canon.errors, receipt };
+          errors: canon.errors, receipt: structuredClone(receipt) };
       }
       const existing = tx.get(canon.intentId);
       const d = decideIntent(existing, canon, { channel, nowMs });
@@ -539,7 +568,8 @@ export class CrossChannelIntentGuard {
         intentId: d.intentId, canonicalPayloadHash: d.canonicalPayloadHash,
         conflictFields: d.conflictFields ?? [],
         claimId: d.claimId ?? null, generation: d.generation ?? null,
-        state: d.record?.state ?? existing?.state ?? null, receipt };
+        state: d.record?.state ?? existing?.state ?? null,
+        receipt: structuredClone(receipt) };
     });
   }
 
@@ -557,13 +587,17 @@ export class CrossChannelIntentGuard {
         ledgerRef: t.ledgerRef ?? null, timestampMs: nowMs });
       return { ok: t.ok, decision: t.decision, reasonCode: t.reasonCode,
         recoveryOutcome: t.recoveryOutcome ?? null,
-        state: t.record?.state ?? existing?.state ?? null, receipt };
+        state: t.record?.state ?? existing?.state ?? null,
+        receipt: structuredClone(receipt) };
     });
   }
 
   get(intentId) {
-    return this.store.transact(tx => tx.get(intentId));
+    // Deep clone: callers must never mutate the stored record
+    // (state/canonical) through the returned reference.
+    const record = this.store.transact(tx => tx.get(intentId));
+    return record == null ? null : structuredClone(record);
   }
-  receipts() { return this.store.receipts(); }
+  receipts() { return structuredClone(this.store.receipts()); }
   verifyChain() { return verifyDecisionChain(this.receipts()); }
 }

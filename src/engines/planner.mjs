@@ -291,7 +291,15 @@ export function verifyBeforeSigning(plan, { currentSequences = {}, states = {}, 
     normalizeAssetLabel(rec.payout.asset) === normalizeAssetLabel(payout.asset) &&
     stroopsExact(rec.payout.amount) !== null &&
     stroopsExact(rec.payout.amount) === stroopsExact(payout.amount) &&
-    (rec.payout.memo ?? '') === (payout.memo ?? '') &&
+    // Memo type AND value, normalized on both sides: a legacy
+    // record with no memoType derives it from the value ('' ->
+    // none, otherwise text), so a legacy id/hash memo printed like
+    // a text memo can never authorize a text-memo payout (or the
+    // reverse). Un-normalizable memos never match.
+    (() => { const a = normalizeMemo(rec.payout);
+      const b = normalizeMemo(payout);
+      return a.ok && b.ok && a.memoType === b.memoType
+        && a.memo === b.memo; })() &&
     // Sender and idempotency key bind exactly, both ways: a reservation
     // recorded without a sender/key must not authorize a payout that
     // carries one (or vice versa) — absence is not a wildcard.

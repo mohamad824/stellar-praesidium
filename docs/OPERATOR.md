@@ -50,11 +50,12 @@ Pilot count today: 0. Self-service dry run: `node scripts/pilot.mjs`.
 
 ## Onboarding checklist (merged 28 Dec 2026)
 
-1. Run the 60-second demo; confirm Protect → Recover → Evidence.
+1. Run the 60-second demo; confirm PROTECT → RECOVER → VERIFY.
 2. Integrate the SDK beside the existing signer; Praesidium never holds
-   keys or submits. 3. Register obligations with tenant + business
-   reference. 4. Route API, worker, and manual retries through
-   `authorizeAttempt`. 5. Work the UNKNOWN queue from ledger evidence.
+   keys or submits.
+3. Register obligations with tenant + business reference.
+4. Route API, worker, and manual retries through `authorizeAttempt`.
+5. Work the UNKNOWN queue from ledger evidence.
 6. Export the audit report and verify receipts offline.
 Checklist: PostgreSQL for multi-instance, policy profile chosen,
 retention set, webhook receiver authenticated, pilot metrics agreed.

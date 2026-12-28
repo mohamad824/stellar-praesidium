@@ -103,7 +103,29 @@ export function importAndVerifyChain(json, opts = {}) {
   const chain = inner.chain || inner;
   if (Array.isArray(chain) && !chain.length)
     return { ok: false, errors: ['empty chain (missing evidence)'],
-      length: 0, head: GENESIS_HASH };
-  return verifyChain(chain, { expectedHead: opts.expectedHead ?? inner.head ?? doc.head ?? null,
-    expectedLength: opts.expectedLength ?? inner.length ?? doc.length ?? null, nowMs: opts.nowMs });
+      length: 0, head: GENESIS_HASH, anchored: false,
+      status: 'UNANCHORED' };
+  // The head/length INSIDE the document are attacker-controlled:
+  // truncating the chain and editing doc.head/doc.length to match
+  // previously verified ok. Only an externally supplied
+  // expectedHead anchors the import; the document's own head is
+  // checked for internal consistency but never trusted as anchor.
+  const externalHead = opts?.expectedHead ?? null;
+  const v = verifyChain(chain, { expectedHead: externalHead,
+    expectedLength: opts?.expectedLength ?? null, nowMs: opts?.nowMs });
+  const docHead = inner.head ?? doc.head ?? null;
+  const docLength = inner.length ?? doc.length ?? null;
+  const errors = [...v.errors];
+  if (docHead != null && docHead !== v.head)
+    errors.push('document head != chain head (truncated/rewritten)');
+  if (docLength != null && docLength !== v.length)
+    errors.push('document length != chain length (truncated/extended)');
+  const internalOk = errors.length === 0;
+  if (!externalHead)
+    return { ok: false, internalOk, anchored: false,
+      status: 'UNANCHORED', length: v.length, head: v.head,
+      errors: [...errors,
+        'UNANCHORED: no external expectedHead supplied; internal consistency does not prove this chain was not truncated or rewritten'] };
+  return { ...v, ok: internalOk, internalOk, anchored: true,
+    status: internalOk ? 'ANCHORED' : 'INVALID', errors };
 }

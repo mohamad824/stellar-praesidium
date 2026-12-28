@@ -56,7 +56,7 @@ export async function fetchLedgerEvidenceWithFallback(hash, {
     return { ok: false, outcome: 'unknown_network', stale: false,
       detail: `Unknown network ${network}; no source tried, outcome UNVERIFIED.` };
   const attempts = [];
-  let sawNotFound = false;
+  let sawNotFound = false, sawUnavailable = false;
   for (const source of list) {
     const r = await fetchLedgerEvidence(hash,
       { network, fetchFn, timeoutMs, nowMs, baseUrl: source.baseUrl });
@@ -72,9 +72,10 @@ export async function fetchLedgerEvidenceWithFallback(hash, {
     if (r.outcome === 'not_found') { sawNotFound = true; continue; }
     if (!UNAVAILABLE.has(r.outcome)) // malformed hash etc: no source can fix it
       return { ...r, attempts };
+    sawUnavailable = true;
   }
   const cached = cache?.get(network, hash);
-  if (cached && !sawNotFound) {
+  if (cached && sawUnavailable) {
     return { ok: false, outcome: 'unverified_stale_cache', stale: true,
       label: STALE_CACHE_LABEL, attempts,
       cachedEvidence: cached.evidence,
@@ -84,10 +85,18 @@ export async function fetchLedgerEvidenceWithFallback(hash, {
         'only — it is NOT a fresh verification, the outcome stays UNVERIFIED, ' +
         'and nothing may be resent on it.' };
   }
-  return { ok: false, stale: !sawNotFound, attempts,
-    outcome: sawNotFound ? 'not_found' : 'horizon_unavailable',
-    label: sawNotFound ? null : HORIZON_UNAVAILABLE_LABEL,
-    detail: sawNotFound
+  // Mixed 404 + timeout/unavailable is UNKNOWN, never not_found:
+  // the unavailable source might hold the transaction, so absence
+  // is unproven. not_found requires every source to answer 404.
+  const mixed = sawNotFound && sawUnavailable;
+  return { ok: false, stale: sawUnavailable, attempts,
+    outcome: sawNotFound && !sawUnavailable
+      ? 'not_found' : 'horizon_unavailable',
+    label: sawNotFound && !sawUnavailable
+      ? null : HORIZON_UNAVAILABLE_LABEL,
+    detail: mixed
+      ? `${HORIZON_UNAVAILABLE_LABEL}: one Horizon source returned 404 while another was unavailable; absence is unproven, outcome UNKNOWN/UNVERIFIED. Do not resend.`
+      : sawNotFound
       ? 'No Horizon source has this hash; outcome UNVERIFIED (may be unsubmitted or not yet visible). Do not resend on this evidence alone.'
       : `${HORIZON_UNAVAILABLE_LABEL}: every Horizon source unavailable and no cached evidence; outcome UNVERIFIED, no data substituted. Do not resend.` };
 }

@@ -105,7 +105,14 @@ function horizonFixture({ hash, memo, amount, ledger, asset = null }) {
             amount }] }, _links: {} }
       : { hash, successful: true, ledger, operation_count: 1,
           source_account: F.source, memo, memo_type: 'text',
-          created_at: new Date(F.nowMs - 60000).toISOString() } });
+          // Reservations are stamped at real run time, so the
+          // fixture tx must close after them: created_at is
+          // dynamic (fetch time), never the fixed scenario clock
+          // — a fixed past created_at is
+          // evidence_predates_reservation. Settle/fetch calls
+          // below likewise use Date.now(); F.nowMs stays the
+          // deterministic clock for validation/recovery logic.
+          created_at: new Date(Date.now()).toISOString() } });
 }
 
 function assuranceInput(payout, sequence) {
@@ -170,7 +177,7 @@ async function stage1(ctx) {
   // production ledger-proof path settles the reservation.
   const settled = await settleReservationFromLedger(ctx.guard,
     { reservationId: ctx.reservationId1 }, HASH_OK,
-    { network: 'testnet', nowMs: F.nowMs,
+    { network: 'testnet', nowMs: Date.now(),
       fetchFn: horizonFixture({ hash: HASH_OK, memo: payout.memo,
         amount: '25.0000000', ledger: 700001 }) });
   check(settled.settled === true && settled.operationIndex === 0,
@@ -250,13 +257,13 @@ async function stage3(ctx) {
   const reservation = { reservationId: res.reservationId,
     payout: { ...payout, amount: '10.0000000' } };
   const timedOut = await fetchHorizonSettlement(reservation,
-    HASH_UNKNOWN, { network: 'testnet', nowMs: F.nowMs,
+    HASH_UNKNOWN, { network: 'testnet', nowMs: Date.now(),
       fetchFn: async () => { throw new Error('simulated timeout'); } });
   check(timedOut.settled === false && machine.state === 'UNKNOWN',
     'Horizon timeout must prove nothing; state stays UNKNOWN');
   const settled = await settleReservationFromLedger(ctx.guard,
     { reservationId: res.reservationId }, HASH_UNKNOWN,
-    { network: 'testnet', nowMs: F.nowMs,
+    { network: 'testnet', nowMs: Date.now(),
       fetchFn: horizonFixture({ hash: HASH_UNKNOWN, memo: payout.memo,
         amount: '10.0000000', ledger: 700002 }) });
   check(settled.settled === true,

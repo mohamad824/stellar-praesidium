@@ -124,19 +124,35 @@ export function createObligation(input = {}, { nowMs = Date.now() } = {}) {
   return { ok: true, obligation };
 }
 
-export function validateObligation(obligation, { nowMs = Date.now() } = {}) {
-  if (!obligation || obligation.schema !== OBLIGATION_SCHEMA)
+export function validateObligation(obligation, opts = {}) {
+  // Hostile input (BigInt/circular/getter-throwing fields, null
+  // opts) returns an INVALID verdict, never a throw: a verifier
+  // that crashes on hostile input denies the evidence check itself.
+  try {
+    const { nowMs = Date.now() } = opts ?? {};
+    if (!obligation || typeof obligation !== 'object'
+        || Array.isArray(obligation)
+        || obligation.schema !== OBLIGATION_SCHEMA)
+      return { ok: false, code: 'INVALID_OBLIGATION',
+        errors: ['unknown obligation schema'] };
+    const errors = [];
+    let recomputed = null;
+    try { recomputed = hashOf(OBLIGATION_SCHEMA, coreOf(obligation)); }
+    catch { errors.push('obligation cannot be canonicalized'); }
+    if (recomputed !== null && recomputed !== obligation.obligationHash)
+      errors.push('obligation hash mismatch (tampered)');
+    if (!Number.isFinite(nowMs))
+      errors.push('malformed clock');
+    else if (obligation.expiresAtMs != null
+        && nowMs >= obligation.expiresAtMs)
+      errors.push('obligation expired');
+    return errors.length
+      ? { ok: false, code: 'INVALID_OBLIGATION', errors }
+      : { ok: true, obligation };
+  } catch {
     return { ok: false, code: 'INVALID_OBLIGATION',
-      errors: ['unknown obligation schema'] };
-  const errors = [];
-  if (hashOf(OBLIGATION_SCHEMA, coreOf(obligation))
-      !== obligation.obligationHash)
-    errors.push('obligation hash mismatch (tampered)');
-  if (obligation.expiresAtMs != null && nowMs >= obligation.expiresAtMs)
-    errors.push('obligation expired');
-  return errors.length
-    ? { ok: false, code: 'INVALID_OBLIGATION', errors }
-    : { ok: true, obligation };
+      errors: ['obligation cannot be validated (hostile input)'] };
+  }
 }
 
 /**
@@ -284,6 +300,17 @@ export function exportEvidencePassport({ obligation, receipts = [],
 }
 
 export function verifyEvidencePassport(passport) {
+  try { return verifyEvidencePassportInner(passport); }
+  catch {
+    return { ok: false, code: 'PASSPORT_INVALID',
+      detail: 'passport cannot be validated (hostile input)',
+      integrity: 'FAILED', authenticity: AUTHENTICITY_UNVERIFIED,
+      settlement: 'NOT_VERIFIED', settlementAssurance: 'NOT_VERIFIED',
+      receiptBound: false, ledgerVerified: false,
+      settlementProven: false };
+  }
+}
+function verifyEvidencePassportInner(passport) {
   const fail = detail => ({ ok: false, code: 'PASSPORT_INVALID', detail,
     integrity: 'FAILED', authenticity: AUTHENTICITY_UNVERIFIED,
     settlement: 'NOT_VERIFIED', settlementAssurance: 'NOT_VERIFIED',
@@ -400,8 +427,20 @@ async function lookupLedgerProof(obligation, hash,
       ledger: e.ledger } };
   return { ok: true, evidenceSource: 'HORIZON',
     ledgerRef: { hash: e.hash, ledger: e.ledger },
-    operationIndex: proof.operationIndex, fetchedAtMs: e.fetchedAtMs };
+    operationIndex: proof.operationIndex, fetchedAtMs: e.fetchedAtMs,
+    createdAt: e.createdAt ?? null };
 }
+// A ledger transaction that closed long before the obligation (or
+// its claim) existed is a pre-existing payment, not this
+// obligation's execution. Bounded clock skew only; undated Horizon
+// evidence is judged by the recorded-hash/terms bindings instead.
+const PREDATES_SKEW_MS = 5 * 60 * 1000;
+const predates = (createdAt, anchorMs) => {
+  const createdMs = createdAt == null ? NaN
+    : typeof createdAt === 'number' ? createdAt : Date.parse(createdAt);
+  return Number.isFinite(createdMs) && Number.isFinite(anchorMs)
+    && createdMs < anchorMs - PREDATES_SKEW_MS;
+};
 
 /**
  * Passport + live ledger check. Offline verifyEvidencePassport()
@@ -424,6 +463,12 @@ export async function verifyEvidencePassportOnLedger(passport,
   const ref = passport.settlement.ledgerRef;
   const look = await lookupLedgerProof(passport.obligation, ref.hash,
     opts);
+  if (look.ok && predates(look.createdAt,
+      passport.obligation.createdAtMs))
+    return { ...base, ledgerLookup: look,
+      detail: 'Ledger transaction predates this obligation; a '
+        + 'pre-existing payment cannot settle it. Assurance stays '
+        + 'RECEIPT_BOUND.' };
   if (!look.ok || look.ledgerRef.ledger !== ref.ledger)
     return { ...base, ledgerLookup: look,
       detail: 'Ledger lookup did not confirm the receipt-bound '
@@ -584,6 +629,11 @@ export class PraesidiumClient {
       evidenceSource: 'CALLER_ASSERTED' });
     return guardStore(() => {
       const run = rec => {
+        if (predates(evidence?.createdAtMs ?? evidence?.createdAt,
+            rec?.obligation?.createdAtMs))
+          return { status: 'UNVERIFIED', outcome: 'UNKNOWN',
+            reasonCode: 'EVIDENCE_PREDATES_OBLIGATION',
+            ledgerRef: null, ...assurance(false) };
         const a = assessRecovery(rec?.guardRecord ?? null, evidence);
         if (a.outcome !== 'CONFIRMED_SUCCESS')
           return { status: a.outcome === 'CONFIRMED_FAILURE'
@@ -655,7 +705,22 @@ export class PraesidiumClient {
     if (!rec?.obligation)
       return fail('OBLIGATION_NOT_FOUND', 'unknown obligation id',
         { code: 'OBLIGATION_NOT_FOUND' });
+    const recordedHash = rec.guardRecord?.txHash ?? null;
+    if (recordedHash
+        && String(recordedHash).toLowerCase()
+          !== String(hash ?? '').toLowerCase())
+      return fail('EVIDENCE_HASH_MISMATCH',
+        'Ledger hash differs from the hash recorded at submission; '
+        + 'refusing to settle this obligation from another transaction.',
+        { evidenceSource: 'HORIZON' });
     const look = await lookupLedgerProof(rec.obligation, hash, opts);
+    if (look.ok && (predates(look.createdAt,
+          rec.obligation.createdAtMs)
+        || predates(look.createdAt, rec.guardRecord?.createdAtMs)))
+      return fail('EVIDENCE_PREDATES_OBLIGATION',
+        'Ledger transaction predates this obligation/claim; a '
+        + 'pre-existing payment cannot settle it.',
+        { evidenceSource: 'HORIZON', ledgerRef: look.ledgerRef });
     if (!look.ok)
       return fail(look.outcome, look.detail,
         { evidenceSource: look.evidenceSource,
@@ -674,7 +739,15 @@ export class PraesidiumClient {
       evidenceSource: 'HORIZON', operationIndex: look.operationIndex };
   }
   getAssuranceRecord(id) {
-    return guardStore(() => this.store.record(id), { ok: false });
+    // Deep clone: mutating the returned record must never rewrite
+    // stored obligation/guard/receipt state.
+    const clone = rec => rec == null || rec.ok === false
+      ? rec : structuredClone(rec);
+    return guardStore(() => {
+      const rec = this.store.record(id);
+      return rec && typeof rec.then === 'function'
+        ? rec.then(clone) : clone(rec);
+    }, { ok: false });
   }
   exportPassport(id, opts = {}) {
     const build = rec => {

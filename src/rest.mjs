@@ -213,6 +213,16 @@ export function validateTenants(tenants) {
     throw new TypeError('tenants must be a non-empty map or array of {id, apiKey}');
   const map = new Map();
   const keyOwner = new Map();
+  // Tenant isolation is state isolation: the identical guard (or
+  // the identical underlying store/state/file) bound to two tenants
+  // makes each tenant's reservations visible and usable by the
+  // other, however distinct their API keys are. Refuse at
+  // construction. Distinct PostgreSQL stores over one database are
+  // allowed only because createRestHandler namespaces each by
+  // tenantId (see PostgresGuardStore); a shared store object can
+  // carry only one namespace, so it is refused here.
+  const guardOwner = new Map(), storeOwner = new Map(),
+    stateOwner = new Map(), fileOwner = new Map();
   for (const [id, cfg] of entries) {
     if (typeof id !== 'string' || !/^[A-Za-z0-9._-]{1,64}$/.test(id))
       throw new TypeError(`tenant id must match [A-Za-z0-9._-]{1,64}: ${String(id)}`);
@@ -228,7 +238,35 @@ export function validateTenants(tenants) {
     if (keyOwner.has(apiKey))
       throw new TypeError(`tenants ${keyOwner.get(apiKey)} and ${id} share one API key; tenant identity would be ambiguous, refusing`);
     keyOwner.set(apiKey, id);
-    map.set(id, { id, apiKey, guard: cfg.guard ?? null,
+    const guard = cfg.guard ?? null;
+    if (guard != null) {
+      if (typeof guard !== 'object' && typeof guard !== 'function')
+        throw new TypeError(`tenant ${id}: guard must be an object`);
+      if (guardOwner.has(guard))
+        throw new TypeError(`tenants ${guardOwner.get(guard)} and ${id} share one guard object; tenant isolation would be broken, refusing`);
+      guardOwner.set(guard, id);
+      const store = guard.store ?? null;
+      if (store != null && typeof store === 'object') {
+        if (storeOwner.has(store))
+          throw new TypeError(`tenants ${storeOwner.get(store)} and ${id} share one guard store; tenant isolation would be broken, refusing`);
+        storeOwner.set(store, id);
+        if (store.state != null && typeof store.state === 'object') {
+          if (stateOwner.has(store.state))
+            throw new TypeError(`tenants ${stateOwner.get(store.state)} and ${id} share one guard state; tenant isolation would be broken, refusing`);
+          stateOwner.set(store.state, id);
+        }
+      }
+      const file = guard.file ?? store?.file ?? null;
+      if (typeof file === 'string' && file) {
+        if (fileOwner.has(file))
+          throw new TypeError(`tenants ${fileOwner.get(file)} and ${id} share one guard file; tenant isolation would be broken, refusing`);
+        fileOwner.set(file, id);
+      }
+      const preset = guard.tenantId ?? store?.tenantId ?? null;
+      if (preset != null && preset !== id)
+        throw new TypeError(`tenant ${id}: guard is namespaced to tenant ${preset}; refusing cross-tenant guard`);
+    }
+    map.set(id, { id, apiKey, guard,
       rateLimit: cfg.rateLimit === undefined ? undefined
         : validateRateLimit(cfg.rateLimit, `tenant ${id}`) });
   }
@@ -291,9 +329,19 @@ export function createRestHandler(opts = {}) {
     apiKey, tenantMap, guard, idempotency,
     tenantRateLimit: defaultTenantLimit, rateLimit });
   // Each tenant gets isolated guard state unless the operator injects
-  // a per-tenant guard explicitly.
-  if (tenantMap) for (const t of tenantMap.values())
+  // a per-tenant guard explicitly. A namespaceable guard (the
+  // PostgreSQL guard/store) is pinned to this tenantId so distinct
+  // stores over one shared database cannot see each other's rows.
+  if (tenantMap) for (const t of tenantMap.values()) {
     t.guard = t.guard || new DuplicateGuard(new MemoryGuardStore());
+    const target = 'tenantId' in t.guard ? t.guard
+      : t.guard.store && 'tenantId' in t.guard.store
+        ? t.guard.store : null;
+    if (target && target.tenantId == null) target.tenantId = t.id;
+    else if (target && target.tenantId !== t.id)
+      throw new TypeError(
+        `tenant ${t.id}: guard is namespaced to tenant ${target.tenantId}; refusing`);
+  }
   const sharedGuard = guard || new DuplicateGuard(new MemoryGuardStore());
   const tenantHits = new Map(); // tenantId -> [timestamps]
   // Idempotency records (P1-4): scope -> {digest, status, body, expiresAtMs}

@@ -51,7 +51,7 @@ The product is the three pillars — **PROTECT, RECOVER, VERIFY**. All other sur
 2. Clone, then `npm ci`.
 3. `npm run demo:60` — the 60-second judge path.
 4. `npm run demo:channels` — the same payout via API, worker retry, and manual resend; exactly one gets execution permission (`demo:postgres:channels` for cross-instance; NOT RUN without a database, runs in CI).
-5. `npm run validate` — full validation (demo, JS suite, Rust).
+5. `npm run validate` — full validation (demo, JS suite, Rust decision rules, evidence verifier). **Prerequisite:** a Rust toolchain (`rustc`/`cargo` on `PATH`) — the Rust step FAILs without it, it is not skipped. **Side effect:** it writes/overwrites `validation-report.json` in the repo root (commit, reviewer, per-step results; publish pass or fail). The outside-reviewer package `./verify.sh` likewise overwrites the four JSON reports under `independent-validation/reports/` — that diff is your result. See [QUICKSTART.md](QUICKSTART.md) §2.
 
 **Architecture:** JavaScript runs what judges touch; Rust is the same decision rules written independently — a rulebook and a referee. They never call each other at runtime; identical fixtures go to both, and CI fails unless decisions and receipt hashes match byte-for-byte. Detail: [docs/TECHNICAL-REFERENCE.md](docs/TECHNICAL-REFERENCE.md).
 

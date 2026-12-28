@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Stellar Praesidium protects marketplace payouts against duplicate payments, uncertain settlement outcomes, and unsafe recovery. PROTECT, RECOVER, VERIFY. Evidence page: live-fetched receipts checked in your browser; ledger hashes link out for independent checking.">
+<meta name="description" content="Stellar Praesidium protects marketplace payouts against duplicate payments, uncertain settlement outcomes, and unsafe recovery. PROTECT, RECOVER, VERIFY. Settlement evidence page: recorded testnet evidence checked in your browser against the document’s own head (UNANCHORED without an externally pinned head); ledger hashes link out for independent checking.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%230b1020%27/%3E%3Cpath d=%27M8 2l5 2v4c0 3-2 5-5 6-3-1-5-3-5-6V4z%27 fill=%27%236ee7a0%27/%3E%3C/svg%3E">
 <meta name="theme-color" content="#f6f8fc">
 <title>Payment Evidence — Stellar Praesidium</title>
@@ -10,12 +10,12 @@
 <nav aria-label="Primary">
 <a href="dashboard.html#protect">Protect</a>
 <a href="dashboard.html#recovery">Recover</a>
-<a href="evidence.html" aria-current="page">Evidence</a>
+<a href="dashboard.html#verify">Verify</a>
 <details class="nav-advanced"><summary>More</summary>
 <a href="dashboard.html#overview">Overview</a>
 <a href="dashboard.html#guided-demo">Guided Demo</a>
-<a href="dashboard.html#verify">Verify</a>
-<a href="start.html">Documentation</a>
+<a href="evidence.html" aria-current="page">Settlement evidence</a>
+<a href="start.html">Plain-language guide</a>
 </details>
 </nav><button class="theme-btn" type="button" data-theme-toggle aria-pressed="false">Dark theme</button></div></header><main id="main">
 
@@ -83,24 +83,35 @@ try {
     fetch('docs/TESTNET-EVIDENCE-10.json').then(r => r.json()),
     fetch('docs/sample-evidence-bundle.json').then(r => r.json()),
   ]);
-  const r = verifyEvidence(doc10, { network: 'testnet',
-    expectedHead: doc10.chainVerification.head });
-  const rb = verifyEvidence(bundle, { network: 'testnet',
-    nowMs: bundle.exportedAtMs + 1000 });
+  // No expectedHead: the head comes from the document itself, so
+  // the one honest label is UNANCHORED (integrity OK, origin
+  // unproven) — never VERIFIED against its own head.
+  const r = verifyEvidence(doc10, { network: 'testnet' });
+  // Sample bundle checked at the current time, exactly like
+  // verify.html — the historical sample honestly reads EXPIRED.
+  // The clock is never rewound to export time.
+  const rb = verifyEvidence(bundle, { network: 'testnet' });
   const rows = doc10.scenarios.map(s => `<tr><td>${esc(s.name)}</td>
     <td>${esc(s.kind)}</td>
     <td>${s.hash ? `<a href="${esc(s.explorer)}">${esc(s.hash.slice(0,12))}…</a>` : '—'}</td>
     <td>${s.binding?.ledger ?? s.ledger ?? '—'}</td>
     <td>${esc(s.binding?.reservationId || '—')}</td>
     <td>${s.settlementProven ? 'proven' : esc(s.verdict || s.outcome || '')}</td></tr>`).join('');
-  out.innerHTML = `<p>Testnet evidence: chain integrity <b>${r.status}</b>
-    against the document's own head — <b>UNANCHORED</b> without an
-    externally pinned head (paste the anchored head in the
+  const exportedIso = Number.isFinite(bundle.exportedAtMs)
+    ? new Date(bundle.exportedAtMs).toISOString() : 'unknown';
+  out.innerHTML = `<p>Testnet evidence: <b>${esc(r.status)}</b> — chain
+    integrity ${r.status === 'UNANCHORED' ? 'OK' : 'not established'}
+    against the document's own head, with no externally pinned head
+    (paste an externally anchored head in the
     <a href="verify.html">verification portal</a> to anchor it), head
     <code>${esc(r.headHash)}</code>, ${doc10.summary.provenSettlements}
     proven settlements, all reservation-bound:
-    ${doc10.summary.allSettlementsReservationBound}.
-    Sample bundle: <b>${rb.status}</b> at export time (UNANCHORED means integrity intact but no external head was pinned — not a failure, and not proof of origin).</p>
+    ${doc10.summary.allSettlementsReservationBound}.</p>
+    <p>Sample bundle: <b>${esc(rb.status)}</b> checked at the current
+    time (exported ${esc(exportedIso)}; the clock is not rewound).
+    ${rb.status === 'EXPIRED'
+      ? 'Integrity intact, evidence older than its freshness window — the same result verify.html gives for this historical sample.'
+      : 'See the verification portal for what this status means.'}</p>
     <div class="tablewrap" tabindex="0" role="region" aria-label="Testnet evidence table"><table><caption>Recorded testnet evidence scenarios</caption><tr><th scope="col">Scenario</th><th scope="col">Kind</th><th scope="col">Tx</th><th scope="col">Ledger</th>
     <th scope="col">Reservation</th><th scope="col">Outcome</th></tr>${rows}</table></div>`;
 } catch (e) {

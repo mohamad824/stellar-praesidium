@@ -48,7 +48,7 @@ function validHolder(holder, highestToken, fenced) {
     && typeof holder.nodeId === 'string' && holder.nodeId.length > 0
     && holder.token === highestToken
     && !(fenced[holder.nodeId] !== undefined
-      && holder.token < fenced[holder.nodeId]);
+      && holder.token <= fenced[holder.nodeId]);
 }
 
 export class FencingAuthority {
@@ -100,7 +100,10 @@ export class FencingAuthority {
   async currentToken() { return this.highestToken; }
   isFenced(nodeId, token) {
     const at = this.fenced[nodeId];
-    return at != null && (!isInt(token) || token < at);
+    // Fenced AT token T means T itself is dead (fence() mints T as
+    // the new epoch): token <= at is fenced, so a fenced node can
+    // never adoptHolder/validateWrite at its own fencing token.
+    return at != null && (!isInt(token) || token <= at);
   }
   // A write is accepted only from the current holder carrying the current
   // highest token. Stale-primary writes (old token, fenced node, wrong

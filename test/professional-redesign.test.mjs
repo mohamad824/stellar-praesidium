@@ -16,7 +16,7 @@ test('redesign: evidence page has own identity, separated environments, labelled
   const html = read('evidence.html');
   assert.match(html, /<h1>Payment Evidence<\/h1>/);
   assert.ok(html.includes('assets/praesidium.css'), 'shared design system');
-  assert.match(html, /aria-current="page">Evidence</);
+  assert.match(html, /href="evidence\.html" aria-current="page">Settlement evidence</);
   assert.ok(html.includes('REAL TESTNET') && html.includes('DEMO SIMULATION'));
   assert.ok(html.indexOf('REAL TESTNET') !== html.indexOf('DEMO SIMULATION'));
   for (const s of ['SETTLED', 'UNKNOWN', 'CONFLICT', 'DUPLICATE', 'UNVERIFIED'])

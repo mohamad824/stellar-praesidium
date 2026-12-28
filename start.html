@@ -33,13 +33,12 @@ code{background:var(--surface-2);padding:2px 7px;border-radius:6px;font-size:.92
 <nav aria-label="Primary">
 <a href="dashboard.html#protect">Protect</a>
 <a href="dashboard.html#recovery">Recover</a>
-<a href="dashboard.html#payment-evidence">Evidence</a>
+<a href="dashboard.html#verify">Verify</a>
 <details class="nav-advanced"><summary>More</summary>
 <a href="dashboard.html#overview">Overview</a>
 <a href="dashboard.html#guided-demo">Guided Demo</a>
-<a href="dashboard.html#verify">Verify</a>
 <a href="evidence.html">Settlement evidence</a>
-<a href="start.html">Documentation</a>
+<a href="start.html" aria-current="page">Plain-language guide</a>
 </details>
 </nav><button class="theme-btn" type="button" data-theme-toggle aria-pressed="false">Dark theme</button></div></header>
 <main id="main">
@@ -52,7 +51,10 @@ money moves:</p>
 <b>2. Have we already paid this exact payment?</b><br>
 <b>3. If something goes wrong, did the money arrive or not — and can we prove it?</b></p>
 <p>Praesidium never holds your money and never asks for your secret key.
-You always approve and send payments yourself, with your own wallet.</p></div>
+It checks the payment, reserves it against duplicates, and prepares an
+<b>unsigned handoff</b> for your wallet to review — it never signs and
+never sends. You always approve and send payments yourself, with your
+own wallet.</p></div>
 
 <h2>What best describes you?</h2>
 <button class="choice" data-path="look" aria-pressed="false">I just want to see how it works<small>Two minutes, nothing to install, no money involved.</small></button>
@@ -68,17 +70,20 @@ You always approve and send payments yourself, with your own wallet.</p></div>
 
 <section id="path-pay" class="hidden" aria-live="polite">
 <h2>Try it safely — checklist</h2>
-<p>Tick each step as you finish it. The first run always uses
-<b>test money</b> (Stellar testnet), which has no real value.</p>
+<p>Tick each step as you finish it — the ticks only track your
+progress; they are not proof that a run was safe or complete. Safety
+is shown by each payment's check result and its ledger evidence. The
+first run always uses <b>test money</b> (Stellar testnet), which has
+no real value.</p>
 <div class="progress" role="progressbar" aria-label="Checklist progress" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" id="progress"><i id="bar"></i></div>
-<p id="progress-text"><b>0 of 6 done</b></p>
+<p id="progress-text"><b>0 of 6 ticked</b></p>
 <div class="card" id="checklist">
-<label class="step"><input type="checkbox"><span><span class="n">1.</span> <b>Prepare your payment list.</b> One row per person: who they are, their Stellar address, how much, and a unique reference number for each payment (for example <code>seller-1042-june</code>). The reference is what stops the same payment going twice through the safety check — retries of the same payment must reuse the same reference and go through the same check; never use one reference for two different payments. A payment sent manually outside the check, or under a new reference, cannot be stopped by it.</span></label>
+<label class="step"><input type="checkbox"><span><span class="n">1.</span> <b>Prepare your payment list.</b> One row per person: who they are, their Stellar address, how much, and a unique reference number for each payment (for example <code>seller-1042-june</code>). The reference is what stops the same payment going twice through the safety check — while a payment's outcome is still open, every retry attempt must reuse the same reference and go through the same check; never use one reference for two different payments. A payment sent manually outside the check, or under a new reference, cannot be stopped by it. (If investigation later proves a payment never settled and you authorise paying again, that is a new payment and needs a new reference — see “Duplicate blocked” below.)</span></label>
 <label class="step"><input type="checkbox"><span><span class="n">2.</span> <b>Run the safety check.</b> Each row comes back <b>Ready</b>, <b>Needs attention</b>, or <b>Blocked</b>, with the reason in plain words. Blocked rows cannot be sent by accident.</span></label>
 <label class="step"><input type="checkbox"><span><span class="n">3.</span> <b>Fix what is blocked.</b> Usually the person has not set up their account to receive that currency yet, or the address is wrong. The check tells you which, and what to ask them to do.</span></label>
-<label class="step"><input type="checkbox"><span><span class="n">4.</span> <b>Approve and send with your own wallet.</b> Praesidium checks and reserves the payment; it never prepares, signs, or sends it — only you can approve and send it. If anyone ever asks for your secret key, stop — that is never us.</span></label>
-<label class="step"><input type="checkbox"><span><span class="n">5.</span> <b>Check the result.</b> Every payment ends as <b>Paid</b>, <b>Failed</b>, or <b>Not sure yet</b>. “Not sure yet” is never resent automatically — it is investigated first (see below).</span></label>
-<label class="step"><input type="checkbox"><span><span class="n">6.</span> <b>Keep the receipt.</b> You get proof for every payment that anyone — your accountant, an auditor, the seller — can check later without trusting us.</span></label>
+<label class="step"><input type="checkbox"><span><span class="n">4.</span> <b>Approve and send with your own wallet.</b> Praesidium checks the payment, reserves it, and prepares an <b>unsigned handoff</b> (the unsigned transaction) for your wallet to review. It never signs and never sends — only you can approve it in your wallet and send it. If what your wallet shows differs from what was checked, do not approve. If anyone ever asks for your secret key, stop — that is never us.</span></label>
+<label class="step"><input type="checkbox"><span><span class="n">5.</span> <b>Check the result.</b> Every payment ends as <b>Paid</b>, <b>Failed</b>, or <b>Not sure yet</b>. “Failed” means failure is proven on the ledger — a lookup that finds nothing (“not found”) is <b>not</b> proof of failure and stays “Not sure yet”. “Not sure yet” is never resent automatically — it is investigated first (see below).</span></label>
+<label class="step"><input type="checkbox"><span><span class="n">6.</span> <b>Keep the receipt and the transaction code.</b> The receipt records what was decided; the transaction code (hash) is what anyone — your accountant, an auditor, the seller — can check on Stellar's public record later without trusting us. A receipt on its own is not proof the money arrived.</span></label>
 </div>
 <p>Ready for the technical steps? First step is shadow replay on your own payment history (target about a minute, not yet measured with a real operator); full wiring is a developer task with a target of two hours or less (a pilot hypothesis, not a measured claim):
 <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/QUICKSTART.md">developer quickstart</a>.
@@ -88,7 +93,7 @@ Honest status: no operator pilot has run yet (pilot 0) — you would be the firs
 <section id="path-wrong" class="hidden" aria-live="polite">
 <h2>A payment went wrong or is stuck</h2>
 <div class="card dont"><p><b>Do not send it again.</b> If the result is unclear, the first payment may still have arrived. Sending again is how people get paid twice — and that money usually cannot be recovered.</p></div>
-<div class="card do"><p><b>Do this instead:</b> find the payment's reference number or its transaction code (a long string of letters and numbers). Praesidium checks Stellar's public record and tells you one of three things: <b>it arrived</b> (do nothing), <b>it definitely did not arrive</b> (now it is safe to send again), or <b>still not sure</b> (wait and check again — never guess).</p></div>
+<div class="card do"><p><b>Do this instead:</b> find both identifiers, because they answer different questions. The <b>reference number</b> (for example <code>seller-1042-june</code>) identifies the payment in Praesidium's records. The <b>transaction code</b> (hash — a long string of letters and numbers) identifies one transaction on Stellar's public record; only the hash can be checked against the ledger. Investigation then tells you one of three things: <b>it arrived</b> (do nothing), <b>it is proven failed on the ledger</b> (only then may a corrected payment be authorised — as a new payment with a new reference), or <b>still not sure</b> (wait and check again — never guess). A lookup that comes back <b>“not found” is not proof it did not arrive</b> and is never, on its own, a reason to send again: the transaction may not be visible yet, or the hash may be wrong.</p></div>
 </section>
 
 <h2>“It says… what does that mean?”</h2>
@@ -109,7 +114,9 @@ Honest status: no operator pilot has run yet (pilot 0) — you would be the firs
 <div class="card">
 <p><b><abbr title="Stellar test network: practice money with no real value">Test money (testnet)</abbr></b> — practice money with no real value. Always try things here first.</p>
 <p><b><abbr title="The receiver account opt-in that lets it hold a currency">Trustline</abbr></b> — the receiver's account must first say “I accept this currency.” If they have not, the payment cannot arrive. Ask them to enable it in their wallet.</p>
-<p><b><abbr title="Unique label per payment; reusing it is blocked">Reference number (idempotency key)</abbr></b> — a unique label you give each payment so the same one cannot be sent twice through the safety check. Keep the same reference for every retry; a new reference looks like a new payment.</p>
+<p><b><abbr title="Unique label per payment; reusing it is blocked">Reference number (idempotency key)</abbr></b> — a unique label you give each payment so the same one cannot be sent twice through the safety check. While the outcome is open, keep the same reference for every retry attempt; a new reference looks like a new payment and cannot be stopped as a duplicate. Only after investigation proves a payment never settled may paying again be authorised — and then it is a new payment with a new reference.</p>
+<p><b>Transaction code (hash)</b> — the long code identifying one transaction on Stellar's public record. Different from the reference number: the reference names the payment in your/Praesidium's records, the hash is what is checked on the ledger.</p>
+<p><b>Unsigned handoff</b> — the payment transaction Praesidium prepares for your wallet to review. “Unsigned” means nobody has approved it yet: Praesidium never signs or sends; your wallet shows it, you approve, your wallet sends.</p>
 <p><b>UNKNOWN</b> — we honestly do not know yet whether it arrived. It does not mean failed. The safe move is to check, never to resend.</p>
 <p><b>Receipt / evidence</b> — proof of what happened that anyone can check later, without trusting us.</p>
 <p><b>Secret key</b> — the password to your money. Never share it with anyone, including us. Praesidium never needs it.</p>
@@ -118,12 +125,12 @@ Honest status: no operator pilot has run yet (pilot 0) — you would be the firs
 <h2>Three safety rules</h2>
 <div class="card">
 <p><b>1.</b> First run: test money only.</p>
-<p><b>2.</b> Never resend a payment whose result is unclear.</p>
+<p><b>2.</b> Never resend a payment whose result is unclear — and “not found” never counts as proof that it is safe to resend.</p>
 <p><b>3.</b> Never share your secret key. Anyone who asks is not us.</p>
 </div>
 <p>Technical reviewers: <a href="judge.html">judge guide</a> ·
 <a href="https://github.com/mohamad824/stellar-praesidium">source code</a> ·
-<a href="evidence.html">evidence</a>. Pilot 0, independent reviewer 0 —
+<a href="evidence.html">settlement evidence</a>. Pilot 0, independent reviewer 0 —
 stated plainly, here and everywhere.</p>
 </main>
 <script>
@@ -136,16 +143,16 @@ document.querySelectorAll('.choice').forEach(b=>b.addEventListener('click',()=>{
 const boxes=[...document.querySelectorAll('#checklist input')];
 function progress(){const done=boxes.filter(b=>b.checked).length;
   document.getElementById('bar').style.width=(done/boxes.length*100)+'%';document.getElementById('progress').setAttribute('aria-valuenow',done);
-  document.getElementById('progress-text').innerHTML='<b>'+done+' of '+boxes.length+' done</b>'+(done===boxes.length?' — that is a complete safe first run.':'');}
+  document.getElementById('progress-text').innerHTML='<b>'+done+' of '+boxes.length+' ticked</b>'+(done===boxes.length?' — checklist fully ticked. Ticking is not proof of a safe or complete run: each payment still needs its check result and ledger evidence.':'');}
 boxes.forEach(b=>b.addEventListener('change',progress));progress();
 const ERRORS={
  trustline:['This person cannot receive that currency yet.','Ask them to open their wallet and enable (add a trustline for) that currency, then run the check again. Do not send until it says Ready — the payment would fail.'],
- duplicate:['Good news: we stopped the same payment going twice through the safety check.','Check whether the first payment arrived. If it did, you are done. If it definitely did not, keep the same reference and ask the operator to release/retry that same payment through the check — do not invent a new reference, which would look like a new payment.'],
- unknown:['We honestly do not know yet whether it arrived — unknown does not mean failed.','Do not resend. Wait a few minutes and check again with the reference number or transaction code. Resending now is how double payments happen.'],
+ duplicate:['Good news: we stopped the same payment going twice through the safety check.','Check whether the first payment arrived, using its transaction code on the ledger. If it did, you are done. If investigation proves it never settled, do not ask anyone to release or retry the same reference to force it through — that reference is spent. Paying again is a new payment: authorise it explicitly, give it a new reference, and run the safety check again from the start. A “not found” lookup alone never proves it is safe to pay again.'],
+ unknown:['We honestly do not know yet whether it arrived — unknown does not mean failed.','Do not resend. Wait a few minutes and investigate: the reference number finds the payment in Praesidium’s records, the transaction code (hash) is what gets checked on Stellar’s public record. “Not found” is not proof it did not arrive and never makes resending safe. Resending now is how double payments happen.'],
  donotsign:['Stop. Something changed between the check and the payment.','Do not approve it in your wallet. Run the safety check again from the beginning so what you approve is exactly what was checked.'],
  unverified:['We could not get enough proof to be sure.','Treat it as “not sure yet”: do not resend, and check again when the network is reachable. Unverified never means paid.'],
  balance:['The sending account does not hold enough.','Top up the sending account (including a small amount for network fees), then run the check again.'],
- address:['That address does not exist or was copied wrong.','Ask the receiver to copy their address again from their wallet — never type it by hand — then re-check.']};
+ address:['That address does not exist or was copied wrong.','Ask the receiver to copy their address again from their wallet — never type it by hand — then re-check. Note: “account not found” describes the address; it says nothing about whether an earlier payment arrived, so it is never a reason to resend one.']};
 document.getElementById('err').addEventListener('change',e=>{
   const out=document.getElementById('err-out'),v=ERRORS[e.target.value];
   if(!v){out.classList.add('hidden');return;}

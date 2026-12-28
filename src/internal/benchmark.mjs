@@ -340,7 +340,7 @@ export async function runBenchmarks({ quick = false } = {}) {
         async () => {
           const autopilot = new PersistentRecoveryAutopilot(
             { file: join(benchDir, `autopilot-${run++}.json`),
-              lookup: async () => ({ successful: true }) });
+              lookup: async hash => ({ successful: true, hash, ledger: 1 }) });
           for (let i = 0; i < 50; i++)
             autopilot.track(`case-${i}`, { hash: `hash-${i}` });
           const results = await autopilot.resumeAll();

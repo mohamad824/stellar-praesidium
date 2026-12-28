@@ -351,6 +351,43 @@ export function detectThreats(events = []) {
   };
 }
 
+
+// Ledger evidence must belong to the tracked payment: hash (when
+// the lookup response carries one) must equal the tracked hash,
+// ledger must be a positive integer when present, network must
+// agree when both sides assert one, and terms must agree whenever
+// both sides carry them. Mismatched evidence is UNKNOWN, never
+// CONFIRMED/FAILED. `bound` (hash+ledger present and matching) is
+// what earns the SETTLE_VERIFIED label; a bare successful flag
+// from lookup(hash) confirms the transaction outcome only.
+const autopilotEvidence = (payment, rec) => {
+  if (!rec || typeof rec.successful !== 'boolean')
+    return { ok: false, bound: false };
+  const recHash = rec.hash ?? rec.txHash ?? null;
+  if (recHash != null
+      && String(recHash).toLowerCase()
+        !== String(payment?.hash ?? '').toLowerCase())
+    return { ok: false, bound: false };
+  if (rec.ledger != null
+      && (!Number.isSafeInteger(rec.ledger) || rec.ledger <= 0))
+    return { ok: false, bound: false };
+  const normNet = n => n === 'Public Global Stellar Network ; September 2015'
+    ? 'public' : n === 'Test SDF Network ; September 2015'
+    ? 'testnet' : n ?? null;
+  if (normNet(rec.network) != null && normNet(payment?.network) != null
+      && normNet(rec.network) !== normNet(payment.network))
+    return { ok: false, bound: false };
+  for (const [a, b] of [[rec.destination, payment?.destination],
+      [rec.asset, payment?.asset], [rec.amount, payment?.amount],
+      [rec.sender ?? rec.sourceAccount, payment?.sender],
+      [rec.memo, payment?.memo]])
+    if (a != null && b != null && String(a) !== String(b))
+      return { ok: false, bound: false };
+  return { ok: true,
+    bound: recHash != null && Number.isSafeInteger(rec.ledger)
+      && rec.ledger > 0 };
+};
+
 /** Recovery Autopilot: reconciles UNKNOWN, never blind-retries. */
 export class RecoveryAutopilot {
   constructor({ lookup, audit = [] } = {}) { this.lookup = lookup; this.audit = audit; this.cases = new Map(); }
@@ -366,8 +403,9 @@ export class RecoveryAutopilot {
     let rec = null;
     try { rec = await this.lookup(c.payment.hash); } catch { rec = null; }
     let out;
-    if (!rec) out = { state: 'UNKNOWN', action: 'WAIT_NO_RETRY', reasons: ['LEDGER_EVIDENCE_UNAVAILABLE'] };
-    else if (rec.successful) out = { state: 'CONFIRMED', action: 'SETTLE_VERIFIED', reasons: ['LEDGER_CONFIRMED'] };
+    const ev = autopilotEvidence(c.payment, rec);
+    if (!ev.ok) out = { state: 'UNKNOWN', action: 'WAIT_NO_RETRY', reasons: ['LEDGER_EVIDENCE_UNAVAILABLE_OR_MISMATCHED'] };
+    else if (rec.successful) out = { state: 'CONFIRMED', action: ev.bound ? 'SETTLE_VERIFIED' : 'LEDGER_CONFIRMED', reasons: ['LEDGER_CONFIRMED'] };
     else out = { state: 'FAILED', action: 'DIAGNOSE_THEN_REPAIR', reasons: ['LEDGER_FAILED'] };
     c.state = out.state; c.outcome = out;
     this.audit.push({ id, atMs: Date.now(), ...out });

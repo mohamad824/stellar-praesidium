@@ -13,11 +13,10 @@
 <nav aria-label="Primary">
 <a href="dashboard.html#protect">Protect</a>
 <a href="dashboard.html#recovery">Recover</a>
-<a href="dashboard.html#payment-evidence">Evidence</a>
+<a href="dashboard.html#verify">Verify</a>
 <details class="nav-advanced"><summary>More</summary>
 <a href="dashboard.html#overview">Overview</a>
 <a href="dashboard.html#guided-demo">Guided Demo</a>
-<a href="dashboard.html#verify">Verify</a>
 <a href="evidence.html">Settlement evidence</a>
 <a href="start.html">Plain-language guide</a>
 </details>
@@ -27,25 +26,40 @@
 <h1>Live end-to-end — Stellar testnet</h1>
 <p class="tag">Stellar Praesidium protects marketplace payouts against duplicate payments, uncertain settlement outcomes, and unsafe recovery.</p>
 <p><b>PROTECT → RECOVER → VERIFY</b> (validation is the first step inside Protect) on Stellar testnet (operator-run evidence, pilot 0): connect a wallet, pay, see the ledger result, recover a failure.</p>
-<p>This page runs the real closed loop against <b>Stellar testnet</b>
+<p>This page runs a live loop against <b>Stellar testnet</b>
 (Horizon <code>horizon-testnet.stellar.org</code>, passphrase
-<code>Test SDF Network ; September 2015</code>): live validation from
-Horizon account evidence → one-execution-claim reservation (same stable reference, same store) → unsigned XDR →
-<b>your signer signs</b> → submit → ledger proof → duplicate attempt
-rejected → UNKNOWN investigated by hash → missing-trustline failure
-repaired. Praesidium never holds keys and never signs; the signer is
-your Freighter wallet or a labelled disposable keypair generated in
-this tab. <b>Testnet only — this page refuses every other network.
-Operator-run demo, pilot 0:</b> running it is not a customer pilot.</p>
+<code>Test SDF Network ; September 2015</code>), in exactly this order:
+live validation from Horizon account evidence → reservation in a
+<b>simplified in-tab live registry</b> → duplicate attempt rejected
+before signing → unsigned XDR → <b>your signer signs</b> → submit →
+ledger proof asserted (<code>successful=true</code> and exactly one
+transaction with that stage's memo) → UNKNOWN investigated by hash →
+missing-trustline failure stopped, then repaired. <b>Honest scope:
+the registry on this page is a simplified live-demo registry
+(<code>LiveIdempotencyRegistry</code>, in this tab's memory only) —
+it is not the production Praesidium engine or its shared
+PostgreSQL store</b>, so it proves the testnet loop, not
+cross-process duplicate protection. Praesidium never holds keys and
+never signs; the signer is your Freighter wallet or a labelled
+disposable keypair generated in this tab. <b>Testnet only — this
+page refuses every other network. Operator-run demo, pilot 0:</b>
+running it is not a customer pilot. If any assertion fails the run
+stops as <b>STOPPED / UNVERIFIED</b> — it never settles the registry
+entry and never prints DONE.</p>
 
 <div class="card">
 <h2 style="margin-top:0">Path A — disposable testnet, one click (no wallet)</h2>
 <p>Creates ephemeral sender/recipient/issuer accounts in your browser,
-funds them from friendbot, then runs all three pillars (validate inside Protect): payment succeeds,
-duplicate rejected, UNKNOWN (response discarded, labelled) investigated
-without reissue, and a missing-trustline payment stopped at the gate
-(<span class="WILL_FAIL">DO NOT SIGN</span>) then repaired — trustline
-added, the corrected payment settles in this testnet run. Secrets never leave this
+funds them from friendbot, then runs all three pillars (validity check
+inside Protect) in code order: payment validated, reserved in the
+simplified in-tab registry, duplicate rejected before signing, payment
+signed by the disposable key and asserted settled on the ledger
+(exactly one memo match), UNKNOWN (response discarded, labelled)
+investigated without reissue and asserted, and a missing-trustline
+payment stopped at the gate (<span class="WILL_FAIL">DO NOT SIGN</span>)
+then repaired — trustline added, re-validated, corrected payment
+asserted settled. Any failed assertion stops the run as
+STOPPED / UNVERIFIED with no DONE. Secrets never leave this
 tab and die when it closes.</p>
 <button type="button" id="btn-disposable">▶ Run disposable end-to-end (testnet)</button>
 </div>
@@ -55,9 +69,11 @@ tab and die when it closes.</p>
 <p>Connects Freighter, verifies it is on <b>testnet</b> (switch network
 in Freighter first if needed; fund via friendbot from Freighter's testnet
 view), validates a payment to a fresh disposable recipient, reserves it
-with one execution claim for that reference in this page's store, hands the unsigned XDR to Freighter for your approval,
-submits, and shows the ledger proof. A second attempt with the same
-idempotency key is rejected before any signing prompt.</p>
+in this page's simplified in-tab registry, shows a second attempt with
+the same key rejected before any signing prompt, hands the unsigned XDR
+to Freighter for your approval, submits, and asserts the ledger proof
+(<code>successful=true</code>, exactly one memo match) before printing
+DONE. A failed assertion stops as STOPPED / UNVERIFIED.</p>
 <label>Amount (XLM, testnet) <input id="amt" type="number" value="1" min="0.0000001" step="any"></label>
 <button type="button" class="alt" id="btn-freighter">Connect Freighter &amp; pay (testnet)</button>
 <p id="wallet-status">Wallet: not connected. No Freighter? Install it from
@@ -65,7 +81,7 @@ idempotency key is rejected before any signing prompt.</p>
 </div>
 
 <h2>Live log — every hash is checkable on the ledger</h2>
-<div id="log" role="log" aria-live="polite" aria-label="Live testnet demo log">Waiting. Pick a path above. Nothing here is simulated except the labelled discarded response in the UNKNOWN stage; every transaction hash links to stellar.expert testnet and can be refetched from Horizon.</div>
+<div id="log" role="log" aria-live="polite" aria-label="Live testnet demo log">Waiting. Pick a path above. Nothing here is simulated except the labelled discarded response in the UNKNOWN stage; every transaction hash links to stellar.expert testnet and can be refetched from Horizon. DONE is printed only after every stage asserts successful=true with exactly one memo match; otherwise the run stops as STOPPED / UNVERIFIED.</div>
 
 <h2>Honest limits</h2>
 <div class="honest"><b>Pilot 0 · independent reviewer 0 · traction 0 ·
@@ -73,7 +89,8 @@ not production-ready · testnet only.</b> Friendbot funds have no value.
 The disposable signer exists only to let a judge run the loop without a
 wallet; in production the operator's own signer (Freighter, HSM, SDP)
 signs outside Praesidium, and signing out-of-band bypasses these
-controls. Execution boundary: at most one execution permission per tenant + obligation (stable business reference), only for attempts through the gate against the same shared store. Not a network-wide exactly-once guarantee — a manual/out-of-gate payment, a new reference, or separate stores cannot be prevented. UNKNOWN is unproven, not FAILED, and not safe to retry until ledger evidence resolves it. Validation GO is not a guarantee. A receipt is not proof of
+controls. This page's reservation is a simplified in-tab live
+registry, not the production engine/shared store. Execution boundary: at most one execution permission per tenant + obligation (stable business reference), only for attempts through the gate against the same shared store. Not a network-wide exactly-once guarantee — a manual/out-of-gate payment, a new reference, or separate stores cannot be prevented. UNKNOWN is unproven, not FAILED, and not safe to retry until ledger evidence resolves it. Validation GO is not a guarantee. A receipt is not proof of
 payment — the ledger transaction linked in the log is.</div>
 <p><a href="index.html">← Demo home</a> · <a href="judge.html">Judge page</a> ·
 <a href="https://github.com/mohamad824/stellar-praesidium">Repo</a></p>
@@ -147,6 +164,30 @@ function buildTx(S, { source, sequence, memo, operations }) {
   return b.setTimeout(180).build();
 }
 const hashHex = tx => [...tx.hash()].map(x => x.toString(16).padStart(2, '0')).join('');
+// Fail-closed assertions: a stage may only settle its registry
+// entry (and the run may only print DONE) after Horizon proves
+// successful === true and exactly one transaction carries the
+// stage memo. Anything else throws -> STOPPED / UNVERIFIED.
+function assertSuccessful(label, record) {
+  if (record?.successful !== true)
+    throw new Error(`${label}: ledger record is not successful=true `
+      + `(successful=${record?.successful ?? 'not found'}) — UNVERIFIED, `
+      + 'registry entry not settled, no DONE');
+}
+function assertMemoExactlyOne(label, count) {
+  if (count.total !== 1 || count.successful !== 1)
+    throw new Error(`${label}: memo count total=${count.total} `
+      + `successful=${count.successful}, expected exactly 1/1 — `
+      + 'UNVERIFIED, registry entry not settled, no DONE');
+}
+function assertReserveOk(label, res) {
+  if (!res?.ok)
+    throw new Error(`${label}: reservation refused (${res?.reason ?? 'unknown'}) — UNVERIFIED, no DONE`);
+}
+function assertDuplicateRejected(label, res) {
+  if (res?.ok !== false)
+    throw new Error(`${label}: duplicate attempt was NOT rejected — UNVERIFIED, no DONE`);
+}
 
 async function runDisposable() {
   const S = window.StellarSdk;
@@ -173,10 +214,12 @@ async function runDisposable() {
     return { hash, res, record };
   }
   // Setup (operator setup txs, labelled, not Praesidium-gated)
-  await signSubmit(sender, `live-setup-${runId}`,
+  const setupTrust = await signSubmit(sender, `live-setup-${runId}`,
     [S.Operation.changeTrust({ asset: PRST })]);
-  await signSubmit(issuer, `live-setup-${runId}`,
+  assertSuccessful('setup trustline', setupTrust.record);
+  const setupIssue = await signSubmit(issuer, `live-setup-${runId}`,
     [S.Operation.payment({ destination: sender.publicKey(), asset: PRST, amount: '100' })]);
+  assertSuccessful('setup issuance', setupIssue.record);
   log('setup: sender trustline + 100 PRST issued (operator setup, labelled)');
 
   // Stage 1 — success
@@ -185,29 +228,38 @@ async function runDisposable() {
     destAccount: await account(dest.publicKey()), amount: '5' });
   log(`<b>Stage 1 SUCCESS</b> validate 5 XLM → <span class="${v.verdict}">${v.verdict}</span> (${esc(v.decision)})`);
   if (v.verdict !== 'GO') throw new Error('stage1 validation not GO: ' + v.codes.join(','));
-  log(`reserve key <code>${key1}</code>: ${JSON.stringify(registry.reserve(key1, memo1))}`);
+  const r1 = registry.reserve(key1, memo1);
+  assertReserveOk('stage 1', r1);
+  log(`reserve key <code>${key1}</code>: ${JSON.stringify(r1)}`);
   const dup = registry.reserve(key1, memo1);
+  assertDuplicateRejected('stage 1', dup);
   log(`duplicate attempt same key → <span class="bad">rejected</span> (${esc(dup.reason)}) — before any signing`);
   const s1 = await signSubmit(sender, memo1,
     [S.Operation.payment({ destination: dest.publicKey(), asset: S.Asset.native(), amount: '5' })]);
-  registry.settle(key1, s1.hash);
+  assertSuccessful('stage 1 payment', s1.record);
   const c1 = await memoCount(sender.publicKey(), memo1);
+  assertMemoExactlyOne('stage 1 payment', c1);
+  registry.settle(key1, s1.hash);
   log(`submitted + signed by disposable operator key → ledger ${s1.record?.ledger} successful=${s1.record?.successful} tx ${txLink(s1.hash)}`);
   log(`ledger proof: memo count total=${c1.total} successful=${c1.successful} (exactly one payment)`);
 
   // Stage 2 — UNKNOWN investigated
   const memo2 = `live-s2-${runId}`, key2 = `live-demo-s2-${runId}`;
-  registry.reserve(key2, memo2);
+  assertReserveOk('stage 2', registry.reserve(key2, memo2));
   const s2 = await signSubmit(sender, memo2,
     [S.Operation.payment({ destination: dest.publicKey(), asset: S.Asset.native(), amount: '3' })],
     { discard: true });
   const unknown = classifyLiveUnknown({ submitted: true, lookup: 'error' });
   log(`<b>Stage 2 UNKNOWN</b> response discarded after real submit (labelled simulation) → <span class="UNKNOWN">${unknown.state}</span> safeToRetry=${unknown.safeToRetry}; investigating by precomputed hash, zero reissues`);
   const s2record = await pollTx(s2.hash);
+  assertSuccessful('stage 2 UNKNOWN investigation', s2record);
   const resolved = classifyLiveUnknown({ submitted: true,
-    lookup: s2record?.successful ? 'found_successful' : 'error' });
-  registry.settle(key2, s2.hash);
+    lookup: s2record.successful ? 'found_successful' : 'error' });
+  if (resolved.state !== 'CONFIRMED')
+    throw new Error(`stage 2: UNKNOWN not confirmed (${resolved.state}) — UNVERIFIED, registry entry not settled, no DONE`);
   const c2 = await memoCount(sender.publicKey(), memo2);
+  assertMemoExactlyOne('stage 2 payment', c2);
+  registry.settle(key2, s2.hash);
   log(`hash investigation → <span class="ok">${resolved.state}</span> ledger ${s2record?.ledger} tx ${txLink(s2.hash)}; memo count successful=${c2.successful}`);
 
   // Stage 3 — recovery: missing trustline stopped, then repaired
@@ -216,25 +268,36 @@ async function runDisposable() {
     destAccount: await account(noTrust.publicKey()),
     assetCode: 'PRST', assetIssuer: issuer.publicKey(), amount: '10' });
   log(`<b>Stage 3 RECOVERY</b> validate 10 PRST → recipient without trustline: <span class="${v.verdict}">${v.verdict}</span> codes=${esc(v.codes.join(','))} (${esc(v.decision)})`);
-  registry.reserve(key3, memo3);
+  if (v.verdict !== 'WILL_FAIL')
+    throw new Error(`stage 3: expected WILL_FAIL for missing trustline, got ${v.verdict} — UNVERIFIED, no DONE`);
+  assertReserveOk('stage 3', registry.reserve(key3, memo3));
   log('gate: DO NOT SIGN — original payment never submitted; recovery plan: 1) recipient adds trustline (unsigned XDR to recipient signer) 2) sender reissues corrected payment');
   const rel = registry.releaseAfterProof(key3, { kind: 'gate_refused_not_submitted' });
+  if (!rel?.ok)
+    throw new Error(`stage 3: key release refused (${rel?.reason ?? 'unknown'}) — UNVERIFIED, no DONE`);
   log(`key released only on gate-refusal proof: ${JSON.stringify(rel)}`);
   const trust = await signSubmit(noTrust, memo3, [S.Operation.changeTrust({ asset: PRST })]);
+  assertSuccessful('stage 3 trustline repair', trust.record);
   log(`recovery step 1 trustline → ledger ${trust.record?.ledger} successful=${trust.record?.successful} tx ${txLink(trust.hash)}`);
   v = validateLivePayment({ senderAccount: await account(sender.publicKey()),
     destAccount: await account(noTrust.publicKey()),
     assetCode: 'PRST', assetIssuer: issuer.publicKey(), amount: '10' });
   log(`re-validate corrected payment → <span class="${v.verdict}">${v.verdict}</span>`);
-  registry.reserve(key3, memo3);
+  if (v.verdict !== 'GO')
+    throw new Error(`stage 3: corrected payment not GO (${v.codes.join(',')}) — UNVERIFIED, no DONE`);
+  assertReserveOk('stage 3 corrected payment', registry.reserve(key3, memo3));
   const s3 = await signSubmit(sender, memo3,
     [S.Operation.payment({ destination: noTrust.publicKey(), asset: PRST, amount: '10' })]);
-  registry.settle(key3, s3.hash);
+  assertSuccessful('stage 3 corrected payment', s3.record);
   const destAcct = await account(noTrust.publicKey());
   const prstBal = destAcct.balances.find(b => b.asset_code === 'PRST')?.balance;
+  if (Number(prstBal) !== 10)
+    throw new Error(`stage 3: recipient PRST balance=${prstBal ?? 'missing'}, expected 10 — UNVERIFIED, registry entry not settled, no DONE`);
   const c3 = await memoCount(sender.publicKey(), memo3);
+  assertMemoExactlyOne('stage 3 corrected payment', c3);
+  registry.settle(key3, s3.hash);
   log(`recovery step 2 corrected payment → ledger ${s3.record?.ledger} successful=${s3.record?.successful} tx ${txLink(s3.hash)}; recipient PRST balance=${esc(prstBal)}; memo successful=${c3.successful} (one bound settlement in this run)`);
-  log('<span class="ok">DONE</span> — success, duplicate rejected, UNKNOWN resolved, recovery settled. Verify any hash on Horizon/explorer. Pilot remains 0.');
+  log('<span class="ok">DONE</span> — every stage asserted successful=true with exactly one memo match: success, duplicate rejected, UNKNOWN resolved, recovery settled. Verify any hash on Horizon/explorer. Pilot remains 0.');
 }
 
 async function runFreighter() {
@@ -271,8 +334,12 @@ async function runFreighter() {
   const runId = Date.now().toString(36);
   const memo = `live-fw-${runId}`, key = `live-freighter-${runId}`;
   const registry = new LiveIdempotencyRegistry();
-  log(`reserve key <code>${key}</code>: ${JSON.stringify(registry.reserve(key, memo))}`);
-  log(`duplicate attempt → <span class="bad">rejected</span> (${esc(registry.reserve(key, memo).reason)}) before any signing prompt`);
+  const rfw = registry.reserve(key, memo);
+  assertReserveOk('Freighter path', rfw);
+  log(`reserve key <code>${key}</code>: ${JSON.stringify(rfw)}`);
+  const dupFw = registry.reserve(key, memo);
+  assertDuplicateRejected('Freighter path', dupFw);
+  log(`duplicate attempt → <span class="bad">rejected</span> (${esc(dupFw.reason)}) before any signing prompt`);
   const tx = buildTx(S, { source: address, sequence: senderAcct.sequence, memo,
     operations: [S.Operation.payment({ destination: dest.publicKey(),
       asset: S.Asset.native(), amount: String(amount) })] });
@@ -283,10 +350,12 @@ async function runFreighter() {
   if (signed?.error) throw new Error('Freighter signing refused: ' + signed.error);
   const res = await submit(signed.signedTxXdr);
   const record = await pollTx(hash);
-  registry.settle(key, hash);
+  assertSuccessful('Freighter payment', record);
   const c = await memoCount(address, memo);
-  log(`submitted → ledger ${record?.ledger} successful=${record?.successful} tx ${txLink(hash)}; memo count successful=${c.successful}`);
-  log('<span class="ok">DONE</span> — wallet-signed testnet payment settled with ledger proof. Pilot remains 0.');
+  assertMemoExactlyOne('Freighter payment', c);
+  registry.settle(key, hash);
+  log(`submitted → ledger ${record?.ledger} successful=${record?.successful} tx ${txLink(hash)}; memo count total=${c.total} successful=${c.successful}`);
+  log('<span class="ok">DONE</span> — wallet-signed testnet payment asserted successful=true with exactly one memo match. Pilot remains 0.');
 }
 
 function wire(id, fn) {
@@ -294,7 +363,7 @@ function wire(id, fn) {
   btn.onclick = async () => {
     btn.disabled = true;
     try { await fn(); }
-    catch (e) { log(`<span class="bad">STOPPED</span> ${esc(e.message)} — nothing further submitted; UNKNOWN stays fail-closed.`); }
+    catch (e) { log(`<span class="bad">STOPPED / UNVERIFIED</span> ${esc(e.message)} — no DONE; nothing further submitted and no registry entry was settled on unproven evidence; UNKNOWN stays fail-closed.`); }
     finally { btn.disabled = false; }
   };
 }
