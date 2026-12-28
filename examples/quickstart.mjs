@@ -39,7 +39,7 @@ check('retry unknown', (await attempt('worker-retry')).decision, 'UNKNOWN');
 // 5. VERIFY: evidence (simulated; production: verifySettlementOnLedger
 //    vs Horizon) settles once; passport verifies offline.
 const settled = await client.verifySettlement(made.id, { found: true, complete: true,
-  operationMatches: true, hash: 'a1'.repeat(32), ledger: 6483203, successful: true });
+  operationMatches: true, hash: 'a1'.repeat(32), ledger: 1000001 /* simulated ledger, not a real Stellar ledger */, successful: true });
 check('settlement', `${settled.status} ${settled.settlementAssurance}`,
   'VERIFIED RECEIPT_BOUND');
 const passport = await client.exportPassport(made.id);

@@ -97,8 +97,9 @@ footer{margin-top:40px;color:var(--mut);font-size:13.5px;line-height:1.7;border-
 <h1>Protect Every Stellar Payout.</h1>
 <p class="lede">Prevent duplicate execution of the same obligation through the gate, handle uncertain outcomes safely, and verify settlement with Stellar ledger evidence.</p>
 <p class="hero-ctas"><a class="btn" href="dashboard.html#guided-demo">Explore guided demo (Simulation)</a><a class="btn alt" href="#how">How It Works</a></p>
+<p class="flow-note"><b>Judge proof path:</b> 1 guided demo → 2 <a href="dashboard.html#shadow-replay-wrap">shadow replay on your own payout history</a> (±1 minute, local-only, nothing uploaded) → 3 <code>RIVF_SEED=&lt;your-own-seed&gt; ./verify.sh</code> in a clone.</p>
 <div class="chips">
-<span class="chip">JS suite: <b>818 pass / 0 fail / 35 skipped</b> locally (PostgreSQL-gated + multihost/netns chaos gates run in CI)</span>
+<span class="chip">JS suite: <b>822 pass / 0 fail / 35 skipped</b> locally (PostgreSQL-gated + multihost/netns chaos gates run in CI)</span>
 <span class="chip">Pilot <b>0</b> · independent reviewer <b>0</b> · not production-ready</span>
 <span class="chip"><a href="https://github.com/mohamad824/stellar-praesidium">GitHub repo</a></span>
 </div>

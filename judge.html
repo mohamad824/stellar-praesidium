@@ -23,7 +23,8 @@
 
 <h1>Stellar Praesidium</h1>
 <p class="tag">Stellar Praesidium protects marketplace payouts against duplicate payments, uncertain settlement outcomes, and unsafe recovery.</p>
-<p><a class="btn" href="dashboard.html#guided-demo">Explore guided demo (Simulation)</a> <a class="btn alt" href="dashboard.html#protect">Press the channels yourself</a></p>
+<p><a class="btn" href="dashboard.html#guided-demo">Explore guided demo (Simulation)</a> <a class="btn alt" href="dashboard.html#shadow-replay-wrap">Shadow replay on your own CSV</a> <a class="btn alt" href="dashboard.html#protect">Press the channels yourself</a></p>
+<p><b>Judge proof path, in order:</b> 1 guided demo (mechanism, simulation payment, real engine) → 2 shadow replay on your own payout history (value, ±1 minute, local-only) → 3 <code>RIVF_SEED=&lt;your-own-seed&gt; ./verify.sh</code> in a clone (evidence with your seed; plain <code>./verify.sh</code> only reproduces the author's seed). Everything below is supporting detail.</p>
 <section class="card" aria-label="Core innovation"><h2 style="margin-top:0">The core innovation: Cross-Channel Payment Intent Protection</h2>
 <p>Everything else in Praesidium exists to serve this one idea: <b>one business obligation gets at most one execution permission per tenant + obligation — no matter which channel presents the same stable business reference through the gate against the same shared store.</b> Execution boundary: at most one execution permission per tenant + obligation (stable business reference), only for attempts through the gate against the same shared store. Not a network-wide exactly-once guarantee — a manual/out-of-gate payment, a new reference, or separate stores cannot be prevented. UNKNOWN is unproven, not FAILED, and not safe to retry until ledger evidence resolves it. The same seller payout can arrive through an API, a
 worker retry, a recovery process, a second app instance, or a manual

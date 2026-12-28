@@ -44,12 +44,13 @@ signs, and never submits</b>; you approve every payment in your own wallet.</p>
 <li><span class="pillar">Recover</span><p>Recover uncertain payment outcomes.</p><p class="sub">UNKNOWN investigation and retry protection — UNKNOWN is unproven, not FAILED; an unclear outcome is checked against ledger evidence, never blindly resent.</p><p><a class="btn" href="#recovery">Recover a payment →</a></p></li>
 <li><span class="pillar">Verify</span><p>Verify actual settlement.</p><p class="sub">Stellar ledger verification and hash-chained receipts anyone can re-check.</p><p><a class="btn" href="#verify">Verify settlement →</a></p></li>
 </ul>
-<p><a class="btn" href="#protect">Try Payment Protection</a>
-<a class="btn alt" href="#guided-demo">Start the guided demo</a></p>
+<p><a class="btn" href="#guided-demo">Start the guided demo</a>
+<a class="btn alt" href="#protect">Try Payment Protection</a>
+<a class="btn alt" href="#shadow-replay-wrap">Shadow replay on your own CSV</a></p>
+<p class="hint"><b>Judge proof path:</b> 1 guided demo (mechanism) → 2 shadow replay on your own payout history (value, ±1 minute, local-only) → 3 <code>RIVF_SEED=&lt;your-own-seed&gt; ./verify.sh</code> in a clone (evidence).</p>
 <p class="hint"><b>Is this payment safe? Has it already been paid? What if the result is uncertain? Can settlement be verified?</b></p>
 <p class="hint">One workflow: <b>PROTECT → RECOVER → VERIFY</b> — checking a payment is valid is the first part of PROTECT. Evidence classes: SIMULATION (labelled demo, no real payment) · CI (automated suites, not production readiness) · REAL TESTNET (operator-run, hash-checkable) · PRODUCTION (none yet, pilot 0).</p>
-<p class="hint"><b>Decision labels:</b> ALLOWED · DUPLICATE BLOCKED · CONFLICT DETECTED · NEEDS INVESTIGATION · VERIFIED · UNVERIFIED. Statuses: PROTECTED · NEEDS REVIEW · RECOVERED · VERIFIED · FAILED. Never blindly resend an UNKNOWN payment.</p>
-<p class="hint">Plain language: Duplicate payment prevented · Payment outcome uncertain · Safe to reconcile · Settlement verified · Operator action required.</p>
+<p class="hint"><b>Decision labels:</b> ALLOWED · DUPLICATE BLOCKED · CONFLICT DETECTED · NEEDS INVESTIGATION · VERIFIED · UNVERIFIED. Statuses: PROTECTED · NEEDS REVIEW · RECOVERED · VERIFIED · FAILED. Never blindly resend an UNKNOWN payment. Plain language: Duplicate payment prevented · Payment outcome uncertain · Safe to reconcile · Settlement verified · Operator action required.</p>
 </section>
 
 <section class="guided" aria-labelledby="guided-h" id="guided-demo">
