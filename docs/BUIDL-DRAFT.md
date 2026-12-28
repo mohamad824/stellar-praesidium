@@ -23,7 +23,7 @@ Stellar Praesidium — Never Lose Track of a Stellar Payout
 ## One-line description
 
 Non-custodial payment assurance for Stellar payout operators:
-prevent duplicate payouts across channels, recover UNKNOWN outcomes
+prevent duplicate execution of the same obligation through its gate across channels, recover UNKNOWN outcomes
 without blind resend, and verify settlement with ledger evidence.
 PROTECT → RECOVER → VERIFY.
 
@@ -45,14 +45,17 @@ the blind retry.
 
 One business obligation (`tenantId + businessReference`, bound to
 sender/destination/asset+issuer/amount-in-stroops/network/memo
-type+value) gets exactly one execution claim, whichever channel
-asks: first attempt ALLOW, repeats DUPLICATE before signing,
+type+value) gets at most one execution permission per tenant +
+obligation, whichever channel presents the same stable business
+reference through the gate against the same shared store: first attempt ALLOW, repeats DUPLICATE before signing,
 changed terms CONFLICT for human review, uncertain outcome UNKNOWN
 held fail-closed until ledger evidence resolves it, settlement
 VERIFIED only from matching ledger evidence. Every decision seals
 a hash-chained receipt anyone can re-verify. Praesidium never
 holds keys, never signs, never submits, never custodies — it
 complements SDK/Horizon/RPC/SDP/wallets/signers and replaces none.
+
+**Execution boundary:** at most one execution permission per tenant + obligation (stable business reference), and only for attempts presented through the gate against the same shared store. This is not a network-wide exactly-once guarantee: Praesidium cannot prevent a manual payment or any payment outside the gate, a payment under a new reference, or duplicate claims coordinated through separate stores. UNKNOWN means the outcome is unproven — not FAILED, and not safe to retry until ledger evidence resolves it.
 
 ## Innovation
 
@@ -81,7 +84,7 @@ exposure before integrating anything.
 - Reproduce: `npm run demo:60`, `npm run demo:channels`,
   `npm run validate`, `./verify.sh` (clean-clone reviewer path).
 - Recorded Stellar testnet evidence (operator-run, separate 1 XLM
-  payment, exactly once): ledger 6483203, three channels, one
+  payment settled once in that recorded run): ledger 6483203, three channels, one
   ALLOW, duplicates refused before signing.
 - SDP reference adapter tested against a real local SDP 7.2.0
   deployment (operator-run, not a third-party tenant, not a
@@ -95,9 +98,9 @@ Stellar. Validation beachhead ≠ paid beachhead (table in
 `docs/MARKET-FIT.md`). SDP volume $4.2M YTD +50% QoQ (SDF Q3 2025)
 proves the workflow exists, not operator pain. **Pilot 0, customer
 0, independent reviewer 0, security audit 0, willingness-to-pay
-unmeasured.** Introductory outreach 25 Dec drew zero replies as of
-26 Dec; shadow-replay follow-up sent 28 Dec to 8 operators, no
-reply recorded as of the 28 Dec check. Price is a single untested
+unmeasured.** Introductory outreach sent 25 Dec 2026; a
+shadow-replay follow-up was sent 28 Dec 2026 to 8 operators;
+Palremit replied 'No' on 28 Dec 2026 at 16:01; pilot 0. Price is a single untested
 hypothesis ($299/mo, ASSUMPTION); blocked exposure is never
 reported as savings. Not production-ready; production HA unproven.
 
@@ -121,7 +124,7 @@ submit time.
    order — one ALLOW, two DUPLICATE, changed amount CONFLICT.
 3. 30–50s RECOVER: lose the response — UNKNOWN held, retry blocked,
    never a blind resend.
-4. 50–65s VERIFY: ledger evidence settles exactly once; receipt
+4. 50–65s VERIFY: bound ledger evidence settles the obligation in the demo; receipt
    chain verifies; tampered copy rejected. Recorded testnet
    evidence (ledger 6483203) shown separately and labelled.
 5. 65–72s Honest close: non-custodial, complements SDP/SDK/Horizon;

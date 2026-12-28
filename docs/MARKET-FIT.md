@@ -200,7 +200,7 @@ above — pilot 0, no observed customer savings.
 
 ### Commercial hypothesis — one price, untested, no MRR table
 
-One outcome would be sold: prevent duplicate payouts, reduce
+One outcome would be sold: prevent duplicate execution of the same obligation through the gate (same tenant, stable reference, same shared store; not network-wide exactly-once), reduce
 recovery cost, prove settlement — non-custodial, complementing
 Stellar SDK, Horizon/RPC, SDP, wallets, and signers. Blocked
 duplicate exposure is never reported as confirmed savings. Pilot 0,
@@ -239,16 +239,17 @@ shadow-mode pilot beside SDP without moving custody or execution.
 The $299/mo hypothesis is a marketplace SaaS price; it is **not**
 claimed to fit humanitarian SDP operators on a free SDF platform.
 Validation beachhead ≠ paid beachhead, and neither has produced a
-conversation yet.
+pilot or a design-partner conversation yet.
 
-Contact status, honestly: **introductory outreach sent 25 Dec 2026
-drew zero replies as of 26 Dec; a shadow-replay follow-up was sent
-28 Dec 2026 to 8 operators (no reply recorded as of the 28 Dec
-check); pilot 0** — outreach is not demand evidence, and no
-interview has happened. GIZ/UNDP/WFP are named here only as public
+Contact status, honestly: **introductory outreach sent 25 Dec 2026;
+a shadow-replay follow-up was sent 28 Dec 2026 to 8 operators;
+Palremit replied 'No' on 28 Dec 2026 at 16:01; pilot 0** — a
+declining reply is not demand evidence, and no interview has
+happened. GIZ/UNDP/WFP are named here only as public
 evidence that SDP batch disbursement exists — not as prospects,
 leads, or endorsements. The first step is one design-partner
-conversation, and it has not happened yet.
+conversation; the one reply recorded so far declined, so that
+conversation has not happened yet.
 
 ### Alternatives and build-vs-buy — the baseline to beat
 
@@ -293,3 +294,5 @@ certification, production HA, SLA, customer, pilot, or
 willingness-to-pay. Cryptographic integrity is not legal or
 regulatory compliance certification; passport authenticity stays
 AUTHENTICITY_UNVERIFIED without a pinned issuer signature.
+
+**Reading path 5/7** · Previous: [4. Demo](../DEMO.md) · Next: [6. Pilot kit](PILOT-KIT.md) · Full path: [INDEX.md](INDEX.md). Reference and archive documents are not required reading.

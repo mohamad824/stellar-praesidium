@@ -188,4 +188,4 @@ FAIL/INVALID/UNKNOWN (exit non-zero), never VERIFIED:
 
 See [RIVF.md](RIVF.md) — reproducible independent verification framework, blind seed cases, sealed reports, and the public challenge.
 
-Reproduction-ready does not mean independently validated. Independent validation is only achieved when another party executes and publishes the results. Clean-room JS proof: `bash independent-validation/run.sh` (offline). Failure template: FAILURE-TEMPLATE.md.
+Reproduction-ready does not mean independently validated. Independent validation is only achieved when another party executes and publishes the results. Clean-room JS proof: `bash independent-validation/run.sh` (offline). Publish your run (pass or fail) with the short [RESULT-TEMPLATE.md](RESULT-TEMPLATE.md); failure details: FAILURE-TEMPLATE.md.

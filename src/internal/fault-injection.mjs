@@ -23,7 +23,7 @@ import {
 export const FAULT_SCENARIOS = [
   { name: 'primary_crash', description: 'primary crashes with one submitted-but-unacked payout; fence, reconcile the unknown against the ledger, promote a complete standby' },
   { name: 'network_partition', description: 'primary isolated in a minority partition keeps trying to write; majority fences + promotes, healed stale primary is rejected by fencing' },
-  { name: 'duplicate_delivery', description: 'every submission is delivered multiple times; idempotency guard settles each intent exactly once' },
+  { name: 'duplicate_delivery', description: 'every submission is delivered multiple times; in this simulation the idempotency guard (same reference, same store) settles each intent once' },
   { name: 'delayed_delivery', description: 'acks delayed past reservation TTL; expired-but-unknown reservations are held, never blind-reissued, until ledger evidence resolves them' },
   { name: 'partial_failure', description: 'primary + one standby down (bare quorum), mixed settled/unknown/missing intents; promote, reconcile, reissue only proven-missing once' },
   { name: 'stale_replica', description: 'only stale/divergent standbys survive; recovery intelligence must HOLD and promote nobody' },
@@ -147,7 +147,7 @@ class Sim {
     this.emit('settlement', { idempotencyKey: k, nodeId, hash });
     return 'settled';
   }
-  processRange(from, to, opts = {}) { // reserve+submit each, exactly once
+  processRange(from, to, opts = {}) { // simulation: reserve+submit each once per key in this store
     for (let i = from; i < to; i++) { this.reserve(i, opts.reserve); this.submit(i, opts.submit); }
   }
   snapshot({ reachable, primaryHeartbeatAgeMs = 999999, divergent = new Set(),

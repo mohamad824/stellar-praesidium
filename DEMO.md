@@ -26,8 +26,11 @@ page (simulation fixtures labelled).
 ## Judge sequence: 60–90 seconds, one obligation (start here)
 
 One marketplace payout arrives three ways at once — API, worker
-retry, and manual resend. Exactly one channel receives execution
-permission; the rest are blocked before signing:
+retry, and manual resend, all presenting the same stable reference
+through the gate against the same store. Exactly one channel
+receives execution permission; the rest are blocked before signing.
+
+**Execution boundary:** at most one execution permission per tenant + obligation (stable business reference), and only for attempts presented through the gate against the same shared store. This is not a network-wide exactly-once guarantee: Praesidium cannot prevent a manual payment or any payment outside the gate, a payment under a new reference, or duplicate claims coordinated through separate stores. UNKNOWN means the outcome is unproven — not FAILED, and not safe to retry until ledger evidence resolves it.
 **ALLOW → DUPLICATE → DUPLICATE → CONFLICT → UNKNOWN → ledger proof → SETTLED**:
 
 ```sh
@@ -119,8 +122,8 @@ nothing is signed, submitted, or settled, and no payment is claimed.
    attempts (20 mutated) → exactly 1 winner.
 4. **XDR modified** — envelope swapped after validation → final gate
    **DO NOT SIGN**, no signing authorization; untouched XDR passes.
-5. **UNKNOWN** — uncertain outcome held `WAIT_NO_RETRY`, never
-   blind-retried or blind-reissued.
+5. **UNKNOWN** — uncertain outcome held `WAIT_NO_RETRY`; UNKNOWN is
+   unproven, not FAILED, and is never blind-retried or blind-reissued.
 6. **Recovery ledger** — UNKNOWN resolves only via reservation-bound
    ledger proof; forged ledger evidence rejected.
 7. **Receipt** — sealed receipt + evidence bundle verified
@@ -182,3 +185,5 @@ same-node crash recovery), not a production multi-server
 deployment; an automated failover controller with durable
 PostgreSQL fencing authority is tested, but there is no real
 multi-host orchestrator and production HA is not proven.
+
+**Reading path 4/7** · Previous: [3. Quickstart](QUICKSTART.md) · Next: [5. Market fit](docs/MARKET-FIT.md) · Full path: [docs/INDEX.md](docs/INDEX.md). Reference and archive documents are not required reading.

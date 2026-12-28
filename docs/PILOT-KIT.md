@@ -136,7 +136,7 @@ pilot count at 0.
 
 ### Success / failure thresholds (set in advance)
 
-- **Success:** integration ≤2 hours, zero duplicate settlements,
+- **Success:** integration ≤2 hours, zero duplicate settlements through the gate (same stable reference, same shared store),
   zero blind retries, false-block rate ≤1%, operator states the
   measured avoided cost exceeds the price hypothesis.
 - **Failure:** integration >1 day, any duplicate settlement through
@@ -150,24 +150,28 @@ pilot count at 0.
 
 Week 0: recruitment + entry criteria. Week 1: testnet integration
 and gated batch. Week 2: measured run + results write-up.
-Stop rules: any duplicate settlement, any request to share keys,
+Stop rules: any duplicate settlement through the gate, any request to share keys,
 or any mainnet-value pressure stops the pilot immediately.
 Security boundary: ../SECURITY.md; the pilot
 runs one arbiter (one PostgreSQL primary or one host file store).
 
 ## Shadow-mode package — follow-up sent 28 Dec 2026
 
-**Status: sent, no pilot.** Introductory outreach sent 25 Dec 2026
-drew zero replies as of 26 Dec; a shadow-replay follow-up was sent
-28 Dec 2026 to 8 operators (no reply recorded as of the 28 Dec
-check); pilot 0, interviews 0. Nothing here claims a pilot exists.
+**Status: sent, no pilot.** Introductory outreach sent 25 Dec 2026;
+a shadow-replay follow-up was sent 28 Dec 2026 to 8 operators;
+Palremit replied 'No' on 28 Dec 2026 at 16:01; pilot 0,
+interviews 0. Nothing here claims a pilot exists.
 
 ### The ask (one paragraph, sendable as-is)
 
 We built Stellar Praesidium, a non-custodial payment-intent layer
-that stops one payout obligation being executed twice when retries
-arrive through different channels, and holds uncertain outcomes
-instead of blind-retrying. We are looking for one batch disbursement
+that grants at most one execution permission per tenant + obligation
+(stable business reference) when retries arrive through different
+channels via the gate against the same shared store, and holds
+uncertain outcomes instead of blind-retrying. It is not a
+network-wide exactly-once guarantee: manual/out-of-gate payments, a
+new reference, or separate stores are outside that boundary, and
+UNKNOWN is unproven, not FAILED. We are looking for one batch disbursement
 operator already on Stellar (SDP operator class) or an anchor/batch
 sender — the reachable beachhead; marketplace payout operators are
 the expansion segment. First step is **Shadow Replay, about one
@@ -273,3 +277,5 @@ Recording template per interview: date · role/volume band (no name
 without consent) · channels · duplicate/UNKNOWN incidents (count,
 cost, source) · current controls · verbatim objections ·
 willingness-to-try/pay (exact words) · publication consent Y/N.
+
+**Reading path 6/7** · Previous: [5. Market fit](MARKET-FIT.md) · Next: [7. Operator](OPERATOR.md) · Full path: [INDEX.md](INDEX.md). Reference and archive documents are not required reading.

@@ -5,7 +5,7 @@ const read=(p)=>readFileSync(new URL(`../${p}`,import.meta.url),'utf8');
 test('one identity and one-sentence explanation in README',()=>{
   const r=read('README.md');
   assert.ok(r.includes('Stellar Praesidium — Cross-Channel Payment Intent Protection'));
-  assert.ok(r.includes('prevents the same business payment from being executed twice across different channels'));
+  assert.ok(r.includes('prevents the same business payment from being executed twice through its gate across different channels'));
   assert.ok(r.includes('not a payment processor, wallet, or custodian'));
 });
 test('README and INDEX state the identical seven-document judge path',()=>{

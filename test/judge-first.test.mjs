@@ -12,14 +12,14 @@ test('judge-first: README order is problem, solution, how, screenshot, quick sta
     '## The solution — three benefits', '## How it works',
     'docs/ux/engine-demo-1280.png', '## Quick start (5 steps)',
     '## Proof and honest status', '## Plain-language glossary',
-    '## Technical documentation'];
+    '## One judge reading path — seven documents'];
   let last = -1;
   for (const s of order) {
     const i = readme.indexOf(s);
     assert.ok(i > last, `README out of judge order at: ${s}`);
     last = i;
   }
-  const front = readme.slice(0, readme.indexOf('## Technical documentation'));
+  const front = readme.slice(0, readme.indexOf('## One judge reading path — seven documents'));
   for (const jargon of ['PostgreSQL idempotency', 'replay registry',
     'semantic gate', 'fuzzing', 'Rust kernel'])
     assert.ok(!front.includes(jargon), `technical jargon in README front: ${jargon}`);

@@ -42,7 +42,7 @@ export async function marketScoreboard(root = '.') {
       securityAudits: 0,
       willingnessToPay: 'NOT_MEASURED',
       payingCustomers: 0,
-      outreachReplies: 0,
+      outreachReplies: 1, // Palremit replied 'No' 28 Dec 2026 16:01 WIB; pilot 0
     },
     selfProducedEvidence: {
       timeToFirstValueDemo: ttfv,

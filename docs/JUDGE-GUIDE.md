@@ -9,7 +9,7 @@ result: synchronized to anchor c2730c3; JS 806 pass / 0 fail / 35 skipped operat
 validation: operator-run
 -->
 
-**Never Lose Track of a Stellar Payout.** Payment assurance infrastructure for marketplace payout operators. It prevents duplicate payouts, safely recovers uncertain payment outcomes, and provides verifiable settlement evidence on Stellar. Non-custodial: it holds no keys and never signs or submits.
+**Never Lose Track of a Stellar Payout.** Payment assurance infrastructure for marketplace payout operators. It prevents duplicate execution of the same payout obligation through its gate, safely recovers uncertain payment outcomes, and provides verifiable settlement evidence on Stellar. Non-custodial: it holds no keys and never signs or submits.
 
 ## What is Stellar Praesidium? (15 seconds)
 
@@ -17,11 +17,11 @@ The one-sentence answer is above. What follows is the whole product.
 
 ## What problem does it solve? (15 seconds)
 
-A marketplace pays hundreds of sellers on Stellar. A payout can be sent twice, a timeout can hide whether a seller was paid, and the operator may be unable to prove what settled. Resending an uncertain payment can pay twice; waiting strands the seller. Concrete case: paying 500 sellers, one payout times out — without Praesidium a blind retry can pay twice; with it the duplicate is blocked, the original is reconciled, and settlement evidence is shown. It does not eliminate every failure.
+A marketplace pays hundreds of sellers on Stellar. A payout can be sent twice, a timeout can hide whether a seller was paid, and the operator may be unable to prove what settled. Resending an uncertain payment can pay twice; waiting strands the seller. Concrete case: paying 500 sellers, one payout times out — without Praesidium a blind retry can pay twice; with it the duplicate presented through the gate under the same stable reference is blocked, the original is reconciled, and settlement evidence is shown. It does not eliminate every failure.
 
 ## Who needs it?
 
-Marketplace payout operators paying many sellers through Stellar — especially when the same payout can arrive through an API, a worker retry, a recovery process, a second instance, or a manual re-send. The reachable first design partner is narrower: a batch disbursement operator already on Stellar (the SDP operator class) or an anchor/batch sender; introductory outreach sent 25 Dec 2026 drew zero replies as of 26 Dec; a shadow-replay follow-up was sent 28 Dec 2026 to 8 operators (no reply recorded as of the 28 Dec check); pilot 0; marketplace is the expansion segment.
+Marketplace payout operators paying many sellers through Stellar — especially when the same payout can arrive through an API, a worker retry, a recovery process, a second instance, or a manual re-send. The reachable first design partner is narrower: a batch disbursement operator already on Stellar (the SDP operator class) or an anchor/batch sender; introductory outreach sent 25 Dec 2026; a shadow-replay follow-up was sent 28 Dec 2026 to 8 operators; Palremit replied 'No' on 28 Dec 2026 at 16:01; pilot 0; marketplace is the expansion segment.
 
 Honest status: no customers yet, pilot 0, willingness-to-pay unmeasured. What can be checked today:
 
@@ -35,13 +35,15 @@ Sources and what they do not prove: [MARKET-FIT.md](MARKET-FIT.md).
 
 Workflow: **PROTECT → RECOVER → VERIFY**. Checking a payment is valid is the first part of PROTECT.
 
-1. **PROTECT** — checks the payment is valid, then stops the same payment from being processed twice.
+1. **PROTECT** — checks the payment is valid, then stops the same payment from being processed twice through the gate (same tenant, stable reference, same shared store).
 2. **RECOVER** — checks an uncertain payment before allowing another attempt.
 3. **VERIFY** — provides evidence that a payment settled, from Stellar ledger records.
 
 ## What makes it different? (15 seconds)
 
-The core innovation is **Cross-Channel Payment Intent Protection**: one business obligation, exactly one execution claim, whichever channel asks. Stellar sees each attempt as a new valid transaction; SDP tracks only its own tenant record; a wallet signs a duplicate as easily as the original. Praesidium recognises the same obligation across all of them: ALLOW once, DUPLICATE before signing, CONFLICT if the payload changed, HOLD / UNKNOWN when unprovable — every decision with a verifiable receipt. It complements the SDK, Horizon/RPC, SDP, wallets, and signers; it replaces none of them.
+The core innovation is **Cross-Channel Payment Intent Protection**: one business obligation, at most one execution permission per tenant + obligation, whichever channel presents the same stable business reference through the gate against the same shared store. Stellar sees each attempt as a new valid transaction; SDP tracks only its own tenant record; a wallet signs a duplicate as easily as the original. Praesidium recognises the same obligation across all of them: ALLOW once, DUPLICATE before signing, CONFLICT if the payload changed, HOLD / UNKNOWN when unprovable — every decision with a verifiable receipt. It complements the SDK, Horizon/RPC, SDP, wallets, and signers; it replaces none of them.
+
+**Execution boundary:** at most one execution permission per tenant + obligation (stable business reference), and only for attempts presented through the gate against the same shared store. This is not a network-wide exactly-once guarantee: Praesidium cannot prevent a manual payment or any payment outside the gate, a payment under a new reference, or duplicate claims coordinated through separate stores. UNKNOWN means the outcome is unproven — not FAILED, and not safe to retry until ledger evidence resolves it.
 
 **Compare, in short:** SDK builds, Horizon/RPC submits and reads, SDP disburses, wallet/signer authorizes — none recognises two channels meaning the same payout. That recognition is Praesidium.
 
@@ -50,7 +52,7 @@ Why trust the decisions? JavaScript runs the product; the same rules written ind
 ## How can I verify the demo?
 
 - **Browser, no install:** [live demo](https://mohamad824.github.io/stellar-praesidium/) (60-second flow), then the [dashboard](https://mohamad824.github.io/stellar-praesidium/dashboard.html) guided demo — the production engine decides in your browser (press API/Worker/Manual in any order; REAL ENGINE · SIMULATION payment, no money moves; receipts verifiable, tamper rejected; **Attack the gate** panel: race/one-stroop/cancel-resubmit against the same engine; **Shadow replay** panel: paste/open your own payout-attempt CSV and the guard replays it locally in the tab, sealed report downloadable — operator-supplied data, not a pilot). Developer golden path: `npm run example` (package not on npm yet — git install in QUICKSTART).
-- **Terminal:** `npm ci && npm run demo:60` — offline, exit 0 only on 4/4 PASS. Innovation: `npm run demo:channels` (the same payout via API, worker retry, and manual resend — exactly one execution permission); independent processes sharing one PostgreSQL: `npm run demo:postgres:channels` (NOT RUN without a database, executed in CI). Claims and evidence: [PROOF-MATRIX.md](PROOF-MATRIX.md). Full validation: `npm run validate`.
+- **Terminal:** `npm ci && npm run demo:60` — offline, exit 0 only on 4/4 PASS. Innovation: `npm run demo:channels` (the same payout via API, worker retry, and manual resend, same stable reference and store — exactly one execution permission in that demo); independent processes sharing one PostgreSQL: `npm run demo:postgres:channels` (NOT RUN without a database, executed in CI). Claims and evidence: [PROOF-MATRIX.md](PROOF-MATRIX.md). Full validation: `npm run validate`.
 
 ## What is proven, simulated, and not yet validated?
 
@@ -59,6 +61,4 @@ Why trust the decisions? JavaScript runs the product; the same rules written ind
 | Proven (operator-run) | JS 806 pass / 0 fail / 35 skipped locally (PostgreSQL-gated + multihost/netns chaos gates, run in CI), Rust 65 pass; real testnet: 100-payment operator run, SDP 7.2.0 disbursement at ledger 6434451 (archived secondary: x402 settlement at ledger 6443840) |
 | Simulated (labelled) | The demo payment itself (engine and receipts are production code), the 500-payment scenario, browser-flow fixtures, fault injection |
 | Not yet validated | Pilot operator 0, independent reviewer 0, security audit 0, willingness-to-pay not measured, not production-ready, shared PostgreSQL is not proof of production HA |
-
-Deprecated extras (x402, ROI, analytics, benchmarks, MPP) are archived outside the product ([archive/REMOVAL-REPORT.md](archive/REMOVAL-REPORT.md)); the product is PROTECT, RECOVER, VERIFY ([archive/RETAINED-CORE.md](archive/RETAINED-CORE.md)). Technical detail: [INDEX.md](INDEX.md) · [../ARCHITECTURE.md](../ARCHITECTURE.md) · [../SECURITY.md](../SECURITY.md) · [../CLAIMS.md](../CLAIMS.md).
-
+Deprecated extras (x402, ROI, analytics, benchmarks, MPP) are archived outside the product ([archive/REMOVAL-REPORT.md](archive/REMOVAL-REPORT.md)); the product is PROTECT, RECOVER, VERIFY ([archive/RETAINED-CORE.md](archive/RETAINED-CORE.md)). Technical reference (not required reading): [INDEX.md](INDEX.md) · [../ARCHITECTURE.md](../ARCHITECTURE.md) · [../SECURITY.md](../SECURITY.md) · [../CLAIMS.md](../CLAIMS.md). **Reading path 2/7** · Previous: [1. README](../README.md) · Next: [3. Quickstart](../QUICKSTART.md).

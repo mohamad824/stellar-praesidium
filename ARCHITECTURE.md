@@ -13,7 +13,7 @@ beside SDP, wallets and signers; it does not replace them.
 No custody, no keys, no signing, no submission anywhere in Praesidium.
 
 **In plain language:** Praesidium checks a payout before it is signed,
-claims it once so no channel can pay it again, investigates unclear
+claims it once in the shared store so no channel presenting the same stable reference through the gate can execute it again, investigates unclear
 results instead of resending, and keeps proof anyone can re-check.
 The operator's own wallet still signs and sends the payment.
 Everything below is the engineering detail behind those three pillars.
@@ -42,7 +42,7 @@ flowchart TD
         DET --> RECON --> VER
         GATE --> VER
     end
-    AUTH -->|unsigned XDR, exactly once| SIGNER[Human signer / wallet<br/>outside Praesidium]
+    AUTH -->|unsigned XDR, one execution permission| SIGNER[Human signer / wallet<br/>outside Praesidium]
     SIGNER -->|sign + submit| STELLAR[Stellar network]
     STELLAR -->|Horizon read-only evidence| DET
     VAL -.->|read-only| HORIZON[Horizon]
@@ -158,10 +158,12 @@ ledger evidence, revalidated immediately before reissue.
 
 ## Data flow invariants
 
+**Execution boundary:** at most one execution permission per tenant + obligation (stable business reference), and only for attempts presented through the gate against the same shared store. This is not a network-wide exactly-once guarantee: Praesidium cannot prevent a manual payment or any payment outside the gate, a payment under a new reference, or duplicate claims coordinated through separate stores. UNKNOWN means the outcome is unproven — not FAILED, and not safe to retry until ledger evidence resolves it.
+
 1. Reserve before gate; gate before authorization; authorization
    consumed exactly once per envelope; settle only with ledger proof.
-2. FAILED is the only entry to recovery; UNKNOWN/PENDING/SUBMITTED
-   hold. Reissue re-enters at reservation + gate, never directly at
+2. FAILED is the only entry to recovery; UNKNOWN is unproven, not
+   FAILED, and UNKNOWN/PENDING/SUBMITTED hold. Reissue re-enters at reservation + gate, never directly at
    the signer.
 3. Every claim in CLAIMS.md maps to a reproducible test; see
    [TEST-RESULTS.md](TEST-RESULTS.md) and

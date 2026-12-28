@@ -26,8 +26,7 @@
 <p class="tag">Stellar Praesidium protects marketplace payouts against duplicate payments, uncertain settlement outcomes, and unsafe recovery.</p>
 <p><a class="btn" href="dashboard.html#guided-demo">Explore guided demo (Simulation)</a> <a class="btn alt" href="dashboard.html#protect">Press the channels yourself</a></p>
 <section class="card" aria-label="Core innovation"><h2 style="margin-top:0">The core innovation: Cross-Channel Payment Intent Protection</h2>
-<p>Everything else in Praesidium exists to serve this one idea: <b>one business obligation gets exactly one execution claim — no matter which
-channel asks.</b> The same seller payout can arrive through an API, a
+<p>Everything else in Praesidium exists to serve this one idea: <b>one business obligation gets at most one execution permission per tenant + obligation — no matter which channel presents the same stable business reference through the gate against the same shared store.</b> Execution boundary: at most one execution permission per tenant + obligation (stable business reference), only for attempts through the gate against the same shared store. Not a network-wide exactly-once guarantee — a manual/out-of-gate payment, a new reference, or separate stores cannot be prevented. UNKNOWN is unproven, not FAILED, and not safe to retry until ledger evidence resolves it. The same seller payout can arrive through an API, a
 worker retry, a recovery process, a second app instance, or a manual
 re-send. Stellar sees each attempt as a new, valid transaction; SDP
 tracks only its own tenant record; a wallet signs a duplicate as easily
@@ -45,14 +44,14 @@ processes, one shared PostgreSQL; NOT RUN without a database).</p></section>
 on Stellar. <b>The financial problem it prevents:</b> an operator cannot
 safely retry a payment when its outcome is uncertain — retrying can pay
 a seller twice, waiting strands the seller, and neither side can prove
-what happened. Praesidium prevents duplicate payouts, determines
+what happened. Praesidium prevents duplicate execution of the same obligation through its gate, determines
 whether a payment actually settled, and provides verifiable evidence.
 It <b>complements</b> Stellar infrastructure (SDK, Horizon/RPC, SDP,
 wallets, signers) and replaces none of it: it
 <b>never holds keys, never signs, never submits, never custodies</b>.</p>
 <p><b>Three pillars: PROTECT → RECOVER → VERIFY</b> — checking a payment is valid is the first part of PROTECT.</p>
 <div class="stages" aria-label="Three pillars">
-<div class="stage"><b>1 · PROTECT</b><p>Is this payment valid and safe to process? Then one business obligation gets one execution claim — block duplicate execution across channels.</p></div>
+<div class="stage"><b>1 · PROTECT</b><p>Is this payment valid and safe to process? Then one tenant + obligation gets at most one execution permission — block duplicate execution through the gate across channels.</p></div>
 <div class="stage"><b>2 · RECOVER</b><p>Investigate an uncertain outcome; never blindly resend. Resolve UNKNOWN outcomes from ledger evidence.</p></div>
 <div class="stage"><b>3 · VERIFY</b><p>Prove the final outcome with checkable Stellar ledger evidence — proof-carrying receipts, ledger-backed settlement.</p></div>
 </div>
@@ -75,7 +74,7 @@ already know the transaction hash — the timeout took it.</li>
 signing, under its reference. The retry — through any channel — is
 <b>blocked before signing</b>. The outcome stays UNKNOWN, blind resend
 is refused, and ledger evidence bound to that exact payout settles the
-question: paid, exactly once, with a receipt anyone can verify.</li>
+question for this gated obligation: paid or not, with a receipt anyone can verify.</li>
 </ol>
 <p>Step through this incident tool by tool — what the SDK, Horizon,
 SDP and a wallet each cannot solve, and what Praesidium adds:
@@ -150,8 +149,7 @@ layer beside SDP, wallets and signers, not a replacement. (x402/MPP mapping and 
 <li><b>PROTECT, step 1 (validate) — Praesidium Validate</b> — GO / RISKY / WILL FAIL verdicts with
 reasons, repair plans as unsigned XDR per signer, risk-monitoring policy
 firewall (false ALLOW 0 on the adversarial corpus).</li>
-<li><b>PROTECT — Praesidium Execute</b> — exactly-once reservation
-(PostgreSQL-transactional Duplicate Guard), authenticated approval
+<li><b>PROTECT — Praesidium Execute</b> — one-execution-permission reservation inside the boundary above (PostgreSQL-transactional Duplicate Guard), authenticated approval
 bound to the transaction fingerprint, signing gate that rejects any
 altered XDR. Handoff is unsigned; the operator's signer decides.</li>
 <li><b>RECOVER — Praesidium Recover</b> — UNKNOWN is investigated by hash,
@@ -198,7 +196,7 @@ present a forked bundle against the anchored head, or run
 <li><b>Live end-to-end testnet demo:</b>
 <a href="https://mohamad824.github.io/stellar-praesidium/live.html">live.html</a>
 — connect Freighter (testnet) or one-click disposable path: validate →
-reserve exactly-once → sign in wallet → submit → ledger proof →
+reserve one execution claim (same reference, same store) → sign in wallet → submit → ledger proof →
 duplicate rejected → UNKNOWN investigated → missing-trustline recovery.
 Testnet only, pilot 0.</li>
 <li>Operator workflow evidence: 100 actual testnet payments (1 failed
@@ -290,9 +288,7 @@ scripts/operator-need-comparison.mjs</code>, SIMULATION, real engine): no guard 
 per-request idempotency keys each accept <b>4 duplicate claims</b>;
 Praesidium accepts <b>exactly 1</b>, holds UNKNOWN, flags the
 changed amount CONFLICT, survives restart, and does not
-false-block next month's payout or another tenant. Introductory outreach sent 25 Dec 2026 drew zero replies as of
-26 Dec; a shadow-replay follow-up was sent 28 Dec 2026 to
-8 operators (no reply recorded as of the 28 Dec check); pilot 0 —
+false-block next month's payout or another tenant. Introductory outreach sent 25 Dec 2026; a shadow-replay follow-up was sent 28 Dec 2026 to 8 operators; Palremit replied 'No' on 28 Dec 2026 at 16:01; pilot 0 —
 demand stays NOT VALIDATED until an operator runs it:
 <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/PILOT-KIT.md">docs/PILOT-KIT.md</a>.</p></section>
 <section><h2>Proof at a glance</h2><p>Reproduce: <code>node scripts/proof.mjs</code> (offline SIMULATION fixtures, real engines) · <code>node scripts/why-praesidium.mjs</code> · <code>npm run validate</code>. Rust/JS parity and PostgreSQL results: validation-report.json (operator-run). Testnet evidence: recorded hashes/ledgers, Horizon-checkable.</p><p>Validation status, as-is: pilot operators 0 · independent reviewers 0 · external reproductions 0 · security audits 0 · production deployments 0.</p></section></main><script type="module" src="assets/theme.mjs"></script></body></html>

@@ -11,11 +11,11 @@ result: synchronized to anchor c2730c3; JS 806 pass / 0 fail / 35 skipped operat
 validation: operator-run
 -->
 
-**Stellar Praesidium — Cross-Channel Payment Intent Protection** prevents the same business payment from being executed twice across different channels, helps operators safely investigate uncertain outcomes, and provides verifiable settlement evidence.
+**Stellar Praesidium — Cross-Channel Payment Intent Protection** prevents the same business payment from being executed twice through its gate across different channels, helps operators safely investigate uncertain outcomes, and provides verifiable settlement evidence.
 
 [Live demo](https://mohamad824.github.io/stellar-praesidium/) · [Judge guide](docs/JUDGE-GUIDE.md) · [Plain-language guide](https://mohamad824.github.io/stellar-praesidium/start.html)
-Payment assurance infrastructure for marketplace payout operators. It prevents duplicate payouts, safely recovers uncertain payment outcomes, and provides verifiable settlement evidence on Stellar. A non-custodial payment assurance layer that complements Stellar infrastructure, replacing none of it; not a payment processor, wallet, or custodian: no keys, never signs or submits.
- Scope: protection covers attempts submitted to Praesidium with the same stable business reference through a shared store; a new reference or a manual payment outside the gate cannot be blocked.
+Payment assurance infrastructure for marketplace payout operators. It prevents duplicate execution of the same payout obligation through its gate, safely recovers uncertain payment outcomes, and provides verifiable settlement evidence on Stellar. A non-custodial payment assurance layer that complements Stellar infrastructure, replacing none of it; not a payment processor, wallet, or custodian: no keys, never signs or submits.
+ **Execution boundary:** at most one execution permission per tenant + obligation (stable business reference), and only for attempts presented through the gate against the same shared store. This is not a network-wide exactly-once guarantee: Praesidium cannot prevent a manual payment or any payment outside the gate, a payment under a new reference, or duplicate claims coordinated through separate stores. UNKNOWN means the outcome is unproven — not FAILED, and not safe to retry until ledger evidence resolves it.
 ## Judge path — 60 seconds
 
 Run `npm ci && npm run demo:60` — the one judge demo command. It works offline and is labelled SIMULATION, but it runs the real decision code: stage 2 is the core cross-channel engine itself (API ALLOW, worker+manual DUPLICATE, changed amount CONFLICT, receipt chain verified), an uncertain outcome is held, and settlement is verified. In the browser, the dashboard's **Attack the gate** panel races 24 channels and tries four other attacks against the same engine, and its **Shadow replay** panel replays an operator's own payout-attempt CSV through the guard locally in the browser tab — no integration, no upload, rows never stored (operator-supplied data, not a pilot; pilot 0); developers start from `npm run example` (golden path; package not on npm yet — git install, see QUICKSTART). It passes only at 4/4. No PostgreSQL, no Rust needed for this demo (Rust is the decision specification, not invoked by the demo). If Stellar records cannot be reached, the result is `HORIZON_UNAVAILABLE_STALE` — unverified, never a pass.
@@ -24,13 +24,13 @@ Run `npm ci && npm run demo:60` — the one judge demo command. It works offline
 
 When a network timeout leaves a marketplace unsure whether a seller was paid, retrying can pay the seller twice, waiting strands them, and neither side can prove what settled. Built first for **marketplace payout operators using Stellar**; payroll, remittance, and batch teams face the same problem.
 
-**Example — paying 500 sellers:** one payout times out, so nobody knows if that seller was paid. **Without Praesidium**, retrying creates a second, perfectly valid Stellar payment — the seller can be paid twice. **With Praesidium**, each payout is claimed once, repeats are blocked before signing, and an unclear result is checked against Stellar's records instead of resent. Praesidium does not eliminate every payment failure: Stellar still settles payments, SDP and wallets still pay and sign, and the operator still approves.
+**Example — paying 500 sellers:** one payout times out, so nobody knows if that seller was paid. **Without Praesidium**, retrying creates a second, perfectly valid Stellar payment — the seller can be paid twice. **With Praesidium**, each payout presented through the gate with its stable reference is claimed once in the shared store, repeats through the gate are blocked before signing, and an unclear result is checked against Stellar's records instead of resent. Praesidium does not eliminate every payment failure: Stellar still settles payments, SDP and wallets still pay and sign, and the operator still approves.
 
 ## The solution — three benefits
 
-The core innovation is **Cross-Channel Payment Intent Protection**: one business obligation gets exactly one execution claim, whichever channel asks — API, worker retry, recovery process, second instance, manual re-send. **ALLOW** once, **DUPLICATE** before signing, **CONFLICT** if amount/recipient/asset changed, **HOLD / UNKNOWN** when unprovable, a verifiable receipt per decision.
+The core innovation is **Cross-Channel Payment Intent Protection**: one business obligation gets at most one execution permission per tenant + obligation, whichever channel presents the same stable business reference through the gate against the same shared store — API, worker retry, recovery process, second instance, manual re-send. **ALLOW** once, **DUPLICATE** before signing, **CONFLICT** if amount/recipient/asset changed, **HOLD / UNKNOWN** when unprovable, a verifiable receipt per decision.
 
-1. **PROTECT — Prevent duplicate payments.** Stops the same payment from being processed twice.
+1. **PROTECT — Prevent duplicate payments.** Stops the same payment from being processed twice through the gate (same tenant, stable reference, same shared store).
 2. **RECOVER — Recover uncertain payments.** Checks an uncertain payment before another attempt; never resends blindly.
 3. **VERIFY — Verify payment settlement.** Evidence anyone can check, from Stellar ledger records.
 
@@ -67,8 +67,8 @@ The product is the three pillars — **PROTECT, RECOVER, VERIFY**. All other sur
 
 | Term | Meaning |
 |---|---|
-| Idempotency | The same payment cannot be sent twice |
-| UNKNOWN outcome | The result cannot yet be confirmed |
+| Idempotency | The same tenant + stable reference gets at most one execution permission through the gate and shared store; a new reference or an out-of-gate payment is outside that protection |
+| UNKNOWN outcome | The result is unproven — not FAILED, and not safe to retry until ledger evidence resolves it |
 | Ledger evidence | Proof from Stellar ledger records |
 | Fail-closed | Refuses to continue when safety is unproven |
 | Receipt | A tamper-evident record of each decision, anyone can re-check it |
@@ -86,9 +86,7 @@ The same path, in the same order, as [docs/INDEX.md](docs/INDEX.md). Nothing els
 6. [Pilot kit](docs/PILOT-KIT.md) — the one pilot package.
 7. [Operator](docs/OPERATOR.md) — operator journey and onboarding.
 
-Evidence and security documents (proof matrix, claims, security) are reference linked from the guide above, not extra reading; everything else is archive.
+Evidence, security, and technical documents are reference, not extra reading; archive is historical evidence only. Classification of every active document: [docs/INDEX.md](docs/INDEX.md).
 
-## Technical documentation
-
-[ARCHITECTURE.md](ARCHITECTURE.md) · [SECURITY.md](SECURITY.md) · [INTEGRATION.md](INTEGRATION.md) · [docs/TECHNICAL-REFERENCE.md](docs/TECHNICAL-REFERENCE.md)
+**Reference (not required reading):** [ARCHITECTURE.md](ARCHITECTURE.md) · [SECURITY.md](SECURITY.md) · [INTEGRATION.md](INTEGRATION.md) · [docs/TECHNICAL-REFERENCE.md](docs/TECHNICAL-REFERENCE.md)
 

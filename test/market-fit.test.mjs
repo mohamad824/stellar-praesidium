@@ -51,7 +51,7 @@ test('primary market is marketplace payout operators, secondary markets named', 
   assert.match(MARKET_FIT_POSITIONING.primaryTarget, /Marketplace payout operators/);
   assert.deepEqual(MARKET_FIT_POSITIONING.secondaryTargets,
     ['Payroll operators', 'Remittance platforms', 'Batch disbursement infrastructure']);
-  assert.match(MARKET_FIT_POSITIONING.subtitle, /duplicate marketplace payouts/);
+  assert.match(MARKET_FIT_POSITIONING.subtitle, /duplicate execution of the same marketplace payout obligation through the gate/);
 });
 
 test('financial exposure and recovery decisions trace to the demo engine', () => {

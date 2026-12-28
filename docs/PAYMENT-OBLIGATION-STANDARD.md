@@ -36,8 +36,9 @@ passport.
 ## Lifecycle
 
 `CREATED → VALIDATED → AUTHORIZED → SUBMITTED → CONFIRMED / FAILED /
-UNKNOWN` (plus `EXPIRED`, `CANCELLED`). UNKNOWN fails closed: retry is
-forbidden until ledger evidence resolves it. Recovery decisions are
+UNKNOWN` (plus `EXPIRED`, `CANCELLED`). UNKNOWN means the outcome
+is unproven — not FAILED. It fails closed: retry is forbidden until
+ledger evidence resolves it. **Execution boundary:** at most one execution permission per tenant + obligation (stable business reference), and only for attempts presented through the gate against the same shared store. This is not a network-wide exactly-once guarantee: Praesidium cannot prevent a manual payment or any payment outside the gate, a payment under a new reference, or duplicate claims coordinated through separate stores. UNKNOWN means the outcome is unproven — not FAILED, and not safe to retry until ledger evidence resolves it. Recovery decisions are
 explicit: `SAFE_TO_RETRY`, `DO_NOT_RETRY`, `WAIT_FOR_VERIFICATION`,
 `REQUIRES_OPERATOR_REVIEW`. A timeout never proves failure; an HTTP
 response never proves success; one "not found" proves nothing.

@@ -30,7 +30,7 @@
 <p>This page runs the real closed loop against <b>Stellar testnet</b>
 (Horizon <code>horizon-testnet.stellar.org</code>, passphrase
 <code>Test SDF Network ; September 2015</code>): live validation from
-Horizon account evidence → exactly-once reservation → unsigned XDR →
+Horizon account evidence → one-execution-claim reservation (same stable reference, same store) → unsigned XDR →
 <b>your signer signs</b> → submit → ledger proof → duplicate attempt
 rejected → UNKNOWN investigated by hash → missing-trustline failure
 repaired. Praesidium never holds keys and never signs; the signer is
@@ -45,7 +45,7 @@ funds them from friendbot, then runs all three pillars (validate inside Protect)
 duplicate rejected, UNKNOWN (response discarded, labelled) investigated
 without reissue, and a missing-trustline payment stopped at the gate
 (<span class="WILL_FAIL">DO NOT SIGN</span>) then repaired — trustline
-added, corrected payment settles exactly once. Secrets never leave this
+added, the corrected payment settles in this testnet run. Secrets never leave this
 tab and die when it closes.</p>
 <button type="button" id="btn-disposable">▶ Run disposable end-to-end (testnet)</button>
 </div>
@@ -55,7 +55,7 @@ tab and die when it closes.</p>
 <p>Connects Freighter, verifies it is on <b>testnet</b> (switch network
 in Freighter first if needed; fund via friendbot from Freighter's testnet
 view), validates a payment to a fresh disposable recipient, reserves it
-exactly-once, hands the unsigned XDR to Freighter for your approval,
+with one execution claim for that reference in this page's store, hands the unsigned XDR to Freighter for your approval,
 submits, and shows the ledger proof. A second attempt with the same
 idempotency key is rejected before any signing prompt.</p>
 <label>Amount (XLM, testnet) <input id="amt" type="number" value="1" min="0.0000001" step="any"></label>
@@ -73,7 +73,7 @@ not production-ready · testnet only.</b> Friendbot funds have no value.
 The disposable signer exists only to let a judge run the loop without a
 wallet; in production the operator's own signer (Freighter, HSM, SDP)
 signs outside Praesidium, and signing out-of-band bypasses these
-controls. Validation GO is not a guarantee. A receipt is not proof of
+controls. Execution boundary: at most one execution permission per tenant + obligation (stable business reference), only for attempts through the gate against the same shared store. Not a network-wide exactly-once guarantee — a manual/out-of-gate payment, a new reference, or separate stores cannot be prevented. UNKNOWN is unproven, not FAILED, and not safe to retry until ledger evidence resolves it. Validation GO is not a guarantee. A receipt is not proof of
 payment — the ledger transaction linked in the log is.</div>
 <p><a href="index.html">← Demo home</a> · <a href="judge.html">Judge page</a> ·
 <a href="https://github.com/mohamad824/stellar-praesidium">Repo</a></p>
@@ -233,7 +233,7 @@ async function runDisposable() {
   const destAcct = await account(noTrust.publicKey());
   const prstBal = destAcct.balances.find(b => b.asset_code === 'PRST')?.balance;
   const c3 = await memoCount(sender.publicKey(), memo3);
-  log(`recovery step 2 corrected payment → ledger ${s3.record?.ledger} successful=${s3.record?.successful} tx ${txLink(s3.hash)}; recipient PRST balance=${esc(prstBal)}; memo successful=${c3.successful} (exactly once)`);
+  log(`recovery step 2 corrected payment → ledger ${s3.record?.ledger} successful=${s3.record?.successful} tx ${txLink(s3.hash)}; recipient PRST balance=${esc(prstBal)}; memo successful=${c3.successful} (one bound settlement in this run)`);
   log('<span class="ok">DONE</span> — success, duplicate rejected, UNKNOWN resolved, recovery settled. Verify any hash on Horizon/explorer. Pilot remains 0.');
 }
 

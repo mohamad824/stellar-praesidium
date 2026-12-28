@@ -127,18 +127,18 @@ export const SYNC_DOCS = [
   { file: 'README.md', countScope: 'all', burn: false,
     semantic: ['honest-status'] },
   { file: 'docs/TECHNICAL-REFERENCE.md', countScope: 'all', burn: true,
-    semantic: ['key-registry', 'burn', 'signing-auth', 'dual-horizon', 'two-vm', 'honest-status', 'reviewer-package'] },
+    semantic: ['key-registry', 'burn', 'signing-auth', 'dual-horizon', 'two-vm', 'honest-status', 'reviewer-package', 'execution-boundary'] },
   { file: 'DEMO.md', countScope: 'all', burn: false,
-    semantic: ['two-vm', 'honest-status'] },
+    semantic: ['two-vm', 'honest-status', 'execution-boundary'] },
   { file: 'docs/REVIEWER-RESULT-TEMPLATE.md', countScope: 'all', burn: false,
     semantic: ['key-registry', 'honest-status', 'reviewer-package'] },
   // 28 Dec 2026 (Zul): Judge Guide and Proof Matrix carry the same
   // anchor/count/honest-status claim as README/CLAIMS, enforced here
   // so the judge surfaces cannot drift from the product anchor.
   { file: 'docs/JUDGE-GUIDE.md', countScope: 'all', burn: false,
-    semantic: ['honest-status', 'outreach-status'] },
+    semantic: ['honest-status', 'outreach-status', 'execution-boundary'] },
   { file: 'docs/PROOF-MATRIX.md', countScope: 'all', burn: false,
-    semantic: ['honest-status'] },
+    semantic: ['honest-status', 'execution-boundary'] },
 ];
 export const SYNC_JSON = 'docs/INDEPENDENT-VALIDATION.json';
 
@@ -179,6 +179,98 @@ export function checkValidationPair(reportText, resultsText, { anchor, canonical
     errors.push(`docs/VALIDATION-RESULTS.json: jsSuiteExpectedPass ${expected ?? '(missing)'} != canonical JS ${canonical}; regenerate the validation pair`);
   if (doc.commit && !reportText.includes(doc.commit))
     errors.push('docs/VALIDATION-REPORT.md: does not cite the VALIDATION-RESULTS.json commit; regenerate the pair together, never splice hashes');
+  return errors;
+}
+
+// One judge reading path (28 Dec 2026 simplification audit): the
+// seven documents below, in this order, are the only required
+// reading. README and docs/INDEX.md must state the identical
+// ordered list, each document 2-7 must carry its "Reading path
+// N/7" footer pointing at the next document (7 closes the path),
+// every active top-level document (root *.md + docs/*.md) must be
+// classified in INDEX (reading path, reference, draft, or
+// archive pointer) so no unclassified document competes with the
+// path, and no path document may revive the stale outreach claim
+// (zero/no replies) superseded by Palremit's 'No' on 28 Dec 2026.
+export const READING_PATH = [
+  'README.md', 'docs/JUDGE-GUIDE.md', 'QUICKSTART.md', 'DEMO.md',
+  'docs/MARKET-FIT.md', 'docs/PILOT-KIT.md', 'docs/OPERATOR.md',
+];
+const READING_PATH_NEXT = [
+  null, '../QUICKSTART.md', 'DEMO.md', 'docs/MARKET-FIT.md',
+  'PILOT-KIT.md', 'OPERATOR.md', null,
+];
+const OUTREACH_DOCS = [
+  'docs/JUDGE-GUIDE.md', 'docs/MARKET-FIT.md',
+  'docs/PILOT-KIT.md', 'docs/OPERATOR.md',
+];
+export function checkReadingPath(root) {
+  const errors = [];
+  const read = (rel) => existsSync(join(root, rel))
+    ? readFileSync(join(root, rel), 'utf8') : null;
+  const readme = read('README.md');
+  // Fixture repos without the reading-path surface are out of
+  // scope; a README that states the path requires the full lock.
+  if (!readme || !readme.includes('One judge reading path')) return errors;
+  const index = read('docs/INDEX.md');
+  if (!index) return ['docs/INDEX.md: reading-path index missing'];
+  const section = (text, start, end) => {
+    const a = text.indexOf(start);
+    if (a < 0) return '';
+    const b = end ? text.indexOf(end, a) : -1;
+    return text.slice(a, b < 0 ? undefined : b);
+  };
+  const ordered = (sec, label) => {
+    const items = [...sec.matchAll(/^\d+\. .*$/gm)].map((m) => m[0]);
+    if (items.length !== READING_PATH.length)
+      errors.push(`${label}: reading path must list exactly ${READING_PATH.length} documents, found ${items.length}`);
+    READING_PATH.forEach((rel, i) => {
+      const base = basename(rel);
+      // README lists itself as "This README", not a self-link.
+      const needle = base === 'README.md' ? 'README' : base;
+      if (items[i] && !items[i].includes(needle))
+        errors.push(`${label}: reading path item ${i + 1} must be ${base}, got "${items[i].trim()}"`);
+    });
+  };
+  ordered(section(readme, '## One judge reading path', null), 'README.md');
+  ordered(section(index, '### One judge reading path', '### Technical'),
+    'docs/INDEX.md');
+  READING_PATH.forEach((rel, i) => {
+    const text = read(rel);
+    if (!text) { errors.push(`${rel}: reading-path document missing`); return; }
+    if (i > 0) {
+      const footer = text.split('\n')
+        .find((l) => l.includes(`Reading path ${i + 1}/7`));
+      if (!footer)
+        errors.push(`${rel}: missing "Reading path ${i + 1}/7" footer`);
+      else if (READING_PATH_NEXT[i]
+          && !footer.includes(`](${READING_PATH_NEXT[i]})`))
+        errors.push(`${rel}: reading-path footer must link next document ${READING_PATH_NEXT[i]}`);
+      else if (!READING_PATH_NEXT[i]
+          && !footer.includes('end of the reading path'))
+        errors.push(`${rel}: final reading-path footer must close the path`);
+    }
+    if (/\bzero replies\b|\bno reply recorded\b/i.test(text))
+      errors.push(`${rel}: stale outreach claim (zero/no replies) superseded by Palremit's 'No' on 28 Dec 2026 at 16:01; pilot 0`);
+    if (OUTREACH_DOCS.includes(rel)
+        && !/Palremit replied 'No' on 28 Dec 2026 at 16:01/.test(
+          text.replace(/\s+/g, ' ')))
+      errors.push(`${rel}: outreach status must state Palremit replied 'No' on 28 Dec 2026 at 16:01; pilot 0`);
+  });
+  // Classification completeness: every active top-level document
+  // is named in INDEX (this index itself excepted), so reference,
+  // draft, and archive surfaces cannot compete unclassified.
+  const active = [
+    ...readdirSync(root).filter((f) => f.endsWith('.md')),
+    ...(existsSync(join(root, 'docs'))
+      ? readdirSync(join(root, 'docs')).filter((f) => f.endsWith('.md'))
+        .map((f) => `docs/${f}`) : []),
+  ];
+  for (const rel of active) {
+    if (rel === 'docs/INDEX.md') continue;
+    if (!index.includes(basename(rel)))
+      errors.push(`docs/INDEX.md: active document ${rel} is not classified (reading path, reference, draft, or archive)`);
+  }
   return errors;
 }
 
@@ -593,6 +685,41 @@ export const SEMANTIC_CLAIMS = {
       { re: /\bPostgreSQL-backed\b[^.|;]{0,140}\bfile-only\b/i },
     ],
   },
+  'execution-boundary': {
+    // 28 Dec 2026 exactly-once audit: the guarantee is one execution
+    // permission inside the gate/store/reference boundary, never a
+    // network-wide exactly-once promise, and UNKNOWN is unproven,
+    // not FAILED. Absolute phrasing ("prevents duplicate payouts",
+    // "cannot be paid twice", "paid exactly once") states more than
+    // a non-custodial gate can deliver and is rejected in current
+    // docs; the scoped form must be carried where required below.
+    canonical: 'at most one execution permission per tenant + obligation (stable business reference), only for attempts through the gate against the same shared store; not a network-wide exactly-once guarantee — manual/out-of-gate payments, a new reference, or separate stores cannot be prevented; UNKNOWN is unproven, not FAILED, not safe to retry until ledger evidence resolves it',
+    required: [
+      [/one execution (?:permission|claim) per tenant/i, 'one execution permission per tenant + obligation'],
+      [/stable (?:business )?reference/i, 'stable business reference'],
+      [/same shared store/i, 'same shared store'],
+      [/not a network-wide exactly-once/i, 'not a network-wide exactly-once guarantee'],
+      [/manual[^.]{0,80}(?:outside the gate|out-of-gate)|cannot prevent[^.]{0,120}manual/i, 'manual/out-of-gate payment cannot be prevented'],
+      [/new reference/i, 'new reference is outside the boundary'],
+      [/separate stores/i, 'separate stores cannot coordinate'],
+      [/UNKNOWN[^.]{0,90}not FAILED/i, 'UNKNOWN is unproven, not FAILED'],
+    ],
+    forbidden: [
+      { re: /\bprevents duplicate payouts\b/i },
+      { re: /\bprevent duplicate payouts\b/i },
+      { re: /\bcannot be paid twice\b/i,
+        allowIf: /through (?:this|the) gate/i },
+      { re: /\bpaid exactly once\b/i,
+        allowIf: /\b(?:not|never|recorded|this run)\b/i },
+      { re: /\bnever be sent twice\b/i },
+      { re: /\bnetwork-wide exactly-once\b/i,
+        allowIf: /\b(?:not|never|no)\b/i },
+      { re: /\bexactly-once guarantee\b/i,
+        allowIf: /\b(?:not|never|no)\b/i },
+      { re: /\bUNKNOWN (?:is|means|=) (?:a )?fail/i,
+        allowIf: /\bnot\b/i },
+    ],
+  },
   'strict-default': {
     canonical: 'strict mode is opt-in, not automatic; the unconfigured default is permissive single-operator (warned); production must configure strict/multi-operator explicitly',
     required: [
@@ -684,16 +811,22 @@ export const SEMANTIC_CLAIMS = {
     ],
   },
   'outreach-status': {
-    canonical: 'introductory outreach sent 25 Dec 2026 drew zero replies as of 26 Dec; shadow-replay follow-up sent 28 Dec 2026 to 8 operators (no reply recorded as of the 28 Dec check); pilot 0',
+    // 28 Dec 2026 update: Palremit replied 'No' at 16:01; pilot
+    // stays 0. A declining reply is not demand evidence, and no
+    // current surface may claim zero/no replies any more.
+    canonical: "introductory outreach sent 25 Dec 2026; shadow-replay follow-up sent 28 Dec 2026 to 8 operators; Palremit replied 'No' on 28 Dec 2026 at 16:01; pilot 0",
     required: [
       [/shadow-replay follow-up was sent\s+28 Dec 2026 to\s+8 operators/i, '28 Dec shadow-replay follow-up to 8 operators stated'],
-      [/zero replies as of\s+26 Dec/i, 'zero replies as of 26 Dec stated'],
+      [/Palremit replied 'No' on 28 Dec 2026 at 16:01/i, "Palremit replied 'No' on 28 Dec 2026 at 16:01 stated"],
       [/pilot 0/i, 'pilot 0'],
     ],
     forbidden: [
       { re: /shadow[- ]mode (?:pilot )?package[^.]{0,60}(?:not been sent|NOT sent|ready to send)/i },
       { re: /\bnone contacted\b/i },
       { re: /has not been sent to anyone/i },
+      { re: /\bzero replies\b/i },
+      { re: /\bno reply recorded\b/i },
+      { re: /\bno replies\b/i },
     ],
   },
   'reviewer-package': {
@@ -715,7 +848,7 @@ export const SEMANTIC_CLAIMS = {
 
 const HISTORICAL_SENTENCE_RE = /\b(?:historical|previously|superseded|dated snapshot|at that (?:stage|checkpoint)|before the anchor)\b/i;
 
-export const TRUTH_CLAIM_IDS = ['burn', 'signing-auth', 'abc-scope', 'strict-default', 'production-ha'];
+export const TRUTH_CLAIM_IDS = ['burn', 'signing-auth', 'abc-scope', 'strict-default', 'production-ha', 'execution-boundary'];
 
 export function checkSemanticClaims(name, text, requiredIds = [], forbiddenIds = null) {
   // V3 concept layer: paraphrase/synonym-normalized subject+scope
@@ -1178,14 +1311,14 @@ export function checkIndependentValidationPackage(root, { anchor } = {}) {
 // same contradictions as the sync set. Historical snapshots are
 // exempt (labelled, dated); current documents are not.
 export const TRUTH_DOCS = [
-  { file: 'README.md', required: ['abc-scope', 'strict-default'] },
-  { file: 'SECURITY.md', required: ['abc-scope', 'strict-default'] },
-  { file: 'CLAIMS.md', required: ['abc-scope'] },
-  { file: 'docs/INDEPENDENT-VALIDATION.md', required: ['abc-scope'] },
-  { file: 'docs/INTERFACES.md', required: ['abc-scope'] },
-  { file: 'ARCHITECTURE.md', required: ['abc-scope'] },
-  { file: 'LIMITATIONS.md', required: ['abc-scope'] },
-  { file: 'THREAT-MODEL.md', required: ['abc-scope'] },
+  { file: 'README.md', required: ['abc-scope', 'strict-default', 'execution-boundary'] },
+  { file: 'SECURITY.md', required: ['abc-scope', 'strict-default', 'execution-boundary'] },
+  { file: 'CLAIMS.md', required: ['abc-scope', 'execution-boundary'] },
+  { file: 'docs/INDEPENDENT-VALIDATION.md', required: ['abc-scope', 'execution-boundary'] },
+  { file: 'docs/INTERFACES.md', required: ['abc-scope', 'execution-boundary'] },
+  { file: 'ARCHITECTURE.md', required: ['abc-scope', 'execution-boundary'] },
+  { file: 'LIMITATIONS.md', required: ['abc-scope', 'execution-boundary'] },
+  { file: 'THREAT-MODEL.md', required: ['abc-scope', 'execution-boundary'] },
 ];
 export const TRUTH_JSON = [
   'docs/DISTRIBUTED-RELIABILITY.json',
@@ -1414,6 +1547,11 @@ export function runSyncChecks(root, { anchor, syncDocs = SYNC_DOCS } = {}) {
       results.push({ file: 'docs/VALIDATION-RESULTS.json',
         outcome: errors.length ? 'fail' : 'pass', errors, via: 'judge-path' });
     }
+  }
+  {
+    const errors = checkReadingPath(root);
+    results.push({ file: '(reading-path)',
+      outcome: errors.length ? 'fail' : 'pass', errors, via: 'sync' });
   }
   results.push(...checkTruthSurfaces(root));
   return results;

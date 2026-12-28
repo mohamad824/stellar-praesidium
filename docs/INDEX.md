@@ -17,6 +17,15 @@ benchmark/x402/Soroban and old experiment reports archived in
 documents deleted. Workflow everywhere: **PROTECT → RECOVER →
 VERIFY** (three pillars; checking a payment is valid is the first part of PROTECT). Recent updates: [../CHANGELOG.md](../CHANGELOG.md).
 
+**One reading path only:** the seven documents below, in order.
+Every other active document (34 active `.md` in total: 11 at the
+root, 23 in `docs/`, this index included) is reference — linked
+when a claim needs it, never required reading and never a second
+path. `docs/archive/` (12 `.md`) is historical evidence only.
+The docs-consistency gate locks this classification: an active
+document missing from this index, or a reading-path order that
+differs between README and this index, fails the gate.
+
 ### One judge reading path — seven documents (plain language, in this order)
 
 Identical to the reading path in [../README.md](../README.md); if the two ever disagree, the docs-consistency tests fail.
@@ -29,7 +38,10 @@ Identical to the reading path in [../README.md](../README.md); if the two ever d
 6. [PILOT-KIT.md](PILOT-KIT.md) — the one pilot package.
 7. [OPERATOR.md](OPERATOR.md) — operator journey and onboarding.
 
-### Technical — 6 documents (developer reference)
+### Technical reference — 6 documents (not a reading path)
+
+Developer reference only, in no required order; nothing here is
+required to judge the product.
 
 1. [../ARCHITECTURE.md](../ARCHITECTURE.md) — architecture in one page.
 2. [TECHNICAL-REFERENCE.md](TECHNICAL-REFERENCE.md) — full technical record.
@@ -53,10 +65,23 @@ export format) · [EVIDENCE-PROVENANCE.md](EVIDENCE-PROVENANCE.md) ·
 [STELLAR-END-TO-END-REPORT.md](STELLAR-END-TO-END-REPORT.md) ·
 [TESTNET-DEPLOYMENT.md](TESTNET-DEPLOYMENT.md) ·
 [PAYMENT-OBLIGATION-STANDARD.md](PAYMENT-OBLIGATION-STANDARD.md) ·
-[INTEROPERABILITY.md](INTEROPERABILITY.md) · [SCRIPTS.md](SCRIPTS.md) ·
+[INTEROPERABILITY.md](INTEROPERABILITY.md) ·
+[VALIDATION-REPORT.md](VALIDATION-REPORT.md) (generated validation
+record; pair: `VALIDATION-RESULTS.json`) · [SCRIPTS.md](SCRIPTS.md) ·
 [TOOLS.md](TOOLS.md) · raw evidence JSON in this directory ·
 manifest `EVIDENCE-MANIFEST.json`
-(`node scripts/evidence-manifest.mjs --verify`).
+(`node scripts/evidence-manifest.mjs --verify`). The
+`independent-validation/` package (its README, RIVF,
+VALIDATION-PROTOCOL, FAILURE-TEMPLATE, and THREAT-MODEL) is
+reviewer reference tooling, not reading-path material;
+component READMEs (`docs/examples/`, `contracts/`, `rust/fuzz/`)
+document their own directory only.
+
+### Submission draft — not reading, not submitted
+
+[BUIDL-DRAFT.md](BUIDL-DRAFT.md) is a draft prepared for owner
+review. It is not part of the reading path, not evidence, and
+not submitted; it must not be treated as a published claim.
 
 ### Archive — historical evidence only
 
@@ -101,6 +126,8 @@ is not network-wide exactly-once. Pilot operators 0.
 | Security | ../SECURITY.md |
 | Test evidence / counts | PROOF-MATRIX.md + ../TEST-RESULTS.md |
 | Claims and limits | ../CLAIMS.md |
+| Validation record | VALIDATION-REPORT.md + VALIDATION-RESULTS.json |
+| Submission draft (not submitted) | BUIDL-DRAFT.md |
 | Historical evidence | archive/README.md |
 
 If two documents disagree, the authoritative source wins and the

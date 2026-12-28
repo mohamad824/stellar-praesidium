@@ -73,7 +73,7 @@ You always approve and send payments yourself, with your own wallet.</p></div>
 <div class="progress" role="progressbar" aria-label="Checklist progress" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" id="progress"><i id="bar"></i></div>
 <p id="progress-text"><b>0 of 6 done</b></p>
 <div class="card" id="checklist">
-<label class="step"><input type="checkbox"><span><span class="n">1.</span> <b>Prepare your payment list.</b> One row per person: who they are, their Stellar address, how much, and a unique reference number for each payment (for example <code>seller-1042-june</code>). The reference is what stops the same payment going twice — retries of the same payment must reuse the same reference; never use one reference for two different payments.</span></label>
+<label class="step"><input type="checkbox"><span><span class="n">1.</span> <b>Prepare your payment list.</b> One row per person: who they are, their Stellar address, how much, and a unique reference number for each payment (for example <code>seller-1042-june</code>). The reference is what stops the same payment going twice through the safety check — retries of the same payment must reuse the same reference and go through the same check; never use one reference for two different payments. A payment sent manually outside the check, or under a new reference, cannot be stopped by it.</span></label>
 <label class="step"><input type="checkbox"><span><span class="n">2.</span> <b>Run the safety check.</b> Each row comes back <b>Ready</b>, <b>Needs attention</b>, or <b>Blocked</b>, with the reason in plain words. Blocked rows cannot be sent by accident.</span></label>
 <label class="step"><input type="checkbox"><span><span class="n">3.</span> <b>Fix what is blocked.</b> Usually the person has not set up their account to receive that currency yet, or the address is wrong. The check tells you which, and what to ask them to do.</span></label>
 <label class="step"><input type="checkbox"><span><span class="n">4.</span> <b>Approve and send with your own wallet.</b> Praesidium checks and reserves the payment; it never prepares, signs, or sends it — only you can approve and send it. If anyone ever asks for your secret key, stop — that is never us.</span></label>
@@ -109,8 +109,8 @@ Honest status: no operator pilot has run yet (pilot 0) — you would be the firs
 <div class="card">
 <p><b><abbr title="Stellar test network: practice money with no real value">Test money (testnet)</abbr></b> — practice money with no real value. Always try things here first.</p>
 <p><b><abbr title="The receiver account opt-in that lets it hold a currency">Trustline</abbr></b> — the receiver's account must first say “I accept this currency.” If they have not, the payment cannot arrive. Ask them to enable it in their wallet.</p>
-<p><b><abbr title="Unique label per payment; reusing it is blocked">Reference number (idempotency key)</abbr></b> — a unique label you give each payment so the same one can never be sent twice.</p>
-<p><b>UNKNOWN</b> — we honestly do not know yet whether it arrived. The safe move is to check, never to resend.</p>
+<p><b><abbr title="Unique label per payment; reusing it is blocked">Reference number (idempotency key)</abbr></b> — a unique label you give each payment so the same one cannot be sent twice through the safety check. Keep the same reference for every retry; a new reference looks like a new payment.</p>
+<p><b>UNKNOWN</b> — we honestly do not know yet whether it arrived. It does not mean failed. The safe move is to check, never to resend.</p>
 <p><b>Receipt / evidence</b> — proof of what happened that anyone can check later, without trusting us.</p>
 <p><b>Secret key</b> — the password to your money. Never share it with anyone, including us. Praesidium never needs it.</p>
 </div>
@@ -140,8 +140,8 @@ function progress(){const done=boxes.filter(b=>b.checked).length;
 boxes.forEach(b=>b.addEventListener('change',progress));progress();
 const ERRORS={
  trustline:['This person cannot receive that currency yet.','Ask them to open their wallet and enable (add a trustline for) that currency, then run the check again. Do not send until it says Ready — the payment would fail.'],
- duplicate:['Good news: we stopped the same payment going twice.','Check whether the first payment arrived. If it did, you are done. If it definitely did not, use a new reference number and send once.'],
- unknown:['We honestly do not know yet whether it arrived.','Do not resend. Wait a few minutes and check again with the reference number or transaction code. Resending now is how double payments happen.'],
+ duplicate:['Good news: we stopped the same payment going twice through the safety check.','Check whether the first payment arrived. If it did, you are done. If it definitely did not, keep the same reference and ask the operator to release/retry that same payment through the check — do not invent a new reference, which would look like a new payment.'],
+ unknown:['We honestly do not know yet whether it arrived — unknown does not mean failed.','Do not resend. Wait a few minutes and check again with the reference number or transaction code. Resending now is how double payments happen.'],
  donotsign:['Stop. Something changed between the check and the payment.','Do not approve it in your wallet. Run the safety check again from the beginning so what you approve is exactly what was checked.'],
  unverified:['We could not get enough proof to be sure.','Treat it as “not sure yet”: do not resend, and check again when the network is reachable. Unverified never means paid.'],
  balance:['The sending account does not hold enough.','Top up the sending account (including a small amount for network fees), then run the check again.'],

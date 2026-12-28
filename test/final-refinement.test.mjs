@@ -18,7 +18,7 @@ test('plain language phrases present',()=>{
   for(const x of ['Duplicate payment prevented','Payment outcome uncertain','Safe to reconcile','Settlement verified','Operator action required']) assert.ok(d.includes(x),x);
 });
 test('500 seller scenario and positioning consistent',()=>{
-  const pos='Payment assurance infrastructure for marketplace payout operators. It prevents duplicate payouts, safely recovers uncertain payment outcomes, and provides verifiable settlement evidence on Stellar.';
+  const pos='Payment assurance infrastructure for marketplace payout operators. It prevents duplicate execution of the same payout obligation through its gate, safely recovers uncertain payment outcomes, and provides verifiable settlement evidence on Stellar.';
   for(const f of ['README.md','docs/JUDGE-GUIDE.md','index.html']) assert.ok(read(f).includes(pos),f);
   assert.match(read('README.md'),/paying 500 sellers[\s\S]*Without Praesidium[\s\S]*With Praesidium[\s\S]*does not eliminate/);
 });

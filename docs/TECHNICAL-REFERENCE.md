@@ -313,7 +313,7 @@ docs/INDEPENDENT-VALIDATION.md · ../DEMO.md
 ## Why Praesidium exists (competition positioning)
 
 **The problem.** Sending a Stellar payment is easy; knowing it landed
-exactly once is not. A payout can fail before submission (missing
+once — and only once — is not. A payout can fail before submission (missing
 trustline, insufficient balance, unauthorized asset), fail on-chain,
 or — the dangerous case — end in an **uncertain** state: the
 transaction was submitted, the response was lost, and nobody can say
@@ -333,7 +333,8 @@ metadata is missing. Validation without a final gate and without
 recovery is a warning label, not payment assurance.
 
 **The uncertain-outcome danger.** The worst payout state is not
-FAILED, it is UNKNOWN. Reissue an UNKNOWN payout that actually
+FAILED, it is UNKNOWN: UNKNOWN means the outcome is unproven — not
+FAILED, and not safe to retry until ledger evidence resolves it. Reissue an UNKNOWN payout that actually
 settled and the recipient is paid twice; abandon one that did not
 settle and the recipient is never paid. Praesidium treats UNKNOWN as a
 first-class state: settlement is proven from the ledger (successful
@@ -342,14 +343,17 @@ index + exact memo), never from a bare hash or an operator's say-so,
 and unknown/ambiguous failure classes escalate to manual review
 instead of auto-reissuing.
 
-**Duplicate prevention.** Every payout reserves against
+**Duplicate prevention.** **Execution boundary:** at most one execution permission per tenant + obligation (stable business reference), and only for attempts presented through the gate against the same shared store. This is not a network-wide exactly-once guarantee: Praesidium cannot prevent a manual payment or any payment outside the gate, a payment under a new reference, or duplicate claims coordinated through separate stores. UNKNOWN means the outcome is unproven — not FAILED, and not safe to retry until ledger evidence resolves it.
+
+Every payout reserves against
 `(sender, idempotency_key)` before it can reach a signer — in the
 Rust Duplicate Guard, and transactionally in PostgreSQL
 (`UNIQUE(sender, idempotency_key)`) where 8/32/100-client concurrent
 races in CI produce exactly one winner. Retries, double-clicks,
-queue redeliveries and racing workers collapse to one reservation;
-everything else is rejected before signing, not detected after
-paying twice. (Honest limits: CI races are multi-client simulation
+queue redeliveries and racing workers presenting the same stable
+reference through the gate against the same shared store collapse to
+one reservation; repeats through that gate are rejected before
+signing, not detected after paying twice. (Honest limits: CI races are multi-client simulation
 on one server, plus one operator-run physical two-VM chaos PASS
 (run 51739053477, verdict 16/16, standby 63/63, duplicate=0,
   lostAcked=0/18, lostSyncAcked=0/10, 3 partition cycles,

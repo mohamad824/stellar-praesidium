@@ -1,7 +1,7 @@
 {
   "name": "stellar-praesidium",
   "version": "0.2.0",
-  "description": "Stellar Praesidium \u2014 Never Lose Track of a Stellar Payout. Payment Assurance Infrastructure for marketplace payout operators: prevent duplicate payouts, recover UNKNOWN outcomes, verify settlement with ledger-backed evidence. Secure Every Payment. Recover Every Failure. Rust decision kernel. No custody, no keys, never signs, never submits.",
+  "description": "Stellar Praesidium \u2014 Never Lose Track of a Stellar Payout. Payment Assurance Infrastructure for marketplace payout operators: prevent duplicate execution of the same obligation through its gate, recover UNKNOWN outcomes, verify settlement with ledger-backed evidence. Secure Every Payment. Recover Every Failure. Rust decision kernel. No custody, no keys, never signs, never submits.",
   "type": "module",
   "bin": {
     "praesidium": "bin/praesidium.mjs"

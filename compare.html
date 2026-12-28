@@ -63,8 +63,8 @@ signed or submitted.</p>
 <p>Or run it end-to-end for real: <code>node scripts/demo-e2e-external.mjs</code>
 <span class="badge">REAL TESTNET</span> — a separate external operator process
 holds disposable testnet keys and does the SDK preparation, signing and Horizon
-submission; Praesidium holds no keys and never signs or submits, yet one payout
-across three channels settles exactly once. The three channel transactions
+submission; Praesidium holds no keys and never signs or submits, yet in that recorded run one payout
+across three channels settled once. The three channel transactions
 carry distinct consecutive valid sequence numbers — genuinely executable
 alternatives, proven by an unguarded control arm in the same run where two
 such alternatives both settle as separate payments — but with Praesidium the
@@ -78,8 +78,7 @@ settlement. Recorded run:
 <section aria-labelledby="why"><h2 id="why">Why Praesidium, if you already use the Stellar SDK, Horizon, and SDP?</h2>
 <p class="lede">Because none of them reserves one payout across channels or forbids
 the blind retry after a timeout. SDK sends, Horizon records, SDP disburses —
-Praesidium is the assurance layer that stops the same seller being paid twice
-when the first outcome is uncertain. Run the proof yourself, offline:</p>
+Praesidium is the assurance layer that stops the same seller being paid twice through its gate (same stable reference, same shared store) when the first outcome is uncertain. Execution boundary: at most one execution permission per tenant + obligation (stable business reference), only for attempts through the gate against the same shared store. Not a network-wide exactly-once guarantee — a manual/out-of-gate payment, a new reference, or separate stores cannot be prevented. UNKNOWN is unproven, not FAILED, and not safe to retry until ledger evidence resolves it. Run the proof yourself, offline:</p>
 <p><code>node scripts/why-praesidium.mjs</code> <span class="badge">SIMULATION</span></p>
 <p>One payout, one timeout, two arms: SDK+Horizon+SDP alone leaves a second
 valid payment buildable (baseline modelled from documented capabilities; SDP
@@ -145,7 +144,7 @@ API), it is credited — the gap is end-to-end, across channels.</p>
 <tr><th scope="row">Proof-carrying decision receipts</th><td>Ledger records settled transactions; off-ledger decisions leave no verifiable trail.</td><td>Every ALLOW/DUPLICATE/CONFLICT/HOLD/UNKNOWN emits a hash-chained receipt verifiable without the UI (head anchored externally against truncation).</td></tr>
 </tbody></table></div></section>
 
-<section aria-labelledby="channels"><h2 id="channels">One seller. One payout. Three channels. One execution.</h2>
+<section aria-labelledby="channels"><h2 id="channels">One seller. One payout. Three channels. One execution permission through the gate.</h2>
 <p class="lede"><span class="badge">SIMULATION</span> Cross-Channel
 Payment Intent Protection: one business obligation presented by the
 API, a worker retry, and a recovery process at the same time gets
@@ -219,7 +218,7 @@ const steps = [
     sdp: 'Operator reconciles spreadsheets by hand.',
     hor: 'Ledger shows the original transaction settled at a specific ledger.',
     pra: () => { const r = session.settleWithSimulatedEvidence();
-      return `${r.status === 'VERIFIED' ? 'SETTLED' : 'UNVERIFIED'} — simulated ledger evidence through the real VERIFY path binds hash+ledger to this obligation exactly once (receipt #${r.entry.receiptHash.slice(0, 12)}…).`; },
+      return `${r.status === 'VERIFIED' ? 'SETTLED' : 'UNVERIFIED'} — simulated ledger evidence through the real VERIFY path binds hash+ledger to this obligation in this simulation (receipt #${r.entry.receiptHash.slice(0, 12)}…).`; },
     msg: 'Horizon holds the evidence; Praesidium binds it to this exact payout and resolves UNKNOWN. (Evidence here is simulated; the dashboard investigation queries real Horizon.)' },
   { label: '5. Proof', btn: 'Done — reset to run again',
     sdp: 'Its own records, take them or leave them.',

@@ -13,7 +13,7 @@ validation: operator-run
 > uncertain payments across multiple channels. It makes every payment
 > decision traceable and every recovery decision evidence-based."
 
-Three values only: **PROTECT** (one obligation, one execution claim) ·
+Three values only: **PROTECT** (one tenant + obligation, at most one execution permission through the gate against the same shared store) ·
 **RECOVER** (uncertain outcomes resolved from evidence) · **VERIFY**
 (proof-carrying decision receipts). Workflow PROTECT → RECOVER → VERIFY;
 validity checking is the first part of PROTECT.
@@ -99,7 +99,7 @@ never secrets, keys, or raw business payloads (asserted in tests).
 Channels*: the same payout via API + worker retry + manual resend concurrently →
 one ALLOW, two DUPLICATE; amount changed to 500 → CONFLICT; timeout →
 UNKNOWN held; one not-found → still UNKNOWN; bound ledger evidence →
-SETTLED exactly once; receipt chain verified, tamper rejected.
+SETTLED on bound ledger evidence in this simulation; receipt chain verified, tamper rejected.
 Label: LOCAL SIMULATION, real engine, deterministic fixtures,
 in-memory store; nothing signed or submitted; fixture hash/ledger are
 not a real transaction. Before/after: without Praesidium each retry
@@ -126,10 +126,9 @@ sections.
 
 Praesidium is the payment-intent assurance and reconciliation layer
 beside that infrastructure — never a replacement, never custody,
-keys, signing, or submission. It does not claim to prevent all
-Stellar payment risks: a payout that never passes through the intent
-gate, a compromised operator key, or a wrong obligation id supplied
-by the operator are outside this layer.
+keys, signing, or submission. **Execution boundary:** at most one execution permission per tenant + obligation (stable business reference), and only for attempts presented through the gate against the same shared store. This is not a network-wide exactly-once guarantee: Praesidium cannot prevent a manual payment or any payment outside the gate, a payment under a new reference, or duplicate claims coordinated through separate stores. UNKNOWN means the outcome is unproven — not FAILED, and not safe to retry until ledger evidence resolves it. A compromised operator key or a
+wrong obligation id supplied by the operator is likewise outside
+this layer.
 
 ## Innovation assessment (evidence-based)
 
@@ -244,8 +243,9 @@ Trust boundary, plainly: a hash chain proves the presented history
 is internally consistent; it does not prove the operator or database
 did not rewrite the whole history. Tail truncation is detectable
 only against a head anchored outside the operator's control.
-Database credentials are inside the trust boundary; exactly-once is
-the local claim guarantee, not network settlement.
+Database credentials are inside the trust boundary; the guarantee
+is the local one-execution-permission claim inside the boundary
+above, not network-wide exactly-once settlement.
 
 Assessment after hardening: Innovation **8.5–9.0/10, unchanged as a
 range, evidence stronger**. Not higher: pilot 0, independent

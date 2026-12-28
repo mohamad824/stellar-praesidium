@@ -292,6 +292,8 @@ unless explicitly allowed in shape validation).
 
 ## 7. Persistence interfaces
 
+**Execution boundary:** at most one execution permission per tenant + obligation (stable business reference), and only for attempts presented through the gate against the same shared store. This is not a network-wide exactly-once guarantee: Praesidium cannot prevent a manual payment or any payment outside the gate, a payment under a new reference, or duplicate claims coordinated through separate stores. UNKNOWN means the outcome is unproven — not FAILED, and not safe to retry until ledger evidence resolves it.
+
 | Backend | Guarantee | Scope |
 |---|---|---|
 | Memory (`MemoryGuardStore`, Rust `DuplicateGuard`) | Single-process atomicity | Library/demo only |

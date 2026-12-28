@@ -1,5 +1,9 @@
 // Stellar Praesidium — core public API only (Protect / Recover / Verify).
-// One payout obligation, one execution claim across channels; UNKNOWN
+// One tenant + payout obligation, at most one execution claim across
+// channels presenting the same stable reference through the gate
+// against the same shared store (not network-wide exactly-once;
+// manual/out-of-gate payments, a new reference, or separate stores
+// are outside the boundary); UNKNOWN is unproven, not FAILED;
 // outcomes investigated from ledger evidence, never blindly resent;
 // settlement verified from Stellar records. Non-custodial: no keys,
 // never signs, never submits. Everything else in src/ is internal

@@ -43,8 +43,8 @@ carry a stable `idempotency_key` — rows without one are never signable.
 per-row findings (rule, reason, ledger, timestamp), reservations, final-gate
 verdict, unsigned XDR per ≤100-payment chunk. Praesidium never signs or
 submits — review the XDR, sign with your signer, submit, then reconcile by
-tx hash. An uncertain outcome is UNKNOWN: investigate by hash, never blindly
-reissue. Export the report JSON as batch evidence.
+tx hash. An uncertain outcome is UNKNOWN — unproven, not FAILED:
+investigate by hash, never blindly reissue. **Execution boundary:** at most one execution permission per tenant + obligation (stable business reference), and only for attempts presented through the gate against the same shared store. This is not a network-wide exactly-once guarantee: Praesidium cannot prevent a manual payment or any payment outside the gate, a payment under a new reference, or duplicate claims coordinated through separate stores. UNKNOWN means the outcome is unproven — not FAILED, and not safe to retry until ledger evidence resolves it. Export the report JSON as batch evidence.
 
 Pilot count today: 0. Self-service dry run: `node scripts/pilot.mjs`.
 
@@ -66,9 +66,9 @@ recurring bulk seller payments, several retry paths, real duplicate
 exposure. **First reachable design partner (beachhead):** a batch
 disbursement operator already on Stellar (the SDP operator class)
 or an anchor/batch sender — same workflow, identifiable today;
-introductory outreach sent 25 Dec 2026 drew zero replies as of
-26 Dec; a shadow-replay follow-up was sent 28 Dec 2026 to
-8 operators (no reply recorded as of the 28 Dec check); pilot 0
+introductory outreach sent 25 Dec 2026; a shadow-replay
+follow-up was sent 28 Dec 2026 to 8 operators;
+Palremit replied 'No' on 28 Dec 2026 at 16:01; pilot 0
 (docs/MARKET-FIT.md beachhead section).
 Buyer: payments/platform lead. Technical decision-maker: backend
 lead. Daily operator: payout operations. Trigger: first timeout that
@@ -97,3 +97,5 @@ reference-grade). Phase 3 ecosystem adoption: stable versioned
 contracts, compatibility documentation, community feedback process,
 backward compatibility — future work, not claimed as done. No grants,
 partnerships, or endorsements are claimed.
+
+**Reading path 7/7 — end of the reading path** · Previous: [6. Pilot kit](PILOT-KIT.md) · Full path: [INDEX.md](INDEX.md). Everything beyond this point is reference or archive, not required reading.

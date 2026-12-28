@@ -8,12 +8,12 @@ import { sha256Hex } from '../sha256.mjs';
 
 export const MARKET_FIT_POSITIONING = {
   headline: 'Never Lose Track of a Stellar Payout.',
-  subtitle: 'Prevent duplicate marketplace payouts, resolve uncertain payment outcomes, and verify every settlement with ledger-backed evidence.',
+  subtitle: 'Prevent duplicate execution of the same marketplace payout obligation through the gate, resolve uncertain payment outcomes, and verify settlement with ledger-backed evidence.',
   category: 'Payment Assurance Infrastructure for Stellar',
   primaryTarget: 'Marketplace payout operators using Stellar',
   secondaryTargets: ['Payroll operators', 'Remittance platforms', 'Batch disbursement infrastructure'],
   benefits: [
-    'Prevent duplicate payout attempts.',
+    'Prevent duplicate payout attempts through the gate (same stable reference, same shared store).',
     'Recover uncertain transaction outcomes.',
     'Verify settlement with ledger-backed evidence.',
   ],
@@ -58,7 +58,7 @@ export function buildMarketFitDemo({ destinations, issuer, amountEach = '10', no
       'balance/reserve evidence; transaction prevented, never attempted'),
     outcome('pay-1-duplicate', 'DUPLICATE_REJECTED', 'Same payout submitted twice; second attempt stopped.',
       'same sender + idempotency key already reserved',
-      'No action: the original payout stands, nobody is paid twice.',
+      'No action: the original payout stands; this duplicate attempt through the guard does not pay again.',
       'duplicate-guard reservation record'),
     outcome('pay-31', 'UNKNOWN_RECOVERED', 'Network response was lost after submission.',
       'UNKNOWN investigated by transaction hash; ledger proof found',
@@ -95,7 +95,7 @@ export function buildMarketFitDemo({ destinations, issuer, amountEach = '10', no
     reconciliation: '492 confirmed + 2 failed + 1 UNKNOWN = 495 attempted; 5 prevented before signing; 500 total',
     riskSummary: classified.summary,
     trustlineBlocked: ['pay-11', 'pay-12', 'pay-13'].filter(id => byId.get(id)?.riskClass === 'BLOCKED').length,
-    operatorPerspective: 'Marketplace payout operator paying 500 sellers; every seller is accounted for exactly once, and no uncertain payout is retried blind.',
+    operatorPerspective: 'Marketplace payout operator paying 500 sellers; every gated obligation gets at most one execution permission per tenant + stable reference in the shared store, and no uncertain (UNKNOWN, not FAILED) payout is retried blind.',
     // Financial exposure is arithmetic on the simulated batch only:
     // amounts prevented/rejected/unproven, never claimed savings.
     financialExposure: {

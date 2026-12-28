@@ -259,7 +259,7 @@ export function runJudgeDemo() {
       status: settled.status === 'VERIFIED' ? 'SETTLED' : 'UNKNOWN',
       channel: 'Ledger evidence',
       receiptHash: settled.entry.receiptHash,
-      text: `Simulated ledger evidence fed to the real VERIFY path settles ${p.id}: ${p.amount} ${p.asset} to ${p.recipientName}, exactly once. The ${chain.length}-receipt hash chain verifies (${chain.ok ? 'chain OK' : 'chain BROKEN'}). Recorded testnet evidence below is separate and real.` },
+      text: `Simulated ledger evidence fed to the real VERIFY path settles ${p.id}: ${p.amount} ${p.asset} to ${p.recipientName} in this simulation. The ${chain.length}-receipt hash chain verifies (${chain.ok ? 'chain OK' : 'chain BROKEN'}). Recorded testnet evidence below is separate and real.` },
   ];
   return steps.map(step => ({ ...step, paymentId: p.id,
     recipient: p.recipientName, asset: p.asset, amount: p.amount,
@@ -290,7 +290,7 @@ export function runDemoScenario() {
     { step: '2. PROTECT', env: ENGINE_DEMO_LABEL,
       status: map[duplicate.decision] ?? 'blocked',
       receiptHash: duplicate.receipt?.receiptHash ?? null,
-      text: `The same obligation through the worker channel is answered ${duplicate.decision} before signing — the seller cannot be paid twice.` },
+      text: `The same obligation through the worker channel is answered ${duplicate.decision} before signing — through this gate and store the seller cannot be paid twice for this obligation; a manual/out-of-gate payment or a new reference is outside that boundary.` },
     { step: '3. VALIDATE (typo guard, same payout)',
       env: ENGINE_DEMO_LABEL,
       status: map[typo.decision] ?? 'blocked', receiptHash: null,
@@ -302,7 +302,7 @@ export function runDemoScenario() {
     { step: '5. VERIFY', env: ENGINE_DEMO_LABEL,
       status: settled.status === 'VERIFIED' ? 'verified' : 'unknown',
       receiptHash: settled.entry.receiptHash,
-      text: 'Simulated ledger evidence through the real VERIFY path settles the payout exactly once, so the correct action is to do nothing. Real settlement proof is the Horizon investigation and the recorded testnet evidence — not this demo payment.' },
+      text: 'Simulated ledger evidence through the real VERIFY path settles this simulated payout, so the correct action is to do nothing. Real settlement proof is the Horizon investigation and the recorded testnet evidence — not this demo payment.' },
   ];
 }
 

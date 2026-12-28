@@ -267,10 +267,13 @@ additional dependencies.
 
 ### 2.1 Assets
 
-1. **The payout itself** — funds must leave the sender exactly once,
-   to the intended destination, for the intended amount and asset.
+1. **The payout itself** — within the execution boundary in §3,
+   funds for one tenant + obligation must leave the sender at most
+   once through the gate, to the intended destination, for the
+   intended amount and asset.
 2. **The reservation record** — the anti-duplicate state. If it can
-   be duplicated, lost, or forged, the exactly-once property is gone.
+   be duplicated, lost, or forged, the one-execution-permission
+   property inside that boundary is gone.
 3. **The decision evidence** — verdict, gate result, diagnosis,
    recovery state, receipt. If evidence can be tampered with or
    replayed, an operator (or auditor) can be made to believe a
@@ -316,15 +319,17 @@ them.
 1. **The human signer actually gates.** Praesidium's final gate only
    protects a signer who refuses to sign a DRAFT. If operators sign
    anyway, T2/T3 protections are void.
-2. **Idempotency keys are stable per intended payout.** Exactly-once
-   is per `(sender, idempotency_key)`. A caller that mints a fresh
-   key on every retry defeats duplicate prevention — that is a
-   caller bug Praesidium cannot detect. (Missing keys are collapsed by
-   similarity as a partial mitigation, tested in CI.)
+2. **Idempotency keys are stable per intended payout.** **Execution boundary:** at most one execution permission per tenant + obligation (stable business reference), and only for attempts presented through the gate against the same shared store. This is not a network-wide exactly-once guarantee: Praesidium cannot prevent a manual payment or any payment outside the gate, a payment under a new reference, or duplicate claims coordinated through separate stores. UNKNOWN means the outcome is unproven — not FAILED, and not safe to retry until ledger evidence resolves it.
+   The reservation guard keys the same identity as
+   `(sender, idempotency_key)`. A caller that mints a fresh key (a
+   new reference) on every retry, or pays manually outside the
+   gate, is outside that boundary — a caller bug Praesidium cannot
+   detect or prevent. (Missing keys are collapsed by similarity as
+   a partial mitigation, tested in CI.)
 3. **One logical reservation store.** All workers that can submit a
-   given payout must share the same PostgreSQL reservation store.
-   Two independent stores = two winners. Multi-server production
-   deployment of that store is **not proven** (see §8, §9).
+   given payout must present it through the gate against the same
+   shared store. Separate stores = separate winners. Multi-server
+   production deployment of that store is **not proven** (see §8, §9).
 4. **Ledger evidence is eventually readable.** Settlement verification
    assumes Horizon (or an equivalent source) will eventually return
    the transaction and its operations. Until then the outcome stays
@@ -567,10 +572,12 @@ command, and full output — including deviations you consider minor.
 This deserves its own section because it is the easiest way to
 deploy Praesidium "correctly" and still double-pay.
 
-The exactly-once property rests on the reservation row: once
-`(sender, idempotency_key)` is committed, every duplicate attempt is
-rejected by the unique constraint. That guarantee is only as durable
-as the commit.
+The one-execution-permission property inside the §3 boundary rests
+on the reservation row: once `(sender, idempotency_key)` is
+committed in the shared store, every duplicate attempt through the
+gate against that store is rejected by the unique constraint. That
+guarantee is only as durable as the commit, and it is not a
+network-wide exactly-once guarantee.
 
 With **asynchronous replication** (the default in many managed
 PostgreSQL setups), a commit acknowledged by the primary may not yet

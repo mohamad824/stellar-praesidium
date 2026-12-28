@@ -87,7 +87,7 @@ export function validateBatchSafety(entries,
     if (prior) {
       status = 'BLOCKED';
       reasons.push(prior.hash === canon.canonicalPayloadHash
-        ? `duplicate obligation "${entry.obligationId}" already in batch/claimed — exactly one execution is allowed`
+        ? `duplicate obligation "${entry.obligationId}" already in batch/claimed — at most one execution per tenant + obligation through this gate/store is allowed`
         : `conflicting payload for obligation "${entry.obligationId}" (recipient/amount/asset/memo changed) — resolve before execution`);
     } else if (byPayload.has(payloadKey(canon.canonical))) {
       status = 'REVIEW';

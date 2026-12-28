@@ -728,7 +728,8 @@ export function createSdpReferenceAdapter(client = new PraesidiumClient()) {
     client,
     /** Map a real SDP Payment JSON shape to an obligation and
      *  evaluate this channel's attempt: first presentation ALLOW
-     *  (one execution claim), identical re-presentation DUPLICATE,
+     *  (at most one execution claim per tenant + obligation in the
+     *  shared store), identical re-presentation DUPLICATE,
      *  changed material terms CONFLICT with a chained receipt.
      *  SDP keeps disbursement, channel accounts, retry, submission;
      *  Praesidium only decides whether this attempt may execute. */

@@ -87,15 +87,22 @@ to reproduce everything without our help.
 2. **Fail closed.** Missing, stale, ambiguous or contradictory
    evidence produces DRAFT — DO NOT SIGN, manual review, or UNKNOWN —
    never a default pass. An empty plan is never READY.
-3. **Exactly one execution claim per `(sender, idempotency_key)`
-   within the configured store scope** (memory = one process, file
-   = one host, PostgreSQL = shared database; this is not a
-   network-wide exactly-once guarantee). A payout must hold an
-   anti-duplicate reservation before it can reach a signer;
+3. **At most one execution permission per tenant + obligation**
+   (stable business reference; the reservation guard keys the same
+   identity as `(sender, idempotency_key)`), and only for attempts
+   presented through the gate against the same shared store
+   (store scope: memory is one process; file is one host;
+   PostgreSQL is the shared database across hosts). This is not a network-wide exactly-once guarantee:
+   Praesidium cannot prevent a manual payment or any payment
+   outside the gate, a payment under a new reference, or duplicate
+   claims coordinated through separate stores. A payout must hold
+   an anti-duplicate reservation before it can reach a signer;
    settled records can never be released.
-4. **Uncertain is never confirmed.** A submitted payout whose outcome
-   is not proven from the ledger stays SUBMITTED / PENDING / UNKNOWN
-   and is never reissued. See "Recovery states" below.
+4. **Uncertain is never confirmed, and UNKNOWN is not FAILED.** A
+   submitted payout whose outcome is not proven from the ledger
+   stays SUBMITTED / PENDING / UNKNOWN, is not safe to retry, and
+   is never reissued until ledger evidence resolves it. See
+   "Recovery states" below.
 5. **The envelope is what gets signed.** The final gate binds the
    XDR bytes to the validated plan; metadata alone never authorizes
    signing. See "Signing security" below.

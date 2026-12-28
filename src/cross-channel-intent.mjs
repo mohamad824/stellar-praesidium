@@ -1,7 +1,9 @@
 // Cross-Channel Payment Intent Protection (innovation core, 27 Dec 2026).
 //
-// One business obligation (tenant + obligation id) may be claimed for
-// execution at most once, whichever channel asks: API, worker retry,
+// One business obligation (tenant + obligation id, stable business
+// reference) may be claimed for execution at most once, whichever
+// channel presents it through the gate against the same shared
+// store: API, worker retry,
 // recovery process, second instance, or a different payment rail that
 // represents the same obligation. Identity is the business obligation,
 // never amount+recipient similarity (recurring payouts are legitimate)
@@ -13,8 +15,8 @@
 //   CONFLICT  same obligation, different payload (amount/recipient/
 //             asset/sender/network/memo) or resubmitted after cancel
 //   HOLD      cannot decide safely (malformed, recovery decision due)
-//   UNKNOWN   prior attempt's outcome is uncertain; retry forbidden
-//             until ledger evidence resolves it
+//   UNKNOWN   prior attempt's outcome is unproven — not FAILED;
+//             retry forbidden until ledger evidence resolves it
 //
 // Every decision emits a proof-carrying receipt chained to the
 // previous one (intent id, canonical payload hash, decision, reason,
@@ -27,6 +29,10 @@
 // split out so this decision core is browser-safe), PostgreSQL
 // (src/stores/postgres-intent.mjs) = shared database across
 // instances. No store claims distributed safety it does not have.
+// This is not a network-wide exactly-once guarantee: a manual
+// payment or any payment outside the gate, a payment under a new
+// reference, or duplicate claims through separate stores cannot
+// be prevented here.
 import { randomUUID } from './random-id.mjs';
 import { canonicalJson, sha256Hex, GENESIS_HASH } from './chain.mjs';
 import { validateDestination, validateAssetLabel } from './validate.mjs';

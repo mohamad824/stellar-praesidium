@@ -4,6 +4,23 @@ Five most recent updates. Full history: git log. Product workflow
 throughout: **PROTECT → RECOVER → VERIFY**. Pilot 0, independent
 reviewer 0, not production-ready.
 
+## 28 Dec 2026 — Five weaknesses: execution boundary, reproduction, reading path
+Exactly-once wording bounded everywhere: at most one execution
+permission per tenant + obligation (stable business reference),
+only for attempts through the gate against the same shared store —
+not a network-wide guarantee; manual/outside-gate payments, new
+references, and separate stores are outside it; UNKNOWN is not
+FAILED. Integration golden path now self-checking
+(`npm run example`: ALLOW, DUPLICATE, CONFLICT, UNKNOWN held,
+VERIFIED receipt-bound, passport integrity) with examples/README;
+independent-reproduction package one command
+(`independent-validation/reproduce.sh`) + result template, reviewer
+still 0. Shadow-replay operator ask unchanged; Palremit replied
+'No' 28 Dec 2026 at 16:01, pilot 0, no follow-up to Palremit.
+Documentation: one seven-document reading path locked by gate;
+everything else reference or archive. JS 806 pass / 0 fail /
+35 skipped; Rust 65 pass. Pilot 0, reviewer 0, audit 0.
+
 ## 28 Dec 2026 — Massive upgrade: settled-reissue double-pay closed
 Three-direction audit found the largest remaining defects, all
 closed with 7 new regression tests
@@ -98,28 +115,3 @@ wording corrected (retries reuse the same reference).
 JS 789 pass / 0 fail / 35 skipped; Rust 65. Pilot 0, reviewer 0,
 not production-ready.
 
-## 28 Dec 2026 — Operator scenario + SDP baseline; audit defects closed
-Zul order package. A realistic operator payout scenario is now
-validated end to end across the pillars in one test (batch gate
-blocks duplicate/conflict rows -> cross-channel one ALLOW ->
-UNKNOWN held + exception queue -> reconciliation MATCHED -> sealed
-audit export verifies -> passport; SIMULATION, pilot 0). The SDP
-reference adapter is public typed API and async-safe on
-Promise-returning (PostgreSQL-shaped) stores: ALLOW once, DUPLICATE
-on re-presentation, CONFLICT on changed amount, SDP status never
-proof. demo:60 now narrates PROBLEM -> PROTECT (prevention) ->
-RECOVER (recovery) -> VERIFY (evidence). Five audit defects closed:
-REST idempotency race (concurrent same-key different-payload both
-reserved), reconciler false settlement (string "false" flag, NaN
-amounts, float stroop collapse), operator-batch duplicate slipping
-through amount reformatting ("1.0" vs "1.00"), audit-export secret
-scrub (secret-shaped values + CSV formula injection, format v2),
-shadow replay counting a proven-failed retry as a prevented
-duplicate (plus Excel BOM / duplicate-header handling). Claims
-realigned: verify-judge-e2e restored (11/11 recorded hashes
-dual-corroborated live, SDF + Tatum), judge.html x402/Soroban
-marked archived, outreach status corrected (sent 25 Dec, zero
-replies), export count 160 verified, broken tarball bin excluded,
-clean-room tarball install + quickstart in CI.
-JS 783 pass / 0 fail / 35 skipped; Rust 65. Pilot 0, reviewer 0,
-audit 0, WTP unmeasured — unchanged.

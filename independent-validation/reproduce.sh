@@ -216,6 +216,9 @@ print("  python3 verifier/independent-verifier/cli.py report "
       "reports/rivf-report.json --trusted-issuers trusted-issuers.json")
 print("signature = integrity/origin relative to the pinned key, "
       "NOT truth of claims; this rerun is how claims are checked.")
+print("publish this run (pass or fail): fill RESULT-TEMPLATE.md "
+      "with your seed, commit and this unedited output; until an "
+      "outside party does, reviewer 0 and this is operator-run.")
 print("RESULT:", "PASS" if ok else "FAIL")
 sys.exit(0 if ok else 1)
 PY

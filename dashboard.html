@@ -33,15 +33,15 @@
 <section id="overview" aria-labelledby="overview-h">
 <p><span class="env">REAL ENGINE · SIMULATION payment — no money moves</span></p>
 <h1 id="overview-h">Payment Assurance Dashboard</h1>
-<p class="lede">One payout, paid exactly once. Praesidium checks a payout
-before money moves, stops the same payment going twice across channels,
+<p class="lede">One payout obligation, at most one execution permission through the gate. Praesidium checks a payout
+before money moves, stops the same payment going twice through the gate across channels (same tenant, stable reference, same shared store),
 investigates unclear outcomes instead of resending, and proves settlement
 from Stellar ledger evidence. It complements the Stellar SDK, Horizon/RPC,
 SDP, wallets, and signers — <b>it never holds keys, never
 signs, and never submits</b>; you approve every payment in your own wallet.</p>
 <ul class="benefits tier1">
-<li><span class="pillar">Protect</span><p>Prevent duplicate execution.</p><p class="sub">Payment validation, cross-channel intent protection, conflict detection, and one execution permission per obligation — reserved before anything reaches your signer.</p><p><a class="btn" href="#protect">Protect a payout →</a></p></li>
-<li><span class="pillar">Recover</span><p>Recover uncertain payment outcomes.</p><p class="sub">UNKNOWN investigation and retry protection — an unclear outcome is checked against ledger evidence, never blindly resent.</p><p><a class="btn" href="#recovery">Recover a payment →</a></p></li>
+<li><span class="pillar">Protect</span><p>Prevent duplicate execution.</p><p class="sub">Payment validation, cross-channel intent protection, conflict detection, and at most one execution permission per tenant + obligation — reserved before anything reaches your signer.</p><p><a class="btn" href="#protect">Protect a payout →</a></p></li>
+<li><span class="pillar">Recover</span><p>Recover uncertain payment outcomes.</p><p class="sub">UNKNOWN investigation and retry protection — UNKNOWN is unproven, not FAILED; an unclear outcome is checked against ledger evidence, never blindly resent.</p><p><a class="btn" href="#recovery">Recover a payment →</a></p></li>
 <li><span class="pillar">Verify</span><p>Verify actual settlement.</p><p class="sub">Stellar ledger verification and hash-chained receipts anyone can re-check.</p><p><a class="btn" href="#verify">Verify settlement →</a></p></li>
 </ul>
 <p><a class="btn" href="#protect">Try Payment Protection</a>
@@ -89,8 +89,8 @@ recorded testnet evidence, and simulations are labelled separately.</p>
 
 
 <section aria-labelledby="protect-h" id="protect">
-<h2 id="protect-h">Protect Payments — one execution permission per payout</h2>
-<p class="lede">Check the payment is valid, then prevent duplicate execution. Present the same payout from any channel: the first attempt
+<h2 id="protect-h">Protect Payments — at most one execution permission per tenant + obligation</h2>
+<p class="lede">Check the payment is valid, then prevent duplicate execution through the gate. Present the same payout (same stable reference, same shared store) from any channel: the first attempt
 gets <b>ALLOW</b>, repeats get <b>DUPLICATE</b>, changed terms get
 <b>CONFLICT</b> for human review. Decisions below come from the production
 engine in your browser; only the payment is simulated.</p>
@@ -215,7 +215,7 @@ signing, and exactly one payment settled.</p>
 <div class="evidence-compact">
 <div class="card"><h3>Network</h3><p>Stellar testnet</p></div>
 <div class="card"><h3>Ledger</h3><p>6483203</p></div>
-<div class="card"><h3>Verification</h3><p><span class="status ok">VERIFIED — exactly once</span></p></div>
+<div class="card"><h3>Verification</h3><p><span class="status ok">VERIFIED — one bound settlement in this recorded run</span></p></div>
 <div class="card"><h3>Transaction</h3><p class="mono">242e4a52…45ca2</p></div>
 </div>
 <details><summary>Technical evidence details</summary>
@@ -359,9 +359,9 @@ $('confirm-yes').addEventListener('click', () => {
   }[r.decision] ?? ['warn', r.decision];
   const why = {
     ALLOW: 'The production engine registered this obligation and gave this attempt the one execution claim. In the real product your own wallet would now sign and submit — Praesidium never does.',
-    DUPLICATE: 'This exact obligation was already claimed in this engine session, so this attempt stops before signing. The seller cannot be paid twice.',
+    DUPLICATE: 'This exact obligation was already claimed in this engine session, so this attempt stops before signing. Through this gate and store it cannot execute again; a manual/out-of-gate payment or a new reference is outside that boundary.',
     CONFLICT: `Same reference, different material terms (${(r.conflictFields ?? []).join(', ') || 'payload'}). A person must review it; the engine never rewrites a claimed obligation.`,
-    UNKNOWN: 'A previous submission outcome is uncertain. Retry is forbidden until ledger evidence resolves it — never blindly resend.',
+    UNKNOWN: 'A previous submission outcome is uncertain — unproven, not FAILED. Retry is forbidden until ledger evidence resolves it — never blindly resend.',
     HOLD: 'The engine could not decide safely and failed closed.',
   }[r.decision] ?? '';
   $('pay-result').innerHTML = `<div class="card"><p><span class="status ${meta[0]}">${esc(meta[1])}</span> <span class="env">${esc(ENGINE_DEMO_LABEL)}</span></p>

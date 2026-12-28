@@ -1,4 +1,5 @@
 # Limitations
+**Execution boundary:** at most one execution permission per tenant + obligation (stable business reference), and only for attempts presented through the gate against the same shared store. This is not a network-wide exactly-once guarantee: Praesidium cannot prevent a manual payment or any payment outside the gate, a payment under a new reference, or duplicate claims coordinated through separate stores. UNKNOWN means the outcome is unproven — not FAILED, and not safe to retry until ledger evidence resolves it.
 Pilot 0; independent reviewer/audit 0; traction 0/0; not production-ready.
 PostgreSQL evidence = one-host chaos 48/48 (CI 51877068480) + physical
 two-runner-VM chaos PASS (51876357366; chassis/AZ anti-affinity not

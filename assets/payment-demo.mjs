@@ -76,7 +76,7 @@ export function validatePaymentInput({ recipient = '', asset = '', amount = '', 
   }
   const ref = String(reference);
   if (!ref.trim())
-    errors.reference = 'Give this payment a unique reference — it is what stops the same payment going twice.';
+    errors.reference = 'Give this payment a unique reference and reuse it on every retry — it is what stops the same payment going twice through the gate.';
   else if (ref.trim().length > 64)
     errors.reference = 'Keep the reference to 64 characters or fewer.';
   else if (/[\u0000-\u001f\u007f]/.test(ref))

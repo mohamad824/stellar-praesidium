@@ -45,8 +45,9 @@ function fixtureRepo(t) {
     + 'Dual-Horizon: two distinct-origin sources must agree exactly, disagreement is UNKNOWN/UNVERIFIED, no single-source fallback, corroborates the indexer view not consensus, mock sources in tests, live dual-source run recorded operator-run. '
     + 'Physical two-VM chaos run 51739053477 PASS 16/16; chassis/AZ anti-affinity not guaranteed; not a production multi-server deployment. '
     + 'Pilot 0, independent reviewer 0, no security audit, not production-ready. '
-    + 'Introductory outreach sent 25 Dec 2026 drew zero replies as of 26 Dec; a shadow-replay follow-up was sent 28 Dec 2026 to 8 operators (no reply recorded as of the 28 Dec check); pilot 0. '
-    + 'Reviewer package: npm run validate, demo:60 4/4 PASS, Rust 65 pass / 0 fail, docs/REVIEWER-RESULT-TEMPLATE.md publication checklist, validation-report.json.';
+    + "Introductory outreach sent 25 Dec 2026; a shadow-replay follow-up was sent 28 Dec 2026 to 8 operators; Palremit replied 'No' on 28 Dec 2026 at 16:01; pilot 0. "
+    + 'Reviewer package: npm run validate, demo:60 4/4 PASS, Rust 65 pass / 0 fail, docs/REVIEWER-RESULT-TEMPLATE.md publication checklist, validation-report.json. '
+    + 'Execution boundary: at most one execution permission per tenant + obligation (stable business reference), and only for attempts presented through the gate against the same shared store. This is not a network-wide exactly-once guarantee: Praesidium cannot prevent a manual payment or any payment outside the gate, a payment under a new reference, or duplicate claims coordinated through separate stores. UNKNOWN means the outcome is unproven — not FAILED, and not safe to retry until ledger evidence resolves it.';
   const syncBody = (extra = '') => header({
     commit: sha, result: 'JS 10 pass / 0 fail / 0 skipped; pilot 0, independent reviewer 0',
   }) + `JS suite: 10 pass / 0 fail / 0 skipped. Pilot 0, no independent reviewer. ${semantic} ${extra}\n`;
@@ -238,6 +239,10 @@ test('commit that is not an ancestor of HEAD is rejected', (t) => {
     ['strict-default', 'The default mode is strict.'],
     ['production-ha', 'Production HA proven; automated failover is not implemented.'],
     ['production-ha', 'Promotion is manual, no automated failover.'],
+    ['execution-boundary', 'Praesidium prevents duplicate payouts.'],
+    ['execution-boundary', 'One payout, paid exactly once; the seller cannot be paid twice.'],
+    ['execution-boundary', 'A network-wide exactly-once guarantee for every payout.'],
+    ['execution-boundary', 'UNKNOWN is a failure, so retry it.'],
   ];
   for (const [id, sentence] of injected) {
     const errors = checkSemanticClaims('INJECTED.md', sentence, []);
@@ -257,6 +262,14 @@ test('commit that is not an ancestor of HEAD is rejected', (t) => {
     + 'the unconfigured default is permissive single-operator.';
   assert.deepEqual(checkSemanticClaims('ABC.md', abc,
     ['abc-scope', 'strict-default', 'production-ha']), []);
+  // Execution-boundary canonical form passes; boundary-free
+  // exactly-once wording fails its required checks.
+  assert.deepEqual(checkSemanticClaims('BOUNDARY.md', 'Execution boundary: at most one execution permission per tenant + obligation (stable business reference), and only for attempts presented through the gate against the same shared store. This is not a network-wide exactly-once guarantee: Praesidium cannot prevent a manual payment or any payment outside the gate, a payment under a new reference, or duplicate claims coordinated through separate stores. UNKNOWN means the outcome is unproven — not FAILED, and not safe to retry until ledger evidence resolves it.',
+    ['execution-boundary']), []);
+  assert.ok(checkSemanticClaims('NOBOUNDARY.md',
+    'One obligation, one execution claim across channels.',
+    ['execution-boundary']).length >= 5,
+    'boundary-free exactly-once doc must fail execution-boundary checks');
   assert.ok(checkSemanticClaims('CEILING.md',
     'File-backed signed authorization on one host/shared filesystem, not multi-host.',
     ['abc-scope']).length >= 3, 'file-ceiling-only doc must fail A/B/C required checks');
@@ -420,7 +433,7 @@ test('report-like document may not dodge with n/a; reference doc may', (t) => {
       + 'cross-process on one host/shared filesystem, not multi-host. '
       + 'C. PostgreSQL-backed signed authorization and the PostgreSQL burn '
       + 'registry are shared across hosts using the same PostgreSQL database; '
-      + 'not proof of production HA.\n',
+      + 'not proof of production HA. Execution boundary: at most one execution permission per tenant + obligation (stable business reference), and only for attempts presented through the gate against the same shared store. This is not a network-wide exactly-once guarantee: Praesidium cannot prevent a manual payment or any payment outside the gate, a payment under a new reference, or duplicate claims coordinated through separate stores. UNKNOWN means the outcome is unproven — not FAILED, and not safe to retry until ledger evidence resolves it.\n',
   });
   assert.equal(results.find((r) => r.file === 'docs/RUN-REPORT.md').outcome, 'fail');
   assert.equal(results.find((r) => r.file === 'docs/INTERFACES.md').outcome, 'pass');

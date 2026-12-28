@@ -96,7 +96,7 @@ footer{margin-top:40px;color:var(--mut);font-size:13.5px;line-height:1.7;border-
 </svg>
 <div>
 <h1>Protect Every Stellar Payout.</h1>
-<p class="lede">Prevent duplicate payouts, handle uncertain outcomes safely, and verify settlement with Stellar ledger evidence.</p>
+<p class="lede">Prevent duplicate execution of the same obligation through the gate, handle uncertain outcomes safely, and verify settlement with Stellar ledger evidence.</p>
 <p class="hero-ctas"><a class="btn" href="dashboard.html#guided-demo">Explore guided demo (Simulation)</a><a class="btn alt" href="#how">How It Works</a></p>
 <div class="chips">
 <span class="chip">JS suite: <b>806 pass / 0 fail / 35 skipped</b> locally (PostgreSQL-gated + multihost/netns chaos gates run in CI)</span>
@@ -106,15 +106,15 @@ footer{margin-top:40px;color:var(--mut);font-size:13.5px;line-height:1.7;border-
 </div></header>
 <section class="card canonical-payment" aria-label="Canonical simulated payment"><span class="k">REAL ENGINE · SIMULATION payment — no money moves · one payment identity</span><h2 style="margin-top:4px">seller-1048-june · 250.00 USDC → Seller 1048</h2><p class="sub">The homepage, dashboard, and guided demo all follow this same simulated payout, decided by the production engine running in your browser. The guided demo is the linear walkthrough; the try-it panel in Protect lets you press the channels in any order. A changed amount of 500.00 USDC demonstrates CONFLICT. Recorded Stellar testnet evidence is separate: an actual 1 XLM execution, never relabelled as this USDC scenario.</p><p><a class="btn alt" href="dashboard.html#protect">Press the channels yourself</a></p></section>
 <section aria-label="Three primary benefits"><ul class="benefits" aria-label="Three primary benefits">
-<li><span class="pillar">Protect</span><p>Prevent duplicate execution.</p><p class="sub">One payout obligation, one execution claim — across API, worker retries, and manual resend.</p><p class="sub"><a href="dashboard.html#protect">Protect a payout →</a></p></li>
-<li><span class="pillar">Recover</span><p>Recover uncertain payment outcomes.</p><p class="sub">UNKNOWN stays held until ledger evidence answers. Never a blind retry.</p><p class="sub"><a href="dashboard.html#recovery">Recover a payment →</a></p></li>
+<li><span class="pillar">Protect</span><p>Prevent duplicate execution.</p><p class="sub">One tenant + obligation, at most one execution permission — same stable reference through the gate against the same shared store, across API, worker retries, and manual resend.</p><p class="sub"><a href="dashboard.html#protect">Protect a payout →</a></p></li>
+<li><span class="pillar">Recover</span><p>Recover uncertain payment outcomes.</p><p class="sub">UNKNOWN is unproven, not FAILED; it stays held until ledger evidence answers. Never a blind retry.</p><p class="sub"><a href="dashboard.html#recovery">Recover a payment →</a></p></li>
 <li><span class="pillar">Verify</span><p>Verify actual settlement.</p><p class="sub">Sender, recipient, asset, and exact amount checked against Stellar ledger evidence.</p><p class="sub"><a href="dashboard.html#verify">Verify settlement →</a></p></li>
 </ul></section>
 
 <section aria-label="Who, problem, and why existing tools are not enough"><h2>Who this is for — and why SDK/Horizon/SDP alone are not enough</h2>
 <p class="sub"><b>Who:</b> marketplace and disbursement operators paying many sellers/recipients from more than one channel (API, worker retries, manual re-send, recovery process). <b>Problem:</b> each channel can prepare a genuinely valid, distinct transaction for the same business obligation; a lost response leaves the outcome UNKNOWN, and blind retry can pay twice. <b>Why existing tools are insufficient:</b> the SDK builds transactions, Horizon records what settled, SDP moves disbursements, and the wallet signs — none of them owns the business-obligation identity across channels <i>before</i> signing, or holds UNKNOWN fail-closed until ledger evidence resolves it. Praesidium adds exactly that layer and complements SDK/Horizon/SDP/wallet/signer: non-custodial, no keys, never signs, never submits. <b>Verify it yourself:</b> <code>npm run demo:channels</code> (SIMULATION, in-memory single-process store), <code>npm run demo:postgres:channels</code> (shared PostgreSQL, independent API/worker/recovery processes), <code>node scripts/demo-e2e-external.mjs</code> (REAL TESTNET, operator-run, external signer). Memory-store evidence is single-process only and is never presented as multi-instance proof; pilot 0, not independently validated.</p></section>
 
-<section class="card" aria-label="Core innovation"><span class="k">The core innovation</span><h2 style="margin-top:4px">Cross-Channel Payment Intent Protection</h2><p class="sub">The rule: one business obligation, exactly one execution claim, whichever channel asks — API, worker retry, recovery process, second instance, or manual re-send. Everything else in Praesidium serves that single mechanism. Reproduce: <code>npm run demo:channels</code>.</p></section>
+<section class="card" aria-label="Core innovation"><span class="k">The core innovation</span><h2 style="margin-top:4px">Cross-Channel Payment Intent Protection</h2><p class="sub">The rule: one business obligation, at most one execution permission per tenant + obligation, whichever channel presents the same stable business reference through the gate against the same shared store — API, worker retry, recovery process, second instance, or manual re-send. Execution boundary: at most one execution permission per tenant + obligation (stable business reference), only for attempts through the gate against the same shared store. Not a network-wide exactly-once guarantee — a manual/out-of-gate payment, a new reference, or separate stores cannot be prevented. UNKNOWN is unproven, not FAILED, and not safe to retry until ledger evidence resolves it. Everything else in Praesidium serves that single mechanism. Reproduce: <code>npm run demo:channels</code>.</p></section>
 
 <p class="flow-note">More ways in, when you want them: <a href="start.html">plain-language guide</a> · <a href="live.html">live testnet demo</a> · <a href="compare.html">difference vs SDP/Horizon</a> · <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/TECHNICAL-REFERENCE.md">technical reference</a>.</p>
 <h2>The problem</h2>
@@ -126,7 +126,7 @@ footer{margin-top:40px;color:var(--mut);font-size:13.5px;line-height:1.7;border-
 </div>
 
 <h2>Why this matters — checkable evidence</h2>
-<p class="sub">Bulk payouts on Stellar are real and growing: the Stellar Development Foundation reports SDP partners processed $4.2M year-to-date in Q3 2025 (+50% quarter-over-quarter). Payout-class failures are visible on Stellar mainnet: 94–205 per 5,000-transaction window in a short operator-run scan (23–25 Dec 2026; denominator is all transactions, so a count in a short window — not a failure rate). Footnote only: APQC's 1.5% duplicate/erroneous median is conventional accounts payable, not Stellar evidence. None of this is Praesidium adoption — pilot is still 0; introductory outreach sent 25 Dec 2026 drew zero replies as of 26 Dec; a shadow-replay follow-up was sent 28 Dec 2026 to 8 operators (no reply recorded as of the 28 Dec check); pilot 0. Sources, dates, beachhead, build-vs-buy, and what each figure does and does not prove: <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/MARKET-FIT.md">docs/MARKET-FIT.md</a>.</p>
+<p class="sub">Bulk payouts on Stellar are real and growing: the Stellar Development Foundation reports SDP partners processed $4.2M year-to-date in Q3 2025 (+50% quarter-over-quarter). Payout-class failures are visible on Stellar mainnet: 94–205 per 5,000-transaction window in a short operator-run scan (23–25 Dec 2026; denominator is all transactions, so a count in a short window — not a failure rate). Footnote only: APQC's 1.5% duplicate/erroneous median is conventional accounts payable, not Stellar evidence. None of this is Praesidium adoption — pilot is still 0; introductory outreach sent 25 Dec 2026; a shadow-replay follow-up was sent 28 Dec 2026 to 8 operators; Palremit replied 'No' on 28 Dec 2026 at 16:01; pilot 0. Sources, dates, beachhead, build-vs-buy, and what each figure does and does not prove: <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/MARKET-FIT.md">docs/MARKET-FIT.md</a>.</p>
 <details><summary><b>Demo scenario: 1,000 payouts through the guard</b> (simulated numbers)</summary>
 <p class="sub"><b>SIMULATED scenario</b> (deterministic; every number below is the actual
 output of <code>node scripts/demo-marketplace-1000.mjs</code> — run it and compare):
@@ -135,7 +135,7 @@ evidence is separate: <code>node scripts/operator-100-testnet.mjs</code> and the
 live testnet demo. Permitted, duplicate-prevented, conflict, and UNKNOWN are
 never mixed, and prevented exposure is accounting, not claimed savings.</p>
 <div class="grid" aria-label="1000 payout simulation results">
-<div class="card"><span class="k">Permitted</span><h3>1,000 ALLOW · 54,100 USDC</h3><p>Exactly one execution claim per obligation.</p></div>
+<div class="card"><span class="k">Permitted</span><h3>1,000 ALLOW · 54,100 USDC</h3><p>At most one execution claim per tenant + obligation in this simulated store.</p></div>
 <div class="card"><span class="k">Protected</span><h3>140 DUPLICATE · 7,040 USDC prevented</h3><p>Retries through other channels refused before signing.</p></div>
 <div class="card"><span class="k">Held</span><h3>10 CONFLICT · 5 UNKNOWN</h3><p>Changed terms flagged for a human; uncertain outcomes held, never blind-retried. Recovery queue: 15.</p></div>
 <div class="card"><span class="k">Evidence</span><h3>1,160 receipts · chain valid</h3><p>Hash-chained decision receipts re-hash offline (integrity only; authenticity needs an external anchor).</p></div>
@@ -173,7 +173,7 @@ simulated. Real testnet evidence is one button further down.</p>
   <div class="verdict" aria-live="polite">waiting…</div></section>
  <section class="stage" id="stage-verify"><div class="n">4</div>
   <h3>Verify</h3><p>Simulated ledger evidence through the real VERIFY path
-  settles the payout exactly once; the decision-receipt chain verifies and
+  settles this simulated payout on bound evidence; the decision-receipt chain verifies and
   a tampered copy is rejected.</p>
   <div class="verdict" aria-live="polite">waiting…</div></section>
 </div>
@@ -189,7 +189,7 @@ not labelled real did not touch a network. PostgreSQL multi-host behaviour is
 proven on two separate GitHub-hosted VMs (anti-affinity chassis/AZ not guaranteed; not production HA). An internal receipt is not proof of payment, and an anchor
 proves commitment, not evidence correctness.</div>
 
-<p class="flow-note">Payment assurance infrastructure for marketplace payout operators. It prevents duplicate payouts, safely recovers uncertain payment outcomes, and provides verifiable settlement evidence on Stellar.</p>
+<p class="flow-note">Payment assurance infrastructure for marketplace payout operators. It prevents duplicate execution of the same payout obligation through its gate, safely recovers uncertain payment outcomes, and provides verifiable settlement evidence on Stellar.</p>
 <footer>Stellar Praesidium 0.2.0 ·
 <a href="https://github.com/mohamad824/stellar-praesidium">Repo</a> ·
 <a href="https://github.com/mohamad824/stellar-praesidium/blob/main/docs/JUDGE-GUIDE.md">Judge briefing</a> ·
@@ -252,7 +252,7 @@ async function runFlow() {
       const settled = session.settleWithSimulatedEvidence();
       const chain = session.verifyChain();
       const tamper = session.tamperCheck();
-      return `simulated ledger evidence → <span class="GO">${settled.status === 'VERIFIED' ? 'SETTLED' : esc(settled.status)}</span> exactly once\nreceipt chain: ${esc(chain.length)} receipts, verify <span class="GO">ok=${esc(chain.ok)}</span>; tampered copy <span class="WILL_FAIL">ok=${esc(tamper.tampered.ok)}</span>`;
+      return `simulated ledger evidence → <span class="GO">${settled.status === 'VERIFIED' ? 'SETTLED' : esc(settled.status)}</span> on bound simulated evidence\nreceipt chain: ${esc(chain.length)} receipts, verify <span class="GO">ok=${esc(chain.ok)}</span>; tampered copy <span class="WILL_FAIL">ok=${esc(tamper.tampered.ok)}</span>`;
     });
     document.getElementById('flow-note').innerHTML =
       'Flow complete — every decision above was made in your browser just now ' +

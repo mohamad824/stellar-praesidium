@@ -32,8 +32,8 @@ of payment; ledger hashes link out for independent checking.</p>
 </div>
 <section aria-label="Payment status summary"><h2>Payment status summary</h2>
 <div class="status-legend">
-<div class="card"><span class="status ok">SETTLED</span><p>Ledger evidence confirms this payout settled exactly once.</p></div>
-<div class="card"><span class="status warn">UNKNOWN</span><p>Submitted, settlement unconfirmed. Held — never blindly retried.</p></div>
+<div class="card"><span class="status ok">SETTLED</span><p>Bound ledger evidence confirms this recorded payout settled; that is evidence for this payout, not a network-wide exactly-once guarantee.</p></div>
+<div class="card"><span class="status warn">UNKNOWN</span><p>Submitted, settlement unconfirmed — unproven, not FAILED. Held, never blindly retried.</p></div>
 <div class="card"><span class="status bad">CONFLICT</span><p>Same obligation, changed recipient or amount. A person must review.</p></div>
 <div class="card"><span class="status bad">DUPLICATE</span><p>Same obligation already claimed. Blocked before signing.</p></div>
 <div class="card"><span class="status unknown">UNVERIFIED</span><p>Evidence unavailable or insufficient. Shown as unverified, never assumed valid.</p></div>
