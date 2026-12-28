@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 067c000
+commit: bb4971f
 timestamp: 2026-12-28T15:25:00+07:00
 reproduction: npm run demo:channels && node --test test/cross-channel-intent.test.mjs
-result: synchronized to anchor 067c000; JS 799 pass / 0 fail / 35 skipped operator-run; pilot 0, independent reviewer 0, no security audit, not production-ready
+result: synchronized to anchor bb4971f; JS 799 pass / 0 fail / 35 skipped operator-run; pilot 0, independent reviewer 0, no security audit, not production-ready
 validation: operator-run
 -->
 
