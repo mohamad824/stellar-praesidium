@@ -4,6 +4,20 @@ Five most recent updates. Full history: git log. Product workflow
 throughout: **PROTECT → RECOVER → VERIFY**. Pilot 0, independent
 reviewer 0, not production-ready.
 
+## 28 Dec 2026 — Audit improvements: safety paths, UI focus, docs gate
+Three-way audit (technical/UI/documentation) found and fixed real
+weaknesses: maxTime=0 no longer classified FAILED/safe-to-retry;
+signing authorization capped by reservation/envelope expiry;
+claimable-balance gate + settlement work end to end; muxed
+destination binds exactly; guard check() read-only outside the
+lock; ambiguous obligation identity refused; recovery planner
+reissues per operation source and surfaces failed non-payment
+operations for manual review. UI: stage contrast AA, drawer focus
+inert + dialog-owned Escape, simulation labelling, skip links,
+keyboard-scrollable tables. Docs gate now covers judge-path
+documents and rejects spliced full-commit hashes; validation pair
+regenerated anchor-bound. JS 746 pass / 0 fail / 35 skipped; Rust 65.
+
 ## 28 Dec 2026 — Collapsible left sidebar with hamburger
 Dashboard section tabs (Overview/Guided Demo/Activity/Evidence), the
 SIMULATION badge, and the theme toggle moved from the topbar into the
@@ -34,9 +48,3 @@ active state, Payment Evidence page with its own identity and
 separated REAL TESTNET / DEMO SIMULATION labels, shared light/dark
 theme across design-system pages. Presentation only; no logic change.
 JS 733 pass / 0 fail / 35 skipped; Rust 65.
-## 28 Dec 2026 — One judge reading path, cross-channel demo perfected
-README and INDEX now state the identical seven-document judge path
-in the same order. `npm run demo:channels` shows one payout arriving
-via API, worker retry, and manual resend, with exactly one execution
-permission (ALLOW / DUPLICATE / DUPLICATE), then CONFLICT, UNKNOWN
-held, ledger evidence, SETTLED once. JS 730 pass / 0 fail / 35 skipped.

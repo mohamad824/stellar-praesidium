@@ -2,14 +2,14 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: b1da348
-timestamp: 2026-12-25T15:30:00+07:00
+commit: 49945b7
+timestamp: 2026-12-28T13:10:00+07:00
 reproduction: npm ci; node scripts/pilot.mjs -- --operator <name> --network testnet --destination G... --amount 25 --asset XLM --memo pay-1 --key <stable-idempotency-key>
-result: customer pilot count 0 (25 Dec 2026); onboarding checklist, operator-reported integration-time measurement and structured feedback added; no pilot, feedback, or integration-time data exists yet
+result: customer pilot count 0 (28 Dec 2026); JS 746 pass / 0 fail / 35 skipped at anchor 49945b7; onboarding checklist, operator-reported integration-time measurement and structured feedback added; no pilot, feedback, or integration-time data exists yet
 validation: operator-run
 -->
 
-**Customer pilot count: 0 (25 Dec 2026).** No operator has run
+**Customer pilot count: 0 (28 Dec 2026).** No operator has run
 Praesidium on a real payout yet, no operator feedback has been
 received, and no integration time has been measured. This kit lets the
 first operator onboard without the author, time their own integration,
