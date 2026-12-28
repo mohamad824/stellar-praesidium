@@ -3,18 +3,23 @@
 <!-- docs-consistency: v1
 status: current
 commit: b108f3d
-timestamp: 2026-12-28T17:46:00+07:00
+timestamp: 2026-12-29T06:29:00+07:00
 reproduction: npm run demo:60
-result: submission draft prepared for owner review; BUIDL not submitted, video held, pilot 0
+result: submission draft prepared for owner review; BUIDL not submitted; new 3:30 presentation video ready as local file stellar-praesidium-presentation-3m30.mp4, not yet uploaded (URL placeholder); JS 824, anchor b108f3d, HEAD 7724bbc; pilot 0
 validation: operator-run
 -->
 
-**Status: DRAFT ONLY.** Prepared 28 Dec 2026 so the final submission
-is a review-and-approve step, not a writing task under deadline
-pressure. Nothing here has been submitted; the demo video is held
-pending the owner's explicit release. Deadline: 30 Dec 2026
-03:00 WIB. Freeze every number below against the final anchor
-commit at submit time — do not submit stale counts.
+**Status: DRAFT ONLY.** Prepared 28 Dec 2026, updated 29 Dec 2026,
+so the final submission is a review-and-approve step, not a writing
+task under deadline pressure. Nothing here has been submitted. The
+new 3:30 presentation video exists as a local file
+(`stellar-praesidium-presentation-3m30.mp4`) and has not been
+uploaded yet; its public URL below is a placeholder to fill in at
+upload time. Deadline: 30 Dec 2026 03:00 WIB. Numbers below are
+frozen at JS 824 pass, anchor commit `b108f3d`, HEAD `7724bbc`
+(commits after the anchor touch documentation/SBOM only) — re-freeze
+against the final anchor commit at submit time; do not submit stale
+counts.
 
 ## Project name
 
@@ -81,6 +86,8 @@ exposure before integrating anything.
   (Overview / Protect / Recover / Verify).
 - Judge page: https://mohamad824.github.io/stellar-praesidium/judge.html
 - Repo: https://github.com/mohamad824/stellar-praesidium
+- Video (3:30): local file `stellar-praesidium-presentation-3m30.mp4`,
+  not yet uploaded — public URL placeholder: `<VIDEO_URL_TO_BE_FILLED_AT_UPLOAD>`
 - Reproduce: `npm run demo:60`, `npm run demo:channels`,
   `npm run validate`, `./verify.sh` (clean-clone reviewer path).
 - Recorded Stellar testnet evidence (operator-run, separate 1 XLM
@@ -113,26 +120,20 @@ PostgreSQL shared store for multi-instance claims (advisory lock,
 unique tenant+business reference, obligation+claim+receipt in one
 transaction); file store single-host; memory single-process.
 Fail-closed everywhere: UNKNOWN is never FAILED or safe-to-retry
-without proof. Test counts and anchor: freeze from README at
-submit time.
+without proof. Test counts: JS 824 pass (anchor commit `b108f3d`;
+HEAD `7724bbc` adds documentation/SBOM changes only). Re-freeze
+from README at submit time.
 
-## Video script (72 seconds, held — do not upload without owner release)
+## Video (3:30 presentation, local file — not yet uploaded)
 
-1. 0–10s Problem: one seller payout, three channels, one timeout —
-   "did we pay twice?"
-2. 10–30s PROTECT: press API / worker retry / manual resend in any
-   order — one ALLOW, two DUPLICATE, changed amount CONFLICT.
-3. 30–50s RECOVER: lose the response — UNKNOWN held, retry blocked,
-   never a blind resend.
-4. 50–65s VERIFY: bound ledger evidence settles the obligation in the demo; receipt
-   chain verifies; tampered copy rejected. Recorded testnet
-   evidence (ledger 6483203) shown separately and labelled.
-5. 65–72s Honest close: non-custodial, complements SDP/SDK/Horizon;
-   pilot 0 — shadow replay your own CSV in about a minute.
-
-Shot list: dashboard guided demo → try-it panel → verify section →
-evidence page. Captions on; SIMULATION / REAL TESTNET labels
-visible in frame; no claim spoken that the screen does not show.
+- File: `stellar-praesidium-presentation-3m30.mp4` (3:30, local only)
+- Public URL: `<VIDEO_URL_TO_BE_FILLED_AT_UPLOAD>` (placeholder —
+  replace with the real link once the owner approves the upload and
+  the uploaded video is verified public)
+- Nothing has been uploaded and no BUIDL field has been submitted;
+  upload happens only on the owner's explicit approval.
+- Captions on; SIMULATION / REAL TESTNET labels visible in frame;
+  no claim spoken that the screen does not show.
 
 ## Screenshot shortlist
 
@@ -143,7 +144,8 @@ visible in frame; no claim spoken that the screen does not show.
 
 ## Submit checklist (owner approval required for each)
 
-- [ ] Owner releases the video; upload; verify public link.
+- [ ] Owner approves uploading `stellar-praesidium-presentation-3m30.mp4`;
+      upload; verify public link; replace the URL placeholder above.
 - [ ] Freeze numbers (JS/Rust counts, anchor, ledger, outreach)
       against final commit; re-run `npm run validate` + docs gate.
 - [ ] Preview exact BUIDL fields to owner; explicit confirmation.

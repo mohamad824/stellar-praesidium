@@ -17,9 +17,9 @@ historical-reason: archived 28 Dec 2026 — historical evidence, not an active p
 
 A small Soroban contract that anchors an Praesidium evidence hash on-chain:
 first-write-wins, one authorized submitter, duplicate hashes rejected.
-Source: [`contracts/praesidium-anchor/`](../contracts/praesidium-anchor/) (Rust,
+Source: [`contracts/praesidium-anchor/`](../../contracts/praesidium-anchor/) (Rust,
 soroban-sdk 30.1.0). Deploy/anchor script:
-[`scripts/deploy-praesidium-anchor.mjs`](../scripts/deploy-praesidium-anchor.mjs).
+[`scripts/deploy-praesidium-anchor.mjs`](../../scripts/deploy-praesidium-anchor.mjs).
 This supersedes the earlier no-deploy decision in
 [`SOROBAN-ANCHOR.md`](SOROBAN-ANCHOR.md).
 
@@ -39,7 +39,7 @@ never printed, stored, or committed.
 | Create contract tx (ledger 6427278) | `a404b7455486edb638419da234b1f81098dbc2d95cebea7f0f546c3c7b512bff` |
 | Anchor tx (ledger 6427279) | `721c6ec55f7e6d77474a21fdf866c130f1a785eaca3643b9947f51350f1b3c44` |
 | Anchored evidence hash | `39acb1c496c3f2c4d022d4ad58405c48b802c20b9c949bf29bfb70a3bca29467` |
-| Evidence source | `chain.head` of [`TESTNET-EVIDENCE-10.json`](TESTNET-EVIDENCE-10.json) (head of the 10-scenario evidence hash-chain) |
+| Evidence source | `chain.head` of [`TESTNET-EVIDENCE-10.json`](../TESTNET-EVIDENCE-10.json) (head of the 10-scenario evidence hash-chain) |
 | Network context stored | `testnet` (Symbol) |
 | Record index / count after anchor | `0` / `1` |
 

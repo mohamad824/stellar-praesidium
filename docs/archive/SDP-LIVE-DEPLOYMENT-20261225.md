@@ -19,7 +19,7 @@ Status upgrade: the SDP adapter is no longer only schema-verified.
 It was tested against an **actual Stellar Disbursement Platform
 deployment** (operator-run, local, testnet) on 25 Dec 2026.
 Machine-readable evidence:
-[sdp-live-evidence-20261225.json](sdp-live-evidence-20261225.json).
+[sdp-live-evidence-20261225.json](../sdp-live-evidence-20261225.json).
 
 ## How the deployment was run (no Docker daemon)
 
