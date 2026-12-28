@@ -57,7 +57,9 @@ const check = (c, m) => { if (!c) throw new Error(m); };
 
 export async function runBatchIntegration(url) {
   const tenantId = `batch-integration-${randomUUID().slice(0, 8)}`;
-  const entry = { ...recorded, obligationId: recorded.obligationId };
+  // Unique tenant per run so the PostgreSQL claim/queue rows never
+  // collide with a previous run; payment attributes are recorded.
+  const entry = { ...recorded, tenantId };
   // PROTECT: batch gate — ready, duplicate blocked, conflict blocked.
   const batch = validateBatchSafety(
     [entry, entry, { ...entry, amount: '2' }],
