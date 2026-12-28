@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 49945b7
-timestamp: 2026-12-28T13:10:00+07:00
+commit: a23e14a
+timestamp: 2026-12-28T13:45:00+07:00
 reproduction: npm run demo:60
-result: synchronized to anchor 49945b7; JS 746 pass / 0 fail / 35 skipped operator-run; pilot 0, independent reviewer 0, no security audit, not production-ready
+result: synchronized to anchor a23e14a; JS 755 pass / 0 fail / 35 skipped operator-run; pilot 0, independent reviewer 0, no security audit, not production-ready
 validation: operator-run
 -->
 
@@ -56,7 +56,7 @@ Why trust the decisions? JavaScript runs the product; the same rules written ind
 
 | Category | What it covers |
 |---|---|
-| Proven (operator-run) | JS 746 pass / 0 fail / 35 skipped (PostgreSQL suites in CI), Rust 65 pass; real testnet: 100-payment operator run, SDP 7.2.0 disbursement at ledger 6434451 (archived secondary: x402 settlement at ledger 6443840) |
+| Proven (operator-run) | JS 755 pass / 0 fail / 35 skipped (PostgreSQL suites in CI), Rust 65 pass; real testnet: 100-payment operator run, SDP 7.2.0 disbursement at ledger 6434451 (archived secondary: x402 settlement at ledger 6443840) |
 | Simulated (labelled) | The demo payment itself (engine and receipts are production code), the 500-payment scenario, browser-flow fixtures, fault injection |
 | Not yet validated | Pilot operator 0, independent reviewer 0, security audit 0, willingness-to-pay not measured, not production-ready, shared PostgreSQL is not proof of production HA |
 

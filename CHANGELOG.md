@@ -4,6 +4,24 @@ Five most recent updates. Full history: git log. Product workflow
 throughout: **PROTECT → RECOVER → VERIFY**. Pilot 0, independent
 reviewer 0, not production-ready.
 
+## 28 Dec 2026 — Real-engine browser demo; simulation classifier removed
+The dashboard guided demo and Protect form now run the production
+`PraesidiumClient` (in-memory store) in the browser: press API /
+Worker retry / Manual resend in any order on seller-1048-june
+250.00 USDC — ALLOW once, DUPLICATE, CONFLICT on changed amount,
+UNKNOWN held fail-closed, SETTLED via simulated ledger evidence
+through the real VERIFY path, hash-chained receipts verifiable and
+tamper-rejected in front of the judge. Labelled REAL ENGINE ·
+SIMULATION payment — no money moves. Deleted: the separate demo
+classifier and the hardcoded activity dataset (rows now generated
+by running the engine). Core split browser-safe (file/PostgreSQL
+stores Node-only; WebCrypto claim ids); new
+`PraesidiumClient.evaluateAttempt` for re-presented channel
+attempts. Fresh REAL TESTNET OPERATOR-RUN E2E 28 Dec: ledger
+6483203, tx `242e4a52…45ca2`, settled exactly once, unguarded
+control arm double-paid. JS 755 pass / 0 fail / 35 skipped;
+Rust 65. Pilot 0, reviewer 0, audit 0 — unchanged.
+
 ## 28 Dec 2026 — Audit improvements: safety paths, UI focus, docs gate
 Three-way audit (technical/UI/documentation) found and fixed real
 weaknesses: maxTime=0 no longer classified FAILED/safe-to-retry;
@@ -40,11 +58,3 @@ judge, live, verify, and start migrated from inline dark styles to the
 shared design system. Dashboard hero uses the new benefit cards with
 direct Protect/Recover/Verify actions. Presentation only.
 JS 734 pass / 0 fail / 35 skipped; Rust 65.
-
-## 28 Dec 2026 — Professional UI/UX redesign
-Concise hero ("Protect Every Stellar Payout."), one primary CTA
-(Explore Live Demo), three benefit cards, compact nav with clear
-active state, Payment Evidence page with its own identity and
-separated REAL TESTNET / DEMO SIMULATION labels, shared light/dark
-theme across design-system pages. Presentation only; no logic change.
-JS 733 pass / 0 fail / 35 skipped; Rust 65.

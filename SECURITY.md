@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 49945b7
-timestamp: 2026-12-28T13:10:00+07:00
+commit: a23e14a
+timestamp: 2026-12-28T13:45:00+07:00
 reproduction: npm ci && npm run demo:60 && npm test && node scripts/docs-consistency.mjs
-result: synchronized to anchor 49945b7; JS 746 pass / 0 fail / 35 skipped operator-run; no security audit, pilot 0, independent reviewer 0
+result: synchronized to anchor a23e14a; JS 755 pass / 0 fail / 35 skipped operator-run; no security audit, pilot 0, independent reviewer 0
 validation: operator-run
 -->
 
@@ -22,7 +22,7 @@ never sends payments. When it cannot prove a payment is safe, it
 refuses rather than guesses. The detail below shows exactly where
 those boundaries are tested — and where they stop.
 
-Status, stated plainly (synchronized 28 Dec 2026 to `49945b7` —
+Status, stated plainly (synchronized 28 Dec 2026 to `a23e14a` —
 the anchor is the latest commit that changed product code or
 tests; commits after it change documentation/validation records
 only, so the counts below describe the current code.
@@ -68,8 +68,8 @@ ephemeral keys run 25 Dec 2026, not a production ceremony), and one
 physical two-VM chaos PASS (run 51739053477, verdict 16/16, limits
 below). Anything not listed here is not part of the product and
 is not claimed as tested capability (docs/archive/REMOVAL-REPORT.md).
-Operator-run at the current anchor `49945b7`: JS suite:
-746 pass / 0 fail / 35 skipped, Rust 65/0, demo:60 4/4, judge
+Operator-run at the current anchor `a23e14a`: JS suite:
+755 pass / 0 fail / 35 skipped, Rust 65/0, demo:60 4/4, judge
 8 PASS / 1 UNVERIFIED / 0 FAIL (TEST-RESULTS.md). This document describes the security design and its
 tested controls so a reviewer can attack it; it is not an audit
 result. See [CLAIMS.md](CLAIMS.md) for every claim mapped to evidence

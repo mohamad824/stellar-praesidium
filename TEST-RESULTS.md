@@ -2,15 +2,15 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 49945b7
-timestamp: 2026-12-28T13:10:00+07:00
+commit: a23e14a
+timestamp: 2026-12-28T13:45:00+07:00
 reproduction: git clone https://github.com/mohamad824/stellar-praesidium && npm ci && npm run demo:60 && node scripts/judge-60.mjs && npm test && cargo test --manifest-path rust/Cargo.toml
-result: synchronized to anchor 49945b7 (operator key rotation/revocation registry, append-only hash-chained, pinned registry admin, proof of possession; operator-run ceremony drill 19/19 + multi-host strengthening verdict 16/16 + live dual-Horizon); JS 746 pass / 0 fail / 35 skipped; Rust 65 pass / 0 fail; demo:60 4/4 PASS; judge 8 PASS / 1 UNVERIFIED / 0 FAIL; pilot 0, independent reviewer 0
+result: synchronized to anchor a23e14a (operator key rotation/revocation registry, append-only hash-chained, pinned registry admin, proof of possession; operator-run ceremony drill 19/19 + multi-host strengthening verdict 16/16 + live dual-Horizon); JS 755 pass / 0 fail / 35 skipped; Rust 65 pass / 0 fail; demo:60 4/4 PASS; judge 8 PASS / 1 UNVERIFIED / 0 FAIL; pilot 0, independent reviewer 0
 validation: operator-run
 -->
 
-**The one current count (28 Dec 2026, anchor `49945b7`, re-run
-`npm test`): JS 746 pass / 0 fail / 35 skipped; Rust 65 pass / 0 fail.**
+**The one current count (28 Dec 2026, anchor `a23e14a`, re-run
+`npm test`): JS 755 pass / 0 fail / 35 skipped; Rust 65 pass / 0 fail.**
 `validation-report.json` records exactly this count at exactly this
 anchor (reviewer UNSET, independent false — operator-run). No other
 number in this file is a current result.
@@ -42,7 +42,7 @@ Machine-readable companion:
 [docs/INDEPENDENT-VALIDATION.json](docs/INDEPENDENT-VALIDATION.json).
 Reviewer package: [docs/INDEPENDENT-VALIDATION.md](docs/INDEPENDENT-VALIDATION.md).
 One-command reproduction: `npm run validate` (expected demo:60
-4/4 PASS, JS suite: 746 pass / 0 fail / 35 skipped, Rust 65 pass /
+4/4 PASS, JS suite: 755 pass / 0 fail / 35 skipped, Rust 65 pass /
 0 fail, exit 0, `validation-report.json` written; see
 [docs/REVIEWER-RESULT-TEMPLATE.md](docs/REVIEWER-RESULT-TEMPLATE.md)
 and its publication checklist).
