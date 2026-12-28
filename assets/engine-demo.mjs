@@ -271,7 +271,7 @@ export function runJudgeDemo({ nowMs = null } = {}) {
     { title: 'Original marketplace payout', env: ENGINE_DEMO_LABEL,
       status: first.decision, channel: 'API',
       receiptHash: first.receipt?.receiptHash ?? null,
-      text: `${p.id}: ${p.amount} ${p.asset} to ${p.recipientName}. The production engine in your browser validated the obligation and gave this attempt the one execution claim (${first.decision}, receipt #${first.receipt.seq}).` },
+      text: `${p.id}: ${p.amount} ${p.asset} to ${p.recipientName}. The same decision engine as the test suite, running in your browser (single-process demo store), validated the obligation and gave this attempt the one execution claim (${first.decision}, receipt #${first.receipt.seq}).` },
     { title: 'Duplicate execution risk without protection',
       env: 'SIMULATION — MODEL', status: 'DUPLICATE_RISK',
       channel: 'Worker Retry + Manual Retry', receiptHash: null,
@@ -279,7 +279,7 @@ export function runJudgeDemo({ nowMs = null } = {}) {
     { title: 'One ALLOW and two DUPLICATE decisions',
       env: ENGINE_DEMO_LABEL,
       status: worker.decision === 'DUPLICATE'
-        && manual.decision === 'DUPLICATE' ? 'DUPLICATE' : 'ALLOW',
+        && manual.decision === 'DUPLICATE' ? 'DUPLICATE' : worker.decision,
       channel: 'API · Worker Retry · Manual Retry',
       receiptHash: manual.receipt?.receiptHash ?? null,
       text: `For ${p.id}, API received ${first.decision}. Worker Retry received ${worker.decision} and Manual Retry received ${manual.decision} from the same engine — both stop before signing, each with its own chained receipt.` },
@@ -295,18 +295,20 @@ export function runJudgeDemo({ nowMs = null } = {}) {
       text: `The response for ${p.id} is lost after submission. The engine holds UNKNOWN and a worker retry during UNKNOWN is answered ${heldRetry.decision} — retry remains blocked while RECOVER looks for ledger evidence. UNKNOWN is neither failed nor settled.` },
     { title: 'Ledger evidence resolves the payment to SETTLED',
       env: ENGINE_DEMO_LABEL,
-      status: settled.status === 'VERIFIED' ? 'SETTLED' : 'UNKNOWN',
+      status: settled.status === 'VERIFIED' ? 'SETTLED' : settled.status,
       channel: 'Ledger evidence',
       receiptHash: settled.entry.receiptHash,
       text: `Simulated ledger evidence fed to the real VERIFY path settles ${p.id}: ${p.amount} ${p.asset} to ${p.recipientName} in this simulation. The ${chain.length}-receipt hash chain verifies (${chain.ok ? 'chain OK' : 'chain BROKEN'}). Recorded testnet evidence below is separate and real.` },
   ];
   const expected = ['ALLOW', 'DUPLICATE_RISK', 'DUPLICATE',
     'CONFLICT', 'UNKNOWN', 'SETTLED'];
-  return steps.map((step, i) => ({ ...step, paymentId: p.id,
+  const out = steps.map((step, i) => ({ ...step, paymentId: p.id,
     recipient: p.recipientName, asset: p.asset, amount: p.amount,
     changedAmount: p.changedAmount,
     expected: expected[i], pass: step.status === expected[i],
-    statusLabel: JUDGE_DEMO_STATUS_LABELS[step.status] }));
+    statusLabel: JUDGE_DEMO_STATUS_LABELS[step.status] ?? step.status }));
+  out.session = s; // guided VERIFY operates on this session's chain
+  return out;
 }
 
 /**
@@ -328,7 +330,7 @@ export function runDemoScenario() {
     { step: '1. VALIDATE', env: ENGINE_DEMO_LABEL,
       status: map[first.decision] ?? 'blocked',
       receiptHash: first.receipt?.receiptHash ?? null,
-      text: `Payout ${p.id} for ${p.amount} ${p.asset}: the production engine validated the obligation (StrKey checksum included) and answered ${first.decision} — the one execution claim.` },
+      text: `Payout ${p.id} for ${p.amount} ${p.asset}: the decision engine validated the obligation (StrKey checksum included) and answered ${first.decision} — the one execution claim.` },
     { step: '2. PROTECT', env: ENGINE_DEMO_LABEL,
       status: map[duplicate.decision] ?? 'blocked',
       receiptHash: duplicate.receipt?.receiptHash ?? null,

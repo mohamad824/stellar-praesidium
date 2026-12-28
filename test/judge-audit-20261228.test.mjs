@@ -45,3 +45,28 @@ test('no companion self-links, split proof table, or simulated real-ledger mixin
   assert.ok(!read('examples/quickstart.mjs').includes('ledger: 6483203'));
   assert.match(read('docs/PILOT-KIT.md'), /--sender G\.\.\. --destination/);
 });
+
+test('guided VERIFY is operable: session chain verifies and tamper is rejected', async () => {
+  const { runJudgeDemo } = await import('../assets/engine-demo.mjs');
+  const steps = runJudgeDemo({ nowMs: Date.UTC(2026, 11, 28) });
+  assert.equal(steps.length, 6);
+  assert.ok(steps.session, 'guided session retained for VERIFY');
+  const v = steps.session.verifyChain();
+  assert.equal(v.ok, true);
+  assert.ok(v.length >= 6);
+  const t = steps.session.tamperCheck();
+  assert.equal(t.genuine.ok, true);
+  assert.equal(t.tampered.ok, false);
+  const dash = read('dashboard.html');
+  assert.match(dash, /guided-verify/);
+  assert.match(dash, /guided-tamper/);
+});
+
+test('recover/verify standalone, live partial DONE, honest engine label', () => {
+  const dash = read('dashboard.html');
+  assert.match(dash, /Standalone entry: seed the demo UNKNOWN/);
+  assert.ok(!dash.includes('No UNKNOWN payment in this session'));
+  assert.ok(!dash.includes('production engine'));
+  assert.ok(!read('index.html').includes('production engine'));
+  assert.match(read('live.html'), /DONE \(partial\)/);
+});

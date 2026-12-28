@@ -355,7 +355,7 @@ async function runFreighter() {
   assertMemoExactlyOne('Freighter payment', c);
   registry.settle(key, hash);
   log(`submitted → ledger ${record?.ledger} successful=${record?.successful} tx ${txLink(hash)}; memo count total=${c.total} successful=${c.successful}`);
-  log('<span class="ok">DONE</span> — wallet-signed testnet payment asserted successful=true with exactly one memo match. Pilot remains 0.');
+  log('<span class="ok">DONE (partial)</span> — Path B covers duplicate protection only (no UNKNOWN/recovery): wallet-signed testnet payment asserted successful=true with exactly one memo match from the sender account; operation destination/amount are checkable via the hash on Horizon/explorer, not asserted here. Pilot remains 0.');
 }
 
 function wire(id, fn) {
