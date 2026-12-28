@@ -132,7 +132,7 @@ footer{margin-top:44px;color:var(--mut);font-size:13.5px;border-top:1px solid va
 :root{color-scheme:light}
 html[data-theme="dark"]{color-scheme:dark}
 html{scroll-behavior:smooth}
-section[id],h2[id],main[id]{scroll-margin-top:84px}
+section[id],h2[id],main[id]{scroll-margin-top:128px}
 .brand{min-height:44px}
 summary{min-height:44px;display:flex;align-items:center}
 input[type=text],input[type=number],input[type=url],input[type=password],select,textarea{min-height:44px;font-size:16px}
@@ -236,7 +236,7 @@ nav[aria-label="Primary"] a,nav[aria-label="Primary"] summary{display:inline-fle
 .sidebar .brand{font-size:17px;line-height:1.15;margin-bottom:14px}
 .sidebar nav{display:flex;flex-direction:column;gap:2px}
 .sidebar nav a{color:var(--mut);text-decoration:none;padding:8px 10px;border-radius:8px;
-  font-size:14.5px;font-weight:600;min-height:40px;display:flex;align-items:center}
+  font-size:14.5px;font-weight:600;min-height:44px;display:flex;align-items:center}
 .sidebar nav a:hover{background:var(--surface-2);color:var(--fg)}
 .sidebar nav a[aria-current="page"]{background:var(--surface-2);color:var(--fg);
   box-shadow:inset 3px 0 0 var(--acc)}
@@ -254,7 +254,7 @@ nav[aria-label="Primary"] a,nav[aria-label="Primary"] summary{display:inline-fle
 .topbar .crumb{margin:0;color:var(--mut);font-size:12.5px}
 .tabs{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
 .tabs a{color:var(--mut);text-decoration:none;font-weight:650;font-size:14.5px;
-  padding:8px 12px;border-radius:8px;min-height:40px;display:inline-flex;align-items:center}
+  padding:8px 12px;border-radius:8px;min-height:44px;display:inline-flex;align-items:center}
 .tabs a:hover{color:var(--fg);background:var(--surface)}
 .tabs a[aria-current="page"]{color:var(--fg);background:var(--surface);
   box-shadow:inset 0 -2px 0 var(--acc)}
@@ -300,7 +300,7 @@ nav[aria-label="Primary"] a,nav[aria-label="Primary"] summary{display:inline-fle
 .hamburger span{display:block;height:2.5px;border-radius:2px;background:var(--fg)}
 .hamburger:hover{border-color:var(--acc)}
 .sidebar .tabs{flex-direction:column;gap:2px;margin-left:0}
-.sidebar .tabs a{min-height:40px}
+.sidebar .tabs a{min-height:44px}
 .side-foot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;
   margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
 .side-foot .theme-btn{margin-left:0}
@@ -331,3 +331,5 @@ nav[aria-label="Primary"] a,nav[aria-label="Primary"] summary{display:inline-fle
   .topbar{z-index:60}
   .sidebar{padding-top:84px}
 }
+
+.badge{display:inline-block;padding:2px 8px;border:1px dashed var(--warn);border-radius:999px;color:var(--warn);font-size:11px;font-weight:800;letter-spacing:.08em;vertical-align:middle}

@@ -129,12 +129,28 @@ export function validateLedgerEvidence(record, evidence, {
   const wantStroops = parseStroops(payout.amount);
   if (wantStroops === null || wantStroops <= 0n || !payout.sender || !payout.destination)
     return reject('malformed_reservation', 'Reservation payout is malformed; refusing to settle.');
-  const matches = evidence.operations.map((op, index) => ({ op, index })).filter(({ op }) =>
-    op && op.type === 'payment' &&
-    (op.to ?? op.destination) === payout.destination &&
-    opAsset(op) === normalizeAssetLabel(payout.asset) &&
-    parseStroops(op.amount) === wantStroops &&
-    (op.source ?? op.source_account ?? evidence.sourceAccount) === payout.sender);
+  const unconditional = pred => pred === 'unconditional' ||
+    (pred && typeof pred === 'object' &&
+      (pred.type === 'claimPredicateUnconditional' ||
+       (Object.keys(pred).length === 1 && pred.unconditional !== undefined)));
+  const matches = evidence.operations.map((op, index) => ({ op, index })).filter(({ op }) => {
+    if (!op) return false;
+    const effSource = op.from_muxed ?? op.source ?? op.source_account
+      ?? evidence.sourceAccount;
+    if (effSource !== payout.sender) return false;
+    if (opAsset(op) !== normalizeAssetLabel(payout.asset)) return false;
+    if (parseStroops(op.amount) !== wantStroops) return false;
+    if (op.type === 'payment')
+      return (op.to_muxed ?? op.to ?? op.destination) === payout.destination;
+    // Claimable-balance parking settles only when the sole claimant
+    // is the payout destination under an unconditional predicate.
+    if (op.type === 'create_claimable_balance' && Array.isArray(op.claimants))
+      return op.claimants.length === 1 &&
+        (op.claimants[0].destination ?? op.claimants[0]._destination)
+          === payout.destination &&
+        unconditional(op.claimants[0].predicate ?? op.claimants[0]._predicate);
+    return false;
+  });
   const boundIndex = binding.operationIndex ?? null;
   const claimedIndex = evidence.operationIndex ?? null;
   if (boundIndex != null && claimedIndex != null && boundIndex !== claimedIndex)

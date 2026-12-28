@@ -277,7 +277,7 @@ export class DuplicateGuard {
       scope: cap.scope });
   }
   get capability() { return capabilityOf(this.store); }
-  check(payout) {
+  check(payout, { releaseExpired = false } = {}) {
     if (!payoutWellFormed(payout)) return { key: null, digest: null, fingerprint: null,
       allowed: false, blocked: true, requiresConfirmation: false,
       detail: 'Malformed payout (empty identity, non-positive/unparsable amount, empty idempotency key); refusing fail-closed.' };
@@ -285,7 +285,14 @@ export class DuplicateGuard {
     const key = payoutKey(payout), fingerprint = payoutDigest(payout);
     if (key) {
       let e = this.store.getByKey(key);
-      if (reservationExpired(e)) { this.store.release(e.reservationId); e = null; }
+      // check() is read-only unless called inside transact()
+      // (releaseExpired): releasing here wrote the whole file store
+      // from a stale snapshot outside the lockfile, losing a
+      // concurrent process's reservation (double-reserve race).
+      if (reservationExpired(e)) {
+        if (releaseExpired) { this.store.release(e.reservationId); e = null; }
+        else e = null;
+      }
       if (!e) return { key, digest: key, fingerprint, allowed: true, blocked: false, requiresConfirmation: false,
         detail: 'No prior reservation or settlement for this sender + idempotency key.' };
       return { key, digest: key, fingerprint, allowed: false, blocked: true, requiresConfirmation: false, existing: e,
@@ -293,7 +300,9 @@ export class DuplicateGuard {
           `Already reserved by ${e.reservedBy} at ${e.reservedAt} under this idempotency key; a second send would risk double-pay.` };
     }
     const similar = this.store.findSimilar(fingerprint, payout.sender ?? null)
-      .filter(e => { if (reservationExpired(e)) { this.store.release(e.reservationId); return false; } return true; });
+      .filter(e => { if (reservationExpired(e)) {
+        if (releaseExpired) this.store.release(e.reservationId);
+        return false; } return true; });
     if (!similar.length) return { key: null, digest: fingerprint, fingerprint, allowed: true, blocked: false,
       requiresConfirmation: false, detail: 'No idempotency key and no similar prior payout. Supply a stable idempotency key for hard duplicate protection.' };
     return { key: null, digest: fingerprint, fingerprint, allowed: true, blocked: false, requiresConfirmation: true,
@@ -309,7 +318,7 @@ export class DuplicateGuard {
     if (!vb.ok) return { reserved: false, blocked: true,
       detail: `Malformed reservation binding (${vb.detail}); refusing fail-closed.` };
     return this.store.transact(() => {
-      const c = this.check(payout);
+      const c = this.check(payout, { releaseExpired: true });
       if (c.blocked) return { ...c, reserved: false };
       if (c.requiresConfirmation && !confirmSimilar) return { ...c, reserved: false };
       const reservationId = randomUUID();

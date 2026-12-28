@@ -33,7 +33,7 @@ works alongside existing SDKs, wallets, signers, Horizon/RPC, and disbursement
 systems without replacing them.</p>
 
 <section aria-labelledby="roles"><h2 id="roles">Ecosystem responsibility map — who does what</h2>
-<div class="tablewrap"><table>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Scrollable comparison table"><table>
 <thead><tr><th scope="col">Component</th><th scope="col">Its job (Praesidium never does this)</th></tr></thead>
 <tbody>
 <tr><th scope="row">Stellar SDK</th><td>Transaction construction, serialization, Stellar application integration.</td></tr>
@@ -97,7 +97,7 @@ reservation. Real testnet counterparts are labelled separately below.</p>
 <p class="lede">Each tool below is good at its own job. The gap is not inside any
 one of them — it is the moment between them, when a payout's outcome is
 uncertain and somebody is about to pay again.</p>
-<div class="tablewrap"><table>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Scrollable comparison table"><table>
 <thead><tr><th scope="col">Tool</th><th scope="col">What it already solves</th><th scope="col">The concrete moment it does not solve</th><th scope="col">How Praesidium fills exactly that gap</th></tr></thead>
 <tbody>
 <tr><th scope="row">Stellar SDK</th>
@@ -135,7 +135,7 @@ signers. Existing-infrastructure column states documented behaviour;
 where a capability exists inside one system (for example SDP's
 in-tenant disbursement records, or an idempotency key inside one
 API), it is credited — the gap is end-to-end, across channels.</p>
-<div class="tablewrap"><table>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Scrollable comparison table"><table>
 <thead><tr><th scope="col">Capability</th><th scope="col">Existing infrastructure</th><th scope="col">Praesidium</th></tr></thead>
 <tbody>
 <tr><th scope="row">Transaction construction</th><td>SDK builds correct transactions (XDR, sequence, fees).</td><td>Not the focus; validates intent before construction is trusted.</td></tr>
@@ -161,7 +161,7 @@ modelled, SDP not run). Independent instance processes sharing one
 PostgreSQL: <code>npm run demo:postgres:channels</code> (2 / 4 / 16
 concurrent, restart, CONFLICT, UNKNOWN held, crash before/after
 commit; NOT RUN without a database, executed in CI).</p>
-<div class="tablewrap"><table>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Scrollable comparison table"><table>
 <thead><tr><th scope="col">Channel</th><th scope="col">Without Praesidium</th><th scope="col">With Praesidium</th></tr></thead>
 <tbody>
 <tr><th scope="row">A · API</th><td>Builds and sends the payout.</td><td><b>ALLOW</b> — the one claim that may sign.</td></tr>
@@ -173,7 +173,7 @@ commit; NOT RUN without a database, executed in CI).</p>
 <p class="lede"><span class="badge">SIMULATION</span> One marketplace payout of 250 USDC to a seller.
 The network times out — did she get paid? Step through the incident and watch what
 each tool can tell the operator. No real money moves; this runs entirely in your browser.</p>
-<div class="tablewrap"><table id="simtable">
+<div class="tablewrap" tabindex="0" role="region" aria-label="Scrollable comparison table"><table id="simtable">
 <thead><tr><th scope="col">Moment</th><th scope="col">SDP alone</th><th scope="col">Horizon alone</th><th scope="col">SDP + Praesidium</th></tr></thead>
 <tbody id="simbody"></tbody></table></div>
 <p><button id="simnext" type="button">Step 1: Send the payout</button>

@@ -87,8 +87,11 @@ to reproduce everything without our help.
 2. **Fail closed.** Missing, stale, ambiguous or contradictory
    evidence produces DRAFT — DO NOT SIGN, manual review, or UNKNOWN —
    never a default pass. An empty plan is never READY.
-3. **Exactly once per `(sender, idempotency_key)`.** A payout must
-   hold an anti-duplicate reservation before it can reach a signer;
+3. **Exactly one execution claim per `(sender, idempotency_key)`
+   within the configured store scope** (memory = one process, file
+   = one host, PostgreSQL = shared database; this is not a
+   network-wide exactly-once guarantee). A payout must hold an
+   anti-duplicate reservation before it can reach a signer;
    settled records can never be released.
 4. **Uncertain is never confirmed.** A submitted payout whose outcome
    is not proven from the ledger stays SUBMITTED / PENDING / UNKNOWN

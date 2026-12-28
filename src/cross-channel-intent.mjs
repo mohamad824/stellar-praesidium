@@ -371,7 +371,7 @@ export function assessRecovery(record, evidence = {}) {
     const provenAbsent = ev.completeScan === true
       && ev.sourcesAgree === true
       && Number.isSafeInteger(ev.checks) && ev.checks >= 2
-      && Number.isSafeInteger(ev.validBeforeLedger)
+      && Number.isSafeInteger(ev.validBeforeLedger) && ev.validBeforeLedger > 0
       && Number.isSafeInteger(ev.scannedThroughLedger)
       && ev.scannedThroughLedger >= ev.validBeforeLedger;
     if (provenAbsent)

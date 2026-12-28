@@ -142,6 +142,46 @@ export const SYNC_DOCS = [
 ];
 export const SYNC_JSON = 'docs/INDEPENDENT-VALIDATION.json';
 
+// Judge reading-path documents (28 Dec 2026 audit): QUICKSTART,
+// INTEGRATION, PILOT-KIT and VALIDATION-REPORT sat outside SYNC_DOCS
+// and drifted to JS 733/600/25-Dec while the gate stayed green, and
+// VALIDATION-REPORT cited a spliced 40-hex commit that does not
+// exist in git. These docs must cite the anchor in their header,
+// any full 40-hex commit they name must resolve in this repo, and
+// the validation pair must agree with the canonical count.
+export const JUDGE_PATH_DOCS = [
+  'QUICKSTART.md', 'INTEGRATION.md', 'docs/PILOT-KIT.md',
+  'docs/VALIDATION-REPORT.md', 'docs/MARKET-FIT.md', 'docs/OPERATOR.md',
+  'docs/INDEX.md',
+];
+export function checkJudgePathDoc(file, text, { anchor, resolves }) {
+  const errors = [];
+  const meta = parseHeader(text)?.meta ?? {};
+  if (meta.status !== 'current')
+    errors.push(`${file}: judge-path doc status must be current, got "${meta.status}"`);
+  if (!meta.commit || !anchor.sha.startsWith(meta.commit))
+    errors.push(`${file}: stale judge-path metadata: header commit ${meta.commit ?? '(missing)'} != anchor ${anchor.sha.slice(0, 7)}; re-sync in a docs-only commit`);
+  for (const m of text.matchAll(/\b[0-9a-f]{40}\b/g))
+    if (resolves && !resolves(m[0]))
+      errors.push(`${file}: cites full commit ${m[0]} which does not resolve in this repository (spliced/stale hash)`);
+  return errors;
+}
+export function checkValidationPair(reportText, resultsText, { anchor, canonical }) {
+  const errors = [];
+  let doc;
+  try { doc = JSON.parse(resultsText); }
+  catch (e) { return [`docs/VALIDATION-RESULTS.json: invalid JSON (${e.message})`]; }
+  if (!doc.commit || !anchor.sha.startsWith(String(doc.commit).slice(0, 7))
+      || !String(doc.commit).startsWith(anchor.sha.slice(0, 7)))
+    errors.push(`docs/VALIDATION-RESULTS.json: commit ${doc.commit ?? '(missing)'} is not the anchor ${anchor.sha.slice(0, 7)}; regenerate with node scripts/independent-validation.mjs -- --write`);
+  const expected = doc.categories?.author?.jsSuiteExpectedPass;
+  if (expected !== canonical)
+    errors.push(`docs/VALIDATION-RESULTS.json: jsSuiteExpectedPass ${expected ?? '(missing)'} != canonical JS ${canonical}; regenerate the validation pair`);
+  if (doc.commit && !reportText.includes(doc.commit))
+    errors.push('docs/VALIDATION-REPORT.md: does not cite the VALIDATION-RESULTS.json commit; regenerate the pair together, never splice hashes');
+  return errors;
+}
+
 // Paths whose change can alter product behaviour or the JS suite
 // count, and therefore move the anchor. Documentation and this
 // gate's own tooling deliberately do not (see header comment);
@@ -1321,6 +1361,32 @@ export function runSyncChecks(root, { anchor, syncDocs = SYNC_DOCS } = {}) {
     try { errors = verifyManifest(root, JSON.parse(readFileSync(manifestPath, 'utf8'))); }
     catch (e) { errors = [`${MANIFEST_REL}: unreadable (${e.message})`]; }
     results.push({ file: MANIFEST_REL, outcome: errors.length ? 'fail' : 'pass', errors, via: 'sync' });
+  }
+  // Judge-path docs + validation pair (see JUDGE_PATH_DOCS).
+  {
+    const resolves = (sha) => {
+      try {
+        execFileSync('git', ['-C', root, 'cat-file', '-e', `${sha}^{commit}`],
+          { stdio: 'ignore' });
+        return true;
+      } catch { return false; }
+    };
+    for (const rel of JUDGE_PATH_DOCS) {
+      const path = join(root, rel);
+      if (!existsSync(path)) continue;
+      const errors = checkJudgePathDoc(rel, readFileSync(path, 'utf8'),
+        { anchor: resolvedAnchor, resolves });
+      results.push({ file: rel, outcome: errors.length ? 'fail' : 'pass',
+        errors, via: 'judge-path' });
+    }
+    const vr = join(root, 'docs/VALIDATION-REPORT.md');
+    const vj = join(root, 'docs/VALIDATION-RESULTS.json');
+    if (existsSync(vr) && existsSync(vj)) {
+      const errors = checkValidationPair(readFileSync(vr, 'utf8'),
+        readFileSync(vj, 'utf8'), { anchor: resolvedAnchor, canonical });
+      results.push({ file: 'docs/VALIDATION-RESULTS.json',
+        outcome: errors.length ? 'fail' : 'pass', errors, via: 'judge-path' });
+    }
   }
   results.push(...checkTruthSurfaces(root));
   return results;

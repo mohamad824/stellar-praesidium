@@ -73,9 +73,16 @@ export async function buildValidationResults({
   const jsExpected = Number(validateSrc.match(/expect (\d+) pass/)?.[1]);
   const workflows = readdirSync(new URL('.github/workflows/', root))
     .filter(f => f.endsWith('.yml')).sort();
+  // Anchor-bound: the pair cites the product anchor recorded in the
+  // companion (finalCommit), resolved to its full hash — never HEAD
+  // at generation time and never a hand-spliced hash.
   let commit = 'unknown';
-  try { commit = execSync('git rev-parse HEAD', { encoding: 'utf8' }).trim(); }
-  catch { /* recorded unknown */ }
+  const anchorShort = companion?.testResults?.finalCommit;
+  try {
+    commit = execSync(
+      `git rev-parse ${anchorShort ? `${anchorShort}^{commit}` : 'HEAD'}`,
+      { encoding: 'utf8' }).trim();
+  } catch { /* recorded unknown */ }
   return {
     kind: 'stellar-praesidium/validation-results',
     generatedAt: new Date().toISOString(), commit, runner,
@@ -145,8 +152,7 @@ https://github.com/mohamad824/stellar-praesidium && cd
 stellar-praesidium && npm ci && node scripts/independent-validation.mjs --
 --check\` (plus \`npm run validate\` for the full suite). A pass by
 the author is still author evidence. Pilot 0, independent
-reviewer 0, not production-ready. Video held by Zul; BUIDL not
-submitted.
+reviewer 0, not production-ready.
 `;
 }
 

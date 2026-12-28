@@ -116,9 +116,11 @@ export function classifySubmission({
   }
   if (lookup === 'not_found') {
     const nowSec = Math.floor(now.getTime() / 1000);
-    if (maxTime == null || !Number.isFinite(Number(maxTime))) {
+    if (maxTime == null || !Number.isFinite(Number(maxTime)) || Number(maxTime) <= 0) {
+      // Stellar maxTime=0 means NO expiry: the envelope can land at
+      // any future time, so absence proves nothing (never FAILED).
       return verdict('UNKNOWN',
-        'not found on ledger and envelope maxTime unknown; cannot distinguish pending from expired');
+        'not found on ledger and envelope maxTime unknown or unbounded (maxTime=0 never expires); cannot distinguish pending from expired');
     }
     if (nowSec > Number(maxTime)) {
       return verdict('FAILED',

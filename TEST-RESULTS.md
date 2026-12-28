@@ -122,7 +122,7 @@ peer interop; fixture E2E is simulation-only
 (docs/archive/X402-LIVE-TESTNET-20261226.md). Unchanged evidence: Rust↔JS
 parity 10,000 vectors, PostgreSQL races 8/32/100/200 clients in
 CI, dual-Horizon and two-VM limits in the historical sections
-below. Video held by Zul; BUIDL not submitted.
+below.
 
 ## Live dual-Horizon + judge testnet E2E — 25 Dec 2026 (historical, superseded by the 5529e69 section above; counts below are that stage's)
 
@@ -142,7 +142,7 @@ payment) -> UNKNOWN investigated by hash (6431138, zero reissues)
 every stage settled only on dual-source proof, and
 `node scripts/verify-judge-e2e.mjs` refetched all 7 recorded
 hashes from both testnet sources PASS
-(docs/STELLAR-END-TO-END-REPORT.md). Video held; BUIDL untouched.
+(docs/STELLAR-END-TO-END-REPORT.md).
 
 ## Operator key rotation/revocation + reviewer package — 25 Dec 2026 (historical, superseded by the 5529e69 section above; counts below are that stage's)
 

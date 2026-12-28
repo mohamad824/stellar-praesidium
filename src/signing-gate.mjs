@@ -269,8 +269,10 @@ function bindStep(step, plan, ctx) {
         // SDK decodes predicates as objects ({before_relative_time:...});
         // only the exact unconditional predicate matches the plan (B4).
         const predOk = pred === 'unconditional' ||
-          (pred && typeof pred === 'object' && Object.keys(pred).length === 1 &&
-           pred.unconditional !== undefined);
+          (pred && typeof pred === 'object' &&
+           (pred.type === 'claimPredicateUnconditional' ||
+            (Object.keys(pred).length === 1 &&
+             pred.unconditional !== undefined)));
         if (!predOk) {
           err(`operation ${i} claimant predicate ${JSON.stringify(pred)} is not the planned unconditional claim`);
         }
@@ -305,6 +307,7 @@ function bindStep(step, plan, ctx) {
     sequenceUsed: String(step.sequenceUsed), envelopeSequence: info.sequence,
     txHash: info.txHash, xdrHash: info.xdrHash, feeStroops: info.feeStroops,
     operations: ops,
+    maxTimeSec: info.timeBounds ? Number(info.timeBounds.maxTime) : null,
   };
   if (boundStep)
     boundStep.txFingerprint = signingTxFingerprint(boundStep, ctx.networkPassphrase);
@@ -384,6 +387,7 @@ function normalizeAuthStep(step, networkPassphrase) {
     txHash: step?.txHash ?? null, xdrHash: step?.xdrHash ?? null,
     feeStroops: step?.feeStroops != null ? String(step.feeStroops) : null,
     operations: step?.operations ?? null,
+    maxTimeSec: step?.maxTimeSec ?? null,
   };
   s.txFingerprint = step?.txFingerprint
     ?? signingTxFingerprint(s, networkPassphrase);
@@ -772,6 +776,10 @@ function prepareConsumption(value, {
       return refuse('AUTHORIZATION_NOT_YET_VALID',
         'signing authorization was issued in the future beyond clock skew; refusing');
     step = record.byXdrHash.get(xdrHash);
+    if (step?.maxTimeSec != null && step.maxTimeSec > 0
+        && nowMs >= step.maxTimeSec * 1000)
+      return refuse('ENVELOPE_EXPIRED',
+        'envelope timebounds have expired; never sign stale XDR — rebuild the plan');
     if (!step)
       return refuse('ENVELOPE_NOT_AUTHORIZED',
         'envelope was not authorized by this gate verdict ' +

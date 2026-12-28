@@ -87,6 +87,13 @@ export function createObligation(input = {}, { nowMs = Date.now() } = {}) {
   const n = normalizeInput(input);
   const canon = canonicalPaymentIntent(n);
   const errors = canon.ok ? [] : [...canon.errors];
+  // One business obligation, one identity: obligationId and
+  // businessReference naming different values would mint two ids
+  // for one reference (memory/file allowed two ALLOWs; PostgreSQL
+  // threw). Refuse the ambiguity in every store.
+  if (input.obligationId != null && input.businessReference != null
+      && String(input.obligationId) !== String(input.businessReference))
+    errors.push('obligationId and businessReference must be identical when both are supplied (one obligation, one identity)');
   if (typeof n.applicationId !== 'string' || !n.applicationId
       || /\s/.test(n.applicationId))
     errors.push('applicationId namespace is required (no spaces)');

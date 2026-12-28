@@ -16,7 +16,7 @@ Demo: https://mohamad824.github.io/stellar-praesidium/
 JS suite: 737 pass / 0 fail / 35 skipped (PostgreSQL suites run in CI).
 
 Judge one-pager: [`docs/JUDGE-GUIDE.md`](docs/JUDGE-GUIDE.md).
-Video held by Zul; everything below is runnable without it.
+Everything below is runnable directly; no video is required.
 
 Browser: https://mohamad824.github.io/stellar-praesidium/ opens with
 a 60-second PROTECT → RECOVER → VERIFY flow

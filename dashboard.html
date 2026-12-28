@@ -551,20 +551,30 @@ document.querySelectorAll('.sidebar nav a[href^="#"], .tabs a').forEach((a) =>
   const toggle = $('sidebar-toggle');
   const backdrop = $('side-backdrop');
   const mobile = () => window.matchMedia('(max-width:860px)').matches;
+  const mainEl = document.querySelector('main');
   const setSidebar = (open) => {
     shell.dataset.sidebar = open ? 'open' : 'closed';
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-label', open ? 'Close sidebar' : 'Open sidebar');
     backdrop.hidden = !(open && mobile());
+    // Mobile drawer: keep keyboard focus out of the content behind
+    // the backdrop while the drawer is open.
+    if (mainEl) mainEl.inert = !!(open && mobile());
   };
   setSidebar(!mobile());
   toggle.addEventListener('click', () => setSidebar(shell.dataset.sidebar !== 'open'));
   backdrop.addEventListener('click', () => setSidebar(false));
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && shell.dataset.sidebar === 'open') { setSidebar(false); toggle.focus(); }
+    // A native dialog owns Escape while open; do not steal focus.
+    if (e.key === 'Escape' && shell.dataset.sidebar === 'open'
+        && mobile() && !document.querySelector('dialog[open]')) {
+      setSidebar(false); toggle.focus();
+    }
   });
   document.querySelectorAll('.sidebar a[href^="#"]').forEach((a) =>
-    a.addEventListener('click', () => { if (mobile()) setSidebar(false); }));
+    a.addEventListener('click', () => {
+      if (mobile()) { setSidebar(false); toggle.focus(); }
+    }));
   window.matchMedia('(max-width:860px)').addEventListener('change', (e) => setSidebar(!e.matches));
 }
 
@@ -578,7 +588,7 @@ function applyTheme(light, persist) {
 }
 function toggleTheme() { applyTheme(document.documentElement.dataset.theme === 'dark', true); }
 applyTheme((() => { try { return localStorage.getItem('praesidium-theme') !== 'dark'; }
-  catch { return false; } })(), false);
+  catch { return true; } })(), false); // light primary even if storage blocked
 $('theme').addEventListener('click', toggleTheme);
 $('theme-2').addEventListener('click', toggleTheme);
 </script>

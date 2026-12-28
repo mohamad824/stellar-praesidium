@@ -143,6 +143,11 @@ export async function fetchLedgerEvidence(hash, {
     operationsComplete: true,
     operations: operations.map(op => ({ type: op.type,
       source: op.source_account ?? null, to: op.to ?? null,
+      // Muxed identity is part of the payment destination/source:
+      // dropping it settled a plain-G reservation with a payment to
+      // a muxed sub-account and stranded muxed reservations.
+      from_muxed: op.from_muxed ?? null, to_muxed: op.to_muxed ?? null,
+      claimants: op.claimants ?? null,
       asset_type: op.asset_type, asset_code: op.asset_code,
       asset_issuer: op.asset_issuer, amount: op.amount })),
   } };

@@ -8,7 +8,7 @@ import { simulatePlan } from './simulator.mjs';
 import { guardPlan, planPayouts, normalizeAssetLabel, planDigest, envelopeDigest, stroopsExact } from './guard.mjs';
 import { resolveNetworkName } from './settlement-evidence.mjs';
 import { validateAssetLabel } from '../validate.mjs';
-import { bindPlanXdr, issueSigningAuthorization } from '../signing-gate.mjs';
+import { bindPlanXdr, issueSigningAuthorization, DEFAULT_SIGNING_AUTHORIZATION_TTL_MS } from '../signing-gate.mjs';
 export function assetFromLabel(label) {
   // Fail closed: an empty/missing label must never silently become
   // native XLM (wrong-asset payment). Only explicit XLM/native is native.
@@ -59,7 +59,7 @@ export function recoveryPlan(diag, { sequences = {}, networkPassphrase = NETWORK
   // the second amount away.
   const claimableTotals = new Map();
   for (const o of failed) if (o.class === 'op_no_destination' && o.destination && o.asset) {
-    const k = `${o.destination}:${o.asset}`;
+    const k = `${o.source ?? diag.source}:${o.destination}:${o.asset}`;
     const cur = claimableTotals.get(k) || { stroops: 0n, count: 0 };
     const st = stroopsExact(o.amount); if (st === null) continue;
     cur.stroops += st; cur.count++;
@@ -68,7 +68,7 @@ export function recoveryPlan(diag, { sequences = {}, networkPassphrase = NETWORK
   const fmt = st => `${st / 10000000n}.${String(st % 10000000n).padStart(7, '0')}`;
   for (const o of failed) {
     if (!o.destination || !o.asset) continue;
-    const key = `${o.class}:${o.destination}:${o.asset}`;
+    const key = `${o.class}:${o.source ?? diag.source}:${o.destination}:${o.asset}`;
     if (seen.has(key)) continue; seen.add(key);
     if (o.class === 'op_no_trust' || o.class === 'op_line_full') {
       emit({ action: o.class === 'op_no_trust' ? 'recipient_adds_trustline' : 'recipient_raises_trustline_limit',
@@ -77,17 +77,17 @@ export function recoveryPlan(diag, { sequences = {}, networkPassphrase = NETWORK
         fallback: 'If the recipient cannot act, the sender can instead park the funds as a claimable balance so value is reserved and claimable later.' },
         seq => buildUnsigned({ networkPassphrase,  source: o.destination, sequence: seq, operations: [S.Operation.changeTrust({ asset: assetFromLabel(o.asset) })] }));
     } else if (o.class === 'op_no_destination') {
-      const total = claimableTotals.get(`${o.destination}:${o.asset}`);
+      const total = claimableTotals.get(`${o.source ?? diag.source}:${o.destination}:${o.asset}`);
       const parkAmount = fmt(total.stroops);
-      emit({ action: 'sender_parks_claimable_for_missing_account', signer: diag.source, signerRole: 'sender/operator',
+      emit({ action: 'sender_parks_claimable_for_missing_account', signer: o.source ?? diag.source, signerRole: 'sender/operator',
         payments: [{ destination: o.destination, asset: o.asset, amount: parkAmount, memo: diag.memo ?? '' }],
         why: `${o.destination} does not exist on-chain. A claimable balance reserves ${parkAmount} ${o.asset} (aggregated from ${total.count} failed payment(s)) for that address without needing the account to exist yet; the recipient claims after creating the account. (For XLM, createAccount with >=1 XLM is the alternative.)` },
-        seq => buildUnsigned({ networkPassphrase,  source: diag.source, sequence: seq, memo: diag.memo,
+        seq => buildUnsigned({ networkPassphrase,  source: o.source ?? diag.source, sequence: seq, memo: diag.memo,
           operations: [S.Operation.createClaimableBalance({ asset: assetFromLabel(o.asset), amount: parkAmount,
             claimants: [new S.Claimant(o.destination, S.Claimant.predicateUnconditional())] })] }));
     } else if (o.class === 'op_underfunded') {
-      step({ action: 'operator_tops_up_sender_before_retry', signer: diag.source, signerRole: 'sender/operator', xdr: null,
-        why: `Sender ${diag.source} cannot cover ${o.amount} ${o.asset} plus reserves. Top up first; blind retries only burn fees. No XDR is issued for the top-up itself because the funding source is the operator's choice.` });
+      step({ action: 'operator_tops_up_sender_before_retry', signer: o.source ?? diag.source, signerRole: 'sender/operator', xdr: null,
+        why: `Sender ${o.source ?? diag.source} cannot cover ${o.amount} ${o.asset} plus reserves. Top up first; blind retries only burn fees. No XDR is issued for the top-up itself because the funding source is the operator's choice.` });
     }
   }
   // Reissue ALLOWLIST (audit 24 Dec 2026): only classes explicitly safe
@@ -96,23 +96,40 @@ export function recoveryPlan(diag, { sequences = {}, networkPassphrase = NETWORK
   // Only classes with an ordered repair step above; op_not_authorized /
   // op_src_no_trust have none, so they ESCALATE to manual review.
   const REISSUE_ALLOWLIST = new Set(['op_no_trust','op_line_full','op_underfunded']);
-  const manualReview = diag.operations.filter(o => o.type === 'payment' &&
+  const manualReview = diag.operations.filter(o =>
+    // Non-payment operations are never reissued by this planner:
+    // a failed or rolled-back one must surface for manual review,
+    // not vanish behind a recipient repair step.
+    o.type !== 'payment' ||
     ((o.class !== 'success' && o.class !== 'op_no_destination' && !REISSUE_ALLOWLIST.has(o.class)) ||
      ((o.class === 'success' || REISSUE_ALLOWLIST.has(o.class)) && !eligiblePayment(o))));
   for (const o of manualReview)
-    step({ action: 'manual_review_required', signer: diag.source, signerRole: 'sender/operator', xdr: null,
-      blocked: eligiblePayment(o)
+    step({ action: 'manual_review_required', signer: o.source ?? diag.source, signerRole: 'sender/operator', xdr: null,
+      blocked: o.type !== 'payment'
+        ? `operation type ${o.type} (class ${o.class}) is not reissued by this planner — manual review required, never silently dropped`
+        : eligiblePayment(o)
         ? `class ${o.class} is not on the reissue allowlist — unknown/ambiguous/unconfirmed failures require manual review, never automatic reissue`
         : `class ${o.class} lacks verified destination/asset/positive amount metadata — manual review, never automatic reissue` });
   const reissueFailed = failed.filter(o => REISSUE_ALLOWLIST.has(o.class) && eligiblePayment(o));
   const reissue = [...healthyPays, ...reissueFailed];
-  for (let i = 0; i < reissue.length; i += 100) {
-    const chunk = reissue.slice(i, i + 100);
-    emit({ action: 'sender_reissues_payments', signer: diag.source, signerRole: 'sender/operator',
-      why: `Re-issues ${chunk.length} payment(s) from the failed transaction (${healthyPays.length} healthy-but-rolled-back, ${reissueFailed.length} previously failed (allowlisted classes only)) after recipient prerequisites above are signed. Original memo preserved. Verify no duplicate settlement in reconciliation before signing.`,
-      payments: chunk.map(o => ({ destination: o.destination, asset: o.asset, amount: o.amount, memo: diag.memo ?? '' })) },
-      seq => buildUnsigned({ networkPassphrase,  source: diag.source, sequence: seq, memo: diag.memo,
-        operations: chunk.map(o => S.Operation.payment({ destination: o.destination, asset: assetFromLabel(o.asset), amount: o.amount })) }));
+  // Group by OPERATION source: reissuing another account's payment
+  // from the transaction source moves the wrong funds and never
+  // settles the original obligation.
+  const bySource = new Map();
+  for (const o of reissue) {
+    const src = o.source ?? diag.source;
+    if (!bySource.has(src)) bySource.set(src, []);
+    bySource.get(src).push(o);
+  }
+  for (const [src, ops] of bySource) {
+    for (let i = 0; i < ops.length; i += 100) {
+      const chunk = ops.slice(i, i + 100);
+      emit({ action: 'sender_reissues_payments', signer: src, signerRole: 'sender/operator',
+        why: `Re-issues ${chunk.length} payment(s) from the failed transaction (${healthyPays.length} healthy-but-rolled-back, ${reissueFailed.length} previously failed (allowlisted classes only)) after recipient prerequisites above are signed. Original memo preserved. Verify no duplicate settlement in reconciliation before signing.`,
+        payments: chunk.map(o => ({ destination: o.destination, asset: o.asset, amount: o.amount, memo: diag.memo ?? '', sender: src })) },
+        seq => buildUnsigned({ networkPassphrase,  source: src, sequence: seq, memo: diag.memo,
+          operations: chunk.map(o => S.Operation.payment({ destination: o.destination, asset: assetFromLabel(o.asset), amount: o.amount })) }));
+    }
   }
   return { hash: diag.hash, memo: diag.memo ?? '', networkPassphrase, generatedFrom: 'mainnet Horizon read-only diagnosis',
     custody: 'none — SettleBack never holds keys and never submits; each XDR is unsigned and must be reviewed + signed by the named signer', steps };
@@ -274,12 +291,25 @@ export function verifyBeforeSigning(plan, { currentSequences = {}, states = {}, 
   let authorization = null;
   if (ok) {
     try {
+      // Authorization must not outlive the reservation or the
+      // envelope: after either expires another reservation/envelope
+      // for the same obligation can legitimately exist, and a stale
+      // authorization signing then is a double-pay path.
+      const issuedAtMs = authorizationNowMs ?? nowSeconds * 1000;
+      let capMs = issuedAtMs + (authorizationTtlMs
+        ?? DEFAULT_SIGNING_AUTHORIZATION_TTL_MS);
+      for (const s of xdrBinding.steps ?? [])
+        if (s.maxTimeSec > 0) capMs = Math.min(capMs, s.maxTimeSec * 1000);
+      for (const id of ids) {
+        const exp = guard?.getReservation(id)?.expiresAt;
+        if (exp && Number.isFinite(Date.parse(exp)))
+          capMs = Math.min(capMs, Date.parse(exp));
+      }
       authorization = issueSigningAuthorization({
         binding: xdrBinding, reservationIds: ids,
         authorizerId: signingAuthorizer?.authorizerId ?? null,
         authorizerPrivateKey: signingAuthorizer?.privateKey ?? null,
-        issuedAtMs: authorizationNowMs ?? nowSeconds * 1000,
-        ...(authorizationTtlMs != null ? { ttlMs: authorizationTtlMs } : {}),
+        issuedAtMs, expiresAtMs: capMs,
       });
     } catch (e) {
       ok = false;
