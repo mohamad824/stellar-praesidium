@@ -22,7 +22,7 @@ Judges do not need this file; start with
 
 Component names from earlier standalone builds appear below only as
 historical engineering provenance. The product surface is one name:
-**Stellar Praesidium** — VALIDATE, PROTECT, RECOVER, VERIFY.
+**Stellar Praesidium** — PROTECT, RECOVER, VERIFY (validation is part of PROTECT).
 
 > **Canonical test count (26 Dec 2026, anchor `c2ac767`, `npm test` re-run): JS 726 pass / 0 fail / 35 skipped; Rust 65 pass / 0 fail.** Any other count anywhere in this repo is a dated historical checkpoint, labelled historical — not the current result.
 
@@ -148,13 +148,13 @@ One product: Stellar Praesidium — PROTECT → RECOVER → VERIFY.
   recovery and reconciliation; every claim mapped to reproducible evidence
   in CLAIMS.md.
 
-One closed loop, one receipt. Praesidium sits beside SDP, wallets and x402
+One closed loop, one receipt. Praesidium sits beside SDP, wallets and signers (x402/MPP archived, not active)
 facilitators; it does not replace them.
 
 **Independent Payment Assurance for the Stellar Ecosystem.**
 **Works with Stellar. Protects what happens around every payment.**
 The ecosystem-native layer (`src/ecosystem.mjs`) complements SDP,
-Stellar RPC/Horizon, the SDK, wallets/signers, and x402/MPP
+Stellar RPC/Horizon, the SDK, and wallets/signers
 facilitators — policy-as-code, cross-system idempotency, independent
 reconciliation, verifiable receipts, and an execution authorization
 gate, without recreating bulk processing, RPC, wallet infrastructure,
@@ -301,7 +301,7 @@ console.log(batch.summary); // { SAFE, WARNING, BLOCKED, UNVERIFIED }
 
 ```mermaid
 flowchart LR
-  CSV --> Validate --> Authorize --> Execute[Execute: unsigned handoff]
+  CSV --> Protect[Protect: validity check] --> Authorize --> Handoff[Unsigned handoff]
   Execute --> Reconcile --> Recover --> Verify[Verify: offline proof]
   Sentinel -. monitors .-> Validate
 ```
@@ -389,7 +389,7 @@ verification and reconciliation after a payout fails or goes
 uncertain. Stellar Praesidium is the combined closed loop above both —
 Protect (validation, anti-duplicate reservation, final gate,
 unsigned handoff) → Recover → Verify (cryptographic receipt) — one loop, one receipt,
-sitting beside SDP, wallets and x402 facilitators rather than
+sitting beside SDP, wallets and signers rather than
 replacing them. Neither predecessor alone covers the uncertain
 middle: GateCheck cannot tell you whether a submitted payout
 settled; SettleBack alone does not stop the duplicate before
@@ -478,7 +478,7 @@ Three gaps closed with real Ed25519 cryptography (`src/operator-auth.mjs`,
   (`verifySignedPolicyWithKeyRegistry`). Regression suite
   `test/p1-deployment-mode.test.mjs`; gap analysis
   [../SECURITY.md](../SECURITY.md).
-- **Persistent Recovery Autopilot:** `PersistentRecoveryAutopilot`
+- **Persistent recovery state (internal RECOVER mechanism; legacy class name):** `PersistentRecoveryAutopilot`
   persists UNKNOWN cases to an atomic, hash-chain-audited state file;
   after a restart, pending cases resume as UNKNOWN/WAIT_NO_RETRY (no
   reissue path exists), terminal outcomes replay idempotently without
@@ -553,21 +553,20 @@ Operator-run only: pilot 0, independent reviewer 0, not production-ready.
   remains 0 until someone else publishes that result.
   Self-serve pilot kit: `node scripts/pilot.mjs` (docs/PILOT-KIT.md) — pilot
   count is still 0.
-- **P3 ecosystem:** adapters in `src/integrations.mjs` — Stellar wallets
-  (Freighter-style sign handoff), Soroban invocation descriptor, x402
-  facilitator mapping plus a live testnet settle through the real
-  OpenZeppelin Channels facilitator (exact v2, 0.1 USDC, ledger
-  6443840, replay refused — docs/X402-LIVE-TESTNET-20261226.md;
-  MPP remains mapping-only), PSP
+- **Ecosystem adapters:** `src/integrations.mjs` — Stellar wallets
+  (Freighter-style sign handoff) and PSP. Archived secondary
+  history, not active integrations: Soroban invocation descriptor,
+  x402 facilitator mapping plus a live testnet settle (exact v2,
+  0.1 USDC, ledger 6443840, replay refused —
+  docs/X402-LIVE-TESTNET-20261226.md; MPP mapping-only),
   batch/webhook mapping, MCP server
   (`bin/praesidium-mcp.mjs`). All unsigned handoffs; Praesidium never signs/submits.
 
 Final competition hardening at anchor `646d028` (operator-run): durable
 signing authorization registry (above), pilot onboarding with structured
 feedback + operator-reported integration-time measurement (pilot 0, no
-feedback or timing data yet — docs/PILOT-KIT.md), and an MPP/x402 audit
-classifying both adapters mapping-only with fixture E2E composition
-(simulation-only; no facilitator/peer interop claimed). Canonical
+feedback or timing data yet — docs/PILOT-KIT.md), and an archived MPP/x402 audit
+(fixture E2E simulation-only; no facilitator/peer interop claimed; not active integrations). Canonical
 workflow: PROTECT → RECOVER → VERIFY
 (authorize/execute-handoff/monitor-reconcile are stages inside
 PROTECT/RECOVER, not a second headline). Evidence numbers: JS suite:
@@ -704,7 +703,7 @@ Out-of-band signing bypassing Praesidium cannot be prevented
   `node scripts/benchmark.mjs cpu --quick` enforces loose p95 regression ceilings in
   the manual/weekly Performance workflow only, never on main CI.
   The live demo (index.html) opens with the same story as a
-  60-second Validate → Execute → Recover → Verify flow computed by
+  60-second PROTECT → RECOVER → VERIFY flow computed by
   the production engine in the browser.
 
 ## Eight questions (submission summary, Fase 6–11)

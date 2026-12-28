@@ -76,7 +76,7 @@ real testnet counterparts S1/S4+S10/S6+S7/S3 in
 ## One transaction, end to end (checkable)
 
 The dashboard guided scenario follows a single payout,
-`seller-1048-june` (250.00 USDC, SIMULATION): VALIDATE (real StrKey
+`seller-1048-june` (250.00 USDC, SIMULATION): PROTECT validity check (real StrKey
 checksum, policy verdict) → PROTECT (same reference resubmitted is
 blocked before signing; a typo'd address fails checksum) → RECOVER
 (outcome UNKNOWN, investigated, never blindly resent) → VERIFY
@@ -120,7 +120,7 @@ nothing is signed, submitted, or settled, and no payment is claimed.
    (`UNKNOWN/not_proven`: binds the decision, claims no settlement).
 8. **Tamper rejected** — forged receipt/bundle/proof/certificate
    INVALID; proof replay = REPLAY.
-9. **Testnet anchor** — existing Soroban anchor read back live
+9. **Archived testnet anchor (secondary history, not a product surface)** — existing Soroban anchor read back live
    (RPC `get/count/has/submitter` + Horizon). Unreachable network or
    `--offline` reports **UNVERIFIED**, never PASS.
 

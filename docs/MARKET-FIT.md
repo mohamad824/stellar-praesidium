@@ -46,7 +46,7 @@ monthly avoided cost = payouts/month × incident rate
 | Payouts/month | 20,000 | 20,000 | 20,000 | ASSUMPTION (mid-size operator) |
 | Duplicate/UNKNOWN incident rate | 0.02% (4/mo) | 0.1% (20/mo) | 0.3% (60/mo) | ASSUMPTION (unmeasured) |
 | Cost per incident (support + manual reconciliation + expected unrecovered duplicate share) | $30 | $75 | $150 | ASSUMPTION (unmeasured) |
-| Avoidable fraction with VALIDATE/PROTECT/RECOVER | 70% | 70% | 70% | ASSUMPTION (pilot measures it) |
+| Avoidable fraction with PROTECT/RECOVER | 70% | 70% | 70% | ASSUMPTION (pilot measures it) |
 | **Monthly avoided cost** | **$84** | **$1,050** | **$6,300** | computed from assumptions |
 | Annual avoided cost | $1,008 | $12,600 | $75,600 | computed from assumptions |
 | Price hypothesis | $299/mo | $299/mo | $299/mo | ASSUMPTION (untested) |

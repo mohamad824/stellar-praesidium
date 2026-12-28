@@ -34,6 +34,6 @@ test network, no real money) · **INDEPENDENTLY VERIFIED** (none yet) ·
 | Signing authorization | signing-gate suites | burn single-use, replay rejected | AUTOMATED TEST | Forms A/B/C scoped in SECURITY |
 | PostgreSQL concurrency | CI postgres suites (32 skipped locally) | exactly one winner | CI | Shared DB, not production HA proof |
 | Multi-instance behavior | CI two-VM 16/16 | duplicate=0, lost sync-acked=0 | CI | Manual promote; no orchestrator proof |
-| Testnet verification | docs/TESTNET-EVIDENCE-10.json, SDP ledger 6434451, x402 ledger 6443840 | hashes/ledgers recorded, Horizon-checkable | TESTNET, operator-run | Not independently reproduced; pilot 0 |
+| Testnet verification | docs/TESTNET-EVIDENCE-10.json, SDP ledger 6434451 (archived secondary: x402 ledger 6443840) | hashes/ledgers recorded, Horizon-checkable | TESTNET, operator-run | Not independently reproduced; pilot 0 |
 
 | Batch safety gate / timeline / reconciliation / exception queue / audit export | Implemented + unit-tested (`test/batch-assurance.test.mjs`); duplicate excess from ledger attributes without obligationId; memo type+value bound (JS+Rust fixtures); CSV tamper fails by regeneration; PostgreSQL exception queue + batch integration EXECUTED markers required in CI PostgreSQL job (`scripts/batch-integration.mjs`, recorded REAL TESTNET ledger 6471202, not re-fetched) | SIMULATION/CI + recorded testnet evidence only; no pilot, no independent validation |

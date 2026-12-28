@@ -180,12 +180,12 @@ pilot, an audit, or production traffic. JS suite grew 308 → 336
   (replay returns the same result, different payload = 409).
   `test/p1-dual-shared-tenant-idempotency.test.mjs`,
   [INNOVATION-HARDENING.md](INNOVATION-HARDENING.md).
-- **P2:** Critical-path benchmark, one command
-  (`node scripts/benchmark.mjs cpu --write`, p50/p95/p99 + throughput, environment
-  recorded; operator-run synthetic fixtures, not a production SLO)
-  and the 60-second judge demo flow (Validate → Execute duplicate
-  rejected → Recover UNKNOWN → Verify) on the demo page and in
-  `npm run demo:60`. [BENCHMARKS.md](BENCHMARKS.md).
+- **Judge demo:** the 60-second PROTECT (duplicate rejected) →
+  RECOVER (UNKNOWN held) → VERIFY flow on the demo page and in
+  `npm run demo:60`. Archived internal benchmark tooling
+  (`node scripts/benchmark.mjs cpu --write`, operator-run synthetic
+  fixtures, not a production SLO or product surface):
+  [BENCHMARKS.md](BENCHMARKS.md).
 - **Physical multi-host chaos:** two separate GitHub Actions runner
   VMs (different boot_id and egress IP), PostgreSQL primary/standby
   over cloudflared tunnels, partition both ways, primary SIGKILL +
@@ -460,7 +460,7 @@ command, and full output — including deviations you consider minor.
 2. **No-signing claim.** Search the product path for signing/key
    material (e.g. `grep -RInE 'sign|secret|Keypair' src bin rust/src`
    and read every hit in context). Expected: unsigned XDR handoff
-   only; adapters (wallet/Soroban/x402/PSP/MCP) are descriptors and
+   only; adapters (wallet/PSP/MCP; archived Soroban/x402 descriptors) are descriptors and
    handoffs, never submission. Test fixtures may contain dummy
    values; product code must not handle real keys.
 3. **Bare-hash settlement is test-only.** Confirm the production

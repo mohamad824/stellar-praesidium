@@ -1,7 +1,7 @@
 {
   "kind": "stellar-praesidium/evidence-manifest",
-  "generatedAt": "2026-12-28T01:10:57.405Z",
-  "generatedFromCommit": "3a8d1b7fe7a092600ecdcf16837b60f00a2776db",
+  "generatedAt": "2026-12-28T01:21:47.479Z",
+  "generatedFromCommit": "380b687c5e2e089f1172a5da21fd96b5970a0c5d",
   "validation": "operator-run",
   "pilot": 0,
   "independentReviewer": 0,
@@ -279,8 +279,8 @@
     },
     {
       "path": "docs/STELLAR-END-TO-END-REPORT.md",
-      "sha256": "5157b89e7640a2c9e0c1b2fd602bf49101966b6609e5f0629aa6b57f20d176c7",
-      "bytes": 6039,
+      "sha256": "c574bcd1a1d5b869b1f284d3681df7b49c1cf4c06dc8f1bd5a3491cd9a4eb492",
+      "bytes": 6055,
       "classification": "REAL TESTNET",
       "validation": "operator-run",
       "commit": "269fdfd",

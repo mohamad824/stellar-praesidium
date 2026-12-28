@@ -73,7 +73,7 @@ const client = new PraesidiumClient();
 ```
 
 See [INTEGRATION.md](INTEGRATION.md) for where Praesidium sits beside
-SDP, wallets, Horizon/RPC, Soroban anchoring, and x402 — and where it
+SDP, wallets, signers, and Horizon/RPC — and where it (Soroban anchoring and x402 are archived, not active integrations)
 stops. Production/multi-operator deployment requires explicit strict
 configuration and PostgreSQL; see [SECURITY.md](SECURITY.md).
 

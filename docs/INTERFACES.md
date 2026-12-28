@@ -227,7 +227,7 @@ pages are presentation of the same code, not a separate trusted
 service; a served page can be modified by its host — verify from a
 clean clone for independent assurance.
 
-### Ecosystem adapters (`src/integrations.mjs`)
+### Ecosystem adapters (`src/integrations.mjs`; Soroban/x402 archived, not active integrations)
 
 All unsigned handoffs: `walletAdapter({signTransaction,
 networkPassphrase})` (consumes the live one-time authorization for the
@@ -311,7 +311,7 @@ schema creation is idempotent and advisory-lock serialized.
 - **Stellar SDK** (`@stellar/stellar-sdk` 17.4.0): XDR parse/build,
   StrKey, network passphrases, Soroban RPC in deploy script only.
   `axios` pinned via npm override — review on SDK upgrades.
-- **Soroban anchor contract** (`contracts/praesidium-anchor/`, soroban-sdk
+- **Archived Soroban anchor contract** (not an active product surface; `contracts/praesidium-anchor/`, soroban-sdk
   26, **testnet only**): `__constructor(submitter)`,
   `anchor(submitter, evidence_hash: BytesN<32>, network: Symbol) ->
   AnchorRecord` (first-write-wins, duplicate/zero-hash/unauthorized

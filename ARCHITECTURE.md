@@ -9,7 +9,7 @@ duplicate and unauthorized payment execution; unsigned handoff) →
 RECOVER (resolve uncertain and failed payments safely) → VERIFY (prove
 payment outcomes with verifiable evidence). Internal
 modules below map into these three pillars; internal names are unchanged. Praesidium sits
-beside SDP, wallets and x402 facilitators; it does not replace them.
+beside SDP, wallets and signers; it does not replace them.
 No custody, no keys, no signing, no submission anywhere in Praesidium.
 
 **In plain language:** Praesidium checks a payout before it is signed,
@@ -26,16 +26,16 @@ built and tested, including its honest boundaries.
 
 ```mermaid
 flowchart TD
-    OP[Operator / PSP / SDP / x402 facilitator] -->|payout + stable idempotency key| VAL
+    OP[Operator / PSP / SDP] -->|payout + stable idempotency key| VAL
     subgraph PRAESIDIUM[Stellar Praesidium — no custody, no keys]
-        VAL[Praesidium Validate<br/>GateCheck engine<br/>GO / RISKY / WILL FAIL + unsigned repair]
+        VAL[PROTECT — validity check<br/>GO / RISKY / WILL FAIL + unsigned repair]
         RES[Duplicate Guard reservation<br/>sender + idempotency_key<br/>PostgreSQL UNIQUE arbiter]
         GATE[Final gate verifyBeforeSigning<br/>sequence freshness + simulation<br/>+ reservation binding + XDR binding]
         AUTH[One-time signing authorization A/B/C<br/>envelope burned on consume]
         DET[Monitor / detector<br/>NOT_SUBMITTED SUBMITTED PENDING<br/>CONFIRMED FAILED UNKNOWN]
-        REC[Praesidium Recover<br/>SettleBack engine: diagnose per op<br/>staged repair verification<br/>unsigned recovery plan]
+        REC[RECOVER<br/>diagnose per op<br/>staged repair verification<br/>unsigned recovery plan]
         RECON[Reconciliation<br/>expected vs on-chain one-to-one]
-        VER[Praesidium Verify<br/>receipt: SHA-256 integrity<br/>+ replay registry]
+        VER[VERIFY<br/>receipt: SHA-256 integrity<br/>+ replay registry]
         VAL --> RES --> GATE --> AUTH
         DET -->|FAILED only| REC
         REC -->|reissue-eligible, fresh evidence| RES
@@ -53,15 +53,15 @@ ASCII fallback (same flow):
 
 ```
 operator payout (+ idempotency key)
-  -> Praesidium Validate (GateCheck): GO/RISKY/WILL FAIL + unsigned repair
+  -> PROTECT validity check: GO/RISKY/WILL FAIL + unsigned repair
   -> Duplicate Guard reservation (sender+key; PostgreSQL UNIQUE)
   -> Final gate: sequence freshness + simulation + reservation binding
                  + XDR-to-plan binding under pinned network
   -> one-time signing authorization, forms A/B/C below (envelope burned on consume)
   -> human signer / wallet OUTSIDE Praesidium signs + submits
   -> Monitor: NOT_SUBMITTED/SUBMITTED/PENDING/CONFIRMED/FAILED/UNKNOWN
-       CONFIRMED -> reconcile -> Praesidium Verify receipt
-       FAILED    -> Praesidium Recover (diagnose, staged repair verification,
+       CONFIRMED -> reconcile -> VERIFY receipt
+       FAILED    -> RECOVER (diagnose, staged repair verification,
                     unsigned plan) -> reserve -> final gate -> signer
        UNKNOWN/PENDING -> hold, investigate; NEVER reissue
 ```
@@ -70,16 +70,15 @@ operator payout (+ idempotency key)
 
 | Module | Decision | Rust kernel (authoritative) | JS transport |
 |---|---|---|---|
-| VALIDATE — Praesidium Validate | preflight verdict + unsigned repair | `rust/src/verdict.rs` aggregation | `stellar-gatecheck@2.1.7`, `src/praesidium.mjs` |
-| PROTECT — Praesidium Execute (unsigned handoff) | reservation + final gate | `rust/src/guard.rs`, `gate.rs`, `pg_store.rs` | `src/engines/guard.mjs`, `planner.mjs`, `src/signing-gate.mjs` (XDR byte binding), `src/integrations.mjs` wallet adapter |
-| RECOVER — Praesidium Recover | diagnosis, staged repair verification, recovery plan, reconciliation | `rust/src/diagnosis.rs`, `recovery.rs`, `settlement.rs`, `submission.rs` | `src/engines/root-cause.mjs`, `recovery-verification.mjs`, `submission-state.mjs`, `reconciler.mjs`, `detector.mjs` |
-| VERIFY — Praesidium Verify | receipt integrity + replay | `rust/src/receipt.rs`, `evidence.rs` | `src/evidence-receipt.mjs` |
+| PROTECT (validity check + unsigned handoff; validation is part of PROTECT, not a pillar, and the handoff is not execution) | preflight verdict + unsigned repair, reservation + final gate | `rust/src/verdict.rs` aggregation, `rust/src/guard.rs`, `gate.rs`, `pg_store.rs` | `src/engines/guard.mjs`, `planner.mjs`, `src/signing-gate.mjs` (XDR byte binding), `src/integrations.mjs` wallet adapter |
+| RECOVER | diagnosis, staged repair verification, recovery plan, reconciliation | `rust/src/diagnosis.rs`, `recovery.rs`, `settlement.rs`, `submission.rs` | `src/engines/root-cause.mjs`, `recovery-verification.mjs`, `submission-state.mjs`, `reconciler.mjs`, `detector.mjs` |
+| VERIFY | receipt integrity + replay | `rust/src/receipt.rs`, `evidence.rs` | `src/evidence-receipt.mjs` |
 
 Surfaces: SDK `src/index.mjs`, CLI `bin/praesidium.mjs`, MCP stdio
 `bin/praesidium-mcp.mjs` (read/decision tools only), REST `src/rest.mjs`
 (decision/read only, no sign/submit route), demo `src/demo.mjs`
-(simulated fixtures, labelled), benchmarks `src/internal/benchmark.mjs`
-(local, not production capacity).
+(simulated fixtures, labelled), archived benchmark tooling `src/internal/benchmark.mjs`
+(internal only, not a product surface or production capacity).
 
 ## Execution paths — exactly what runs where
 
@@ -171,10 +170,10 @@ ledger evidence, revalidated immediately before reissue.
    [TEST-RESULTS.md](TEST-RESULTS.md) and
    [docs/INDEPENDENT-VALIDATION.json](docs/INDEPENDENT-VALIDATION.json).
 
-## TOP5 modules + diagram
+## Internal modules mapped to the three pillars (diagram)
 ```mermaid
 flowchart LR
-  V[Validate assurance] --> E[Execute reserve+gate unsigned]
+  V[PROTECT validity check] --> E[PROTECT reserve+gate unsigned handoff]
   E --> M[Monitor polling] --> R[Recover restart-resumable]
   R --> VF[Verify hash chain + portal]
   E -. operator signs outside .-> L[(Stellar ledger / Horizon)]
@@ -209,7 +208,7 @@ hashchain-store, simulator12; Rust assurance.rs parity mirror.
 **Independent Payment Assurance for the Stellar Ecosystem — Works
 with Stellar. Protects what happens around every payment.**
 `src/ecosystem.mjs` sits beside SDP, Stellar RPC/Horizon, the SDK,
-wallets/signers, and x402/MPP facilitators without recreating bulk
+wallets/signers without recreating bulk (x402/MPP are archived, not active integrations)
 processing, RPC, wallet infrastructure, submission, or SDP
 retry/channel-account management. Components, each with a documented
 API: policy-as-code engine (`evaluatePolicy`), cross-system

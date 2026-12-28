@@ -11,13 +11,11 @@ validation: operator-run
 
 **Payment Assurance Infrastructure — Secure Every Payment. Recover Every Failure.**
 
-GateCheck + SettleBack = Stellar Praesidium. Praesidium Validate (GateCheck
-engine) → Praesidium Execute (unsigned handoff) → Praesidium Recover
-(SettleBack engine) → Praesidium Verify (cryptographic evidence).
-
-> GateCheck and SettleBack are historical engine names, not separate active
-> products. The one product is Stellar Praesidium — PROTECT → RECOVER →
-> VERIFY, with validation as the first step inside Protect.
+The one product is Stellar Praesidium — **PROTECT → RECOVER → VERIFY**.
+Validation is the first step inside PROTECT, not a separate pillar.
+Praesidium only ever emits an unsigned handoff; it is not an executor
+or payment processor and never signs or submits. (GateCheck and
+SettleBack are historical engine names, not separate active products.)
 
 
 **In plain language:** Praesidium never holds keys, never signs, and
@@ -25,7 +23,7 @@ never sends payments. When it cannot prove a payment is safe, it
 refuses rather than guesses. The detail below shows exactly where
 those boundaries are tested — and where they stop.
 
-Status, stated plainly (synchronized 26 Dec 2026 to `c2ac767`):
+Status, stated plainly (synchronized 28 Dec 2026 to `c2ac767`):
 **no security audit, no independent reviewer, no independent
 validation, customer pilot 0, traction 0, not production-ready.**
 Production high availability does not exist yet: an automated failover controller (fencing epoch, quorum, split-brain protection) is tested in-process plus a durable PostgreSQL fencing authority in CI, but no real multi-host orchestrator deployment exists, so production promotion remains an operator/orchestrator responsibility and the two-VM chaos evidence is not HA. Pilot 0, independent reviewer 0, security audit 0.
@@ -38,8 +36,8 @@ environment is never presented as evidence from another.
 |---|---|---|
 | In-process | Logic/durability on one VM (SQLite, child-process SIGKILL) | judge-ready-9 crash/restore, in-process concurrency ladder 1/8/32/100/200, benchmark |
 | PostgreSQL CI | Concurrency/failover against real PostgreSQL in GitHub Actions | PostgreSQL multi-process races 8/32/100/200 clients, multihost chaos, two-VM physical chaos |
-| Simulation | Behaviour under injected faults/fixtures, labelled SIMULATION | simulated disk-full ENOSPC (simulation, not physical disk validation), operator pilot sim, MPP fixtures |
-| Testnet | Real Stellar testnet execution/ledger evidence | operator:100, SDP 7.2.0 ledger 6434451, x402 settle ledger 6443840, Soroban anchor |
+| Simulation | Behaviour under injected faults/fixtures, labelled SIMULATION | simulated disk-full ENOSPC (simulation, not physical disk validation), operator pilot sim (archived MPP fixtures are historical simulation only) |
+| Testnet | Real Stellar testnet execution/ledger evidence | operator:100, SDP 7.2.0 ledger 6434451 (archived secondary history: x402 settle ledger 6443840, Soroban anchor — not active product surfaces) |
 
 Concurrency evidence is reported separately by environment and the
 two results are not interchangeable: the in-process ladder
@@ -53,24 +51,27 @@ Failure-scenario PASS values are computed from actual results (record
 counts, hash-chain verification, duplicate/lost counters) — never set
 manually. A tampered or truncated restore fails verification.
 
-Current tested surfaces include the P0 authenticated surfaces
-(Ed25519-signed proof certificates, authenticated approval/policy,
-persistent recovery autopilot), the P1 surfaces (dual-Horizon
-corroboration, shared signing-burn registry, REST tenant isolation,
-Idempotency-Key enforcement), the P2 critical-path benchmarks and
-60-second demo flow (operator-run, synthetic fixtures — not a
-production SLO), the operator key rotation/revocation registry
+Current tested surfaces include the authenticated surfaces
+(Ed25519-signed proof certificates, authenticated approval/policy —
+an internal PROTECT mechanism), dual-Horizon corroboration (an
+internal RECOVER/VERIFY implementation detail), the shared
+signing-burn registry, REST tenant isolation, Idempotency-Key
+enforcement, and the 60-second demo flow (operator-run, synthetic
+fixtures — not a production SLO). Archived surfaces (recovery
+autopilot, automatic failover, x402, MPP, Soroban anchoring, ROI,
+analytics, benchmarks) are not active product surfaces and are not
+claimed as tested product capability; see docs/REMOVAL-REPORT.md. the operator key rotation/revocation registry
 (`src/operator-key-registry.mjs`, append-only hash-chained, pinned
 admin key, proof of possession; operator-run ceremony drill with
 ephemeral keys run 25 Dec 2026, not a production ceremony), and one
 physical two-VM chaos PASS (run 51739053477, verdict 16/16, limits
 below). An earlier historical checkpoint (`5529e69`, 25 Dec 2026)
 added the durable signing authorization registry and the pilot
-feedback/timing kit (pilot 0, no data yet); since then x402 has a
-live testnet facilitator settle (OpenZeppelin Channels, ledger
-6443840, 26 Dec 2026), while MPP remains mapping-only (fixture E2E
-is simulation-only, no wire protocol/facilitator/peer interop
-claimed). Operator-run at the current anchor `c2ac767`: JS suite:
+feedback/timing kit (pilot 0, no data yet). Archived secondary
+history, not active integration: an x402 live testnet facilitator
+settle (OpenZeppelin Channels, ledger 6443840, 26 Dec 2026) and
+MPP mapping-only fixtures (simulation-only, no wire
+protocol/facilitator/peer interop claimed). Operator-run at the current anchor `c2ac767`: JS suite:
 726 pass / 0 fail / 35 skipped, Rust 65/0, demo:60 4/4, judge
 8 PASS / 1 UNVERIFIED / 0 FAIL (TEST-RESULTS.md; the earlier
 clean-clone run at `2c23fd5` was 336/0/18 and is recorded there as
@@ -345,12 +346,13 @@ needs cold custody; the registry does not itself call the on-chain
 ceremony); operator-run ceremony drill with ephemeral keys run
 25 Dec 2026 (19/19, testnet-anchored;
 SECURITY.md) — mechanism + drill,
-not a production ceremony, operator-run. The P0 persistent recovery autopilot
-(`src/persistent-recovery.mjs`) keeps an atomic, hash-chained state
-file: after a restart, pending cases resume UNKNOWN/WAIT_NO_RETRY
-with no reissue path, and tampering with the state file fails
-closed. It is single-writer; multi-process recovery belongs in the
-PostgreSQL repository.
+not a production ceremony, operator-run. The persistent recovery state mechanism inside RECOVER
+(`src/persistent-recovery.mjs`; legacy class name retained in code)
+keeps an atomic, hash-chained state file: after a restart, pending
+cases resume UNKNOWN/WAIT_NO_RETRY with no reissue path, and
+tampering with the state file fails closed. It never executes or
+resubmits payments autonomously. It is single-writer; multi-process
+recovery belongs in the PostgreSQL repository.
 Settlement is proven from the ledger (successful tx + exactly
 matching operation + bound index + exact memo), never from a bare
 hash or an operator/facilitator claim. In dual-Horizon mode
@@ -380,15 +382,14 @@ was decided and bound, not that a payment settled.
   payload is 409; idempotency records are in-memory, with the
   guard as the post-restart backstop). This is still not
   production auth — put a real gateway in front.
-- Benchmarks/demo (P2): `node scripts/benchmark.mjs cpu` measures critical paths
-  (validate, reserve race, signing gate, signed certificate,
-  approval/policy, persistent recovery, dual-Horizon logic, REST
-  reserve handler, evidence verify) with p50/p95/p99 on synthetic
-  fixtures in one process, and the demo page runs a 60-second
-  Validate → Execute → Recover → Verify live-engine flow. Neither
-  is a security control, a capacity claim, or an SLO.
-- Adapters (wallet, Soroban descriptor, x402, PSP) are unsigned
-  handoffs. A facilitator/PSP success claim is not ledger proof.
+- Demo: the demo page runs the 60-second PROTECT → RECOVER →
+  VERIFY live-engine flow. Archived benchmark tooling
+  (`node scripts/benchmark.mjs cpu`, internal only) measures
+  critical paths on synthetic fixtures in one process. Neither is
+  a security control, a capacity claim, or an SLO.
+- Adapters (wallet, PSP; archived Soroban/x402 descriptors) are
+  unsigned handoffs. A facilitator/PSP success claim is not ledger
+  proof.
 
 ## Reporting a vulnerability
 

@@ -39,10 +39,10 @@ pilot count at 0.
 | Measurement | How | Why it matters |
 |---|---|---|
 | Integration time | Wall-clock from clone to first gated payout | Falsifies/confirms the 2-hour claim |
-| Payouts gated | Count through VALIDATE/PROTECT | Denominator for every rate |
+| Payouts gated | Count through PROTECT | Denominator for every rate |
 | Duplicates blocked | PROTECT refusals on real retries | Direct loss avoided |
 | UNKNOWNs resolved | RECOVER outcomes by hash, time to resolution | Support cost avoided |
-| WILL_FAIL caught pre-signing | VALIDATE verdicts vs on-chain outcome | Batch failure avoided |
+| WILL_FAIL caught pre-signing | PROTECT validity verdicts vs on-chain outcome | Batch failure avoided |
 | False blocks | Legitimate payouts refused, operator-adjudicated | The cost side; >1% fails the pilot |
 | Incident cost baseline | Operator's own support/reconciliation minutes per incident | Replaces MARKET-FIT assumptions with measured C |
 | Willingness-to-pay | Direct price-hypothesis question after results | Demand evidence, stated as stated-preference |

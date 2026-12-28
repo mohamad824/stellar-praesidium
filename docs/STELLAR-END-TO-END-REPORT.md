@@ -20,7 +20,7 @@ Provenance/hashes of the sources: docs/EVIDENCE-MANIFEST.json
 
 ## The four stages on a real ledger
 
-- **VALIDATE** — preflight verdicts recorded before signing
+- **PROTECT (validity check)** — preflight verdicts recorded before signing
   (GO / WILL_FAIL scenarios below; GO is not a guarantee).
 - **PROTECT** — duplicate retry rejected under the same
   sender + idempotency key with no second transaction.
