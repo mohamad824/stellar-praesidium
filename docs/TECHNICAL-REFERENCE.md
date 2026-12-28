@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 88d30c9
+commit: 8a29af7
 timestamp: 2026-12-28T14:05:00+07:00
 reproduction: npm ci && npm run demo:60 && npm test && node scripts/docs-consistency.mjs
-result: technical detail moved from README 26 Dec 2026; JS 776 pass / 0 fail / 35 skipped operator-run; pilot 0, no independent reviewer
+result: technical detail moved from README 26 Dec 2026; JS 783 pass / 0 fail / 35 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
@@ -24,7 +24,7 @@ Component names from earlier standalone builds appear below only as
 historical engineering provenance. The product surface is one name:
 **Stellar Praesidium** — PROTECT, RECOVER, VERIFY (validation is part of PROTECT).
 
-> **Canonical test count (26 Dec 2026, anchor `88d30c9`, `npm test` re-run): JS 776 pass / 0 fail / 35 skipped; Rust 65 pass / 0 fail.** Any other count anywhere in this repo is a dated historical checkpoint, labelled historical — not the current result.
+> **Canonical test count (26 Dec 2026, anchor `8a29af7`, `npm test` re-run): JS 783 pass / 0 fail / 35 skipped; Rust 65 pass / 0 fail.** Any other count anywhere in this repo is a dated historical checkpoint, labelled historical — not the current result.
 
 **The one demo — one problem, one flow, one proof:**
 *Problem:* a marketplace payout times out; the operator cannot tell whether
@@ -196,7 +196,7 @@ Account/Horizon evidence there is labelled **local simulation**
 submitted, or settled on any network); the real testnet
 counterparts (S1, S4/S10, S6/S7, S3) are referenced, not contacted:
 `docs/TESTNET-EVIDENCE-10.json` (a slow Horizon in live paths degrades
-to `HORIZON_UNAVAILABLE_STALE`, never to substituted data). Current headline: JS suite: 776 pass / 0 fail / 35 skipped
+to `HORIZON_UNAVAILABLE_STALE`, never to substituted data). Current headline: JS suite: 783 pass / 0 fail / 35 skipped
 (PostgreSQL suites skip locally without a server and run in CI).
 
 `node scripts/judge-60.mjs` (`scripts/judge-60.mjs`) runs the 9-scenario judge
@@ -538,7 +538,7 @@ Operator-run only: pilot 0, independent reviewer 0, not production-ready.
   risks incl. async-replication data-loss window) and
   docs/INDEPENDENT-VALIDATION.md and machine-readable
   docs/INDEPENDENT-VALIDATION.json — **no independent reviewer yet**.
-  Latest operator-run results: JS suite: 776 pass / 0 fail / 35 skipped
+  Latest operator-run results: JS suite: 783 pass / 0 fail / 35 skipped
   locally (PostgreSQL suites skip without a server; see
   TEST-RESULTS.md), Rust kernel 65/65 (57/57 at `f6191f9` is historical), fmt/clippy clean;
   PostgreSQL
@@ -546,7 +546,7 @@ Operator-run only: pilot 0, independent reviewer 0, not production-ready.
   (TEST-RESULTS.md). Reviewer package ready for an independent
   party — one command after clone + `npm ci`:
   `PRAESIDIUM_REVIEWER="<your name/handle>" npm run validate` (expected:
-  demo:60 4/4 PASS, JS suite: 776 pass / 0 fail / 35 skipped,
+  demo:60 4/4 PASS, JS suite: 783 pass / 0 fail / 35 skipped,
   Rust 65 pass / 0 fail, exit 0, `validation-report.json` written);
   fill in docs/REVIEWER-RESULT-TEMPLATE.md and follow its
   publication checklist, pass or fail. Independent reviewer
@@ -570,7 +570,7 @@ feedback or timing data yet — docs/PILOT-KIT.md), and an archived MPP/x402 aud
 workflow: PROTECT → RECOVER → VERIFY
 (authorize/execute-handoff/monitor-reconcile are stages inside
 PROTECT/RECOVER, not a second headline). Evidence numbers: JS suite:
-776 pass / 0 fail / 35 skipped, Rust 65 pass / 0 fail, Rust↔JS parity
+783 pass / 0 fail / 35 skipped, Rust 65 pass / 0 fail, Rust↔JS parity
 10,000 vectors, PostgreSQL races 8/32/100/200 clients in CI.
 
 ## Relation to the two submitted entries

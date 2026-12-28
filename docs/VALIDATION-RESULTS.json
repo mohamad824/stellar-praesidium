@@ -1,13 +1,13 @@
 {
   "kind": "stellar-praesidium/validation-results",
-  "generatedAt": "2026-12-28T07:22:21.101Z",
-  "commit": "88d30c90e1cdaafc3ef7da679e45b49ece9908ca",
+  "generatedAt": "2026-12-28T08:05:13.394Z",
+  "commit": "8a29af759ec651ab60d353238b3de2bb844aa2a2",
   "runner": "project operator (NOT an independent reviewer)",
   "note": "Aggregated from committed evidence. Author/CI evidence is not external validation; external, pilot, and production stay NOT_PROVEN until real evidence exists. Publish pass or fail.",
   "categories": {
     "author": {
       "status": "PROVEN_OPERATOR_RUN",
-      "jsSuiteExpectedPass": 776,
+      "jsSuiteExpectedPass": 783,
       "evidence": [
         "TEST-RESULTS.md",
         "docs/INDEPENDENT-VALIDATION.json",
