@@ -2,7 +2,7 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: b7b49af
+commit: af40e05
 timestamp: 2026-12-28
 reproduction: npm run demo:channels
 result: merged market-need evidence, verdict, ROI and commercial hypotheses, assumption-labelled; pilot 0, no independent reviewer, willingness-to-pay unmeasured
