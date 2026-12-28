@@ -56,3 +56,9 @@ export { BATCH_ENTRY_RESULTS, TIMELINE_STATUSES,
   PostgresExceptionQueue, POSTGRES_EXCEPTION_QUEUE_SCHEMA_SQL,
   auditCsv, exportAuditEvidence, verifyAuditEvidence }
   from './batch-assurance.mjs';
+// Adoption without integration: local-only shadow replay of an
+// operator's own historical attempts through the real guard.
+// Operator-supplied data; not a pilot, pilot stays 0.
+export { SHADOW_REPLAY_LABEL, parseShadowReplayCsv, runShadowReplay,
+  shadowReplayReportHash, verifyShadowReplayReport,
+  formatShadowReplayMarkdown } from './shadow-replay.mjs';

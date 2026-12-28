@@ -9,7 +9,7 @@ import { PraesidiumClient, runNecessityExperiment,
   verifyEvidencePassport } from '../src/obligation.mjs';
 import { calculateRoi, PRICING_STATUS } from '../src/internal/commercial.mjs';
 import { parsePilotDatasetCsv, runPilotDataset,
-  verifyPilotDatasetReport } from '../src/internal/pilot-dataset.mjs';
+  verifyPilotDatasetReport } from '../src/shadow-replay.mjs';
 
 const rows = [];
 const check = (rubric, claim, ok, detail) =>

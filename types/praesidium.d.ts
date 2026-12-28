@@ -457,3 +457,25 @@ export const POSTGRES_EXCEPTION_QUEUE_SCHEMA_SQL: string;
 export function auditCsv(...args: any[]): any;
 export function exportAuditEvidence(...args: any[]): any;
 export function verifyAuditEvidence(...args: any[]): any;
+
+export const SHADOW_REPLAY_LABEL: string;
+export interface ShadowReplayRow { obligationId: string; channel: string;
+  payer: string; beneficiary: string; amount: string; asset: string;
+  outcome: string | null; }
+export interface ShadowReplayReport { kind: string; version: number;
+  generatedAt: string; label: string; mode: string; dataResidency: string;
+  pilot: 0; custody: string; signed: boolean; submitted: boolean;
+  rows: number; obligations: number;
+  before: Record<string, number>;
+  after: Record<string, number> & { decisions: Array<{ obligationId: string;
+    channel: string; amount: string; decision: string }> };
+  delta: { duplicateExecutionsPrevented: number; note: string };
+  reportHash: string; }
+export function parseShadowReplayCsv(text: string): ShadowReplayRow[];
+export function runShadowReplay(rows: Array<ShadowReplayRow | Record<string, string>>,
+  opts?: { tenantId?: string; applicationId?: string;
+    now?: () => Date }): ShadowReplayReport;
+export function shadowReplayReportHash(report: ShadowReplayReport): string;
+export function verifyShadowReplayReport(report: ShadowReplayReport):
+  { ok: boolean; code: string; authenticity?: string };
+export function formatShadowReplayMarkdown(report: ShadowReplayReport): string;

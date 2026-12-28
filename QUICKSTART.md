@@ -57,7 +57,7 @@ Replay your own payout attempts before/after the guard and get a
 hash-sealed report you can check:
 
 ```bash
-node scripts/pilot-dataset.mjs --csv docs/examples/pilot-dataset-sample.csv  # internal tooling, not product API
+node scripts/pilot-dataset.mjs --csv docs/examples/pilot-dataset-sample.csv  # shadow replay CLI; same core API as dashboard panel
 node scripts/judge-scorecard.mjs   # internal tooling: rubric claims checked live, offline
 ```
 

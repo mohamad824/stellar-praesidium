@@ -85,7 +85,7 @@ Necessity experiment (SIMULATION, machine-readable JSON):
 - archived, no npm alias — `bash scripts/verify-testnet-anchor.sh` (weekly workflow calls it directly)
 - internal, no npm alias — `node scripts/pilot.mjs`
 - internal, no npm alias — `node scripts/self-service-pilot.mjs`
-- `node scripts/pilot-dataset.mjs` — internal tooling only (operator dataset before/after replay, hash-sealed report); not a product surface
+- `node scripts/pilot-dataset.mjs` — shadow replay CLI over the core `src/shadow-replay.mjs` API (operator dataset before/after replay, hash-sealed report; dashboard panel runs the same code locally in the browser)
 - archived, no npm alias — `node scripts/testnet-pilot.mjs`
 - archived, no npm alias — `node scripts/verify-pilot-evidence.mjs`
 - `node scripts/operator-pilot-sim.mjs` — optional, no npm alias

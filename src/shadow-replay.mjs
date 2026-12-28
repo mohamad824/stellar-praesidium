@@ -1,4 +1,6 @@
-// Self-service pilot on the operator's OWN payout-attempt dataset.
+// Shadow replay on the operator's OWN payout-attempt dataset.
+// Core, browser-safe, local-only: rows are parsed and replayed in
+// the caller's process/browser; nothing is uploaded or stored.
 //
 // The operator supplies their historical payout attempts (CSV or JSON):
 // one row per execution attempt, in the order they happened. The same
@@ -6,7 +8,7 @@
 // executes, duplicates and conflicts included) and AFTER (through the
 // real PraesidiumClient obligation guard: one ALLOW per obligation,
 // DUPLICATE/CONFLICT blocked, UNKNOWN held). The report is hash-sealed
-// so it can be checked later (verifyPilotDatasetReport).
+// so it can be checked later (verifyShadowReplayReport).
 //
 // Honesty rules: this is a replay of operator-supplied rows, labelled
 // OPERATOR-SUPPLIED DATA. It is not a pilot, not a customer, and the
@@ -15,14 +17,16 @@
 // duplicateLossProbability assumption in the ROI engine. Pilot count
 // stays 0 until a real operator gates a real payout. No custody, no
 // keys (secret keys in rows are refused), nothing signed/submitted.
-import { PraesidiumClient } from '../obligation.mjs';
-import { sha256Hex } from '../sha256.mjs';
-import { stroopsExact } from '../engines/guard.mjs';
+import { PraesidiumClient } from './obligation.mjs';
+import { sha256Hex } from './sha256.mjs';
+import { amountStroops as stroopsExact } from './cross-channel-intent.mjs';
 
-export const PILOT_DATASET_LABEL =
-  'OPERATOR-SUPPLIED DATA replay (before vs after Praesidium guard); '
-  + 'not a pilot, not a customer, blocked exposure is not realized '
-  + 'savings; pilot 0 until a real operator gates a real payout';
+export const SHADOW_REPLAY_LABEL =
+  'OPERATOR-SUPPLIED DATA shadow replay, local-only (before vs after '
+  + 'Praesidium guard); not a pilot, not a customer, blocked exposure '
+  + 'is not realized savings; pilot 0 until a real operator gates a '
+  + 'real payout';
+export const PILOT_DATASET_LABEL = SHADOW_REPLAY_LABEL;
 
 const SECRET_RE = /^S[A-Z2-7]{55}$/;
 const COLUMNS = ['obligation_id', 'channel', 'payer', 'beneficiary',
@@ -67,7 +71,7 @@ export function normalizeDatasetRow(row = {}, where = 'row') {
 
 // Minimal CSV reader (header required, quoted fields, CRLF tolerated).
 // Unknown columns are refused fail-closed rather than silently dropped.
-export function parsePilotDatasetCsv(text) {
+export function parseShadowReplayCsv(text) {
   const rows = [];
   let row = [], field = '', quoted = false;
   const src = String(text ?? '');
@@ -109,7 +113,6 @@ export function parsePilotDatasetCsv(text) {
   return out;
 }
 
-const r2 = (n) => Math.round(n * 100) / 100;
 const termsKey = (r) => [r.payer, r.beneficiary, r.asset,
   stroopsExact(r.amount)?.toString() ?? 'invalid'].join('|');
 // Monetary sums accumulate in exact stroops (BigInt); converted to a
@@ -119,7 +122,7 @@ const stroopsToNumber = st => Number(
 
 /** Replay operator rows before/after. Deterministic; same rows in,
  *  same report out (generatedAt aside, excluded from the hash). */
-export function runPilotDataset(rows, { tenantId = 'operator-pilot',
+export function runShadowReplay(rows, { tenantId = 'operator-pilot',
   applicationId = 'payouts', now = () => new Date() } = {}) {
   if (!Array.isArray(rows) || !rows.length)
     throw new Error('dataset is empty — supply at least one payout attempt row');
@@ -190,17 +193,19 @@ export function runPilotDataset(rows, { tenantId = 'operator-pilot',
       after.blockedDuplicateExposure += stroopsExact(r.amount) ?? 0n;
     }
   }
+  // Monetary fields stay stroop-exact: rounding to 2 decimals here
+  // would erase sub-cent exposure (1 stroop reported as 0).
   for (const o of [before, after])
-    for (const k of Object.keys(o)) {
-      if (typeof o[k] === 'bigint') o[k] = r2(stroopsToNumber(o[k]));
-      else if (typeof o[k] === 'number') o[k] = r2(o[k]);
-    }
+    for (const k of Object.keys(o))
+      if (typeof o[k] === 'bigint') o[k] = stroopsToNumber(o[k]);
 
   const report = {
     kind: 'stellar-praesidium-self-service-pilot-dataset-report',
     version: 1,
     generatedAt: now().toISOString(),
-    label: PILOT_DATASET_LABEL,
+    label: SHADOW_REPLAY_LABEL,
+    mode: 'shadow-replay-local',
+    dataResidency: 'local-only — rows never uploaded or stored by Praesidium',
     pilot: 0, custody: 'none', signed: false, submitted: false,
     rows: normalized.length,
     obligations: new Set(normalized.map(r => r.obligationId)).size,
@@ -213,33 +218,33 @@ export function runPilotDataset(rows, { tenantId = 'operator-pilot',
         + 'assumption (see calculateRoi)',
     },
   };
-  report.reportHash = pilotDatasetReportHash(report);
+  report.reportHash = shadowReplayReportHash(report);
   return report;
 }
 
-export function pilotDatasetReportHash(report) {
+export function shadowReplayReportHash(report) {
   const { generatedAt, reportHash, ...core } = report;
   return sha256Hex(JSON.stringify(core));
 }
 
 /** Recompute the seal; any edited number breaks it. Integrity only —
  *  it does not prove the rows were real (AUTHENTICITY_UNVERIFIED). */
-export function verifyPilotDatasetReport(report) {
+export function verifyShadowReplayReport(report) {
   if (!report || report.kind
       !== 'stellar-praesidium-self-service-pilot-dataset-report')
     return { ok: false, code: 'UNKNOWN_REPORT_KIND' };
   const ok = typeof report.reportHash === 'string'
-    && pilotDatasetReportHash(report) === report.reportHash;
+    && shadowReplayReportHash(report) === report.reportHash;
   return { ok, code: ok ? 'INTEGRITY_VERIFIED' : 'HASH_MISMATCH',
     authenticity: 'AUTHENTICITY_UNVERIFIED — hash proves the report '
       + 'was not edited after generation, not that the supplied rows '
       + 'were real payouts' };
 }
 
-export function formatPilotDatasetMarkdown(report) {
+export function formatShadowReplayMarkdown(report) {
   const b = report.before, a = report.after;
   return [
-    '# Self-service pilot — your dataset, before vs after',
+    '# Shadow replay — your dataset, before vs after (local-only)',
     '',
     `Generated: ${report.generatedAt} · Rows: ${report.rows} · `
       + `Obligations: ${report.obligations}`,
@@ -262,8 +267,15 @@ export function formatPilotDatasetMarkdown(report) {
     report.delta.note + '.',
     '',
     `Report hash (integrity seal): \`${report.reportHash}\` — verify `
-      + 'with verifyPilotDatasetReport(). Authenticity of the supplied '
+      + 'with verifyShadowReplayReport(). Authenticity of the supplied '
       + 'rows is AUTHENTICITY_UNVERIFIED.',
     '',
   ].join('\n');
 }
+
+// Backwards-compatible aliases (pre-promotion internal names).
+export const parsePilotDatasetCsv = parseShadowReplayCsv;
+export const runPilotDataset = runShadowReplay;
+export const pilotDatasetReportHash = shadowReplayReportHash;
+export const verifyPilotDatasetReport = verifyShadowReplayReport;
+export const formatPilotDatasetMarkdown = formatShadowReplayMarkdown;

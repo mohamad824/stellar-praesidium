@@ -22,6 +22,7 @@
 <a href="#verify">Payment Activity</a>
 <a href="#recovery">Exceptions</a>
 <a href="#batch">Reconciliation</a>
+<a href="#shadow-replay">Shadow Replay</a>
 <p class="side-group">Evidence</p>
 <a href="#payment-evidence">Evidence Timeline</a>
 <a href="evidence.html">Audit Records</a>
@@ -164,6 +165,36 @@ against shared PostgreSQL in CI: <code>npm run demo:postgres:channels</code>).</
 <button class="btn" type="button" id="attack-run">Run all five attacks</button>
 </div>
 <div id="attack-result" aria-live="polite"><div class="empty">Not run yet — press the button and watch the gate decide.</div></div>
+</div>
+
+<div class="engine-panel" id="shadow-replay">
+<p><span class="env">OPERATOR-SUPPLIED DATA · LOCAL-ONLY</span></p>
+<h3>Shadow replay: test Praesidium on your own payout history</h3>
+<p class="lede">No integration, no account, no upload. Paste or open a CSV of
+your historical payout attempts — one row per attempt, in order — and the
+production guard replays it <b>in this browser tab only</b>: before (every
+attempt executes) vs after (one ALLOW per obligation, duplicates and
+conflicts blocked, UNKNOWN held). Your rows are never sent anywhere and
+never stored. This is <b>not a pilot</b> and blocked exposure is not
+realized savings; pilot stays 0 until a real operator gates a real payout.
+Secret keys are refused. The prefilled rows are a labelled sample.</p>
+<label class="f" for="shadow-csv">Payout attempts CSV (obligation_id,payer,beneficiary,amount required; channel,asset,outcome optional)</label>
+<textarea id="shadow-csv" rows="7" spellcheck="false" aria-describedby="shadow-hint">obligation_id,channel,payer,beneficiary,amount,asset,outcome
+seller-1048-june,api,GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF,GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC6PV,250,XLM,unknown
+seller-1048-june,worker-retry,GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF,GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC6PV,250,XLM,
+seller-1048-june,manual-retry,GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF,GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC6PV,500,XLM,
+seller-1049-june,api,GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF,GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC6PV,120,XLM,settled
+seller-1049-june,worker-retry,GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF,GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC6PV,120,XLM,</textarea>
+<p class="hint" id="shadow-hint">Sample data above is SIMULATION. Replace it with your own rows to replay your history locally.</p>
+<div class="engine-actions">
+<button class="btn" type="button" id="shadow-run">Run shadow replay locally</button>
+<label class="btn alt" for="shadow-file">Open CSV file…</label>
+<input type="file" id="shadow-file" accept=".csv,text/csv" hidden>
+<button class="btn alt" type="button" id="shadow-download-json" disabled>Download sealed report (JSON)</button>
+<button class="btn alt" type="button" id="shadow-download-md" disabled>Download report (Markdown)</button>
+<button class="btn alt" type="button" id="shadow-clear">Clear my rows</button>
+</div>
+<div id="shadow-result" aria-live="polite"><div class="empty">Not run yet — the sample or your rows stay in this tab.</div></div>
 </div>
 </section>
 
@@ -371,6 +402,7 @@ Pilot 0 · independent reviewer 0 · no security audit yet.</footer>
 import { DEMO_PAYMENTS, summarize, DEMO_RECIPIENT, STATUS_META,
   filterPayments, escapeHtml as esc, investigateHorizonTransaction, runDemoScenario, runJudgeDemo, runAttackTheGate, JUDGE_DEMO_STATUSES, JUDGE_DEMO_STATUS_LABELS, CANONICAL_PAYMENT, validateBackendUrl, renderBackendPaymentsHtml, validatePaymentInput, createEngineDemoSession, ENGINE_DEMO_LABEL }
   from './assets/payment-demo.mjs';
+import { parseShadowReplayCsv, runShadowReplay, verifyShadowReplayReport, formatShadowReplayMarkdown } from './src/shadow-replay.mjs';
 const $ = (id) => document.getElementById(id);
 const statusHtml = (st) => `<span class="status ${STATUS_META[st].tone}">${STATUS_META[st].label}</span>`;
 
@@ -679,6 +711,61 @@ $('attack-run').addEventListener('click', async () => {
   } catch (e) {
     $('attack-result').innerHTML = `<div class="card"><p><span class="status bad">Attack panel error</span></p><p>${esc(e.message)}</p></div>`;
   } finally { btn.disabled = false; }
+});
+
+
+// Shadow replay: operator rows parsed + replayed locally by the
+// production guard. No fetch, no storage — rows never leave the tab.
+let shadowReport = null;
+const shadowDownload = (name, text, type) => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; a.click(); URL.revokeObjectURL(a.href);
+};
+$('shadow-run').addEventListener('click', () => {
+  const out = $('shadow-result');
+  try {
+    shadowReport = runShadowReplay(parseShadowReplayCsv($('shadow-csv').value));
+    const r = shadowReport, b = r.before, a = r.after;
+    const seal = verifyShadowReplayReport(r);
+    $('shadow-download-json').disabled = false;
+    $('shadow-download-md').disabled = false;
+    out.innerHTML = `<p><span class="status ${seal.ok ? 'ok' : 'bad'}">${seal.ok ? 'Report sealed · integrity verified' : 'Seal INVALID'}</span>
+      <span class="env">OPERATOR-SUPPLIED DATA · LOCAL-ONLY · NOT A PILOT</span></p>
+      <div class="ops-grid">
+      <div class="card ops-card"><div class="ops-n">${esc(b.attempts)}</div><div class="ops-l">Attempts replayed (${esc(r.obligations)} obligations)</div></div>
+      <div class="card ops-card"><div class="ops-n">${esc(b.duplicateExecutions)}</div><div class="ops-l">Duplicate executions before (exposure ${esc(b.duplicateExposure)})</div></div>
+      <div class="card ops-card"><div class="ops-n">${esc(a.allowed)}</div><div class="ops-l">Allowed after — one per obligation</div></div>
+      <div class="card ops-card"><div class="ops-n">${esc(a.duplicatesBlocked + a.unknownRetriesBlocked)}</div><div class="ops-l">Blocked after (exposure stopped ${esc(a.blockedDuplicateExposure)}, not savings)</div></div>
+      <div class="card ops-card"><div class="ops-n">${esc(a.conflicts)}</div><div class="ops-l">CONFLICT held for review</div></div>
+      <div class="card ops-card"><div class="ops-n">${esc(a.unknownHeld)}</div><div class="ops-l">UNKNOWN held, retry blocked</div></div>
+      </div>
+      <ol class="engine-log">${a.decisions.slice(0, 20).map((d) => `<li><span class="decision">${esc(d.decision)}</span> <b>${esc(d.obligationId)}</b> <span class="hint">${esc(d.channel)} · ${esc(d.amount)}</span></li>`).join('')}</ol>
+      ${a.decisions.length > 20 ? `<p class="hint">First 20 of ${esc(a.decisions.length)} decisions shown; full list in the downloaded report.</p>` : ''}
+      <p class="hint">${esc(r.label)}. Report hash <span class="mono">${esc(r.reportHash.slice(0, 16))}…</span> · authenticity of supplied rows: AUTHENTICITY_UNVERIFIED.</p>`;
+  } catch (e) {
+    shadowReport = null;
+    $('shadow-download-json').disabled = true;
+    $('shadow-download-md').disabled = true;
+    out.innerHTML = `<div class="card"><p><span class="status bad">Replay refused</span></p><p>${esc(e.message)}</p></div>`;
+  }
+});
+$('shadow-file').addEventListener('change', async (e) => {
+  const f = e.target.files?.[0]; if (!f) return;
+  $('shadow-csv').value = await f.text(); // read locally, never uploaded
+  $('shadow-result').innerHTML = '<div class="empty">File loaded into this tab only — press Run shadow replay.</div>';
+});
+$('shadow-download-json').addEventListener('click', () => {
+  if (shadowReport) shadowDownload('praesidium-shadow-replay.json', JSON.stringify(shadowReport, null, 2) + '\n', 'application/json');
+});
+$('shadow-download-md').addEventListener('click', () => {
+  if (shadowReport) shadowDownload('praesidium-shadow-replay.md', formatShadowReplayMarkdown(shadowReport), 'text/markdown');
+});
+$('shadow-clear').addEventListener('click', () => {
+  $('shadow-csv').value = ''; shadowReport = null;
+  $('shadow-download-json').disabled = true;
+  $('shadow-download-md').disabled = true;
+  $('shadow-result').innerHTML = '<div class="empty">Rows cleared from this tab. Nothing was uploaded or stored.</div>';
 });
 
 // Operations summary + status chart, computed from engine-generated

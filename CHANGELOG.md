@@ -4,6 +4,21 @@ Five most recent updates. Full history: git log. Product workflow
 throughout: **PROTECT → RECOVER → VERIFY**. Pilot 0, independent
 reviewer 0, not production-ready.
 
+## 28 Dec 2026 — Shadow replay promoted to core, local-only in browser
+Adoption without integration: the operator-dataset replay moved out
+of internal tooling (`src/internal/pilot-dataset.mjs` deleted) into
+core `src/shadow-replay.mjs` — browser-safe, public typed API
+(`parseShadowReplayCsv` / `runShadowReplay` /
+`verifyShadowReplayReport`). New dashboard **Shadow replay** panel:
+paste or open your own payout-attempt CSV and the production guard
+replays it in the browser tab only (no upload, no storage, secret
+keys refused), before vs after, sealed JSON/Markdown report
+downloadable. Operator-supplied data, not a pilot; blocked exposure
+is not savings; pilot 0. Bug fixed on the way: monetary exposure no
+longer rounds to 2 decimals (1 stroop was reported as 0).
+JS 776 pass / 0 fail / 35 skipped; Rust 65. Pilot 0, reviewer 0,
+audit 0, WTP unmeasured — unchanged.
+
 ## 28 Dec 2026 — Judge path unified on core engine; attack panel; honest market fit
 Every judge surface now decides through the same core cross-channel
 engine: `npm run demo:60` stage 2 is `PraesidiumClient.evaluateAttempt`
@@ -69,11 +84,3 @@ left sidebar. The three-line hamburger at top-left opens/closes the
 sidebar on desktop and mobile (mobile: drawer + backdrop, starts
 closed; Esc/backdrop/link closes). Light theme remains primary.
 JS 737 pass / 0 fail / 35 skipped; Rust 65.
-
-## 28 Dec 2026 — Enterprise dashboard: Tier 1 dominant, Tier 2 support
-Sidebar (Core/Operations/Evidence/System) + topbar tabs; three large
-Tier 1 PROTECT/RECOVER/VERIFY panels; Tier 2 operational support cards;
-operations summary and status chart computed from the labelled demo
-dataset (SIMULATION, no production analytics claimed). Light theme
-remains primary. Presentation only.
-JS 736 pass / 0 fail / 35 skipped; Rust 65.

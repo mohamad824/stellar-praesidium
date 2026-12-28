@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { calculateRoi, roiSensitivity } from '../src/internal/commercial.mjs';
 import { parsePilotDatasetCsv, runPilotDataset,
-  verifyPilotDatasetReport } from '../src/internal/pilot-dataset.mjs';
+  verifyPilotDatasetReport } from '../src/shadow-replay.mjs';
 import { authorizeEnterpriseAction, retentionDecision,
   applyRetentionPolicy, ENTERPRISE_READINESS } from '../src/internal/enterprise.mjs';
 import { signWebhookPayload, verifyWebhookSignature }
