@@ -4,6 +4,14 @@ Five most recent updates. Full history: git log. Product workflow
 throughout: **PROTECT → RECOVER → VERIFY**. Pilot 0, independent
 reviewer 0, not production-ready.
 
+## 28 Dec 2026 — Professional UI/UX redesign
+Concise hero ("Protect Every Stellar Payout."), one primary CTA
+(Explore Live Demo), three benefit cards, compact nav with clear
+active state, Payment Evidence page with its own identity and
+separated REAL TESTNET / DEMO SIMULATION labels, shared light/dark
+theme across design-system pages. Presentation only; no logic change.
+JS 733 pass / 0 fail / 35 skipped; Rust 65.
+
 ## 28 Dec 2026 — One judge reading path, cross-channel demo perfected
 README and INDEX now state the identical seven-document judge path
 in the same order. `npm run demo:channels` shows one payout arriving
@@ -30,10 +38,4 @@ security documents retained. Index: `docs/INDEX.md`.
 Dead dashboard interaction and browser module-graph failures fixed;
 zero horizontal overflow at 360/390/768/1280 px on all pages;
 accessibility pass (skip links, 44 px targets, progressbar ARIA).
-
-## 28 Dec 2026 — Batch assurance inside the three pillars
-Batch safety gate (PROTECT), evidence timeline and exception queue
-(RECOVER), batch reconciliation and audit export (VERIFY), with
-duplicate detection without ledger obligation ids, CSV hash binding,
-typed memo binding, and a PostgreSQL-persistent exception queue.
 
