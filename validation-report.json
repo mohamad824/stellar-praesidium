@@ -1,6 +1,6 @@
 {
   "kind": "stellar-praesidium/validation-run",
-  "commit": "18aca80b51aca8b7c011fe63369d2217e8c509a8",
+  "commit": "2bd26b3b51aca8b7c011fe63369d2217e8c509a8",
   "commitMeaning": "commit is the exact HEAD this run executed on (the code anchor when run at the anchor). Documentation HEAD may later be a docs-only sync commit citing this anchor; the counts in this report belong to commit, not to any later docs commit.",
   "at": "2026-12-28T00:02:48.907Z",
   "reviewer": "UNSET — set PRAESIDIUM_REVIEWER to your name/handle before publishing",
