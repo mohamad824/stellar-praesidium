@@ -29,7 +29,7 @@ test('dashboard imports production engine, outcomes computed live', () => {
     `${canon[1]} pass \\/ 0 fail \\/ ${canon[2]} skipped`));
   assert.match(html, /Pilot <b>0<\/b>/);
   assert.match(html, /Never Lose Track of a/);
-  assert.match(html, /Demo scenario: a 500-payment payout/);
+  assert.match(html, /Demo scenario: 1,000 payouts through the guard/);
   assert.match(html, /SIMULATED scenario/);
 });
 test('portal uses production verifier + sample downloads', () => {
@@ -37,7 +37,7 @@ test('portal uses production verifier + sample downloads', () => {
   assert.match(html, /from '\.\/src\/verifier\.mjs'/);
   assert.match(html, /verifyEvidence\(/);
   assert.match(html, /sample-receipt\.json/);
-  assert.match(html, /VERIFIED \/ INVALID \/ INCOMPLETE \/ EXPIRED \/ UNVERIFIED/);
+  assert.match(html, /VERIFIED \/ UNANCHORED \/ INVALID \/ INCOMPLETE \/ EXPIRED \/ UNVERIFIED/);
   assert.match(html, /not proof of payment/);
 });
 test('evidence page fetches committed evidence, verifier-checked', () => {

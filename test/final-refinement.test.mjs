@@ -7,7 +7,7 @@ test('dashboard sidebar: Tier 1 core dominant, Tier 2 grouped below',()=>{
   // on the dashboard only; other pages keep the compact nav.
   const d=read('dashboard.html');
   const nav=d.match(/<nav aria-label="Primary">([\s\S]*?)<\/nav>/)[1];
-  for(const x of ['>Overview<','>Protect<','>Recover<','>Verify<','Payment Activity','Exceptions','Reconciliation','Evidence Timeline','Audit Records','Integrations','Settings']) assert.ok(nav.includes(x),x);
+  for(const x of ['>Overview<','>Protect<','>Recover<','>Verify<','Payment Activity','Exceptions','Reconciliation','Evidence Timeline','Evidence Records','Integrations','Settings']) assert.ok(nav.includes(x),x);
   assert.ok(nav.indexOf('>Protect<') < nav.indexOf('Payment Activity'),'Tier 1 before Tier 2');
   assert.match(nav,/Primary/); assert.match(nav,/Secondary/);
   for(const id of ['id="overview"','id="protect"','id="recovery"','id="verify"']) assert.ok(d.includes(id),id);

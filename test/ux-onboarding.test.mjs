@@ -30,7 +30,7 @@ test('ux onboarding: start page is the first door from landing page and README',
   // Final remediation: hero carries exactly two primary CTAs; the
   // plain-language guide moved to "More ways in" below the hero, still
   // linked before the live demo there.
-  assert.ok(!hero.includes('start.html') && hero.includes('Explore Live Demo'),
+  assert.ok(!hero.includes('start.html') && hero.includes('Explore guided demo'),
     'hero must keep only the two primary CTAs');
   assert.ok(index.indexOf('start.html') !== -1 && index.indexOf('start.html') < index.indexOf('live.html'),
     'plain-language guide must be linked before the live demo');

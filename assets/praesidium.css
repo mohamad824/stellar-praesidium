@@ -133,6 +133,7 @@ footer{margin-top:44px;color:var(--mut);font-size:13.5px;border-top:1px solid va
 html[data-theme="dark"]{color-scheme:dark}
 html{scroll-behavior:smooth}
 section[id],h2[id],main[id],.engine-panel[id]{scroll-margin-top:128px}
+@media(max-width:640px){section[id],h2[id],main[id],.engine-panel[id]{scroll-margin-top:190px}}
 .brand{min-height:44px}
 summary{min-height:44px;display:flex;align-items:center}
 input[type=text],input[type=number],input[type=url],input[type=password],select,textarea{min-height:44px;font-size:16px}
@@ -209,7 +210,7 @@ code{overflow-wrap:anywhere}
 .warn{color:var(--warn)} .bad{color:var(--bad)} .ok{color:var(--acc)}
 .GO,.VERIFIED{color:var(--acc);font-weight:700}
 .WILL_FAIL,.INVALID{color:var(--bad);font-weight:700}
-.UNKNOWN,.INCOMPLETE,.EXPIRED,.UNVERIFIED{color:var(--warn);font-weight:700}
+.UNKNOWN,.INCOMPLETE,.EXPIRED,.UNVERIFIED,.UNANCHORED{color:var(--warn);font-weight:700}
 .honest{border:1px solid var(--warn);background:var(--surface-2);border-radius:14px;
   padding:16px 18px;line-height:1.6;color:var(--mut)}
 main button:not(.theme-btn):not(.btn):not(.choice){font-size:15px;padding:11px 18px;

@@ -29,11 +29,11 @@
 <code>src/verifier.mjs</code> — nothing uploaded, no trust in this app.
 Accepts evidence bundles, JSONL, hash-chain exports, testnet evidence
 documents and single receipts. Result is one of
-<b>VERIFIED / INVALID / INCOMPLETE / EXPIRED / UNVERIFIED</b> with head
+<b>VERIFIED / UNANCHORED / INVALID / INCOMPLETE / EXPIRED / UNVERIFIED</b> with head
 hash, binding, ledger-evidence links and network.
 <b>An internal receipt is not proof of payment</b> — check each ledger
 hash independently on Horizon/explorer. Tamper with any field and
-verification fails. Note: the downloadable samples are historical —
+verification fails. <b>UNANCHORED</b> means the chain is internally consistent but no externally pinned head was supplied, so origin is unproven — paste the anchored head above to upgrade it. Note: the downloadable samples are historical —
 after their evidence-freshness window the portal honestly reports
 <b>EXPIRED</b> (integrity intact, evidence stale); tampering flips
 them to <b>INVALID</b>.</p>

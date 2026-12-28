@@ -96,11 +96,14 @@ try {
     <td>${s.binding?.ledger ?? s.ledger ?? '—'}</td>
     <td>${esc(s.binding?.reservationId || '—')}</td>
     <td>${s.settlementProven ? 'proven' : esc(s.verdict || s.outcome || '')}</td></tr>`).join('');
-  out.innerHTML = `<p>Testnet evidence: <b>${r.status}</b>, head
+  out.innerHTML = `<p>Testnet evidence: chain integrity <b>${r.status}</b>
+    against the document's own head — <b>UNANCHORED</b> without an
+    externally pinned head (paste the anchored head in the
+    <a href="verify.html">verification portal</a> to anchor it), head
     <code>${esc(r.headHash)}</code>, ${doc10.summary.provenSettlements}
     proven settlements, all reservation-bound:
     ${doc10.summary.allSettlementsReservationBound}.
-    Sample bundle: <b>${rb.status}</b> at export time.</p>
+    Sample bundle: <b>${rb.status}</b> at export time (UNANCHORED means integrity intact but no external head was pinned — not a failure, and not proof of origin).</p>
     <div class="tablewrap" tabindex="0" role="region" aria-label="Testnet evidence table"><table><caption>Recorded testnet evidence scenarios</caption><tr><th scope="col">Scenario</th><th scope="col">Kind</th><th scope="col">Tx</th><th scope="col">Ledger</th>
     <th scope="col">Reservation</th><th scope="col">Outcome</th></tr>${rows}</table></div>`;
 } catch (e) {

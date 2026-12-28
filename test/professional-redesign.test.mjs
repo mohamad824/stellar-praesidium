@@ -6,7 +6,7 @@ test('redesign: concise hero, one primary CTA, three benefit cards', () => {
   const html = read('index.html');
   assert.match(html, /<h1>Protect Every Stellar Payout\.<\/h1>/);
   assert.match(html, /Prevent duplicate payouts, handle uncertain outcomes safely, and verify settlement with Stellar ledger evidence\./);
-  assert.ok(html.indexOf('Explore Live Demo') < html.indexOf('How It Works'));
+  assert.ok(html.indexOf('Explore guided demo') < html.indexOf('How It Works'));
   for (const b of ['Prevent duplicate execution.', 'Recover uncertain payment outcomes.', 'Verify actual settlement.'])
     assert.ok(html.includes(b), b);
   assert.ok(!html.includes('radial-gradient(2px'), 'no starfield decoration');

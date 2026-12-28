@@ -158,7 +158,7 @@ test('UI contrast, drawer focus, labels, skip link, keyboard tables', () => {
   const index = read('index.html');
   assert.ok(!/\.stage\{[^}]*opacity:\.55/.test(index),
     'inactive stage text must meet AA contrast');
-  assert.match(index, /Explore Live Demo \(Simulation\)/);
+  assert.match(index, /Explore guided demo \(Simulation\)/);
   const dash = read('dashboard.html');
   assert.match(dash, /mainEl\.inert/);
   assert.match(dash, /dialog\[open\]/);

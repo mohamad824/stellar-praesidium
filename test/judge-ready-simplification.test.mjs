@@ -12,7 +12,7 @@ test('landing: one headline, supporting line, three benefits, two CTAs', () => {
   for (const b of ['Prevent duplicate execution.', 'Recover uncertain payment outcomes.',
     'Verify actual settlement.'])
     assert.ok(s.includes(b), `benefit: ${b}`);
-  assert.ok(s.indexOf('Explore Live Demo') < s.indexOf('How It Works'));
+  assert.ok(s.indexOf('Explore guided demo') < s.indexOf('How It Works'));
 });
 
 test('dashboard: decision labels and six-step guided demo', () => {

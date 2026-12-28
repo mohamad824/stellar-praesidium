@@ -26,7 +26,7 @@
 <a href="#shadow-replay">Shadow Replay</a>
 <p class="side-group">Evidence</p>
 <a href="#payment-evidence">Evidence Timeline</a>
-<a href="evidence.html">Audit Records</a>
+<a href="evidence.html">Evidence Records</a>
 <p class="side-group">System</p>
 <a href="#integrations">Integrations</a>
 <a href="#settings">Settings</a>
@@ -227,11 +227,11 @@ workflow held the disposable testnet key, signed, and submitted.</p></details>
 <div class="stages" id="stages">
 <div class="stage active" data-stage="protect"><div class="n">1</div><h3>Protect Payments</h3><p>Check the payment is safe, then reserve it once — a duplicate is blocked before signing, with the reason shown.</p></div>
 <div class="stage" data-stage="recover"><div class="n">2</div><h3>Recover Payments</h3><p>Investigate uncertain outcomes from ledger evidence. An UNKNOWN payment is never blindly resent.</p></div>
-<div class="stage" data-stage="verify"><div class="n">3</div><h3>Verify Settlement</h3><p>Prove settlement with verifiable Stellar ledger evidence and a signed receipt anyone can check.</p></div>
+<div class="stage" data-stage="verify"><div class="n">3</div><h3>Verify Settlement</h3><p>Prove settlement with verifiable Stellar ledger evidence and a hash-chained receipt anyone can check.</p></div>
 </div></section>
 
 <section aria-labelledby="batch"><h2 id="batch">Batch payouts, same three pillars <span class="env">SIMULATION</span></h2>
-<p class="hint">One operational workflow: import a payout batch → review safety results (<b>READY / BLOCKED / REVIEW</b>, blocked payments shown first with reasons) → inspect protected obligations → monitor unresolved (UNKNOWN) payments, never blindly resent → reconcile against ledger settlements → export verified evidence (JSON + CSV). Batch safety is PROTECT, the evidence timeline and exception queue are RECOVER, reconciliation and audit export are VERIFY — no extra product, no extra dashboard.</p>
+<p class="hint"><b>Core module + CI, not operable in this static demo</b> (no import/export controls here; run it via <code>src/batch-assurance.mjs</code> and <code>scripts/batch-integration.mjs</code>). The workflow it implements: import a payout batch → review safety results (<b>READY / BLOCKED / REVIEW</b>, blocked payments shown first with reasons) → inspect protected obligations → monitor unresolved (UNKNOWN) payments, never blindly resent → reconcile against ledger settlements → export verified evidence (JSON + CSV). Batch safety is PROTECT, the evidence timeline and exception queue are RECOVER, reconciliation and audit export are VERIFY — no extra product, no extra dashboard.</p>
 </section>
 
 <section aria-labelledby="pay" id="protect"><h2 id="pay">Protect Payments — try a payment safely <span class="env">REAL ENGINE · SIMULATION payment — no money moves</span></h2>
@@ -291,7 +291,7 @@ workflow held the disposable testnet key, signed, and submitted.</p></details>
 <section aria-labelledby="tier2-h"><p class="tier-kicker"><span class="tier-badge secondary">Secondary features</span> Tier 2 — Operational Support</p>
 <h2 id="tier2-h" class="tier-title">Support that strengthens the core</h2>
 <div class="tier2-grid">
-<div class="card"><h3>Payment Operations</h3><p class="hint">Batch safety gate (READY / BLOCKED / REVIEW), payment activity, exception queue, and reconciliation — implemented in the core module, shown in simulation above.</p><p><a href="#batch">Batch &amp; reconciliation →</a> · <a href="#recovery">Exceptions →</a></p></div>
+<div class="card"><h3>Payment Operations</h3><p class="hint">Batch safety gate (READY / BLOCKED / REVIEW), payment activity, exception queue, and reconciliation — implemented in the core module and CI-tested; described, not operable, in this static demo.</p><p><a href="#batch">Batch &amp; reconciliation →</a> · <a href="#recovery">Exceptions →</a></p></div>
 <div class="card"><h3>Evidence &amp; Audit</h3><p class="hint">Evidence timeline, receipt inspection, and hash-sealed JSON/CSV audit export that detects tampering.</p><p><a href="#payment-evidence">Evidence timeline →</a> · <a href="verify.html">Verify a receipt →</a></p></div>
 <div class="card"><h3>Operational Insights</h3><p class="hint">Status counts from the demo dataset only (above). No production analytics exist yet — pilot 0, so none are claimed.</p><p><a href="#ops-h">Demo status counts →</a></p></div>
 </div></section>
@@ -789,12 +789,14 @@ $('shadow-clear').addEventListener('click', () => {
 function syncNavFromHash() {
   const hash = location.hash || '#overview';
   let label = 'Overview';
+  let currentSet = false;
   document.querySelectorAll('.sidebar nav a[href^="#"], .tabs a')
     .forEach((x) => {
-      const active = x.getAttribute('href') === hash;
+      const active = x.getAttribute('href') === hash && !currentSet;
       if (active) {
+        currentSet = true;
         x.setAttribute('aria-current', 'page');
-        if (label === 'Overview') label = x.textContent.trim();
+        label = x.textContent.trim();
       } else x.removeAttribute('aria-current');
     });
   const crumb = $('crumb');
