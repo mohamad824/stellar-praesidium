@@ -79,7 +79,7 @@
     "testResults": "TEST-RESULTS.md",
     "threatModel": "THREAT-MODEL.md"
   },
-  "generatedAt": "2026-12-27T23:36:03Z",
+  "generatedAt": "2026-12-28T12:46:00Z",
   "generatedBy": "project operator (NOT an independent reviewer)",
   "honestStatus": {
     "customerPilot": 0,
@@ -106,7 +106,7 @@
     "dual-Horizon: two distinct-origin sources must agree exactly, disagreement is UNKNOWN/UNVERIFIED, no single-source fallback, corroborates the indexer view not consensus, mock sources in tests, live dual-source run recorded operator-run"
   ],
   "product": {
-    "currentCommit": "cba5604",
+    "currentCommit": "68b21a4",
     "modules": [
       "Praesidium Validate (GateCheck engine)",
       "Praesidium Execute (unsigned handoff; never signs/submits, no custody, no keys)",
@@ -213,18 +213,18 @@
   },
   "testResults": {
     "ciMainRun": "https://github.com/mohamad824/stellar-praesidium/actions/runs/51727036204",
-    "finalCommit": "cba5604",
-    "historicalStages": "JS123/Rust57 at f6191f9; JS251 at independent adversarial; JS308 pre-P0; JS318 P0; JS333 P1; JS336 P2 f051500; JS344 at anchor 4fbcdfa; JS365 at 666511d; JS391 at anchor 5529e69; JS489 at anchor a07e01d; JS512 at anchor 5607629; JS513 at anchor 23874ae; JS519 at anchor f3a6662; JS552 at anchor 275c595; JS584 at anchor c9d24b0 (all historical; current JS799/Rust65 at anchor cba5604)",
+    "finalCommit": "68b21a4",
+    "historicalStages": "JS123/Rust57 at f6191f9; JS251 at independent adversarial; JS308 pre-P0; JS318 P0; JS333 P1; JS336 P2 f051500; JS344 at anchor 4fbcdfa; JS365 at 666511d; JS391 at anchor 5529e69; JS489 at anchor a07e01d; JS512 at anchor 5607629; JS513 at anchor 23874ae; JS519 at anchor f3a6662; JS552 at anchor 275c595; JS584 at anchor c9d24b0; JS806 at anchor cba5604 (all historical; current JS818/Rust65 at anchor 68b21a4)",
     "independentValidation": false,
     "operatorRun": true,
-    "runAt": "2026-12-25",
+    "runAt": "2026-12-28",
     "suites": [
       {
         "command": "npm test",
         "failed": 0,
         "name": "js-all",
         "note": "PostgreSQL tests skip without a server locally; run in CI with required markers",
-        "passed": 806,
+        "passed": 818,
         "skipped": 35
       },
       {

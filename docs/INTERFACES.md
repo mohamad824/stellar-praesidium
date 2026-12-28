@@ -2,8 +2,8 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: cba5604
-timestamp: 2026-12-28T15:25:00+07:00
+commit: 68b21a4
+timestamp: 2026-12-28T19:46:00+07:00
 reproduction: npm run typecheck (interface inventory in body)
 result: n/a — living interface inventory, no measured result claimed here
 validation: operator-run

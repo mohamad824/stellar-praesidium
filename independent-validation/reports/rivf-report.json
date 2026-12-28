@@ -1,8 +1,8 @@
 {
   "kind": "stellar-praesidium/rivf-report/v1",
-  "commit": "cba560493d17d170c4f50d6800f6710f6d97fd8d",
-  "ranAtUtc": "2026-12-28T11:44:34Z",
-  "generatedAtMs": 1798458284634,
+  "commit": "68b21a42e5d34e6c65527d3bb47d9897e609ba58",
+  "ranAtUtc": "2026-12-28T12:49:12Z",
+  "generatedAtMs": 1798462163196,
   "environment": {
     "compilers": {
       "python3": "Python 3.12.3",
@@ -20,14 +20,15 @@
     "dependencies": "python3 standard library only (verifier+adversarial+blind); no pip packages, no npm packages imported",
     "config": {
       "seed": "20261225",
+      "seedSource": "author-seed-default",
       "full": false
     },
     "python": "3.12.3",
     "platform": "Linux-7.0.0-58-generic-x86_64-with-glibc2.39",
-    "commit": "cba560493d17d170c4f50d6800f6710f6d97fd8d",
+    "commit": "68b21a42e5d34e6c65527d3bb47d9897e609ba58",
     "branch": "main",
     "remote": "https://github.com/mohamad824/stellar-praesidium.git",
-    "ranAtUtc": "2026-12-28T11:44:34Z",
+    "ranAtUtc": "2026-12-28T12:49:12Z",
     "validation": "operator-run until an outside reviewer publishes their own run; this script is the package they run",
     "networkUsed": false,
     "mainImplementationImported": false
@@ -494,11 +495,11 @@
   },
   "validation": "operator-run; NOT independent until an outside reviewer publishes their own run (see public challenge issue)",
   "disclaimer": "Internal receipt/chain/certificate integrity only \u2014 NOT proof of payment. Verify each ledger hash independently on Horizon/explorer. A fully rewritten bundle is only caught against an externally anchored head/count.",
-  "reportDigest": "3dc801cfd59373e5f9e117a0f466e74e0254cb91dd6647682b5bd6dd795c46e8",
+  "reportDigest": "535c9d9d4eaf0ba27f6da120929f792d21eebf226aa139fa45df5644dc07e189",
   "signature": {
     "algorithm": "Ed25519",
     "issuerId": "praesidium-operator-2026",
     "publicKeyHex": "9a707ea542fa3e95058fdad3f26a3c3340d57e7b08fc93cf2cbaad748243337e",
-    "signatureHex": "681abdcac28ad27486eb916edca2d030f23cc5879bc0c9420cae2dfbce3276c58e57aa1c61b50f192c61d9d0b6dad30cd34af38cc4eb625a2958b53505fcdf0e"
+    "signatureHex": "98b5784bac16a69c69721ff32741c8772490cdc3802de5d98f892429247093d2655fc4e1bba3579d4c9faf01be4f7e1d38106b0c20b09f6b00b26edb58b6f00d"
   }
 }

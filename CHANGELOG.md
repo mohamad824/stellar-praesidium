@@ -4,6 +4,24 @@ Five most recent updates. Full history: git log. Product workflow
 throughout: **PROTECT → RECOVER → VERIFY**. Pilot 0, independent
 reviewer 0, not production-ready.
 
+## 28 Dec 2026 — Master Top5: settlement replay, tenant isolation, bound labels
+Master top-5 audit defects closed with 12 new regression tests
+(`test/master-top5-20261228.test.mjs`): settlement evidence that
+predates the reservation (or is undated, or carries the wrong
+recorded hash) never settles; REST tenant isolation refuses an
+identical guard/store/file across tenants; `applicationId`
+namespace is enforced explicitly with `intentId` unchanged; a
+fenced node cannot adopt or write at its fencing token; store
+returns are deep clones, never mutable references; the gate
+compares normalized `memoType` for legacy records; a future
+tracker clock cannot manufacture FAILED; Horizon fallback mixed
+404+timeout is UNKNOWN and JSON null never throws; verifiers
+return INVALID on hostile input, never throw; a truncated chain
+with an edited head is UNANCHORED, not ok; MATCHED / SUCCESS /
+VERIFIED labels require bound hash + ledger + network + terms.
+JS 818 pass / 0 fail / 35 skipped; Rust 65 pass. Pilot 0,
+reviewer 0, audit 0, not production-ready.
+
 ## 28 Dec 2026 — Five weaknesses: execution boundary, reproduction, reading path
 Exactly-once wording bounded everywhere: at most one execution
 permission per tenant + obligation (stable business reference),
@@ -92,26 +110,3 @@ skipped-test composition stated exactly; enterprise RBAC/retention
 qualified as internal not-yet-wired; second ROI calculator deleted.
 JS 799 pass / 0 fail / 35 skipped locally; Rust 65 pass. Pilot 0,
 reviewer 0, audit 0, WTP unmeasured — unchanged.
-
-## 28 Dec 2026 — Big-impact audit sweep: false-settlement paths closed
-Three-direction audit (technical / judge experience / market-docs)
-found real defects, all closed: muxed destination/sender no longer
-settles a plain obligation in verifySettlement; reconcileBatch
-detects two identical operations under one transaction hash as
-DUPLICATED (dedupe is hash+operation), issued-asset XLM is not
-native, muxed rows do not match plain obligations; one Horizon 404
-inside a 120s ingest-grace window past maxTime is UNKNOWN, never
-FAILED/safe-to-retry, and the detector rejects malformed records
-and wrong hashes; file stores fail closed if the store file
-disappears after startup, stale locks are stolen, saves fsync;
-PostgreSQL guard validates payout shape like the sync guard and
-AsyncDuplicateGuard only earns the postgres-shared brand over a real
-PostgresGuardStore; a thrown REST reserve no longer wedges the
-idempotency key. Judge contradictions unified: outreach status one
-sentence everywhere, judge.html demo described as the real four
-stages, scope of protection stated under the README headline,
-second ROI model removed from the pilot kit, start.html reference
-wording corrected (retries reuse the same reference).
-JS 789 pass / 0 fail / 35 skipped; Rust 65. Pilot 0, reviewer 0,
-not production-ready.
-

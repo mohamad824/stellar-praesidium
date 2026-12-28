@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: cba5604
-timestamp: 2026-12-28T15:25:00+07:00
+commit: 68b21a4
+timestamp: 2026-12-28T19:46:00+07:00
 reproduction: npm ci && npm run demo:60 && npm test
-result: synchronized to anchor cba5604; JS 806 pass / 0 fail / 35 skipped operator-run; pilot 0, no independent reviewer
+result: synchronized to anchor 68b21a4; JS 818 pass / 0 fail / 35 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 
@@ -90,10 +90,10 @@ reproduction): [examples/README.md](examples/README.md).
 `npm install stellar-praesidium` expecting this code. Install from git:
 
 ```bash
-npm install git+https://github.com/mohamad824/stellar-praesidium.git#e2b12859dba229d9caad550590c036557d451c17
+npm install git+https://github.com/mohamad824/stellar-praesidium.git#68b21a42e5d34e6c65527d3bb47d9897e609ba58
 ```
 
-The install is **pinned to commit `e2b1285`** — the exact code this
+The install is **pinned to commit `68b21a4`** — the exact code this
 page describes. Do not install an unpinned moving branch for
 anything beyond a look; review a newer commit, then move the pin
 deliberately.
@@ -107,7 +107,7 @@ exactly as written:
 ```js
 // Golden path — one payout obligation, protected end to end.
 // Install (not on npm yet), pinned to the reviewed commit:
-//   npm install git+https://github.com/mohamad824/stellar-praesidium.git#e2b12859dba229d9caad550590c036557d451c17
+//   npm install git+https://github.com/mohamad824/stellar-praesidium.git#68b21a42e5d34e6c65527d3bb47d9897e609ba58
 // Then: node quickstart.mjs   (in a clone: npm run example)
 // Offline simulation evidence; no keys, nothing signed/submitted.
 // Every decision is checked: a wrong decision exits non-zero.
