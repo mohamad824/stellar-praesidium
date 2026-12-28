@@ -23,7 +23,12 @@ never sends payments. When it cannot prove a payment is safe, it
 refuses rather than guesses. The detail below shows exactly where
 those boundaries are tested — and where they stop.
 
-Status, stated plainly (synchronized 28 Dec 2026 to `c2ac767`):
+Status, stated plainly (synchronized 28 Dec 2026 to `c2ac767` —
+the anchor is the latest commit that changed product code or
+tests; commits after it change documentation/validation records
+only, so the counts below describe the current code.
+`node scripts/docs-consistency.mjs` recomputes the anchor from
+git history and fails if this document cites an older one):
 **no security audit, no independent reviewer, no independent
 validation, customer pilot 0, traction 0, not production-ready.**
 Production high availability does not exist yet: an automated failover controller (fencing epoch, quorum, split-brain protection) is tested in-process plus a durable PostgreSQL fencing authority in CI, but no real multi-host orchestrator deployment exists, so production promotion remains an operator/orchestrator responsibility and the two-VM chaos evidence is not HA. Pilot 0, independent reviewer 0, security audit 0.
@@ -34,10 +39,10 @@ environment is never presented as evidence from another.
 
 | Environment | What it proves | Examples |
 |---|---|---|
-| In-process | Logic/durability on one VM (SQLite, child-process SIGKILL) | judge-ready-9 crash/restore, in-process concurrency ladder 1/8/32/100/200, benchmark |
+| In-process | Logic/durability on one VM (SQLite, child-process SIGKILL) | judge-ready-9 crash/restore, in-process concurrency ladder 1/8/32/100/200 |
 | PostgreSQL CI | Concurrency/failover against real PostgreSQL in GitHub Actions | PostgreSQL multi-process races 8/32/100/200 clients, multihost chaos, two-VM physical chaos |
-| Simulation | Behaviour under injected faults/fixtures, labelled SIMULATION | simulated disk-full ENOSPC (simulation, not physical disk validation), operator pilot sim (archived MPP fixtures are historical simulation only) |
-| Testnet | Real Stellar testnet execution/ledger evidence | operator:100, SDP 7.2.0 ledger 6434451 (archived secondary history: x402 settle ledger 6443840, Soroban anchor — not active product surfaces) |
+| Simulation | Behaviour under injected faults/fixtures, labelled SIMULATION | simulated disk-full ENOSPC (simulation, not physical disk validation), operator pilot sim |
+| Testnet | Real Stellar testnet execution/ledger evidence | operator:100, SDP 7.2.0 ledger 6434451 |
 
 Concurrency evidence is reported separately by environment and the
 two results are not interchangeable: the in-process ladder
@@ -57,21 +62,14 @@ an internal PROTECT mechanism), dual-Horizon corroboration (an
 internal RECOVER/VERIFY implementation detail), the shared
 signing-burn registry, REST tenant isolation, Idempotency-Key
 enforcement, and the 60-second demo flow (operator-run, synthetic
-fixtures — not a production SLO). Archived surfaces (recovery
-autopilot, automatic failover, x402, MPP, Soroban anchoring, ROI,
-analytics, benchmarks) are not active product surfaces and are not
-claimed as tested product capability; see docs/REMOVAL-REPORT.md. the operator key rotation/revocation registry
+fixtures — not a production SLO), the operator key rotation/revocation registry
 (`src/operator-key-registry.mjs`, append-only hash-chained, pinned
 admin key, proof of possession; operator-run ceremony drill with
 ephemeral keys run 25 Dec 2026, not a production ceremony), and one
 physical two-VM chaos PASS (run 51739053477, verdict 16/16, limits
-below). An earlier historical checkpoint (`5529e69`, 25 Dec 2026)
-added the durable signing authorization registry and the pilot
-feedback/timing kit (pilot 0, no data yet). Archived secondary
-history, not active integration: an x402 live testnet facilitator
-settle (OpenZeppelin Channels, ledger 6443840, 26 Dec 2026) and
-MPP mapping-only fixtures (simulation-only, no wire
-protocol/facilitator/peer interop claimed). Operator-run at the current anchor `c2ac767`: JS suite:
+below). Anything not listed here is not part of the product and
+is not claimed as tested capability (docs/REMOVAL-REPORT.md).
+Operator-run at the current anchor `c2ac767`: JS suite:
 726 pass / 0 fail / 35 skipped, Rust 65/0, demo:60 4/4, judge
 8 PASS / 1 UNVERIFIED / 0 FAIL (TEST-RESULTS.md; the earlier
 clean-clone run at `2c23fd5` was 336/0/18 and is recorded there as
@@ -383,13 +381,10 @@ was decided and bound, not that a payment settled.
   guard as the post-restart backstop). This is still not
   production auth — put a real gateway in front.
 - Demo: the demo page runs the 60-second PROTECT → RECOVER →
-  VERIFY live-engine flow. Archived benchmark tooling
-  (`node scripts/benchmark.mjs cpu`, internal only) measures
-  critical paths on synthetic fixtures in one process. Neither is
-  a security control, a capacity claim, or an SLO.
-- Adapters (wallet, PSP; archived Soroban/x402 descriptors) are
-  unsigned handoffs. A facilitator/PSP success claim is not ledger
-  proof.
+  VERIFY live-engine flow. It is not a security control, a
+  capacity claim, or an SLO.
+- Adapters (wallet, PSP) are unsigned handoffs. A facilitator/PSP
+  success claim is not ledger proof.
 
 ## Reporting a vulnerability
 

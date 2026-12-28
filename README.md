@@ -36,7 +36,7 @@ The core innovation is **Cross-Channel Payment Intent Protection**: one business
 3. **VERIFY — Verify payment settlement.** Evidence anyone can check, from Stellar ledger records.
 
 ## Core product vs optional extras
-The product is the three pillars — **PROTECT, RECOVER, VERIFY**. All other surfaces (x402, Soroban anchor, ROI, analytics, benchmarks, MPP, autopilot, failover) are **deprecated/archived outside the product** — see [docs/REMOVAL-REPORT.md](docs/REMOVAL-REPORT.md) and [docs/RETAINED-CORE.md](docs/RETAINED-CORE.md). Authoritative classification: [docs/INDEX.md](docs/INDEX.md).
+The product is the three pillars — **PROTECT, RECOVER, VERIFY**. Everything else is **deprecated/archived outside the product** — see [docs/REMOVAL-REPORT.md](docs/REMOVAL-REPORT.md) and [docs/RETAINED-CORE.md](docs/RETAINED-CORE.md). Authoritative classification: [docs/INDEX.md](docs/INDEX.md).
 
 ## How it works
 **PROTECT → RECOVER → VERIFY** — three pillars. Checking a payment is valid is the first part of PROTECT, not a separate pillar.
@@ -61,8 +61,8 @@ JavaScript runs what judges touch; Rust is the same decision rules written indep
 
 ## Proof and honest status
 
-- **Tests (anchor `c2ac767`):** JS suite: 726 pass / 0 fail / 35 skipped (PostgreSQL suites run in CI); Rust 65 pass / 0 fail. Claim-by-claim: [docs/PROOF-MATRIX.md](docs/PROOF-MATRIX.md).
-- **REAL TESTNET** (real Stellar test network, run by the operator, not a simulation): a 100-payment run and an SDP disbursement at ledger 6434451. Older secondary history (archived, not part of the product): an x402 settlement at ledger 6443840. SIMULATION proves no real payment settled; CI proves no adoption; PRODUCTION use: none yet.
+- **Tests (anchor `c2ac767`):** JS suite: 726 pass / 0 fail / 35 skipped (PostgreSQL suites run in CI); Rust 65 pass / 0 fail. The anchor is the latest commit that changed product code or tests — later commits touch documentation/validation records only, so these counts describe the current code; `node scripts/docs-consistency.mjs` recomputes the anchor from git history and fails if this README cites an older one. Claim-by-claim: [docs/PROOF-MATRIX.md](docs/PROOF-MATRIX.md).
+- **REAL TESTNET** (real Stellar test network, run by the operator, not a simulation): a 100-payment run and an SDP disbursement at ledger 6434451. SIMULATION proves no real payment settled; CI proves no adoption; PRODUCTION use: none yet.
 - **Not yet validated:** pilot 0, independent reviewer 0, security audit 0, willingness-to-pay not measured. Not production-ready; shared PostgreSQL is not proof of production HA. Market evidence: [docs/MARKET-NEED-EVIDENCE.md](docs/MARKET-NEED-EVIDENCE.md), [docs/MARKET-FIT.md](docs/MARKET-FIT.md).
 - **Who can approve signing, in plain terms:** approval can be kept in memory (one program only), in a file (one computer), or in a shared database (several computers). The exact scopes: A. In-memory unsigned authorization is single-process only. B. File-backed signed authorization and the file burn registry are cross-process on one host/shared filesystem, not multi-host. C. PostgreSQL-backed signed authorization and the PostgreSQL burn registry are shared across hosts using the same PostgreSQL database; not proof of production HA.
 - **Deployment, in plain terms:** the strict safety mode must be switched on deliberately — strict mode is opt-in, not automatic. The unconfigured default is permissive `single-operator` mode, for local/demo use, warned on every evaluation. A production setup must explicitly choose strict/multi-operator mode with PostgreSQL, or Praesidium refuses to run (fail closed).
