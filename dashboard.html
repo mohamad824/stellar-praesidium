@@ -8,8 +8,9 @@
 <link rel="stylesheet" href="assets/praesidium.css">
 </head><body>
 <a class="skip" href="#main">Skip to main content</a>
-<div class="shell">
-<aside class="sidebar">
+<div class="shell" data-sidebar="open">
+<div class="side-backdrop" id="side-backdrop" hidden></div>
+<aside class="sidebar" id="sidebar">
 <a class="brand" href="index.html"><span class="mark" aria-hidden="true">P</span><span>Stellar<br>Praesidium</span></a>
 <nav aria-label="Primary">
 <p class="side-group tier1-label">Core <span class="tier-badge">Primary</span></p>
@@ -29,19 +30,23 @@
 <a href="#settings">Settings</a>
 <a href="start.html">Documentation</a>
 </nav>
-<p class="side-note">Non-custodial. Never holds keys, signs, or submits.</p>
-</aside>
-<div class="work">
-<header class="topbar">
-<div><p class="crumb">Dashboard / Overview</p><strong>Payment Assurance</strong></div>
+<p class="side-group">Sections</p>
 <nav class="tabs" aria-label="Dashboard sections">
 <a href="#overview" aria-current="page">Overview</a>
 <a href="#guided-demo">Guided Demo</a>
 <a href="#verify">Activity</a>
 <a href="#payment-evidence">Evidence</a>
 </nav>
+<div class="side-foot">
 <span class="env">SIMULATION</span>
 <button class="theme-btn" id="theme" type="button" aria-pressed="false">Dark theme</button>
+</div>
+<p class="side-note">Non-custodial. Never holds keys, signs, or submits.</p>
+</aside>
+<div class="work">
+<header class="topbar">
+<button class="hamburger" id="sidebar-toggle" type="button" aria-controls="sidebar" aria-expanded="true" aria-label="Close sidebar"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></button>
+<div><p class="crumb">Dashboard / Overview</p><strong>Payment Assurance</strong></div>
 </header>
 <main id="main">
 <p><span class="env">SIMULATION — DEMO DATA</span>
@@ -537,6 +542,31 @@ document.querySelectorAll('.sidebar nav a[href^="#"], .tabs a').forEach((a) =>
     document.querySelectorAll('.sidebar nav a, .tabs a').forEach((x) => x.removeAttribute('aria-current'));
     a.setAttribute('aria-current', 'page');
   }));
+
+// Sidebar: hamburger (three lines, top-left) opens/closes the left
+// sidebar on desktop and mobile. Mobile starts closed (drawer);
+// desktop starts open. Esc, backdrop, or a nav link closes the drawer.
+{
+  const shell = document.querySelector('.shell');
+  const toggle = $('sidebar-toggle');
+  const backdrop = $('side-backdrop');
+  const mobile = () => window.matchMedia('(max-width:860px)').matches;
+  const setSidebar = (open) => {
+    shell.dataset.sidebar = open ? 'open' : 'closed';
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Close sidebar' : 'Open sidebar');
+    backdrop.hidden = !(open && mobile());
+  };
+  setSidebar(!mobile());
+  toggle.addEventListener('click', () => setSidebar(shell.dataset.sidebar !== 'open'));
+  backdrop.addEventListener('click', () => setSidebar(false));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && shell.dataset.sidebar === 'open') { setSidebar(false); toggle.focus(); }
+  });
+  document.querySelectorAll('.sidebar a[href^="#"]').forEach((a) =>
+    a.addEventListener('click', () => { if (mobile()) setSidebar(false); }));
+  window.matchMedia('(max-width:860px)').addEventListener('change', (e) => setSidebar(!e.matches));
+}
 
 // Theme: light product default (Zul); an explicit toggle choice persists
 // so returning judges keep their setting.

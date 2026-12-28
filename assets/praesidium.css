@@ -289,3 +289,45 @@ nav[aria-label="Primary"] a,nav[aria-label="Primary"] summary{display:inline-fle
   .bar-row{grid-template-columns:120px 1fr 24px}
 }
 @media print{.sidebar,.topbar{display:none!important}.shell{grid-template-columns:1fr}}
+
+/* Collapsible left sidebar 28 Dec 2026 (Zul): section tabs, SIMULATION
+   badge and theme toggle live in the sidebar; the three-line
+   hamburger at top-left opens/closes it on desktop and mobile.
+   Light theme remains primary. */
+.hamburger{display:inline-flex;flex-direction:column;justify-content:center;gap:5px;
+  width:44px;height:44px;padding:10px;border:1px solid var(--line);border-radius:9px;
+  background:var(--surface);cursor:pointer;flex:0 0 auto}
+.hamburger span{display:block;height:2.5px;border-radius:2px;background:var(--fg)}
+.hamburger:hover{border-color:var(--acc)}
+.sidebar .tabs{flex-direction:column;gap:2px;margin-left:0}
+.sidebar .tabs a{min-height:40px}
+.side-foot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+  margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.side-foot .theme-btn{margin-left:0}
+.shell{transition:grid-template-columns .2s ease}
+.sidebar{transition:transform .2s ease,opacity .2s ease}
+.side-backdrop{position:fixed;inset:0;background:rgba(10,18,36,.45);z-index:45}
+@media(min-width:861px){
+  .shell[data-sidebar="closed"]{grid-template-columns:0 minmax(0,1fr)}
+  .shell[data-sidebar="closed"] .sidebar{transform:translateX(-100%);opacity:0;
+    visibility:hidden;padding-left:0;padding-right:0;border-right:0;overflow:hidden}
+}
+@media(max-width:860px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .sidebar{position:fixed;top:0;left:0;bottom:0;width:min(280px,86vw);height:100dvh;
+    z-index:50;box-shadow:var(--shadow);border-right:1px solid var(--line);
+    border-bottom:0;transform:translateX(-105%);visibility:hidden}
+  .shell[data-sidebar="open"] .sidebar{transform:none;visibility:visible}
+  .sidebar nav{flex-direction:column;flex-wrap:nowrap}
+  .side-group{width:auto}
+  .side-note{display:block}
+  .topbar{padding:8px 14px;gap:12px}
+}
+@media(prefers-reduced-motion:reduce){.shell,.sidebar{transition:none}}
+@media print{.hamburger,.side-backdrop{display:none!important}}
+@media(max-width:860px){
+  /* hamburger stays tappable above the open drawer so the same
+     three-line button closes it */
+  .topbar{z-index:60}
+  .sidebar{padding-top:84px}
+}
