@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: 8a29af7
-timestamp: 2026-12-28T14:05:00+07:00
+commit: dfcf68b
+timestamp: 2026-12-28T15:25:00+07:00
 reproduction: npm ci; node scripts/pilot.mjs -- --operator <name> --network testnet --destination G... --amount 25 --asset XLM --memo pay-1 --key <stable-idempotency-key>
-result: customer pilot count 0 (28 Dec 2026); JS 783 pass / 0 fail / 35 skipped at anchor 8a29af7; onboarding checklist, operator-reported integration-time measurement and structured feedback added; no pilot, feedback, or integration-time data exists yet
+result: customer pilot count 0 (28 Dec 2026); JS 789 pass / 0 fail / 35 skipped at anchor dfcf68b; onboarding checklist, operator-reported integration-time measurement and structured feedback added; no pilot, feedback, or integration-time data exists yet
 validation: operator-run
 -->
 
