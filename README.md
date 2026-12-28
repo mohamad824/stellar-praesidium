@@ -35,7 +35,6 @@ The core innovation is **Cross-Channel Payment Intent Protection**: one business
 2. **RECOVER — Recover uncertain payments.** Checks an uncertain payment before another attempt; never resends blindly.
 3. **VERIFY — Verify payment settlement.** Evidence anyone can check, from Stellar ledger records.
 
-## Core product vs optional extras
 The product is the three pillars — **PROTECT, RECOVER, VERIFY**. All other surfaces are **deprecated/archived outside the product** — see [docs/archive/REMOVAL-REPORT.md](docs/archive/REMOVAL-REPORT.md) and [docs/archive/RETAINED-CORE.md](docs/archive/RETAINED-CORE.md). Authoritative classification: [docs/INDEX.md](docs/INDEX.md).
 
 ## How it works
@@ -52,18 +51,16 @@ The product is the three pillars — **PROTECT, RECOVER, VERIFY**. All other sur
 1. Open the [live demo](https://mohamad824.github.io/stellar-praesidium/) — no installation.
 2. Clone, then `npm ci`.
 3. `npm run demo:60` — the 60-second judge path.
-4. `npm run demo:channels` — three channels, one execution (`demo:postgres:channels` for cross-instance; NOT RUN without a database, runs in CI).
+4. `npm run demo:channels` — the same payout via API, worker retry, and manual resend; exactly one gets execution permission (`demo:postgres:channels` for cross-instance; NOT RUN without a database, runs in CI).
 5. `npm run validate` — full validation (demo, JS suite, Rust).
 
-## Architecture in one paragraph
-
-JavaScript runs what judges touch; Rust is the same decision rules written independently — a rulebook and a referee. They never call each other at runtime; identical fixtures go to both, and CI fails unless decisions and receipt hashes match byte-for-byte. Detail: [docs/TECHNICAL-REFERENCE.md](docs/TECHNICAL-REFERENCE.md).
+**Architecture:** JavaScript runs what judges touch; Rust is the same decision rules written independently — a rulebook and a referee. They never call each other at runtime; identical fixtures go to both, and CI fails unless decisions and receipt hashes match byte-for-byte. Detail: [docs/TECHNICAL-REFERENCE.md](docs/TECHNICAL-REFERENCE.md).
 
 ## Proof and honest status
 
 - **Tests (anchor `a9570bd`):** JS suite: 730 pass / 0 fail / 35 skipped (PostgreSQL suites run in CI); Rust 65 pass / 0 fail. The anchor is the latest commit that changed product code or tests — later commits touch documentation/validation records only, so these counts describe the current code; `node scripts/docs-consistency.mjs` recomputes the anchor from git history and fails if this README cites an older one. Claim-by-claim: [docs/PROOF-MATRIX.md](docs/PROOF-MATRIX.md).
 - **REAL TESTNET** (real Stellar test network, run by the operator, not a simulation): a 100-payment run and an SDP disbursement at ledger 6434451. SIMULATION proves no real payment settled; CI proves no adoption; PRODUCTION use: none yet.
-- **Not yet validated:** pilot 0, independent reviewer 0, security audit 0, willingness-to-pay not measured. Not production-ready; shared PostgreSQL is not proof of production HA. Market evidence: [docs/MARKET-FIT.md](docs/MARKET-FIT.md), [docs/MARKET-FIT.md](docs/MARKET-FIT.md).
+- **Not yet validated:** pilot 0, independent reviewer 0, security audit 0, willingness-to-pay not measured. Not production-ready; shared PostgreSQL is not proof of production HA. Market evidence: [docs/MARKET-FIT.md](docs/MARKET-FIT.md).
 - **Who can approve signing, in plain terms:** approval can be kept in memory (one program only), in a file (one computer), or in a shared database (several computers). The exact scopes: A. In-memory unsigned authorization is single-process only. B. File-backed signed authorization and the file burn registry are cross-process on one host/shared filesystem, not multi-host. C. PostgreSQL-backed signed authorization and the PostgreSQL burn registry are shared across hosts using the same PostgreSQL database; not proof of production HA.
 - **Deployment, in plain terms:** the strict safety mode must be switched on deliberately — strict mode is opt-in, not automatic. The unconfigured default is permissive `single-operator` mode, for local/demo use, warned on every evaluation. A production setup must explicitly choose strict/multi-operator mode with PostgreSQL, or Praesidium refuses to run (fail closed).
 
@@ -78,17 +75,19 @@ JavaScript runs what judges touch; Rust is the same decision rules written indep
 | Receipt | A tamper-evident record of each decision, anyone can re-check it |
 | Signing | Approving a payment with a secret key — Praesidium never does this |
 
-## Read only these five
+## One judge reading path — seven documents
 
-1. [Judge guide](docs/JUDGE-GUIDE.md) — the whole product in 60 seconds.
-2. [Quickstart](QUICKSTART.md) — run it yourself.
-3. [Proof matrix](docs/PROOF-MATRIX.md) — every claim, its evidence, its limits.
-4. [Market fit](docs/MARKET-FIT.md) — who needs it, honest status.
-5. [Documentation index](docs/INDEX.md) — technical reference and archive.
+The same path, in the same order, as [docs/INDEX.md](docs/INDEX.md). Nothing else is required reading to judge the product.
 
-Everything else is archive/reference material; you do not need it to judge the product.
+1. This README — what it is, the problem, the demo.
+2. [Judge guide](docs/JUDGE-GUIDE.md) — the whole product in 60 seconds.
+3. [Quickstart](QUICKSTART.md) — run it yourself.
+4. [Demo](DEMO.md) — the one demo story.
+5. [Market fit](docs/MARKET-FIT.md) — who needs it, honest status (pilot 0).
+6. [Pilot kit](docs/PILOT-KIT.md) — the one pilot package.
+7. [Operator](docs/OPERATOR.md) — operator journey and onboarding.
 
-## Technical documentation
+Evidence and security documents (proof matrix, claims, security) are reference linked from the guide above, not extra reading; everything else is archive.
 
-[ARCHITECTURE.md](ARCHITECTURE.md) · [SECURITY.md](SECURITY.md) · [INTEGRATION.md](INTEGRATION.md) · [docs/TECHNICAL-REFERENCE.md](docs/TECHNICAL-REFERENCE.md)
+Technical documentation: [ARCHITECTURE.md](ARCHITECTURE.md) · [SECURITY.md](SECURITY.md) · [INTEGRATION.md](INTEGRATION.md) · [docs/TECHNICAL-REFERENCE.md](docs/TECHNICAL-REFERENCE.md)
 

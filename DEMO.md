@@ -20,21 +20,21 @@ Video held by Zul; everything below is runnable without it.
 
 Browser: https://mohamad824.github.io/stellar-praesidium/ opens with
 a 60-second PROTECT → RECOVER → VERIFY flow
-(duplicate rejected in PROTECT, UNKNOWN held in RECOVER) — three pillars (validity checking is the first part of PROTECT), the same workflow stated in README, judge.html, and dashboard.html computed live by the production engine in the
-page (simulation fixtures labelled), followed by P0/P1 cards, the
-critical-path benchmark table (`node scripts/benchmark.mjs cpu --write`,
-docs/archive/BENCHMARKS.md, operator-run), the 12-scenario simulator, real
-testnet evidence, and the verification portal.
+(duplicate rejected in PROTECT, UNKNOWN held in RECOVER) — three pillars (validity checking is the first part of PROTECT), the same workflow stated in README, judge.html, and dashboard.html, computed live by the production engine in the
+page (simulation fixtures labelled).
 
 ## Judge sequence: 60–90 seconds, one obligation (start here)
 
-One marketplace payout obligation, three channels, in order —
-**ALLOW → DUPLICATE → CONFLICT → UNKNOWN → ledger proof → SETTLED**:
+One marketplace payout arrives three ways at once — API, worker
+retry, and manual resend. Exactly one channel receives execution
+permission; the rest are blocked before signing:
+**ALLOW → DUPLICATE → DUPLICATE → CONFLICT → UNKNOWN → ledger proof → SETTLED**:
 
 ```sh
 npm ci
-npm run demo:channels          # SIMULATION: API ALLOW, worker-retry
-                               # DUPLICATE, changed amount CONFLICT,
+npm run demo:channels          # SIMULATION: API ALLOW, worker retry
+                               # DUPLICATE, manual resend DUPLICATE,
+                               # manual amount change CONFLICT,
                                # response lost -> UNKNOWN held,
                                # ledger evidence -> SETTLED once.
                                # Memory store = single-process only.

@@ -253,6 +253,12 @@ test('three-channel demo: one ALLOW, CONFLICT, UNKNOWN, settled, receipts', asyn
     ['ONE_ALLOW_TWO_DUPLICATE', 'CONFLICT', 'UNKNOWN_HELD',
      'STILL_UNKNOWN', 'SETTLED_EXACTLY_ONCE', 'RECEIPTS_VERIFIED']);
   assert.match(r.label, /LOCAL SIMULATION/);
+  assert.deepEqual(r.channels.map(c=>[c.channel,c.decision]),
+    [['api','ALLOW'],['worker-retry','DUPLICATE'],
+     ['manual-resend','DUPLICATE']],
+    'same payout via API, worker retry, manual resend');
+  assert.equal(r.executionPermissions,1,
+    'exactly one channel receives execution permission');
 });
 
 test('database concurrency: PostgreSQL shared store (CI-gated)', async (t) => {

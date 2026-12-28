@@ -29,7 +29,7 @@ Honest status: no customers yet, pilot 0, willingness-to-pay unmeasured. What ca
 - Duplicate payments are a known cost in ordinary finance: APQC's median is 1.5% duplicate/erroneous disbursements (conventional accounts payable, not a Stellar rate).
 - Failed payouts on Stellar are real: 94–205 payout-class failures per 5,000 mainnet transactions scanned 23–25 Dec 2026 (how often the outcome is UNKNOWN cannot be measured from failure counts).
 
-Sources and what they do not prove: [MARKET-FIT.md](MARKET-FIT.md), [MARKET-FIT.md](MARKET-FIT.md).
+Sources and what they do not prove: [MARKET-FIT.md](MARKET-FIT.md).
 
 ## How does it work? (15 seconds)
 
@@ -50,7 +50,7 @@ Why trust the decisions? JavaScript runs the product; the same rules written ind
 ## How can I verify the demo?
 
 - **Browser, no install:** [live demo](https://mohamad824.github.io/stellar-praesidium/) (60-second flow), then the [dashboard](https://mohamad824.github.io/stellar-praesidium/dashboard.html) (demo data labelled SIMULATION).
-- **Terminal:** `npm ci && npm run demo:60` — offline, exit 0 only on 4/4 PASS. Innovation: `npm run demo:channels` (one obligation, three channels, one ALLOW); independent processes sharing one PostgreSQL: `npm run demo:postgres:channels` (NOT RUN without a database, executed in CI). Claims and evidence: [PROOF-MATRIX.md](PROOF-MATRIX.md). Full validation: `npm run validate`.
+- **Terminal:** `npm ci && npm run demo:60` — offline, exit 0 only on 4/4 PASS. Innovation: `npm run demo:channels` (the same payout via API, worker retry, and manual resend — exactly one execution permission); independent processes sharing one PostgreSQL: `npm run demo:postgres:channels` (NOT RUN without a database, executed in CI). Claims and evidence: [PROOF-MATRIX.md](PROOF-MATRIX.md). Full validation: `npm run validate`.
 
 ## What is proven, simulated, and not yet validated?
 

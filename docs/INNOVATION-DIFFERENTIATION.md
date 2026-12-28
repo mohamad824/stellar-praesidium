@@ -96,7 +96,7 @@ never secrets, keys, or raw business payloads (asserted in tests).
 ## Demonstration
 
 `npm run demo:channels` — *The Same Payout Arrives Through Three
-Channels*: API + worker retry + recovery process concurrently →
+Channels*: the same payout via API + worker retry + manual resend concurrently →
 one ALLOW, two DUPLICATE; amount changed to 500 → CONFLICT; timeout →
 UNKNOWN held; one not-found → still UNKNOWN; bound ledger evidence →
 SETTLED exactly once; receipt chain verified, tamper rejected.

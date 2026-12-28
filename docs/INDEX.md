@@ -17,15 +17,17 @@ benchmark/x402/Soroban and old experiment reports archived in
 documents deleted. Workflow everywhere: **PROTECT → RECOVER →
 VERIFY** (three pillars; checking a payment is valid is the first part of PROTECT). Recent updates: [../CHANGELOG.md](../CHANGELOG.md).
 
-### Judge and user — 7 Essential documents (plain language, read these)
+### One judge reading path — seven documents (plain language, in this order)
+
+Identical to the reading path in [../README.md](../README.md); if the two ever disagree, the docs-consistency tests fail.
 
 1. [../README.md](../README.md) — what it is, the problem, the demo.
 2. [JUDGE-GUIDE.md](JUDGE-GUIDE.md) — the whole product in 60 seconds.
 3. [../QUICKSTART.md](../QUICKSTART.md) — run it yourself.
 4. [../DEMO.md](../DEMO.md) — the one demo story.
-5. [MARKET-FIT.md](MARKET-FIT.md) — who needs it, need evidence, verdict, commercial hypotheses (pilot 0).
-6. [PILOT-KIT.md](PILOT-KIT.md) — the one pilot package: kit, evaluation, shadow mode, metrics, interview.
-7. [OPERATOR.md](OPERATOR.md) — operator journey, onboarding, developer adoption.
+5. [MARKET-FIT.md](MARKET-FIT.md) — who needs it, honest status (pilot 0); need evidence, verdict, commercial hypotheses.
+6. [PILOT-KIT.md](PILOT-KIT.md) — the one pilot package.
+7. [OPERATOR.md](OPERATOR.md) — operator journey and onboarding.
 
 ### Technical — 6 documents (developer reference)
 

@@ -27,12 +27,13 @@ test('dashboard: decision labels and six-step guided demo', () => {
   assert.ok(s.includes('SIMULATION'));
 });
 
-test('docs: Essential five exist, Technical and Evidence layers named', () => {
-  for (const f of ['README.md', 'QUICKSTART.md', 'docs/JUDGE-GUIDE.md',
-    'docs/PROOF-MATRIX.md', 'docs/MARKET-FIT.md'])
+test('docs: seven-document judge path exists, Technical and Evidence layers named', () => {
+  for (const f of ['README.md', 'docs/JUDGE-GUIDE.md', 'QUICKSTART.md',
+    'DEMO.md', 'docs/MARKET-FIT.md', 'docs/PILOT-KIT.md',
+    'docs/OPERATOR.md'])
     assert.ok(existsSync(new URL(`../${f}`, import.meta.url)), f);
   const idx = read('docs/INDEX.md');
-  for (const l of ['Essential', 'Technical', 'Evidence'])
+  for (const l of ['One judge reading path — seven documents', 'Technical', 'Evidence'])
     assert.ok(idx.includes(l), `layer: ${l}`);
   assert.ok(read('docs/INDEX.md').includes('pilot 0'));
 });

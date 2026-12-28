@@ -4,8 +4,9 @@
 //   npm run demo:channels        (offline, deterministic, --json ok)
 //
 // One marketplace obligation: pay seller-1048 250 USDC for June.
-// Channel A (API), channel B (worker retry) and channel C (recovery
-// process) all present the SAME business obligation concurrently.
+// The same payout arrives three ways at once: the API, a worker
+// retry, and a manual resend by an operator. All three present the
+// SAME business obligation concurrently.
 // Praesidium allows exactly one claim; the duplicates are refused
 // before signing. A changed-amount retry is a CONFLICT, not a
 // duplicate. The winner submits, the response times out (UNKNOWN),
@@ -49,28 +50,39 @@ export async function runThreeChannelDemo() {
       { ...obligation, amount: '250.0000000' },
       { channel: 'worker-retry', nowMs: NOW + 1 })),
     Promise.resolve().then(() => guard.evaluate(obligation,
-      { channel: 'recovery-process', nowMs: NOW + 2 })),
+      { channel: 'manual-resend', nowMs: NOW + 2 })),
   ]);
   const allows = [a, b, c].filter(r => r.decision === 'ALLOW');
   const dups = [a, b, c].filter(r => r.decision === 'DUPLICATE');
   check(allows.length === 1 && dups.length === 2,
     'exactly one ALLOW and two DUPLICATE across three channels');
   const winner = allows[0];
+  const channels = [
+    { channel: 'api', label: 'API', decision: a.decision,
+      reasonCode: a.reasonCode },
+    { channel: 'worker-retry', label: 'Worker retry',
+      decision: b.decision, reasonCode: b.reasonCode },
+    { channel: 'manual-resend', label: 'Manual resend',
+      decision: c.decision, reasonCode: c.reasonCode },
+  ];
+  check(channels.filter(x => x.decision === 'ALLOW').length === 1,
+    'exactly one channel receives execution permission');
   steps.push({ moment: 'same payout, three channels at once',
     result: 'ONE_ALLOW_TWO_DUPLICATE',
-    detail: 'Channel A (API), B (worker retry) and C (recovery) '
-      + 'present one business obligation. Exactly one claim is '
-      + 'allowed to proceed to signing; both duplicates are refused '
-      + 'before any signature exists. Amount format ("250" vs '
-      + '"250.0000000") does not create a new identity.' });
+    detail: 'One payout (seller-1048, 250 USDC) arrives via the '
+      + 'API, a worker retry, and a manual resend at the same time. '
+      + 'Exactly one channel receives execution permission; the '
+      + 'other two are DUPLICATE, refused before any signature '
+      + 'exists. Amount format ("250" vs "250.0000000") does not '
+      + 'create a new identity.' });
 
   // Changed amount under the same obligation: CONFLICT, not duplicate.
   const conflict = guard.evaluate({ ...obligation, amount: '500' },
-    { channel: 'api', nowMs: NOW + 3 });
+    { channel: 'manual-resend', nowMs: NOW + 3 });
   check(conflict.decision === 'CONFLICT'
     && conflict.conflictFields.includes('amountStroops'),
     'changed amount must be CONFLICT');
-  steps.push({ moment: 'retry with amount changed to 500',
+  steps.push({ moment: 'manual resend with amount changed to 500',
     result: 'CONFLICT',
     detail: 'Same obligation, different payload: CONFLICT '
       + '(amountStroops). Neither silently merged nor treated as a '
@@ -151,6 +163,7 @@ export async function runThreeChannelDemo() {
       + 'across channels; duplicates refused before signing; changed '
       + 'payload = CONFLICT; UNKNOWN forbids blind retry; only bound '
       + 'ledger evidence settles; every decision is proof-carrying.',
+    channels, executionPermissions: allows.length,
     steps, receipts: receipts.length, chainHead: chain.head,
     verdict: 'PROTECT one claim across channels · RECOVER UNKNOWN '
       + 'from evidence, never blind retry · VERIFY every decision '
@@ -166,6 +179,13 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.log(`THREE CHANNELS — ${r.scenario}`);
     console.log(r.label);
     console.log(`Without Praesidium: ${r.withoutPraesidium}`);
+    console.log('Same payout, three channels:');
+    for (const ch of r.channels)
+      console.log(`  ${ch.label.padEnd(14)} ${ch.decision}`
+        + (ch.decision === 'ALLOW'
+          ? '  <- only execution permission' : '  (blocked)'));
+    console.log(`Execution permissions granted: `
+      + `${r.executionPermissions} of ${r.channels.length}`);
     for (const s of r.steps)
       console.log(`[${s.moment}] ${s.result}\n  ${s.detail}`);
     console.log(`VERDICT: ${r.verdict}`);
