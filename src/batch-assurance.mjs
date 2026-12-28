@@ -132,15 +132,27 @@ export function buildEvidenceTimeline({ obligationId, receipts = [],
       successful: e.successful ?? null,
       provenance: e.provenance ?? 'stellar-ledger' });
   events.sort((a, b) => (a.atMs ?? 0) - (b.atMs ?? 0));
-  const proven = ledgerEvidence.find(e => e.successful === true);
-  const failed = ledgerEvidence.find(e => e.successful === false);
+  // Only ledger-bound evidence counts: a bare successful flag with no
+  // transaction hash and ledger sequence proves nothing (a similar
+  // transaction must never settle this obligation by assertion).
+  const bound = e => typeof (e.hash ?? e.txHash) === 'string'
+    && /^[0-9a-fA-F]{64}$/.test(e.hash ?? e.txHash)
+    && Number.isSafeInteger(e.ledger) && e.ledger > 0;
+  const proven = ledgerEvidence.find(e => e.successful === true && bound(e));
+  const failed = ledgerEvidence.find(e => e.successful === false && bound(e));
+  const contradictory = Boolean(proven && failed);
   const submitted = attempts.length > 0
     || receipts.some(r => ['ALLOW'].includes(r.decision));
-  const status = proven ? 'SUCCESS' : failed ? 'FAILED'
+  // Contradictory ledger evidence is UNKNOWN, never silently SUCCESS:
+  // an operator must reconcile which transaction is this obligation's.
+  const status = contradictory ? 'UNKNOWN'
+    : proven ? 'SUCCESS' : failed ? 'FAILED'
     : submitted ? 'UNKNOWN' : 'PENDING';
   return { pillar: 'RECOVER', obligationId, status, events,
-    blindRetryAllowed: false,
-    explanation: status === 'UNKNOWN'
+    blindRetryAllowed: false, contradictory,
+    explanation: contradictory
+      ? 'Ledger evidence contradicts itself (both a proven success and a proven failure are attached). Treat the outcome as UNKNOWN and investigate — never blindly retry.'
+      : status === 'UNKNOWN'
       ? 'A submission may have happened but no ledger evidence proves the outcome. Missing evidence is not proof of failure — investigate, never blindly retry.'
       : status === 'SUCCESS' ? 'Ledger evidence proves settlement.'
       : status === 'FAILED' ? 'Ledger evidence proves the transaction failed.'

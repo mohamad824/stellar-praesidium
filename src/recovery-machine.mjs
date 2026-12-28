@@ -35,7 +35,15 @@ export class RecoveryMachine {
     // for reissue. Resume explicitly, or use a new file.
     if (file && existsSync(file))
       throw new Error(`recovery state file already exists (refusing to overwrite; use RecoveryMachine.resume): ${file}`);
-    this.id = id; this.payout = payout; this.file = file;
+    // Normalize undefined optional fields to null: the audit chain
+    // hashes this payout as evidence and strict canonicalJson refuses
+    // undefined rather than colliding it with a literal.
+    const clean = v => v === undefined ? null
+      : Array.isArray(v) ? v.map(clean)
+      : v && typeof v === 'object'
+        ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, clean(x)]))
+        : v;
+    this.id = id; this.payout = clean(payout); this.file = file;
     this.state = 'NOT_SUBMITTED'; this.chain = [];
     this.createdAtMs = nowMs; this.updatedAtMs = nowMs; this.reissueCount = 0;
     this._audit('created', { state: this.state, payout: this.payout }, nowMs); this._persist();

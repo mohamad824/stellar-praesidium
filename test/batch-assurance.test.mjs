@@ -73,10 +73,10 @@ test('timeline: pending, unknown never failed, success, failed', () => {
   assert.equal(u.blindRetryAllowed, false);
   assert.equal(buildEvidenceTimeline({ obligationId: 'x',
     attempts: [{ atMs: 1 }],
-    ledgerEvidence: [{ successful: true, hash: 'h', ledger: 9 }] })
+    ledgerEvidence: [{ successful: true, hash: 'a'.repeat(64), ledger: 9 }] })
     .status, 'SUCCESS');
   assert.equal(buildEvidenceTimeline({ obligationId: 'x',
-    ledgerEvidence: [{ successful: false }] }).status, 'FAILED');
+    ledgerEvidence: [{ successful: false, hash: 'b'.repeat(64), ledger: 9 }] }).status, 'FAILED');
 });
 
 const expected = [

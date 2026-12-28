@@ -158,7 +158,21 @@ export function intentConflictFields(a, b) {
 }
 
 /** Proof-carrying decision receipt: hash-chained, UI-independent. */
+const isStringArray = v => Array.isArray(v)
+  && v.every(x => typeof x === 'string');
 export function sealDecisionReceipt(fields, prevReceiptHash = GENESIS_HASH) {
+  // A receipt is evidence: refuse to seal malformed fields instead of
+  // hashing whatever arrived (object channel, NaN timestamp, ...).
+  if (!fields || typeof fields !== 'object' || Array.isArray(fields)
+      || !Number.isSafeInteger(fields.seq) || fields.seq < 0
+      || !INTENT_DECISIONS.includes(fields.decision)
+      || typeof fields.reasonCode !== 'string' || !fields.reasonCode
+      || !Number.isFinite(fields.timestampMs)
+      || (fields.channel != null && typeof fields.channel !== 'string')
+      || (fields.conflictFields != null && !isStringArray(fields.conflictFields))
+      || (fields.evidenceRefs != null && !isStringArray(fields.evidenceRefs))
+      || !HASH_RE.test(prevReceiptHash ?? ''))
+    throw new TypeError('sealDecisionReceipt: malformed receipt fields (fail-closed)');
   const receipt = {
     format: 'praesidium/decision-receipt/v1',
     seq: fields.seq, intentId: fields.intentId ?? null,
@@ -176,17 +190,26 @@ export function sealDecisionReceipt(fields, prevReceiptHash = GENESIS_HASH) {
   return receipt;
 }
 export function verifyDecisionReceipt(receipt) {
-  if (!receipt || typeof receipt !== 'object'
+  if (!receipt || typeof receipt !== 'object' || Array.isArray(receipt)
       || receipt.format !== 'praesidium/decision-receipt/v1'
       || !INTENT_DECISIONS.includes(receipt.decision)
+      || typeof receipt.reasonCode !== 'string' || !receipt.reasonCode
+      || (receipt.channel != null && typeof receipt.channel !== 'string')
+      || !isStringArray(receipt.conflictFields ?? [])
+      || !isStringArray(receipt.evidenceRefs ?? [])
       || !Number.isSafeInteger(receipt.seq) || receipt.seq < 0
       || !Number.isFinite(receipt.timestampMs)
       || !HASH_RE.test(receipt.prevReceiptHash ?? '')
       || !HASH_RE.test(receipt.receiptHash ?? ''))
     return { ok: false, detail: 'malformed decision receipt' };
   const { receiptHash, ...rest } = receipt;
-  const want = sha256Hex('praesidium/decision-receipt/v1\n'
-    + canonicalJson(rest));
+  let want;
+  try {
+    want = sha256Hex('praesidium/decision-receipt/v1\n'
+      + canonicalJson(rest));
+  } catch {
+    return { ok: false, detail: 'malformed decision receipt' };
+  }
   return want === receiptHash
     ? { ok: true, receiptHash }
     : { ok: false, detail: 'receipt hash mismatch (tampered)' };
@@ -215,6 +238,8 @@ export function verifyDecisionChain(receipts,
   let prev = GENESIS_HASH;
   for (let i = 0; i < receipts.length; i++) {
     const r = receipts[i];
+    if (!r || typeof r !== 'object')
+      return { ok: false, detail: `receipt ${i}: malformed decision receipt` };
     if (r.seq !== i) return { ok: false, detail: `receipt ${i}: seq ${r.seq} (missing/reordered)` };
     if (r.prevReceiptHash !== prev)
       return { ok: false, detail: `receipt ${i}: prev hash mismatch (fork/reorder/truncate)` };
@@ -238,6 +263,10 @@ export function verifyDecisionChain(receipts,
  */
 export function decideIntent(existing, canon, { channel = null,
   nowMs = Date.now(), claimId = randomUUID() } = {}) {
+  if (!Number.isFinite(nowMs))
+    throw new TypeError('decideIntent requires a finite nowMs (fail-closed)');
+  if (channel != null && typeof channel !== 'string')
+    throw new TypeError('decideIntent channel must be a string (fail-closed)');
   const base = { intentId: canon.intentId,
     canonicalPayloadHash: canon.canonicalPayloadHash, channel };
   if (!existing) {
@@ -360,6 +389,8 @@ const RECOVERY_STATE = { CONFIRMED_SUCCESS: 'SETTLED',
  *  or a refusal. Only the claim holder may advance a claim. */
 export function transitionIntent(existing, event, { claimId = null,
   txHash = null, evidence = null, nowMs = Date.now() } = {}) {
+  if (!Number.isFinite(nowMs))
+    throw new TypeError('transitionIntent requires a finite nowMs (fail-closed)');
   const refuse = reasonCode => ({ ok: false, decision: 'HOLD',
     reasonCode, record: null });
   if (!existing) return refuse('NO_INTENT_RECORD');

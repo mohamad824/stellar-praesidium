@@ -158,13 +158,22 @@ export async function fetchDualLedgerEvidence(hash, {
       detail: 'All independent sources agree: transaction not found. Agreement on absence is not settlement proof.' };
   // All present: every settlement-relevant field must agree exactly.
   const [first, ...rest] = present;
-  const pick = e => Object.fromEntries(AGREEMENT_FIELDS.map(f => [f, e[f]]));
+  // Horizon operation records may carry undefined optional fields;
+  // normalize them to null before canonical comparison (strict
+  // canonicalJson refuses undefined evidence rather than colliding).
+  const clean = v => v === undefined ? null
+    : Array.isArray(v) ? v.map(clean)
+    : v && typeof v === 'object'
+      ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, clean(x)]))
+      : v;
+  const pick = e => Object.fromEntries(
+    AGREEMENT_FIELDS.map(f => [f, clean(e[f] ?? null)]));
   const reference = canonicalJson(pick(first.result.evidence));
   const dissenters = rest.filter(r =>
     canonicalJson(pick(r.result.evidence)) !== reference);
   if (dissenters.length) {
     const differing = AGREEMENT_FIELDS.filter(f => dissenters.some(r =>
-      canonicalJson(r.result.evidence[f]) !== canonicalJson(first.result.evidence[f])));
+      canonicalJson(clean(r.result.evidence[f] ?? null)) !== canonicalJson(clean(first.result.evidence[f] ?? null))));
     return { ok: false, state: 'UNKNOWN', verified: false,
       outcome: 'source_disagreement', label: DUAL_HORIZON_LABELS.DISAGREE,
       sources: summary, differingFields: differing,

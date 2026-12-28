@@ -4,6 +4,13 @@ Five most recent updates. Full history: git log. Product workflow
 throughout: **PROTECT → RECOVER → VERIFY**. Pilot 0, independent
 reviewer 0, not production-ready.
 
+## 28 Dec 2026 — Master upgrade: pillar hardening from audit
+Strict canonical JSON for evidence hashing (NaN/Infinity/Date/undefined
+no longer collide with null/{}), decision receipts refuse malformed
+fields, non-finite clocks refuse before any claim, and the evidence
+timeline reports UNKNOWN on contradictory or unbound ledger evidence
+instead of SUCCESS. JS 730 pass / 0 fail / 35 skipped; Rust 65.
+
 ## 28 Dec 2026 — Documentation reduction to judge/technical/evidence/archive
 Market, commercial, innovation, onboarding, and pilot documents each
 merged into one authoritative document (MARKET-FIT,
@@ -31,7 +38,3 @@ reduced to the Protect/Recover/Verify core; Aegis identity removed
 from product surfaces (protocol identifiers retained for evidence
 compatibility).
 
-## 27 Dec 2026 — Cross-channel intent protection hardened
-PostgreSQL cross-instance exactly-one claim, Rust–JavaScript parity
-by shared fixtures, UNKNOWN fail-closed recovery, exact-stroop
-ledger verification, tamper-evident receipts.

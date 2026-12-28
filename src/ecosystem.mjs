@@ -248,7 +248,7 @@ export function evaluatePolicy(policy, instruction, context = {}) {
     deploymentMode: resolvedMode.mode,
     approvalAssurance: required !== null && authenticatedApprovals > 0 && authenticatedApprovals >= required && required > 0 ? 'authenticated' : required > 0 ? 'caller-asserted' : 'none-required',
     reasons,
-    evaluatedAtMs: nowMs,
+    evaluatedAtMs: Number.isFinite(nowMs) ? nowMs : null,
   };
   return Object.freeze({ ...decision,
     decisionDigest: digest('policy-decision', decision) });

@@ -3,10 +3,39 @@
 // standalone verifier with no trust in the app. Genesis prev = 64 zeros.
 import { sha256Hex as pureSha256Hex } from './sha256.mjs';
 export const GENESIS_HASH = '0'.repeat(64);
-export function canonicalJson(value) {
-  if (value === null || typeof value !== 'object') return JSON.stringify(value);
-  if (Array.isArray(value)) return '[' + value.map(canonicalJson).join(',') + ']';
-  return '{' + Object.keys(value).sort().map(k => JSON.stringify(k) + ':' + canonicalJson(value[k])).join(',') + '}';
+// Strict canonical JSON for evidence hashing. JSON.stringify silently
+// collides distinct values (NaN/Infinity -> null, Date -> {}, undefined
+// fields dropped-or-literal), so two different receipts could share one
+// hash input. Fail closed instead: only null, booleans, finite numbers,
+// strings, arrays and plain objects canonicalize; anything else throws.
+export function canonicalJson(value, seen = new Set()) {
+  if (value === null || typeof value === 'boolean'
+      || typeof value === 'string') return JSON.stringify(value);
+  if (typeof value === 'number') {
+    if (!Number.isFinite(value))
+      throw new TypeError('canonicalJson: non-finite number cannot be evidence');
+    return JSON.stringify(value === 0 ? 0 : value);
+  }
+  if (Array.isArray(value)) {
+    if (seen.has(value)) throw new TypeError('canonicalJson: circular structure');
+    seen.add(value);
+    const out = '[' + value.map(v => canonicalJson(v, seen)).join(',') + ']';
+    seen.delete(value);
+    return out;
+  }
+  if (typeof value === 'object') {
+    const proto = Object.getPrototypeOf(value);
+    if (proto !== Object.prototype && proto !== null)
+      throw new TypeError('canonicalJson: only plain objects can be evidence');
+    if (seen.has(value)) throw new TypeError('canonicalJson: circular structure');
+    seen.add(value);
+    const out = '{' + Object.keys(value).sort()
+      .map(k => JSON.stringify(k) + ':' + canonicalJson(value[k], seen))
+      .join(',') + '}';
+    seen.delete(value);
+    return out;
+  }
+  throw new TypeError(`canonicalJson: ${typeof value} cannot be evidence`);
 }
 export const sha256Hex = pureSha256Hex;
 export function chainEntryHash(entry) {
@@ -42,7 +71,10 @@ export function verifyChain(chain, { nowMs = Date.now(), expectedHead = null, ex
     const wantPrev = i === 0 ? GENESIS_HASH
       : (prev && typeof prev === 'object' ? prev.hash : undefined);
     if (e.prevHash !== wantPrev) errors.push(`entry ${i}: prevHash mismatch (fork/reorder/truncate)`);
-    if (e.hash !== chainEntryHash(e)) errors.push(`entry ${i}: hash mismatch (tampered)`);
+    let recomputed = null;
+    try { recomputed = chainEntryHash(e); } catch { /* malformed below */ }
+    if (recomputed === null || e.hash !== recomputed)
+      errors.push(`entry ${i}: hash mismatch (tampered or malformed)`);
     if (seen.has(e.hash)) errors.push(`entry ${i}: replayed hash`);
     seen.add(e.hash);
     if (e.expiresAtMs != null && !Number.isFinite(e.expiresAtMs))
