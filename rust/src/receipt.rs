@@ -196,17 +196,17 @@ impl PaymentReceipt {
         {
             return Err("receipt identity fields must be non-empty".into());
         }
-        if parse_stroops(&self.amount)
-            .is_none_or(|a| a <= 0 || a > i64::MAX as i128)
-        {
+        if parse_stroops(&self.amount).is_none_or(|a| a <= 0 || a > i64::MAX as i128) {
             return Err(
                 "receipt amount must be a positive Stellar amount within the int64 stroop ceiling"
                     .into(),
             );
         }
-        if self.transaction_hash.as_deref().is_some_and(|h| {
-            h.len() != 64 || !h.bytes().all(|b| b.is_ascii_hexdigit())
-        }) {
+        if self
+            .transaction_hash
+            .as_deref()
+            .is_some_and(|h| h.len() != 64 || !h.bytes().all(|b| b.is_ascii_hexdigit()))
+        {
             return Err("receipt transaction hash must be 64 hex characters".into());
         }
         if self.evidence_freshness_ms > 86_400_000 {
