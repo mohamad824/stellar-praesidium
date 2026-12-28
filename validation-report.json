@@ -1,8 +1,8 @@
 {
   "kind": "stellar-praesidium/validation-run",
-  "commit": "c8bd84b3e8b69e08ca1d98aab1b49aa7ac19d067",
+  "commit": "bceb551c91ccb400fb867605b98f8cbbb7593cc5",
   "commitMeaning": "commit is the exact HEAD this run executed on (the code anchor when run at the anchor). Documentation HEAD may later be a docs-only sync commit citing this anchor; the counts in this report belong to commit, not to any later docs commit.",
-  "at": "2026-12-28T02:07:46.510Z",
+  "at": "2026-12-28T02:55:39.798Z",
   "reviewer": "UNSET — set PRAESIDIUM_REVIEWER to your name/handle before publishing",
   "independent": false,
   "note": "Independent only if run and published by someone other than the author. Publish pass or fail with this file.",
@@ -30,7 +30,7 @@
         "ℹ cancelled 0",
         "ℹ skipped 35",
         "ℹ todo 0",
-        "ℹ duration_ms 168449.277484"
+        "ℹ duration_ms 151433.364067"
       ],
       "actual": {
         "pass": 726,
