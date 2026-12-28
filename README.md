@@ -36,7 +36,7 @@ The core innovation is **Cross-Channel Payment Intent Protection**: one business
 3. **VERIFY — Verify payment settlement.** Evidence anyone can check, from Stellar ledger records.
 
 ## Core product vs optional extras
-The product is the three pillars — **PROTECT, RECOVER, VERIFY**. Everything else is **deprecated/archived outside the product** — see [docs/REMOVAL-REPORT.md](docs/REMOVAL-REPORT.md) and [docs/RETAINED-CORE.md](docs/RETAINED-CORE.md). Authoritative classification: [docs/INDEX.md](docs/INDEX.md).
+The product is the three pillars — **PROTECT, RECOVER, VERIFY**. All other surfaces are **deprecated/archived outside the product** — see [docs/REMOVAL-REPORT.md](docs/REMOVAL-REPORT.md) and [docs/RETAINED-CORE.md](docs/RETAINED-CORE.md). Authoritative classification: [docs/INDEX.md](docs/INDEX.md).
 
 ## How it works
 **PROTECT → RECOVER → VERIFY** — three pillars. Checking a payment is valid is the first part of PROTECT, not a separate pillar.

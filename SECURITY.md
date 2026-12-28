@@ -14,8 +14,7 @@ validation: operator-run
 The one product is Stellar Praesidium — **PROTECT → RECOVER → VERIFY**.
 Validation is the first step inside PROTECT, not a separate pillar.
 Praesidium only ever emits an unsigned handoff; it is not an executor
-or payment processor and never signs or submits. (GateCheck and
-SettleBack are historical engine names, not separate active products.)
+or payment processor and never signs or submits.
 
 
 **In plain language:** Praesidium never holds keys, never signs, and
@@ -39,10 +38,10 @@ environment is never presented as evidence from another.
 
 | Environment | What it proves | Examples |
 |---|---|---|
-| In-process | Logic/durability on one VM (SQLite, child-process SIGKILL) | judge-ready-9 crash/restore, in-process concurrency ladder 1/8/32/100/200 |
+| In-process | Logic/durability on one VM (SQLite, child-process SIGKILL) | crash/restore, in-process concurrency ladder 1/8/32/100/200 |
 | PostgreSQL CI | Concurrency/failover against real PostgreSQL in GitHub Actions | PostgreSQL multi-process races 8/32/100/200 clients, multihost chaos, two-VM physical chaos |
 | Simulation | Behaviour under injected faults/fixtures, labelled SIMULATION | simulated disk-full ENOSPC (simulation, not physical disk validation), operator pilot sim |
-| Testnet | Real Stellar testnet execution/ledger evidence | operator:100, SDP 7.2.0 ledger 6434451 |
+| Testnet | Real Stellar testnet execution/ledger evidence | 100-payment run, SDP 7.2.0 ledger 6434451 |
 
 Concurrency evidence is reported separately by environment and the
 two results are not interchangeable: the in-process ladder
@@ -71,9 +70,7 @@ below). Anything not listed here is not part of the product and
 is not claimed as tested capability (docs/REMOVAL-REPORT.md).
 Operator-run at the current anchor `c2ac767`: JS suite:
 726 pass / 0 fail / 35 skipped, Rust 65/0, demo:60 4/4, judge
-8 PASS / 1 UNVERIFIED / 0 FAIL (TEST-RESULTS.md; the earlier
-clean-clone run at `2c23fd5` was 336/0/18 and is recorded there as
-history). This document describes the security design and its
+8 PASS / 1 UNVERIFIED / 0 FAIL (TEST-RESULTS.md). This document describes the security design and its
 tested controls so a reviewer can attack it; it is not an audit
 result. See [CLAIMS.md](CLAIMS.md) for every claim mapped to evidence
 and its limit, [THREAT-MODEL.md](THREAT-MODEL.md) for adversaries and
@@ -345,7 +342,7 @@ ceremony); operator-run ceremony drill with ephemeral keys run
 25 Dec 2026 (19/19, testnet-anchored;
 SECURITY.md) — mechanism + drill,
 not a production ceremony, operator-run. The persistent recovery state mechanism inside RECOVER
-(`src/persistent-recovery.mjs`; legacy class name retained in code)
+(`src/persistent-recovery.mjs`)
 keeps an atomic, hash-chained state file: after a restart, pending
 cases resume UNKNOWN/WAIT_NO_RETRY with no reissue path, and
 tampering with the state file fails closed. It never executes or
@@ -396,15 +393,15 @@ reproduction, and the invariant you believe is broken. A failed
 reproduction of our own claims is as valuable as a vulnerability:
 publish it with commands and outputs.
 
-## TOP5 security notes
+## Residual risks and untested areas
 See TEST-RESULTS.md: confirmed/fixed defects, attack
 coverage, residual risks, untested areas. No custody/keys/auto-sign
 in product; testnet demo keys are ephemeral, operator-side, never
 committed.
 
-## Fase 6–11 security notes
-- Differential parity (1,200 vectors then; 10,000 deterministic
-  cases now, CI floor 10,000) caught and fixed JS/Rust
+## Differential parity and verifier behaviour
+- Differential parity (10,000 deterministic cases, CI floor
+  10,000) catches JS/Rust
   disagreements: malformed payouts now rejected by the JS guard;
   JS receipt verification enforces the same closed vocabularies,
   PROPOSED/EXECUTED binding and idempotency-conflict rules as Rust.

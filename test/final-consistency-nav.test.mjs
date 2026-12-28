@@ -34,7 +34,9 @@ test('dashboard: guided demo immediately discoverable', () => {
   assert.match(d, /Start the guided demo/);
   assert.ok(d.indexOf('Start the guided demo') < d.indexOf('id="overview"'), 'CTA above overview');
 });
-test('historical engine names labelled in SECURITY and CLAIMS', () => {
-  for (const f of ['SECURITY.md','CLAIMS.md'])
-    assert.match(readFileSync(f,'utf8'), /historical engine names, not separate active/);
+test('historical engine names out of SECURITY, labelled in CLAIMS', () => {
+  // 28 Dec 2026 (Zul): history/internal terms leave the main judge
+  // presentation; SECURITY names no historical engines at all.
+  assert.doesNotMatch(readFileSync('SECURITY.md','utf8'), /GateCheck|SettleBack|historical engine/);
+  assert.match(readFileSync('CLAIMS.md','utf8'), /historical engine names, not separate active/);
 });
