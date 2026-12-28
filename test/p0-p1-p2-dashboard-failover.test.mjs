@@ -80,9 +80,9 @@ test('p0/p1: demo UNKNOWN vs real Horizon clearly separated; scenario computed +
   assert.ok(dashboard.includes('Investigate on Horizon (real testnet)'));
   assert.ok(dashboard.includes('Inconclusive — outcome unproven'));
   assert.ok(!dashboard.includes('Ledger evidence for the demo UNKNOWN payment shows it'));
-  assert.ok(!dashboard.includes("$('kpis')") && dashboard.includes('SIMULATION — DEMO DATASET')
-    && dashboard.includes('summarize(DEMO_PAYMENTS)'),
-    'ops counts computed from labelled demo data; nothing sounds like real settlements');
+  assert.ok(!dashboard.includes("$('kpis')") && !dashboard.includes('ops-chart')
+    && dashboard.includes('Recent payment activity'),
+    'no ops chart/metrics; activity labelled simulation, nothing sounds like real settlements');
   const steps = runDemoScenario();
   assert.equal(steps.length, 5);
   assert.ok(steps.every(s => s.env.includes('REAL ENGINE')

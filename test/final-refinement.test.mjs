@@ -2,14 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const read=(f)=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
-test('dashboard sidebar: Tier 1 core dominant, Tier 2 grouped below',()=>{
+test('dashboard sidebar: exactly Overview/Protect/Recover/Verify (28 Dec simplification)',()=>{
   // 28 Dec 2026 enterprise brief supersedes Protect/Recover/Evidence+More
   // on the dashboard only; other pages keep the compact nav.
   const d=read('dashboard.html');
   const nav=d.match(/<nav aria-label="Primary">([\s\S]*?)<\/nav>/)[1];
-  for(const x of ['>Overview<','>Protect<','>Recover<','>Verify<','Payment Activity','Exceptions','Reconciliation','Evidence Timeline','Evidence Records','Integrations','Settings']) assert.ok(nav.includes(x),x);
-  assert.ok(nav.indexOf('>Protect<') < nav.indexOf('Payment Activity'),'Tier 1 before Tier 2');
-  assert.match(nav,/Primary/); assert.match(nav,/Secondary/);
+  assert.deepEqual([...nav.matchAll(/>([^<]+)<\/a>/g)].map(m=>m[1]),
+    ['Overview','Protect','Recover','Verify'],'four nav items only');
+  for(const x of ['Payment Activity','Exceptions','Reconciliation','Integrations','Settings'])
+    assert.ok(!nav.includes(x),x+' removed from nav');
   for(const id of ['id="overview"','id="protect"','id="recovery"','id="verify"']) assert.ok(d.includes(id),id);
 });
 test('plain language phrases present',()=>{

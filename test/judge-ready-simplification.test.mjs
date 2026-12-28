@@ -20,9 +20,8 @@ test('dashboard: decision labels and six-step guided demo', () => {
   for (const l of ['ALLOWED', 'DUPLICATE BLOCKED', 'CONFLICT DETECTED',
     'NEEDS INVESTIGATION', 'VERIFIED', 'UNVERIFIED'])
     assert.ok(s.includes(l), `label: ${l}`);
-  for (const step of ['A payout request arrives',
-    'retried through another channel', 'changed payment amount',
-    'uncertain outcome is held', 'Ledger evidence confirms settlement'])
+  for (const step of ['first payment allowed, retry blocked, UNKNOWN checked, settlement verified',
+    'guided-next', 'guided-restart'])
     assert.ok(s.includes(step), `guided step: ${step}`);
   assert.ok(s.includes('SIMULATION'));
 });

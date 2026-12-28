@@ -81,7 +81,7 @@ test('dashboard panel: local-only, no upload/storage of rows', () => {
     "from './src/shadow-replay.mjs'"])
     assert.ok(dash.includes(s), s);
   const handler = dash.slice(dash.indexOf('// Shadow replay:'),
-    dash.indexOf('// Operations summary'));
+    dash.indexOf('// Sidebar/topbar'));
   assert.ok(!handler.includes('fetch('), 'rows never fetched away');
   assert.ok(!handler.includes('localStorage'),
     'rows never stored');

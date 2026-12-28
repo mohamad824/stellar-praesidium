@@ -1,7 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Praesidium payment operations dashboard — protect, recover, and verify Stellar payouts. Demo data is labelled simulation.">
-<link rel="preconnect" href="https://horizon-testnet.stellar.org">
+<meta name="description" content="Praesidium payment assurance dashboard — protect, recover, and verify Stellar payouts. Demo data is labelled simulation.">
 <title>Dashboard — Stellar Praesidium</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%230b1020%27/%3E%3Cpath d=%27M8 2l5 2v4c0 3-2 5-5 6-3-1-5-3-5-6V4z%27 fill=%27%236ee7a0%27/%3E%3C/svg%3E">
 <meta name="theme-color" content="#f6f8fc">
@@ -14,30 +13,10 @@
 <aside class="sidebar" id="sidebar">
 <a class="brand" href="index.html"><span class="mark" aria-hidden="true">P</span><span>Stellar<br>Praesidium</span></a>
 <nav aria-label="Primary">
-<p class="side-group tier1-label">Core <span class="tier-badge">Primary</span></p>
 <a href="#overview" aria-current="page">Overview</a>
 <a href="#protect" class="side-core">Protect</a>
 <a href="#recovery" class="side-core">Recover</a>
 <a href="#verify" class="side-core">Verify</a>
-<p class="side-group">Operations <span class="tier-badge secondary">Secondary</span></p>
-<a href="#verify">Payment Activity</a>
-<a href="#recovery">Exceptions</a>
-<a href="#batch">Reconciliation</a>
-<a href="#shadow-replay">Shadow Replay</a>
-<p class="side-group">Evidence</p>
-<a href="#payment-evidence">Evidence Timeline</a>
-<a href="evidence.html">Evidence Records</a>
-<p class="side-group">System</p>
-<a href="#integrations">Integrations</a>
-<a href="#settings">Settings</a>
-<a href="start.html">Documentation</a>
-</nav>
-<p class="side-group">Sections</p>
-<nav class="tabs" aria-label="Dashboard sections">
-<a href="#overview" aria-current="page">Overview</a>
-<a href="#guided-demo">Guided Demo</a>
-<a href="#verify">Activity</a>
-<a href="#payment-evidence">Evidence</a>
 </nav>
 <div class="side-foot">
 <span class="env">SIMULATION</span>
@@ -51,66 +30,26 @@
 <div><p class="crumb" id="crumb">Dashboard / Overview</p><strong>Payment Assurance</strong></div>
 </header>
 <main id="main">
-<p><span class="env">REAL ENGINE · SIMULATION payment — no money moves</span>
-<span class="env testnet">REAL TESTNET</span> evidence lives on the
-<a href="live.html">live demo</a>; the demo below runs the production
-decision engine in your browser, but no payment on this page is a real
-transaction.</p>
-<h1>Protect one payout from duplicate execution.</h1>
-<p class="tagline"><b>Never lose track of a Stellar payout.</b></p>
-<p class="lede">Praesidium checks a payout before money moves, stops the same
-payment going twice, investigates unclear outcomes instead of resending, and
-proves settlement from Stellar ledger evidence. <b>It never holds keys, never
-signs, and never submits</b> — you approve every payment in your own wallet.</p>
-<p class="hint"><b>Is this payment safe? Has it already been paid? What if the result is uncertain? Can settlement be verified?</b></p>
-<section aria-labelledby="tier1-h"><p class="tier-kicker"><span class="tier-badge">Primary features</span> Tier 1 — Core Payment Assurance</p>
-<h2 id="tier1-h" class="tier-title">The three reasons to use Praesidium</h2>
+<section id="overview" aria-labelledby="overview-h">
+<p><span class="env">REAL ENGINE · SIMULATION payment — no money moves</span></p>
+<h1 id="overview-h">Payment Assurance Dashboard</h1>
+<p class="lede">One payout, paid exactly once. Praesidium checks a payout
+before money moves, stops the same payment going twice across channels,
+investigates unclear outcomes instead of resending, and proves settlement
+from Stellar ledger evidence. It complements the Stellar SDK, Horizon/RPC,
+SDP, wallets, and signers — <b>it never holds keys, never
+signs, and never submits</b>; you approve every payment in your own wallet.</p>
 <ul class="benefits tier1">
-<li><span class="pillar">Protect</span><p>Prevent duplicate execution.</p><p class="sub">Payment validation, cross-channel intent protection, conflict detection, and one execution permission per obligation.</p><p class="tier-status"><span class="status ok">Gate active in demo</span></p><p><a class="btn" href="#protect">Protect a payout →</a></p></li>
-<li><span class="pillar">Recover</span><p>Recover uncertain payment outcomes.</p><p class="sub">UNKNOWN investigation, retry protection, and operator decision support — never a blind resend.</p><p class="tier-status"><span class="status unknown">UNKNOWN held</span></p><p><a class="btn" href="#recovery">Recover a payment →</a></p></li>
-<li><span class="pillar">Verify</span><p>Verify actual settlement.</p><p class="sub">Stellar ledger verification, receipt validation, and evidence integrity anyone can re-check.</p><p class="tier-status"><span class="status ok">Receipt verifier available</span></p><p><a class="btn" href="#verify">Verify settlement →</a></p></li>
-</ul></section>
-<section aria-labelledby="ops-h" class="ops"><p class="tier-kicker"><span class="tier-badge secondary">Secondary</span> Payment Operations</p>
-<h2 id="ops-h" class="tier-title">Operations summary <span class="env">SIMULATION — DEMO DATASET</span></h2>
-<p class="hint">Counts below are computed live from activity rows generated by running the production engine on simulated payments — not production metrics, not customer data.</p>
-<div class="ops-grid" id="ops-grid"></div>
-<div class="ops-chart card"><h3>Demo payments by status</h3><div id="ops-chart" role="img" aria-label="Bar chart of simulated demo payments by status"></div></div>
-</section>
-<p><a class="btn" href="#guided-demo">▶ Start the guided demo</a>
-<a class="btn alt" href="compare.html">See the difference vs SDP/Horizon</a></p>
-
-
-<section class="payout-hero" aria-labelledby="payout-h" id="overview">
-<p><span class="env">SIMULATION</span> <b>One payout, every channel</b></p>
-<h2 id="payout-h">Seller payout seller-1048-june</h2>
-<p class="payout-status">SETTLED — paid exactly once</p>
-<p class="lede">The API attempt was allowed. Worker and manual retries were
-stopped before signing. An uncertain outcome was investigated instead of
-resent, then ledger evidence verified settlement.</p>
-<div class="payout-grid" aria-label="Payment overview">
-<div class="card"><div class="label">Payment ID</div><div class="value">seller-1048-june</div></div>
-<div class="card"><div class="label">Recipient</div><div class="value">Seller 1048</div><p class="hint mono">GAAQCAIB…AQDZ7H</p></div>
-<div class="card"><div class="label">Asset and amount</div><div class="value">250.00 USDC</div></div>
-<div class="card"><div class="label">Current status</div><div class="value">SETTLED</div></div>
-<div class="card"><div class="label">Execution attempts</div><div class="value">4</div><p class="hint">API, worker, manual, changed amount</p></div>
-<div class="card"><div class="label">Permitted executions</div><div class="value">1</div></div>
-<div class="card"><div class="label">Last verification</div><div class="value">VERIFIED</div><p class="hint">Simulation evidence; recorded testnet proof below</p></div>
-<div class="card"><div class="label">Custody</div><div class="value">None</div><p class="hint">External wallet signs and submits</p></div>
-</div>
-<div class="stages" aria-label="Three pillars">
-<div class="stage done"><div class="n">1</div><h3>PROTECT</h3><p>Check the payment is valid, then prevent duplicate execution across channels.</p></div>
-<div class="stage done"><div class="n">2</div><h3>RECOVER</h3><p>Handle uncertain outcomes safely.</p></div>
-<div class="stage done"><div class="n">3</div><h3>VERIFY</h3><p>Confirm settlement using Stellar ledger evidence.</p></div>
-</div>
-<h3>What each channel tried</h3><p class="hint"><b>DUPLICATE RISK</b> is the unprotected model: equivalent attempts could execute. It is not UNKNOWN; UNKNOWN is reserved for a submitted payment whose settlement is unconfirmed.</p>
-<div class="channel-flow">
-<article class="channel"><h4>API</h4><p class="decision allow">✓ ALLOW</p><p>This is the one attempt that may proceed to the operator wallet.</p></article>
-<article class="channel"><h4>Worker Retry</h4><p class="decision duplicate">■ DUPLICATE</p><p>The same payout was already claimed, so this attempt stops before signing.</p></article>
-<article class="channel"><h4>Manual Retry</h4><p class="decision duplicate">■ DUPLICATE</p><p>Changing the channel does not create a second right to pay the same obligation.</p></article>
-<article class="channel"><h4>Changed amount</h4><p class="decision conflict">▲ CONFLICT</p><p>Same payout, amount changed from 250.00 to 500.00 USDC. A person must review it.</p></article>
-<article class="channel"><h4>Response lost</h4><p class="decision unknown">? UNKNOWN</p><p>UNKNOWN is neither failed nor settled. Retry is blocked until ledger evidence answers.</p></article>
-<article class="channel"><h4>Ledger check</h4><p class="decision settled">✓ SETTLED</p><p>Evidence matches this payout and confirms it settled exactly once.</p></article>
-</div>
+<li><span class="pillar">Protect</span><p>Prevent duplicate execution.</p><p class="sub">Payment validation, cross-channel intent protection, conflict detection, and one execution permission per obligation — reserved before anything reaches your signer.</p><p><a class="btn" href="#protect">Protect a payout →</a></p></li>
+<li><span class="pillar">Recover</span><p>Recover uncertain payment outcomes.</p><p class="sub">UNKNOWN investigation and retry protection — an unclear outcome is checked against ledger evidence, never blindly resent.</p><p><a class="btn" href="#recovery">Recover a payment →</a></p></li>
+<li><span class="pillar">Verify</span><p>Verify actual settlement.</p><p class="sub">Stellar ledger verification and hash-chained receipts anyone can re-check.</p><p><a class="btn" href="#verify">Verify settlement →</a></p></li>
+</ul>
+<p><a class="btn" href="#protect">Try Payment Protection</a>
+<a class="btn alt" href="#guided-demo">Start the guided demo</a></p>
+<p class="hint"><b>Is this payment safe? Has it already been paid? What if the result is uncertain? Can settlement be verified?</b></p>
+<p class="hint">One workflow: <b>PROTECT → RECOVER → VERIFY</b> — checking a payment is valid is the first part of PROTECT. Evidence classes: SIMULATION (labelled demo, no real payment) · CI (automated suites, not production readiness) · REAL TESTNET (operator-run, hash-checkable) · PRODUCTION (none yet, pilot 0).</p>
+<p class="hint"><b>Decision labels:</b> ALLOWED · DUPLICATE BLOCKED · CONFLICT DETECTED · NEEDS INVESTIGATION · VERIFIED · UNVERIFIED. Statuses: PROTECTED · NEEDS REVIEW · RECOVERED · VERIFIED · FAILED. Never blindly resend an UNKNOWN payment.</p>
+<p class="hint">Plain language: Duplicate payment prevented · Payment outcome uncertain · Safe to reconcile · Settlement verified · Operator action required.</p>
 </section>
 
 <section class="guided" aria-labelledby="guided-h" id="guided-demo">
@@ -125,6 +64,36 @@ recorded testnet evidence, and simulations are labelled separately.</p>
 <div id="guided-result" aria-live="polite"><div class="empty">Press Start. The first step shows the original seller payout.</div></div>
 <p><button class="btn" type="button" id="guided-next">Start guided demo</button>
 <button class="btn alt" type="button" id="guided-restart" disabled>Restart</button></p>
+</section>
+
+<section aria-labelledby="payments-h" id="activity"><h2 id="payments-h">Recent payment activity <span class="env">SIMULATION</span></h2>
+<div class="toolbar">
+<input type="text" id="q" placeholder="Search reference or recipient…" aria-label="Search payments">
+<select id="status-filter" aria-label="Filter by status">
+<option value="all">All statuses</option><option value="ready">Ready</option>
+<option value="attention">Needs attention</option><option value="blocked">Blocked</option>
+<option value="unknown">Unknown outcome</option><option value="verified">Verified settled</option>
+</select>
+<select id="sort" aria-label="Sort payments">
+<option value="newest">Newest first</option>
+<option value="amount-desc">Amount: high to low</option>
+<option value="amount-asc">Amount: low to high</option>
+</select>
+</div>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Recent payment activity table"><table>
+<caption class="hint" style="text-align:left;padding:10px 12px">Recent payment activity generated by running the production engine on simulated payments (SIMULATION)</caption>
+<thead><tr><th scope="col">Payment ID</th><th scope="col">Recipient</th><th scope="col" class="num">Amount</th><th scope="col">Channel</th><th scope="col">Status</th><th scope="col">Last updated</th><th scope="col">Evidence</th><th scope="col">Action</th></tr></thead>
+<tbody id="rows"></tbody></table></div>
+<div class="empty" id="empty" hidden>No payments match. Clear the search or filter to see the demo activity again.</div>
+</section>
+
+
+<section aria-labelledby="protect-h" id="protect">
+<h2 id="protect-h">Protect Payments — one execution permission per payout</h2>
+<p class="lede">Check the payment is valid, then prevent duplicate execution. Present the same payout from any channel: the first attempt
+gets <b>ALLOW</b>, repeats get <b>DUPLICATE</b>, changed terms get
+<b>CONFLICT</b> for human review. Decisions below come from the production
+engine in your browser; only the payment is simulated.</p>
 <div class="engine-panel" id="engine-panel">
 <p><span class="env">REAL ENGINE · SIMULATION payment — no money moves</span></p>
 <h3>Try it yourself: press the channels in any order</h3>
@@ -143,99 +112,11 @@ receipt you can verify, and tampering with a copy is rejected.</p>
 <button class="btn alt" type="button" id="engine-unknown">Lose the response (UNKNOWN)</button>
 <button class="btn alt" type="button" id="engine-settle">Simulated ledger evidence (SETTLED)</button>
 </div>
-<div class="engine-actions" role="group" aria-label="Engine demo receipt verification">
-<button class="btn alt" type="button" id="engine-verify">Verify receipt chain</button>
-<button class="btn alt" type="button" id="engine-tamper">Tamper a copy &amp; verify</button>
-<button class="btn alt" type="button" id="engine-reset">Reset engine session</button>
-</div>
+<div class="engine-actions"><button class="btn alt" type="button" id="engine-reset">Reset engine session</button></div>
 <p class="hint" id="engine-state">Engine session fresh — no attempt yet. The Protect form below shares this session.</p>
 <ol class="engine-log" id="engine-log" aria-live="polite"></ol>
-<div id="engine-verify-result" aria-live="polite"></div>
 </div>
-<div class="engine-panel" id="attack-the-gate">
-<p><span class="env">REAL ENGINE · SIMULATION payment — no money moves</span></p>
-<h3>Attack the gate: five ways to try to break it</h3>
-<p class="lede">Don't take the guided path's word for it. Each attack below
-runs live against a fresh production <code>PraesidiumClient</code> in your
-browser: race 24 channels at once, raise the amount by one stroop, pay
-next month's obligation, reuse the reference as another tenant, and
-cancel-then-resubmit. The decision, reason and receipt hash are the
-engine's own — the race is one browser process (multi-process races run
-against shared PostgreSQL in CI: <code>npm run demo:postgres:channels</code>).</p>
-<div class="engine-actions">
-<button class="btn" type="button" id="attack-run">Run all five attacks</button>
-</div>
-<div id="attack-result" aria-live="polite"><div class="empty">Not run yet — press the button and watch the gate decide.</div></div>
-</div>
-
-<div class="engine-panel" id="shadow-replay">
-<p><span class="env">OPERATOR-SUPPLIED DATA · LOCAL-ONLY</span></p>
-<h3>Shadow replay: test Praesidium on your own payout history</h3>
-<p class="lede">No integration, no account, no upload. Paste or open a CSV of
-your historical payout attempts — one row per attempt, in order — and the
-production guard replays it <b>in this browser tab only</b>: before (every
-attempt executes) vs after (one ALLOW per obligation, duplicates and
-conflicts blocked, UNKNOWN held). Your rows are never sent anywhere and
-never stored. This is <b>not a pilot</b> and blocked exposure is not
-realized savings; pilot stays 0 until a real operator gates a real payout.
-Secret keys are refused. The prefilled rows are a labelled sample.</p>
-<label class="f" for="shadow-csv">Payout attempts CSV (obligation_id,payer,beneficiary,amount required; channel,asset,outcome optional)</label>
-<textarea id="shadow-csv" rows="7" spellcheck="false" aria-describedby="shadow-hint">obligation_id,channel,payer,beneficiary,amount,asset,outcome
-seller-1048-june,api,GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF,GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC6PV,250,XLM,unknown
-seller-1048-june,worker-retry,GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF,GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC6PV,250,XLM,
-seller-1048-june,manual-retry,GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF,GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC6PV,500,XLM,
-seller-1049-june,api,GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF,GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC6PV,120,XLM,settled
-seller-1049-june,worker-retry,GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF,GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC6PV,120,XLM,</textarea>
-<p class="hint" id="shadow-hint">Sample data above is SIMULATION. Replace it with your own rows to replay your history locally.</p>
-<div class="engine-actions">
-<button class="btn" type="button" id="shadow-run">Run shadow replay locally</button>
-<label class="btn alt file-label">Open CSV file…<input type="file" id="shadow-file" accept=".csv,text/csv" class="visually-hidden"></label>
-<button class="btn alt" type="button" id="shadow-download-json" disabled>Download sealed report (JSON)</button>
-<button class="btn alt" type="button" id="shadow-download-md" disabled>Download report (Markdown)</button>
-<button class="btn alt" type="button" id="shadow-clear">Clear my rows</button>
-</div>
-<div id="shadow-result" aria-live="polite"><div class="empty">Not run yet — the sample or your rows stay in this tab.</div></div>
-</div>
-</section>
-
-<section aria-labelledby="recorded-h" id="payment-evidence">
-<p><span class="env testnet">RECORDED TESTNET EVIDENCE</span> <span class="hint">REAL TESTNET OPERATOR-RUN · 28 Dec 2026</span></p>
-<h2 id="recorded-h">The same story, already executed on Stellar testnet</h2>
-<p class="lede"><b>Separate payment, separate evidence:</b> this recorded
-execution paid <b>1 XLM on Stellar testnet</b>; it is not the simulated
-<b>seller-1048-june · 250.00 USDC</b> payout above. It is recorded
-operator-run evidence, not a live operation happening now and not production.
-Three channels prepared distinct
-valid SDK transactions; one was allowed, two duplicates were refused before
-signing, and exactly one payment settled.</p>
-<div class="evidence-compact">
-<div class="card"><h3>Network</h3><p>Stellar testnet</p></div>
-<div class="card"><h3>Ledger</h3><p>6483203</p></div>
-<div class="card"><h3>Verification</h3><p><span class="status ok">VERIFIED — exactly once</span></p></div>
-<div class="card"><h3>Transaction</h3><p class="mono">242e4a52…45ca2</p></div>
-</div>
-<details><summary>Technical evidence details</summary>
-<p>Full transaction hash:<br><span class="mono">242e4a52ce6f43a8d65343ccf35e7f50e925feeb3c28a43f8cb1d5f7ea045ca2</span></p>
-<p><a href="https://stellar.expert/explorer/testnet/tx/242e4a52ce6f43a8d65343ccf35e7f50e925feeb3c28a43f8cb1d5f7ea045ca2">Open in Stellar Expert (testnet)</a> ·
-<a href="https://horizon-testnet.stellar.org/transactions/242e4a52ce6f43a8d65343ccf35e7f50e925feeb3c28a43f8cb1d5f7ea045ca2">Check on Horizon</a></p>
-<p>Praesidium signed 0 and submitted 0 transactions. The external operator
-workflow held the disposable testnet key, signed, and submitted.</p></details>
-</section>
-
-<section aria-labelledby="wf"><h2 id="wf">How every payment flows</h2>
-<p class="hint"><b>Three pillars: PROTECT → RECOVER → VERIFY</b> — checking a payment is valid is the first part of PROTECT. Evidence classes: SIMULATION (labelled demo, no real payment) · CI (automated suites, not production readiness) · REAL TESTNET (operator-run, hash-checkable) · PRODUCTION (none yet, pilot 0).</p>
-<div class="stages" id="stages">
-<div class="stage active" data-stage="protect"><div class="n">1</div><h3>Protect Payments</h3><p>Check the payment is safe, then reserve it once — a duplicate is blocked before signing, with the reason shown.</p></div>
-<div class="stage" data-stage="recover"><div class="n">2</div><h3>Recover Payments</h3><p>Investigate uncertain outcomes from ledger evidence. An UNKNOWN payment is never blindly resent.</p></div>
-<div class="stage" data-stage="verify"><div class="n">3</div><h3>Verify Settlement</h3><p>Prove settlement with verifiable Stellar ledger evidence and a hash-chained receipt anyone can check.</p></div>
-</div></section>
-
-<section aria-labelledby="batch"><h2 id="batch">Batch payouts, same three pillars <span class="env">SIMULATION</span></h2>
-<p class="hint"><b>Core module + CI, not operable in this static demo</b> (no import/export controls here; run it via <code>src/batch-assurance.mjs</code> and <code>scripts/batch-integration.mjs</code>). The workflow it implements: import a payout batch → review safety results (<b>READY / BLOCKED / REVIEW</b>, blocked payments shown first with reasons) → inspect protected obligations → monitor unresolved (UNKNOWN) payments, never blindly resent → reconcile against ledger settlements → export verified evidence (JSON + CSV). Batch safety is PROTECT, the evidence timeline and exception queue are RECOVER, reconciliation and audit export are VERIFY — no extra product, no extra dashboard.</p>
-</section>
-
-<section aria-labelledby="pay" id="protect"><h2 id="pay">Protect Payments — try a payment safely <span class="env">REAL ENGINE · SIMULATION payment — no money moves</span></h2>
-<p class="hint">This form presents your payment to the same production engine session as the channel buttons above. Submit the same reference twice to see DUPLICATE; change the amount on the same reference to see CONFLICT. USDC here uses a demo issuer test vector.</p>
+<h3>Check a payment</h3>
 <form id="pay-form" novalidate>
 <label class="f" for="recipient">Recipient Stellar address</label>
 <input type="text" id="recipient" name="recipient" autocomplete="off" spellcheck="false"
@@ -260,41 +141,25 @@ workflow held the disposable testnet key, signed, and submitted.</p></details>
 <div id="pay-result" aria-live="polite"></div>
 </section>
 
-<section aria-labelledby="scenario-h" id="scenario"><h2 id="scenario-h">Guided scenario: one payout, start to evidence <span class="env">REAL ENGINE · SIMULATION payment — no money moves</span></h2>
-<p class="lede">One transaction, end to end: payout <code>seller-1048-june</code> (250.00 USDC) through PROTECT → RECOVER → VERIFY, including a typo'd-address attempt and an UNKNOWN outcome, ending in checkable settlement evidence. The engine and its receipts are real; only the payment is simulated.</p>
-<ol class="lede"><li>A payout request arrives.</li><li>The same business payment is retried through another channel.</li><li>Praesidium detects the duplicate — <b>DUPLICATE BLOCKED</b>.</li><li>A changed payment amount triggers <b>CONFLICT DETECTED</b>.</li><li>An uncertain outcome is held — <b>NEEDS INVESTIGATION</b>, never resent blindly.</li><li>Ledger evidence confirms settlement — <b>VERIFIED</b>.</li></ol>
-<button class="btn" type="button" id="run-scenario">Run guided demo scenario</button>
-<div id="scenario-result" aria-live="polite"></div>
-</section>
-
-<section aria-labelledby="payments-h" id="verify"><h2 id="payments-h">Verify Settlement — recent payment activity <span class="env">SIMULATION</span></h2>
-<div class="toolbar">
-<input type="text" id="q" placeholder="Search reference or recipient…" aria-label="Search payments">
-<select id="status-filter" aria-label="Filter by status">
-<option value="all">All statuses</option><option value="ready">Ready</option>
-<option value="attention">Needs attention</option><option value="blocked">Blocked</option>
-<option value="unknown">Unknown outcome</option><option value="verified">Verified settled</option>
-</select>
-<select id="sort" aria-label="Sort payments">
-<option value="newest">Newest first</option>
-<option value="amount-desc">Amount: high to low</option>
-<option value="amount-asc">Amount: low to high</option>
-</select>
+<details class="engine-panel" id="attack-the-gate-wrap"><summary>Advanced: attack the gate (five adversarial checks)</summary>
+<div id="attack-the-gate">
+<p><span class="env">REAL ENGINE · SIMULATION payment — no money moves</span></p>
+<h3>Attack the gate: five ways to try to break it</h3>
+<p class="lede">Don't take the guided path's word for it. Each attack below
+runs live against a fresh production <code>PraesidiumClient</code> in your
+browser: race 24 channels at once, raise the amount by one stroop, pay
+next month's obligation, reuse the reference as another tenant, and
+cancel-then-resubmit. The decision, reason and receipt hash are the
+engine's own — the race is one browser process (multi-process races run
+against shared PostgreSQL in CI: <code>npm run demo:postgres:channels</code>).</p>
+<div class="engine-actions">
+<button class="btn" type="button" id="attack-run">Run all five attacks</button>
 </div>
-<div class="tablewrap" tabindex="0" role="region" aria-label="Recent payment activity table"><table>
-<caption class="hint" style="text-align:left;padding:10px 12px">Recent payment activity generated by running the production engine on simulated payments (SIMULATION)</caption>
-<thead><tr><th scope="col">Payment ID</th><th scope="col">Recipient</th><th scope="col" class="num">Amount</th><th scope="col">Channel</th><th scope="col">Status</th><th scope="col">Last updated</th><th scope="col">Evidence</th><th scope="col">Action</th></tr></thead>
-<tbody id="rows"></tbody></table></div>
-<div class="empty" id="empty" hidden>No payments match. Clear the search or filter to see the demo activity again.</div>
-</section>
+<div id="attack-result" aria-live="polite"><div class="empty">Not run yet — press the button and watch the gate decide.</div></div>
+</div>
 
-<section aria-labelledby="tier2-h"><p class="tier-kicker"><span class="tier-badge secondary">Secondary features</span> Tier 2 — Operational Support</p>
-<h2 id="tier2-h" class="tier-title">Support that strengthens the core</h2>
-<div class="tier2-grid">
-<div class="card"><h3>Payment Operations</h3><p class="hint">Batch safety gate (READY / BLOCKED / REVIEW), payment activity, exception queue, and reconciliation — implemented in the core module and CI-tested; described, not operable, in this static demo.</p><p><a href="#batch">Batch &amp; reconciliation →</a> · <a href="#recovery">Exceptions →</a></p></div>
-<div class="card"><h3>Evidence &amp; Audit</h3><p class="hint">Evidence timeline, receipt inspection, and hash-sealed JSON/CSV audit export that detects tampering.</p><p><a href="#payment-evidence">Evidence timeline →</a> · <a href="verify.html">Verify a receipt →</a></p></div>
-<div class="card"><h3>Operational Insights</h3><p class="hint">Status counts from the demo dataset only (above). No production analytics exist yet — pilot 0, so none are claimed.</p><p><a href="#ops-h">Demo status counts →</a></p></div>
-</div></section>
+</details>
+</section>
 
 <section aria-labelledby="recovery-h" id="recovery"><h2 id="recovery-h">Recover Payments — when the outcome is UNKNOWN</h2>
 <div class="card">
@@ -323,62 +188,75 @@ transaction succeeded on testnet; matching it to a payout still requires checkin
 <div id="horizon-result" aria-live="polite"></div>
 </div></section>
 
-<p class="hint"><b>Decision labels:</b> ALLOWED · DUPLICATE BLOCKED · CONFLICT DETECTED · NEEDS INVESTIGATION · VERIFIED · UNVERIFIED. Plain language: Duplicate payment prevented · Payment outcome uncertain · Safe to reconcile · Settlement verified · Operator action required. Statuses: PROTECTED · NEEDS REVIEW · RECOVERED · VERIFIED · FAILED. Never blindly resend an UNKNOWN payment.</p>
-<p class="hint">The main flow is <b>Protect → Recover → Evidence</b> above. Optional analytics, ROI, and experimental integrations are not part of this product surface; see docs/archive/REMOVAL-REPORT.md.</p>
 
-<p class="hint">Backend connection, integrations, security settings: retained for operators who want them. The product above — Protect, Recover, Evidence — is complete without this section.</p>
-<section aria-labelledby="backend-h" id="backend"><h2 id="backend-h">Connect a real backend <span class="env testnet">REAL BACKEND</span></h2>
-<div class="card">
-<p>The tables above are simulation. If you run the Praesidium REST backend
-(<code>praesidium rest</code> with <code>PRAESIDIUM_API_KEY</code> set), connect it here to see
-<b>real reservation state</b> from your own deployment. The API key is sent only to the
-backend address you enter, is kept in page memory only, and is never stored or logged here.
-A backend on another origin must allowlist this page via <code>PRAESIDIUM_CORS_ORIGINS</code>. For your safety the key is sent only over <b>HTTPS</b> to a remote host, or plain HTTP to <b>localhost/loopback</b> only — anything else is refused before sending.</p>
-<label class="f" for="backend-url">Backend address</label>
-<input type="url" id="backend-url" name="backend-url" placeholder="http://127.0.0.1:8787" autocomplete="off" spellcheck="false">
-<label class="f" for="backend-key">Backend API key</label>
-<input type="password" id="backend-key" name="backend-key" autocomplete="off" aria-describedby="backend-key-hint">
-<p class="hint" id="backend-key-hint">This is your backend API key — not a Stellar secret key. Never enter a Stellar secret key anywhere on this page.</p>
-<button class="btn" type="button" id="backend-connect">Connect and load real payments</button>
-<button class="btn alt" type="button" id="backend-disconnect" hidden>Disconnect</button>
-<div id="backend-result" aria-live="polite"></div>
-</div></section>
-
-<section aria-labelledby="sys"><h2 id="sys">System status</h2>
-<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
-<div class="card"><h3>Stellar Horizon (testnet)</h3><p id="horizon-status"><span class="status info">Checking…</span></p>
-<p class="hint">Live read-only check against the public testnet Horizon. Unavailable is shown as unavailable — never substituted.</p></div>
-<div class="card"><h3>Database</h3><p><span class="status unknown">Unavailable in static demo</span></p>
-<p class="hint">This page has no backend. The real deployment uses PostgreSQL; see the repository.</p></div>
-<div class="card"><h3>Signing gate</h3><p><span class="status info">Demo configuration</span></p>
-<p class="hint">Duplicate references blocked before signing. Praesidium never holds keys or signs.</p></div>
-<div class="card"><h3>Evidence verification</h3><p><span class="status ok">Verifier available</span></p>
-<p class="hint"><a href="verify.html">Open the evidence verifier</a> — checks receipts without trusting this page.</p></div>
-</div></section>
-
-<section aria-labelledby="integrations-h" id="integrations"><h2 id="integrations-h">Integrations</h2>
-<p class="lede">Not sure what Praesidium adds next to Stellar's own tools?
-<a href="compare.html">Praesidium vs SDP vs Horizon, on one page</a>.</p>
-<details><summary>Stellar Disbursement Platform (SDP)</summary>
-<p class="lede">Praesidium complements SDP: SDP sends bulk payouts; Praesidium adds duplicate
-protection, UNKNOWN recovery and independently verifiable settlement evidence around them.
-Operator-run local SDP 7.2.0 testnet deployment is documented in the repository — not a
-third-party tenant, not production.</p></details>
+<section aria-labelledby="verify-h" id="verify">
+<h2 id="verify-h">Verify Settlement — evidence you can re-check</h2>
+<p class="lede">Every engine decision above seals a hash-chained receipt.
+Verify the chain, or tamper with a copy and watch it be rejected. Recorded
+testnet evidence and the standalone verifier sit below.</p>
+<div class="engine-actions" role="group" aria-label="Receipt verification">
+<button class="btn" type="button" id="engine-verify">Verify receipt chain</button>
+<button class="btn alt" type="button" id="engine-tamper">Tamper a copy &amp; verify</button>
+<a class="btn alt" href="verify.html">Standalone evidence verifier</a>
+<a class="btn alt" href="evidence.html">Evidence records</a>
+</div>
+<div id="engine-verify-result" aria-live="polite"></div>
+<section aria-labelledby="recorded-h" id="payment-evidence">
+<p><span class="env testnet">RECORDED TESTNET EVIDENCE</span> <span class="hint">REAL TESTNET OPERATOR-RUN · 28 Dec 2026</span></p>
+<h2 id="recorded-h">The same story, already executed on Stellar testnet</h2>
+<p class="lede"><b>Separate payment, separate evidence:</b> this recorded
+execution paid <b>1 XLM on Stellar testnet</b>; it is not the simulated
+<b>seller-1048-june · 250.00 USDC</b> payout above. It is recorded
+operator-run evidence, not a live operation happening now and not production.
+Three channels prepared distinct
+valid SDK transactions; one was allowed, two duplicates were refused before
+signing, and exactly one payment settled.</p>
+<div class="evidence-compact">
+<div class="card"><h3>Network</h3><p>Stellar testnet</p></div>
+<div class="card"><h3>Ledger</h3><p>6483203</p></div>
+<div class="card"><h3>Verification</h3><p><span class="status ok">VERIFIED — exactly once</span></p></div>
+<div class="card"><h3>Transaction</h3><p class="mono">242e4a52…45ca2</p></div>
+</div>
+<details><summary>Technical evidence details</summary>
+<p>Full transaction hash:<br><span class="mono">242e4a52ce6f43a8d65343ccf35e7f50e925feeb3c28a43f8cb1d5f7ea045ca2</span></p>
+<p><a href="https://stellar.expert/explorer/testnet/tx/242e4a52ce6f43a8d65343ccf35e7f50e925feeb3c28a43f8cb1d5f7ea045ca2">Open in Stellar Expert (testnet)</a> ·
+<a href="https://horizon-testnet.stellar.org/transactions/242e4a52ce6f43a8d65343ccf35e7f50e925feeb3c28a43f8cb1d5f7ea045ca2">Check on Horizon</a></p>
+<p>Praesidium signed 0 and submitted 0 transactions. The external operator
+workflow held the disposable testnet key, signed, and submitted.</p></details>
 </section>
 
-<section aria-labelledby="security-h" id="security"><h2 id="security-h">Security</h2>
-<div class="card"><p>Fail-closed by default: unclear evidence stays
-<span class="status unknown">Unknown outcome</span> or
-<span class="status warn">Unverified</span> — never upgraded to paid.
-Strict deployment mode refuses to start with weak configuration.
-No independent security audit yet; pilot 0, reviewer 0.</p>
-<p><a href="https://github.com/mohamad824/stellar-praesidium/blob/main/SECURITY.md">Read SECURITY.md</a></p></div>
 </section>
 
-<section aria-labelledby="settings-h" id="settings"><h2 id="settings-h">Settings</h2>
-<div class="card"><p>Theme preference applies to this page immediately.</p>
-<button class="btn alt" type="button" id="theme-2">Toggle light / dark theme</button></div>
-</section>
+<details class="engine-panel" id="shadow-replay-wrap"><summary>For operators: shadow replay on your own payout history (local-only)</summary>
+<div class="engine-panel" id="shadow-replay">
+<p><span class="env">OPERATOR-SUPPLIED DATA · LOCAL-ONLY</span></p>
+<h3>Shadow replay: test Praesidium on your own payout history</h3>
+<p class="lede">No integration, no account, no upload. Paste or open a CSV of
+your historical payout attempts — one row per attempt, in order — and the
+production guard replays it <b>in this browser tab only</b>: before (every
+attempt executes) vs after (one ALLOW per obligation, duplicates and
+conflicts blocked, UNKNOWN held). Your rows are never sent anywhere and
+never stored. This is <b>not a pilot</b> and blocked exposure is not
+realized savings; pilot stays 0 until a real operator gates a real payout.
+Secret keys are refused. The prefilled rows are a labelled sample.</p>
+<label class="f" for="shadow-csv">Payout attempts CSV (obligation_id,payer,beneficiary,amount required; channel,asset,outcome optional)</label>
+<textarea id="shadow-csv" rows="7" spellcheck="false" aria-describedby="shadow-hint">obligation_id,channel,payer,beneficiary,amount,asset,outcome
+seller-1048-june,api,GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF,GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC6PV,250,XLM,unknown
+seller-1048-june,worker-retry,GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF,GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC6PV,250,XLM,
+seller-1048-june,manual-retry,GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF,GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC6PV,500,XLM,
+seller-1049-june,api,GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF,GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC6PV,120,XLM,settled
+seller-1049-june,worker-retry,GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF,GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC6PV,120,XLM,</textarea>
+<p class="hint" id="shadow-hint">Sample data above is SIMULATION. Replace it with your own rows to replay your history locally.</p>
+<div class="engine-actions">
+<button class="btn" type="button" id="shadow-run">Run shadow replay locally</button>
+<label class="btn alt file-label">Open CSV file…<input type="file" id="shadow-file" accept=".csv,text/csv" class="visually-hidden"></label>
+<button class="btn alt" type="button" id="shadow-download-json" disabled>Download sealed report (JSON)</button>
+<button class="btn alt" type="button" id="shadow-download-md" disabled>Download report (Markdown)</button>
+<button class="btn alt" type="button" id="shadow-clear">Clear my rows</button>
+</div>
+<div id="shadow-result" aria-live="polite"><div class="empty">Not run yet — the sample or your rows stay in this tab.</div></div>
+</div>
+</details>
 
 <dialog id="detail" aria-labelledby="detail-title">
 <h3 id="detail-title">Payment evidence</h3>
@@ -395,12 +273,15 @@ In the real product you would approve this payment in your own wallet.</p>
 
 <footer>Stellar Praesidium — payment assurance for marketplace payout operators.
 Demo data on this page is simulation; real testnet evidence is labelled and linked.
-Pilot 0 · independent reviewer 0 · no security audit yet.</footer>
+Pilot 0 · independent reviewer 0 · no security audit yet.
+<a href="compare.html">Praesidium vs SDP/Horizon</a> ·
+<a href="start.html">Documentation</a> ·
+<a href="https://github.com/mohamad824/stellar-praesidium/blob/main/SECURITY.md">Security</a></footer>
 </main>
 </div></div>
 <script type="module">
-import { DEMO_PAYMENTS, summarize, DEMO_RECIPIENT, STATUS_META,
-  filterPayments, escapeHtml as esc, investigateHorizonTransaction, runDemoScenario, runJudgeDemo, runAttackTheGate, JUDGE_DEMO_STATUSES, JUDGE_DEMO_STATUS_LABELS, CANONICAL_PAYMENT, validateBackendUrl, renderBackendPaymentsHtml, validatePaymentInput, createEngineDemoSession, ENGINE_DEMO_LABEL }
+import { DEMO_PAYMENTS, DEMO_RECIPIENT, STATUS_META,
+  filterPayments, escapeHtml as esc, investigateHorizonTransaction, runJudgeDemo, runAttackTheGate, JUDGE_DEMO_STATUSES, JUDGE_DEMO_STATUS_LABELS, CANONICAL_PAYMENT, validatePaymentInput, createEngineDemoSession, ENGINE_DEMO_LABEL }
   from './assets/payment-demo.mjs';
 import { parseShadowReplayCsv, runShadowReplay, verifyShadowReplayReport, formatShadowReplayMarkdown } from './src/shadow-replay.mjs';
 const $ = (id) => document.getElementById(id);
@@ -514,36 +395,6 @@ $('investigate').addEventListener('click', () => {
     <p class="hint">Settlement receipt <span class="mono">${esc((r.entry.receiptHash ?? '').slice(0, 16))}…</span></p></div>`;
 });
 
-// Live Horizon testnet connectivity (read-only, honest failure).
-// Deferred until the status card approaches the viewport so the
-// judge flow above never competes with a network call on load.
-const checkHorizonStatus = async () => {
-  const el = $('horizon-status');
-  try {
-    const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 6000);
-    const r = await fetch('https://horizon-testnet.stellar.org/', { signal: ctrl.signal });
-    clearTimeout(t);
-    el.innerHTML = r.ok
-      ? '<span class="status ok">Connected — REAL TESTNET</span>'
-      : `<span class="status warn">Unverified — HTTP ${esc(r.status)}</span>`;
-  } catch {
-    el.innerHTML = '<span class="status unknown">Unavailable — could not reach Horizon</span>';
-  }
-};
-if ('IntersectionObserver' in window) {
-  const io = new IntersectionObserver((entries) => {
-    if (entries.some((e) => e.isIntersecting)) { io.disconnect(); checkHorizonStatus(); }
-  }, { rootMargin: '240px' });
-  io.observe($('horizon-status'));
-} else { checkHorizonStatus(); }
-
-// Guided scenario — computed demo steps, all labelled SIMULATION
-$('run-scenario').addEventListener('click', () => {
-  $('scenario-result').innerHTML = runDemoScenario().map((r) =>
-    `<div class="card"><p><b>${esc(r.step)}</b> ${statusHtml(r.status)} <span class="env">${esc(r.env)}</span></p><p>${esc(r.text)}</p>${r.receiptHash ? `<p class="hint">Receipt <span class="mono">${esc(r.receiptHash.slice(0, 16))}…</span></p>` : ''}</div>`).join('');
-});
-
 // Real Horizon investigation — read-only, inconclusive stays inconclusive
 $('investigate-real').addEventListener('click', async () => {
   const btn = $('investigate-real');
@@ -558,49 +409,6 @@ $('investigate-real').addEventListener('click', async () => {
       <span class="env testnet">${esc(r.env)}</span></p><p>${esc(r.reason)}</p></div>`;
   } finally { btn.disabled = false; }
 });
-
-// Real backend connection — authenticated, read-only, honest failure.
-// Key lives only in this closure + the password field; never stored.
-$('backend-connect').addEventListener('click', async () => {
-  const check = validateBackendUrl($('backend-url').value);
-  const out = $('backend-result');
-  if (!check.ok) {
-    // Refused BEFORE anything is sent — the API key never leaves the page.
-    out.innerHTML = `<p><span class="status bad">Blocked</span> ${esc(check.reason)}</p>`;
-    return;
-  }
-  const base = check.url;
-  out.innerHTML = '<p><span class="status info">Connecting…</span></p>';
-  try {
-    const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 8000);
-    let r;
-    try {
-      r = await fetch(base + '/v1/payments', { signal: ctrl.signal,
-        headers: { authorization: 'Bearer ' + $('backend-key').value } });
-    } finally { clearTimeout(t); }
-    if (r.status === 401) {
-      out.innerHTML = '<p><span class="status bad">Blocked</span> <span class="env testnet">REAL BACKEND</span> The backend rejected that API key. Nothing was loaded; demo data above is unchanged.</p>';
-      return;
-    }
-    if (!r.ok) throw new Error('http ' + r.status);
-    const data = await r.json();
-    // Untrusted response: count must be a safe integer and every
-    // rendered value is escaped inside renderBackendPaymentsHtml.
-    const html = renderBackendPaymentsHtml(data);
-    if (html === null) throw new Error('bad shape');
-    $('backend-disconnect').hidden = false;
-    out.innerHTML = html;
-  } catch {
-    out.innerHTML = '<p><span class="status unknown">Unavailable</span> <span class="env testnet">REAL BACKEND</span> Could not reach that backend (offline, wrong address, or CORS not allowlisted). No real data is shown and none is substituted.</p>';
-  }
-});
-$('backend-disconnect').addEventListener('click', () => {
-  $('backend-key').value = '';
-  $('backend-result').innerHTML = '<p>Disconnected. API key cleared from the page.</p>';
-  $('backend-disconnect').hidden = true;
-});
-
 
 // Guided judge demo — exact business order, simulation labelled.
 const guidedSteps = runJudgeDemo();
@@ -768,21 +576,6 @@ $('shadow-clear').addEventListener('click', () => {
   $('shadow-result').innerHTML = '<div class="empty">Rows cleared from this tab. Nothing was uploaded or stored.</div>';
 });
 
-// Operations summary + status chart, computed from engine-generated
-// activity rows only (SIMULATION payments — never production metrics).
-{
-  const s = summarize(DEMO_PAYMENTS);
-  const cards = [
-    ['Total payment intents', s.total], ['Allowed executions', s.ready + s.verified],
-    ['Blocked before signing', s.blocked], ['UNKNOWN cases', s.unknown],
-    ['Verified settlements', s.verified],
-  ];
-  $('ops-grid').innerHTML = cards.map(([l, n]) =>
-    `<div class="card ops-card"><div class="ops-n">${n}</div><div class="ops-l">${l}</div></div>`).join('');
-  const max = Math.max(1, s.ready, s.attention, s.blocked, s.unknown, s.verified);
-  $('ops-chart').innerHTML = ['ready','attention','blocked','unknown','verified'].map((k) =>
-    `<div class="bar-row"><span>${STATUS_META[k].label}</span><span class="bar"><i style="width:${(s[k]/max)*100}%"></i></span><b>${s[k]}</b></div>`).join('');
-}
 // Sidebar/topbar active state follows the section being opened —
 // including deep-link landing and hash changes, not only clicks
 // (28 Dec 2026: #protect landing still announced Overview).
@@ -790,7 +583,7 @@ function syncNavFromHash() {
   const hash = location.hash || '#overview';
   let label = 'Overview';
   let currentSet = false;
-  document.querySelectorAll('.sidebar nav a[href^="#"], .tabs a')
+  document.querySelectorAll('.sidebar nav a[href^="#"]')
     .forEach((x) => {
       const active = x.getAttribute('href') === hash && !currentSet;
       if (active) {
@@ -802,7 +595,7 @@ function syncNavFromHash() {
   const crumb = $('crumb');
   if (crumb) crumb.textContent = `Dashboard / ${label}`;
 }
-document.querySelectorAll('.sidebar nav a[href^="#"], .tabs a')
+document.querySelectorAll('.sidebar nav a[href^="#"]')
   .forEach((a) => a.addEventListener('click', () => {
     requestAnimationFrame(syncNavFromHash);
   }));
@@ -856,6 +649,5 @@ function toggleTheme() { applyTheme(document.documentElement.dataset.theme === '
 applyTheme((() => { try { return localStorage.getItem('praesidium-theme') !== 'dark'; }
   catch { return true; } })(), false); // light primary even if storage blocked
 $('theme').addEventListener('click', toggleTheme);
-$('theme-2').addEventListener('click', toggleTheme);
 </script>
 </body></html>

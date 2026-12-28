@@ -52,14 +52,15 @@ test('ux-ui: summary and filtering computed from labelled demo data', () => {
 test('ux-ui: dashboard IA, status system, honest environment labels', () => {
   // Final refinement 26 Dec 2026: primary nav Overview/Protect/Recover/Verify;
   // Integrations/Security/Documentation/Settings moved to Advanced details.
-  for (const nav of ['Overview', 'Protect', 'Recover', 'Verify',
-    'Integrations', 'Security', 'Documentation', 'Settings'])
+  for (const nav of ['Overview', 'Protect', 'Recover', 'Verify'])
     assert.ok(dashboard.includes(`>${nav}<`), `nav missing ${nav}`);
+  for (const gone of ['>Integrations<', '>Settings<'])
+    assert.ok(!dashboard.includes(gone), `${gone} removed from dashboard nav`);
   // Three pillars (26 Dec 2026 simplification): validation lives inside Protect.
   for (const stage of ['Protect Payments', 'Recover Payments', 'Verify Settlement'])
     assert.ok(dashboard.includes(stage), `pillar missing ${stage}`);
-  for (const label of ['SIMULATION — DEMO DATA', 'REAL TESTNET', 'never holds keys',
-    'Never blindly resend', 'Pilot 0', 'Unavailable in static demo'])
+  for (const label of ['SIMULATION', 'REAL TESTNET', 'never holds keys',
+    'Never blindly resend', 'Pilot 0'])
     assert.ok(dashboard.includes(label), `dashboard missing honest label: ${label}`);
   assert.ok(!/enter your secret|paste your secret|seed phrase/i.test(dashboard),
     'dashboard must never ask for a secret');

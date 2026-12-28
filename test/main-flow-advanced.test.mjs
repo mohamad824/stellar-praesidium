@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
-test('Protect Recover Evidence is the only main flow; analytics/ROI removed', () => {
+test('Protect Recover Verify is the only main flow; analytics/ROI removed', () => {
   const d = read('dashboard.html');
   for (const marker of ['id="protect"', 'id="recovery"', 'id="payment-evidence"'])
     assert.ok(d.includes(marker), `${marker} in main flow`);
   for (const gone of ['id="risk-dashboard"','Policy profiles','Exposure analytics','ROI calculator','roi-calc','x402 agent payments'])
     assert.ok(!d.includes(gone), `${gone} removed from dashboard`);
-  assert.match(d, /main flow is <b>Protect → Recover → Evidence<\/b>/);
+  assert.match(d, /One workflow: <b>PROTECT → RECOVER → VERIFY<\/b>/);
 });
 
 test('experimental features removed from homepage and judge demo', () => {

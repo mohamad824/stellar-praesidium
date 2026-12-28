@@ -7,10 +7,10 @@ const dash = read('dashboard.html'); const css = read('assets/praesidium.css'); 
 const evidence = JSON.parse(read('docs/e2e-external-workflow-evidence.json'));
 
 test('one payout overview, three pillars, channel decisions in business language', () => {
-  for (const x of ['Protect one payout from duplicate execution.','seller-1048-june','250.00 USDC',
-    'Execution attempts','Permitted executions','Last verification','PROTECT','RECOVER','VERIFY',
-    'API','Worker Retry','Manual Retry','ALLOW','DUPLICATE','CONFLICT','UNKNOWN','SETTLED',
-    'UNKNOWN is neither failed nor settled']) assert.ok(dash.includes(x), x);
+  for (const x of ['Payment Assurance Dashboard','seller-1048-june','250.00 USDC',
+    'Try Payment Protection','PROTECT','RECOVER','VERIFY',
+    'API','Worker retry','Manual resend','ALLOW','DUPLICATE','CONFLICT','UNKNOWN','SETTLED'])
+    assert.ok(dash.includes(x), x);
   for (const status of ['ALLOW','DUPLICATE','DUPLICATE_RISK','CONFLICT','UNKNOWN','SETTLED'])
     assert.ok(JUDGE_DEMO_STATUSES[status].length > 30, status);
 });
@@ -68,8 +68,8 @@ test('status semantics: duplicate risk is never UNKNOWN', () => {
 test('shared navigation, guided-first hierarchy, responsive and accessibility hooks', () => {
   for (const label of ['Protect','Recover','Evidence','More'])
     assert.ok(home.includes(label), label);
-  // dashboard: enterprise sidebar supersedes More (28 Dec brief)
-  for (const label of ['Protect','Recover','Verify','class="sidebar"','class="tabs"'])
+  // dashboard: simplified four-item sidebar (28 Dec simplification)
+  for (const label of ['Protect','Recover','Verify','class="sidebar"','id="sidebar-toggle"'])
     assert.ok(dash.includes(label), label);
   assert.ok(home.includes("dashboard.html#guided-demo"));
   assert.ok(dash.includes('id="guided-demo"')); assert.ok(dash.includes('id="payment-evidence"'));

@@ -32,7 +32,7 @@ test('judge/evidence/live: VALIDATE is inside Protect, not a pillar', () => {
 test('dashboard: guided demo immediately discoverable', () => {
   const d = readFileSync('dashboard.html','utf8');
   assert.match(d, /Start the guided demo/);
-  assert.ok(d.indexOf('Start the guided demo') < d.indexOf('id="overview"'), 'CTA above overview');
+  assert.ok(d.indexOf('Start the guided demo') < d.indexOf('id="guided-demo"'), 'CTA in overview, before demo');
 });
 test('historical engine names out of SECURITY, labelled in CLAIMS', () => {
   // 28 Dec 2026 (Zul): history/internal terms leave the main judge

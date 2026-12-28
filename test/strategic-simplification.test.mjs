@@ -8,7 +8,7 @@ test('three primary actions lead every judge surface', () => {
     const s = read(f);
     for (const a of ['Protect a payout', 'Recover a payment', 'Verify settlement'])
       assert.ok(s.includes(a), `${f} leads with "${a}"`);
-    assert.ok(s.includes('Advanced details') || s.includes('>More<') || s.includes('Tier 2'), `${f} keeps optional detail secondary`);
+    assert.ok(s.includes('Advanced') || s.includes('>More<'), `${f} keeps optional detail secondary`);
   }
 });
 
@@ -30,5 +30,5 @@ test('feature classification authoritative and honest', () => {
   assert.ok(d.includes('archive/REMOVAL-REPORT.md'), 'removal report linked');
   assert.ok(read('README.md').includes('deprecated/archived outside the product'));
   assert.ok(!read('dashboard.html').includes('ROI calculator'));
-  assert.ok(read('dashboard.html').includes('Protect → Recover → Evidence'));
+  assert.ok(read('dashboard.html').includes('PROTECT → RECOVER → VERIFY'));
 });
