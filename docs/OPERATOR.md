@@ -2,10 +2,10 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: f0c15af
+commit: b108f3d
 timestamp: 2026-12-28T20:15:00+07:00
 reproduction: node scripts/operator-batch.mjs -- payouts.csv --sender G... --out operator-out
-result: operator CLI shipped at anchor f0c15af; JS 824 pass / 0 fail / 35 skipped operator-run; pilot 0, no independent reviewer
+result: operator CLI shipped at anchor b108f3d; JS 824 pass / 0 fail / 35 skipped operator-run; pilot 0, no independent reviewer
 validation: operator-run
 -->
 

@@ -12,11 +12,11 @@ publishing your result (pass or fail) is what would change that.
 
 The package is **not published on npm yet** — do not
 `npm install stellar-praesidium` expecting this code. Install from
-git (Node >= 22.13), pinned to commit `f0c15af` (move the pin only
+git (Node >= 22.13), pinned to commit `b108f3d` (move the pin only
 after reviewing a newer commit):
 
 ```bash
-npm install git+https://github.com/mohamad824/stellar-praesidium.git#f0c15af2e5d34e6c65527d3bb47d9897e609ba58
+npm install git+https://github.com/mohamad824/stellar-praesidium.git#b108f3d2e5d34e6c65527d3bb47d9897e609ba58
 ```
 
 Then run [`quickstart.mjs`](quickstart.mjs) (28 lines of code;

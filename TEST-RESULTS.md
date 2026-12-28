@@ -2,14 +2,14 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: f0c15af
+commit: b108f3d
 timestamp: 2026-12-28T20:15:00+07:00
 reproduction: git clone https://github.com/mohamad824/stellar-praesidium && npm ci && npm run demo:60 && node scripts/judge-60.mjs && npm test && cargo test --manifest-path rust/Cargo.toml
-result: synchronized to anchor f0c15af (operator key rotation/revocation registry, append-only hash-chained, pinned registry admin, proof of possession; operator-run ceremony drill 19/19 + multi-host strengthening verdict 16/16 + live dual-Horizon); JS 824 pass / 0 fail / 35 skipped; Rust 65 pass / 0 fail; demo:60 4/4 PASS; judge 8 PASS / 1 UNVERIFIED / 0 FAIL; pilot 0, independent reviewer 0
+result: synchronized to anchor b108f3d (operator key rotation/revocation registry, append-only hash-chained, pinned registry admin, proof of possession; operator-run ceremony drill 19/19 + multi-host strengthening verdict 16/16 + live dual-Horizon); JS 824 pass / 0 fail / 35 skipped; Rust 65 pass / 0 fail; demo:60 4/4 PASS; judge 8 PASS / 1 UNVERIFIED / 0 FAIL; pilot 0, independent reviewer 0
 validation: operator-run
 -->
 
-**The one current count (28 Dec 2026, anchor `f0c15af`, re-run
+**The one current count (29 Dec 2026, anchor `b108f3d`, re-run
 `npm test`): JS 824 pass / 0 fail / 35 skipped; Rust 65 pass / 0 fail.**
 `validation-report.json` records exactly this count at exactly this
 anchor (reviewer UNSET, independent false — operator-run). No other

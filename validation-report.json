@@ -1,8 +1,8 @@
 {
   "kind": "stellar-praesidium/validation-run",
-  "commit": "f0c15af115d8c5944279041f1238d90551943e18",
+  "commit": "b108f3d8b16d9219db165009a9ccd09ff86ade83",
   "commitMeaning": "commit is the exact HEAD this run executed on (the code anchor when run at the anchor). Documentation HEAD may later be a docs-only sync commit citing this anchor; the counts in this report belong to commit, not to any later docs commit.",
-  "at": "2026-12-28T13:42:54.098Z",
+  "at": "2026-12-28T21:32:24.682Z",
   "reviewer": "UNSET — set PRAESIDIUM_REVIEWER to your name/handle before publishing",
   "independent": false,
   "note": "Independent only if run and published by someone other than the author. Publish pass or fail with this file.",
@@ -13,7 +13,7 @@
       "ok": true,
       "tail": [
         "      label: LOCAL SIMULATION; real testnet counterpart: TESTNET-EVIDENCE-10 S3 (referenced, not contacted)",
-        "Result: 4/4 PASS in 0.17s — judge path OK.",
+        "Result: 4/4 PASS in 0.05s — judge path OK.",
         "Evidence close: prevention left a verified receipt chain, recovery resolved only on ledger proof, settlement verified against bound hash/ledger/operation — re-checkable, not asserted.",
         "Repo: https://github.com/mohamad824/stellar-praesidium · Demo: https://mohamad824.github.io/stellar-praesidium/",
         "Testnet evidence (real, not contacted by this run): docs/TESTNET-EVIDENCE-10.json (real testnet, hash-chained, Soroban-anchored; referenced, not contacted by this run — see docs/TESTNET-DEPLOYMENT.md)",
@@ -30,7 +30,7 @@
         "ℹ cancelled 0",
         "ℹ skipped 35",
         "ℹ todo 0",
-        "ℹ duration_ms 187189.608434"
+        "ℹ duration_ms 102917.715742"
       ],
       "actual": {
         "pass": 824,

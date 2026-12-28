@@ -2,7 +2,7 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: f0c15af
+commit: b108f3d
 timestamp: 2026-12-28T20:15:00+07:00
 reproduction: npm ci && npm run demo:60 && npm test (full: npm run validate)
 result: JS 824 pass / 0 fail / 35 skipped locally; demo:60 4/4 PASS; no independent reproduction published yet

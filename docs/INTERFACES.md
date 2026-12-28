@@ -2,7 +2,7 @@
 
 <!-- docs-consistency: v1
 status: current
-commit: f0c15af
+commit: b108f3d
 timestamp: 2026-12-28T20:15:00+07:00
 reproduction: npm run typecheck (interface inventory in body)
 result: n/a — living interface inventory, no measured result claimed here
