@@ -4,6 +4,13 @@ Five most recent updates. Full history: git log. Product workflow
 throughout: **PROTECT → RECOVER → VERIFY**. Pilot 0, independent
 reviewer 0, not production-ready.
 
+## 28 Dec 2026 — One judge reading path, cross-channel demo perfected
+README and INDEX now state the identical seven-document judge path
+in the same order. `npm run demo:channels` shows one payout arriving
+via API, worker retry, and manual resend, with exactly one execution
+permission (ALLOW / DUPLICATE / DUPLICATE), then CONFLICT, UNKNOWN
+held, ledger evidence, SETTLED once. JS 730 pass / 0 fail / 35 skipped.
+
 ## 28 Dec 2026 — Master upgrade: pillar hardening from audit
 Strict canonical JSON for evidence hashing (NaN/Infinity/Date/undefined
 no longer collide with null/{}), decision receipts refuse malformed
@@ -29,12 +36,4 @@ Batch safety gate (PROTECT), evidence timeline and exception queue
 (RECOVER), batch reconciliation and audit export (VERIFY), with
 duplicate detection without ledger obligation ids, CSV hash binding,
 typed memo binding, and a PostgreSQL-persistent exception queue.
-
-## 27–28 Dec 2026 — Hard scope reduction
-x402/MPP/Soroban/ROI/analytics/autopilot/failover/benchmark surfaces
-removed from UI, public API, and npm scripts (8 scripts remain);
-16 experimental modules moved to internal tooling; public API
-reduced to the Protect/Recover/Verify core; Aegis identity removed
-from product surfaces (protocol identifiers retained for evidence
-compatibility).
 
