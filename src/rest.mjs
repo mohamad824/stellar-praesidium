@@ -406,7 +406,14 @@ export function createRestHandler(opts = {}) {
         const entry = { digest, pending: true,
           expiresAtMs: now + idemTtlMs, promise: null };
         entry.promise = (async () => {
-          const result = await doReserve(body, g);
+          let result;
+          try { result = await doReserve(body, g); }
+          catch (e) {
+            // A thrown reserve must not wedge the idempotency key
+            // until TTL: clear the pending entry so a retry can run.
+            if (idemStore.get(scope) === entry) idemStore.delete(scope);
+            throw e;
+          }
           if (result.status < 500)
             idemStore.set(scope, { digest, status: result.status,
               body: structuredClone(result.body),

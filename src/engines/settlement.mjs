@@ -31,12 +31,12 @@ export function verifySettlement(payout, tx, operations, operationIndex = null) 
   const memoOk = memoMatches(payout, tx);
   const matches = memoOk ? (operations || []).map((op, index) => ({ op, index })).filter(({ op }) =>
     op && typeof op === 'object' && op.type === 'payment' && payout.sender &&
-    op.to === payout.destination &&
+    (op.to_muxed ?? op.to) === payout.destination &&
     (op.asset_type === 'native' || (op.asset_code && op.asset_issuer)) &&
     normalizeAssetLabel(op.asset_type === 'native' ? 'XLM' : `${op.asset_code}:${op.asset_issuer}`) === want &&
     stroops(op.amount) !== null && stroops(op.amount) > 0n &&
     stroops(op.amount) === stroops(payout.amount) &&
-    (op.source_account || tx.source_account) === payout.sender) : [];
+    (op.from_muxed ?? op.source_account ?? tx.source_account) === payout.sender) : [];
   const chosen = operationIndex == null
     ? (matches.length === 1 ? matches[0] : null)
     : matches.find(m => m.index === operationIndex) || null;

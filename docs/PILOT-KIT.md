@@ -179,9 +179,10 @@ synthetic payout list. We publish the result either way, including
 1. `npm ci && node scripts/operator-need-comparison.mjs` — see the A-J comparison.
 2. `node scripts/self-service-pilot.mjs -- --network testnet --csv <their
    synthetic hashes>` — read-only recovery report on their hashes.
-3. Optional: `node scripts/roi-model.mjs --payouts <n> --avg-usd
-   <n> --unknown-rate <their measured rate>` — their numbers, not
-   ours; zero-benefit case shown first.
+3. Optional: work through the single ROI model in
+   [MARKET-FIT.md](MARKET-FIT.md) with their own numbers — zero-benefit
+   case first, blocked exposure never counted as savings. (There is
+   deliberately no second ROI script on the judge path.)
 
 ### What we measure (agreed before, reported as-is)
 

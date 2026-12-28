@@ -61,7 +61,7 @@ const verdict = (state, reason, extra = {}) => ({
 export function classifySubmission({
   submitted = undefined, lookup = 'not_checked', record = null,
   payout = null, operations = null, operationIndex = null,
-  expectedHash = null, maxTime = null, now = new Date(),
+  expectedHash = null, maxTime = null, expiryGraceSec = 120, now = new Date(),
 } = {}) {
   if (!(now instanceof Date) || !Number.isFinite(now.getTime())) {
     return verdict('UNKNOWN', 'malformed clock; outcome unproven (fail-closed)');
@@ -122,10 +122,16 @@ export function classifySubmission({
       return verdict('UNKNOWN',
         'not found on ledger and envelope maxTime unknown or unbounded (maxTime=0 never expires); cannot distinguish pending from expired');
     }
-    if (nowSec > Number(maxTime)) {
+    if (nowSec > Number(maxTime) + expiryGraceSec) {
       return verdict('FAILED',
-        'not found on ledger and timebounds expired; this envelope can never land',
+        'not found on ledger and timebounds expired beyond the ingest grace window; this envelope can never land',
         { failureKind: 'expired_never_landed' });
+    }
+    if (nowSec > Number(maxTime)) {
+      // Horizon ingest can lag a ledger closed before maxTime; one
+      // 404 inside the grace window is not proof of non-landing.
+      return verdict('UNKNOWN',
+        'not found yet but only just past maxTime; ledger ingest may lag — re-check after the grace window, do not reissue');
     }
     return verdict('PENDING',
       'not in ledger yet and timebounds alive; it may still land — do not reissue');

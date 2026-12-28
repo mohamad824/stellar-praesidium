@@ -3,7 +3,7 @@
 // in the browser). Semantics are the shared decideIntent /
 // transitionIntent reducers; only persistence lives here.
 import { readFileSync, writeFileSync, existsSync, openSync, closeSync,
-  unlinkSync, renameSync } from 'node:fs';
+  unlinkSync, renameSync, statSync, fsyncSync } from 'node:fs';
 import { randomUUID } from './random-id.mjs';
 import { verifyDecisionChain } from './cross-channel-intent.mjs';
 import { brandCapability } from './capability.mjs';
@@ -12,11 +12,19 @@ import { brandCapability } from './capability.mjs';
  *  rename, so two processes on one host claim exactly once and the
  *  decision chain survives restart. NOT multi-host. */
 export class FileIntentStore {
-  constructor(file) { this.file = file;
+  constructor(file) { this.file = file; this.seenFile = existsSync(file);
     brandCapability(this, { persistent: true, durable: true,
       scope: 'single-host-file' }); }
   #load() {
-    if (!existsSync(this.file)) return { records: {}, chain: [] };
+    if (!existsSync(this.file)) {
+      // A store file that existed and vanished (deleted, volume not
+      // mounted, path changed) must fail closed: silently resetting
+      // would erase every claim and allow a second ALLOW.
+      if (this.seenFile) throw new Error(
+        `intent store file disappeared after startup (fail-closed): ${this.file}`);
+      return { records: {}, chain: [] };
+    }
+    this.seenFile = true;
     const doc = JSON.parse(readFileSync(this.file, 'utf8'));
     if (!doc || typeof doc !== 'object' || !doc.records
         || !Array.isArray(doc.chain))
@@ -28,14 +36,22 @@ export class FileIntentStore {
   #save(doc) {
     const tmp = `${this.file}.tmp-${process.pid}-${randomUUID()}`;
     writeFileSync(tmp, JSON.stringify(doc, null, 2));
-    renameSync(tmp, this.file);
+    const fd = openSync(tmp, 'r'); try { fsyncSync(fd); } finally { closeSync(fd); }
+    renameSync(tmp, this.file); this.seenFile = true;
   }
   transact(fn) {
     const lock = `${this.file}.lock`, deadline = Date.now() + 10000;
     for (;;) {
-      try { const fd = openSync(lock, 'wx'); closeSync(fd); break; }
+      try { const fd = openSync(lock, 'wx');
+        writeFileSync(fd, `${process.pid} ${Date.now()}`); closeSync(fd); break; }
       catch (e) {
-        if (e.code !== 'EEXIST' || Date.now() > deadline) throw e;
+        if (e.code !== 'EEXIST') throw e;
+        // Stale-lock recovery: a crash/SIGKILL mid-transact must not
+        // wedge the store forever. Transactions here are short; a
+        // lock older than 30s is stolen.
+        try { if (Date.now() - statSync(lock).mtimeMs > 30000) {
+          unlinkSync(lock); continue; } } catch {}
+        if (Date.now() > deadline) throw e;
         const until = Date.now() + 5; while (Date.now() < until);
       }
     }

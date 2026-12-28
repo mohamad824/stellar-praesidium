@@ -325,7 +325,7 @@ test('states: the six states are explicit and exhaustive', () => {
   assert.equal(classifySubmission({ submitted: true, lookup: 'found',
     record: { ...goodTx, successful: false } }).state, 'FAILED');
   assert.equal(classifySubmission({ submitted: true, lookup: 'not_found',
-    maxTime: Math.floor(Date.now() / 1000) - 10 }).state, 'FAILED');
+    maxTime: Math.floor(Date.now() / 1000) - 3600 }).state, 'FAILED'); // beyond ingest grace
   assert.equal(classifySubmission({ submitted: true, lookup: 'error' }).state, 'UNKNOWN');
 });
 

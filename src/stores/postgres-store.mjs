@@ -20,7 +20,7 @@
 // validation, not a claim. Anyone holding DB credentials is inside
 // the trust boundary.
 import { payoutDigest, payoutKey, DEFAULT_RESERVATION_TTL_MS, reservationExpired,
-  validateBinding, validReservationTtl } from '../engines/guard.mjs';
+  validateBinding, validReservationTtl, payoutWellFormed } from '../engines/guard.mjs';
 import { validateLedgerEvidence } from '../engines/settlement-evidence.mjs';
 import { verifyChain, chainEntryHash, GENESIS_HASH } from '../chain.mjs';
 import { randomUUID } from 'node:crypto';
@@ -229,6 +229,12 @@ export class PostgresGuardStore {
   // Check inside a caller transaction (q), purging expired leases of
   // the identities being checked. Settled records never expire.
   async #check(q, payout) {
+    // Parity with the sync guard: malformed payouts are never
+    // reservable on the PostgreSQL path either.
+    if (!payoutWellFormed(payout)) return { key: null, digest: null,
+      fingerprint: null, allowed: false, blocked: true,
+      requiresConfirmation: false,
+      detail: 'Malformed payout (empty identity, non-positive/unparsable amount, empty idempotency key); refusing fail-closed.' };
     const key = payoutKey(payout), fingerprint = payoutDigest(payout);
     if (key) {
       let e = await this.#getByKey(q, key);
@@ -429,8 +435,12 @@ export class PostgresGuardStore {
 // Async twin of DuplicateGuard over a PostgresGuardStore.
 export class AsyncDuplicateGuard {
   constructor(store) { this.store = store;
-    brandCapability(this, { persistent: true, shared: true,
-      durable: true, async: true, scope: 'postgres-shared' }); }
+    // Capability is earned, not asserted: only a real
+    // PostgresGuardStore earns the postgres-shared brand. Wrapping
+    // an in-memory store must not pass the production gate.
+    if (store instanceof PostgresGuardStore)
+      brandCapability(this, { persistent: true, shared: true,
+        durable: true, async: true, scope: 'postgres-shared' }); }
   async check(payout) { return this.store.check(payout); }
   async listReservations() {
     const records = await this.store.listAll();

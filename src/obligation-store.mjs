@@ -15,7 +15,7 @@
 // fail-closed: callers get HOLD / STORE_UNAVAILABLE, never a silent
 // fallback to memory and never a fabricated ALLOW.
 import { readFileSync, writeFileSync, existsSync, openSync, closeSync,
-  unlinkSync, renameSync } from 'node:fs';
+  unlinkSync, renameSync, statSync, fsyncSync } from 'node:fs';
 import { randomUUID } from './random-id.mjs';
 import { GENESIS_HASH } from './chain.mjs';
 import { decideIntent, transitionIntent, sealDecisionReceipt,
@@ -32,10 +32,16 @@ export { MemoryObligationStore };
 
 export class FileObligationStore {
   constructor(file) { this.file = file; this.isAsync = false;
+    this.seenFile = existsSync(file);
     brandCapability(this, { persistent: true, durable: true,
       scope: 'single-host-file' }); }
   #load() {
-    if (!existsSync(this.file)) return emptyDoc();
+    if (!existsSync(this.file)) {
+      if (this.seenFile) throw new Error(
+        `obligation store file disappeared after startup (fail-closed): ${this.file}`);
+      return emptyDoc();
+    }
+    this.seenFile = true;
     const doc = JSON.parse(readFileSync(this.file, 'utf8'));
     if (!doc || typeof doc !== 'object' || !doc.obligations
         || !doc.records || !Array.isArray(doc.chain))
@@ -48,9 +54,16 @@ export class FileObligationStore {
   #transact(fn) {
     const lock = `${this.file}.lock`, deadline = Date.now() + 10000;
     for (;;) {
-      try { const fd = openSync(lock, 'wx'); closeSync(fd); break; }
+      try { const fd = openSync(lock, 'wx');
+        writeFileSync(fd, `${process.pid} ${Date.now()}`); closeSync(fd); break; }
       catch (e) {
-        if (e.code !== 'EEXIST' || Date.now() > deadline) throw e;
+        if (e.code !== 'EEXIST') throw e;
+        // Stale-lock recovery: a crash/SIGKILL mid-transact must not
+        // wedge the store forever. Transactions here are short; a
+        // lock older than 30s is stolen.
+        try { if (Date.now() - statSync(lock).mtimeMs > 30000) {
+          unlinkSync(lock); continue; } } catch {}
+        if (Date.now() > deadline) throw e;
         const until = Date.now() + 5; while (Date.now() < until);
       }
     }
@@ -61,7 +74,9 @@ export class FileObligationStore {
       if (JSON.stringify(doc) !== before) {
         const tmp = `${this.file}.tmp-${process.pid}-${randomUUID()}`;
         writeFileSync(tmp, JSON.stringify(doc, null, 2));
-        renameSync(tmp, this.file);
+        const fd = openSync(tmp, 'r');
+        try { fsyncSync(fd); } finally { closeSync(fd); }
+        renameSync(tmp, this.file); this.seenFile = true;
       }
       return out;
     } finally { try { unlinkSync(lock); } catch {} }

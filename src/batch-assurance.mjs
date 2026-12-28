@@ -160,13 +160,14 @@ export function buildEvidenceTimeline({ obligationId, receipts = [],
 }
 
 const assetLabel = r => r.asset
-  ?? (r.assetType === 'native' || r.asset_type === 'native'
-      || r.assetCode === 'XLM' || r.asset_code === 'XLM'
-      || (!r.assetCode && !r.asset_code) ? 'XLM'
-    : `${r.assetCode ?? r.asset_code}:${r.assetIssuer ?? r.asset_issuer ?? ''}`);
-const senderOf = r => r.sender ?? r.sourceAccount ?? r.source_account
-  ?? r.source ?? r.from ?? '';
-const destinationOf = r => r.destination ?? r.to ?? r.recipient ?? '';
+  ?? (r.assetType === 'native' || r.asset_type === 'native' ? 'XLM'
+    : (r.assetCode ?? r.asset_code)
+      ? `${r.assetCode ?? r.asset_code}:${r.assetIssuer ?? r.asset_issuer ?? ''}`
+      : 'XLM');
+const senderOf = r => r.from_muxed ?? r.sender ?? r.sourceAccount
+  ?? r.source_account ?? r.source ?? r.from ?? '';
+const destinationOf = r => r.to_muxed ?? r.destination ?? r.to
+  ?? r.recipient ?? '';
 // Full payment-attribute key: sender, destination (muxed string and
 // any separate muxed id), asset code+issuer, exact stroops, and memo
 // type+value. Ledger rows are normalized through ledgerMemo so a
@@ -217,14 +218,20 @@ const payKey = (r, fromLedger = false) => lengthPrefixed([senderOf(r),
 export function reconcileBatch(expected, ledgerTxs = []) {
   if (!Array.isArray(expected) || !Array.isArray(ledgerTxs))
     throw new TypeError('reconcileBatch requires expected/ledger arrays');
-  const seenHash = new Set();
+  // Dedupe duplicate EVIDENCE rows only: same hash AND same operation
+  // identity. One Stellar transaction can carry several payment
+  // operations — two identical operations under one hash are a real
+  // double-pay, never duplicate evidence.
+  const seenEvidence = new Set();
   const sorted = [...ledgerTxs]
     .sort((a, b) => String(a.hash ?? '').localeCompare(String(b.hash ?? '')))
     .filter(tx => {
       if (!tx.hash) return true;
-      const h = String(tx.hash).toLowerCase();
-      if (seenHash.has(h)) return false;
-      seenHash.add(h); return true;
+      const opId = tx.operationIndex ?? tx.operation_index
+        ?? tx.operationId ?? tx.operation_id ?? tx.id ?? '';
+      const h = `${String(tx.hash).toLowerCase()}#${opId}`;
+      if (seenEvidence.has(h)) return false;
+      seenEvidence.add(h); return true;
     });
   const pool = new Map();
   for (const tx of sorted) {

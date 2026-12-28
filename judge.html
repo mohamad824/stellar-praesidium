@@ -118,15 +118,16 @@ recovery decision evidence-based."</p></section>
 the live demonstration (<code>npm run demo:60</code>, SIMULATION,
 labelled). 3–5 minutes — technical proof below. 5–10 minutes —
 reproduction and limitations (<code>./verify.sh</code>). Pilot 0.</p>
-<section><h2>Demo A–E — show, don't tell</h2>
+<section><h2>Demo — four stages, show don't tell</h2>
 <p>One command, real engines, offline fixtures:
-<code>npm run demo:60</code>. <b>A</b> safe payment passes ·
-<b>B</b> duplicate blocked before signing · <b>C</b> UNKNOWN held,
-never blind-resent · <b>D</b> settlement proof verified ·
-<b>E</b> tampered evidence rejected. Each scenario prints the
-problem, decision, plain-language explanation, technical result, and
-checkable evidence. Label: SIMULATION; recorded REAL TESTNET
-evidence is referenced separately, never impersonated.</p></section>
+<code>npm run demo:60</code> (4/4 PASS). <b>1</b> a payment succeeds ·
+<b>2</b> the same obligation from API/worker/manual channels gets one
+ALLOW, the rest DUPLICATE, a changed amount CONFLICT, receipt chain
+verified · <b>3</b> an UNKNOWN outcome is held, never blind-resent,
+then resolved by ledger evidence · <b>4</b> a failure (missing
+trustline) is repaired before signing. Label: SIMULATION; recorded
+REAL TESTNET evidence is referenced separately, never
+impersonated.</p></section>
 
 <h2>Business layer — the payment problem</h2>
 <p>Stellar payments fail in ways senders discover too late: missing
