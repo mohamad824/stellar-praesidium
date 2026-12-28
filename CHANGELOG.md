@@ -4,6 +4,18 @@ Five most recent updates. Full history: git log. Product workflow
 throughout: **PROTECT → RECOVER → VERIFY**. Pilot 0, independent
 reviewer 0, not production-ready.
 
+## 29 Dec 2026 — SBOM regenerated; last stale screenshots removed
+`docs/sbom.cdx.json` regenerated with Syft 1.58.0 from a clean
+checkout (404 components: npm, Rust kernel + fuzz, Soroban anchor
+contract, GitHub Actions) replacing the stale 25 Dec inventory
+(Soroban SDK 26 -> 30); SECURITY.md now references it as supply-
+chain inventory, not an audit, and `docs/SHA256SUMS` pins its hash
+with the lockfiles. Second stale-file sweep deleted the four
+unreferenced judge-audit iteration screenshots in `docs/ux/`
+(kept: the four BUIDL-shortlisted shots). Everything else audited
+is referenced, manifest-locked evidence, or test-bound; no
+evidence artifact, test, or product behavior removed.
+
 ## 29 Dec 2026 — Deletion audit: iteration screenshots and dead surfaces removed
 Removed 102 unreferenced iteration screenshots from `docs/ux/`
 (kept the four BUIDL-shortlisted shots and the latest judge-audit
@@ -62,28 +74,3 @@ Documentation: one seven-document reading path locked by gate;
 everything else reference or archive. JS 806 pass / 0 fail /
 35 skipped; Rust 65 pass. Pilot 0, reviewer 0, audit 0.
 
-## 28 Dec 2026 — Massive upgrade: settled-reissue double-pay closed
-Three-direction audit found the largest remaining defects, all
-closed with 7 new regression tests
-(`test/massive-upgrade-20261228.test.mjs`): a settled or
-evidence-inconsistent diagnosis no longer produces a reissue plan
-(healthy operations only reissue after a proven sibling failure),
-recovery payments carry `recovery:<hash>:<index>` idempotency keys;
-memo type+value is bound end to end (diagnosis → planner →
-signing gate → SDP adapter `stellar_memo_type`), never downgraded
-to text; submission classifier requires a 64-hex hash + positive
-ledger for CONFIRMED/FAILED and rejects negative expiry grace;
-simulator and signing gate refuse unknown actions; claimable
-predicate must be exactly unconditional. Judge P0s fixed: receipt
-chain verifies across a second reference (was INVALID), UNKNOWN/
-SETTLE feedback renders in the Protect panel, empty chain is not
-"verified", judge/verify/live share the branded topnav with a demo
-CTA in the first viewport, try-it links point at Protect, verify
-samples labelled historical/EXPIRED with a plain-language summary.
-Market: BUIDL submission draft + 72s video script prepared
-(`docs/BUIDL-DRAFT.md`, NOT submitted, video held), one labelled
-integration-time target everywhere, validation-vs-paid beachhead
-table, SDP `external_payment_id`/PENDING credited, identity and
-Rust/JS roles synchronized in INDEPENDENT-VALIDATION. JS 806 pass /
-0 fail / 35 skipped; Rust 65 pass. Pilot 0, reviewer 0, audit 0,
-WTP unmeasured — unchanged.

@@ -78,6 +78,17 @@ residual risk, and [docs/INDEPENDENT-VALIDATION.md](docs/INDEPENDENT-VALIDATION.
 (+ machine-readable [docs/INDEPENDENT-VALIDATION.json](docs/INDEPENDENT-VALIDATION.json))
 to reproduce everything without our help.
 
+**Supply chain.** The dependency inventory is published as a
+CycloneDX SBOM at [docs/sbom.cdx.json](docs/sbom.cdx.json),
+regenerated 29 Dec 2026 with Syft 1.58.0 from a clean checkout:
+404 components across `package-lock.json`, `rust/Cargo.lock`,
+`rust/fuzz/Cargo.lock`, `contracts/praesidium-anchor/Cargo.lock`,
+and the GitHub Actions workflows. Its SHA-256, together with the
+lockfile hashes it was generated from, is pinned in
+[docs/SHA256SUMS](docs/SHA256SUMS) (`sha256sum -c docs/SHA256SUMS`
+from the repo root). An SBOM is an inventory, not a vulnerability
+scan or an audit; no security audit has been performed.
+
 ## Core invariants
 
 1. **No custody, no keys, no signing, no submission.** Praesidium emits
