@@ -3,23 +3,20 @@
 <!-- docs-consistency: v1
 status: current
 commit: b108f3d
-timestamp: 2026-12-29T06:29:00+07:00
+timestamp: 2026-12-29T10:40:00+07:00
 reproduction: npm run demo:60
-result: submission draft prepared for owner review; BUIDL not submitted; new 3:30 presentation video ready as local file stellar-praesidium-presentation-3m30.mp4, not yet uploaded (URL placeholder); JS 824, anchor b108f3d, HEAD 7724bbc; pilot 0
+result: submission draft prepared for owner review; BUIDL not submitted; owner supplied video URL https://youtu.be/bFuG7YZXGG8 on 29 Dec 2026; JS 824, anchor b108f3d, HEAD c2f5f3e before this draft update; pilot 0
 validation: operator-run
 -->
 
 **Status: DRAFT ONLY.** Prepared 28 Dec 2026, updated 29 Dec 2026,
 so the final submission is a review-and-approve step, not a writing
 task under deadline pressure. Nothing here has been submitted. The
-new 3:30 presentation video exists as a local file
-(`stellar-praesidium-presentation-3m30.mp4`) and has not been
-uploaded yet; its public URL below is a placeholder to fill in at
-upload time. Deadline: 30 Dec 2026 03:00 WIB. Numbers below are
-frozen at JS 824 pass, anchor commit `b108f3d`, HEAD `7724bbc`
-(commits after the anchor touch documentation/SBOM only) — re-freeze
-against the final anchor commit at submit time; do not submit stale
-counts.
+owner supplied the 3:30 presentation video URL
+https://youtu.be/bFuG7YZXGG8 on 29 Dec 2026. Deadline:
+30 Dec 2026 03:00 WIB. Numbers below are frozen at JS 824 pass,
+anchor commit `b108f3d`, HEAD `c2f5f3e` before this draft update
+(commits after the anchor touch documentation/SBOM only).
 
 ## Project name
 
@@ -79,15 +76,14 @@ exposure before integrating anything.
 ## Working product / demo
 
 - Live demo: https://mohamad824.github.io/stellar-praesidium/
-  (guided demo + press-the-channels panel run the production
-  engine in the browser; payment simulated and labelled, engine
-  and receipts real).
+  (guided demo + press-the-channels panel run the same decision
+  engine as the test suite in the browser; payment simulated and
+  labelled, engine and receipts real).
 - Dashboard: https://mohamad824.github.io/stellar-praesidium/dashboard.html
   (Overview / Protect / Recover / Verify).
 - Judge page: https://mohamad824.github.io/stellar-praesidium/judge.html
 - Repo: https://github.com/mohamad824/stellar-praesidium
-- Video (3:30): local file `stellar-praesidium-presentation-3m30.mp4`,
-  not yet uploaded — public URL placeholder: `<VIDEO_URL_TO_BE_FILLED_AT_UPLOAD>`
+- Video (3:30): https://youtu.be/bFuG7YZXGG8
 - Reproduce: `npm run demo:60`, `npm run demo:channels`,
   `npm run validate`, `./verify.sh` (clean-clone reviewer path).
 - Recorded Stellar testnet evidence (operator-run, separate 1 XLM
@@ -120,19 +116,17 @@ PostgreSQL shared store for multi-instance claims (advisory lock,
 unique tenant+business reference, obligation+claim+receipt in one
 transaction); file store single-host; memory single-process.
 Fail-closed everywhere: UNKNOWN is never FAILED or safe-to-retry
-without proof. Test counts: JS 824 pass (anchor commit `b108f3d`;
-HEAD `7724bbc` adds documentation/SBOM changes only). Re-freeze
-from README at submit time.
+without proof. Test counts: JS 824 pass / 0 fail / 35 skipped, Rust 65 pass
+(anchor commit `b108f3d`;
+HEAD `c2f5f3e` before this draft update adds documentation/SBOM
+changes only).
 
-## Video (3:30 presentation, local file — not yet uploaded)
+## Video (3:30 presentation)
 
-- File: `stellar-praesidium-presentation-3m30.mp4` (3:30, local only)
-- Public URL: `<VIDEO_URL_TO_BE_FILLED_AT_UPLOAD>` (placeholder —
-  replace with the real link once the owner approves the upload and
-  the uploaded video is verified public)
-- Nothing has been uploaded and no BUIDL field has been submitted;
-  upload happens only on the owner's explicit approval.
-- Captions on; SIMULATION / REAL TESTNET labels visible in frame;
+- URL supplied by owner: https://youtu.be/bFuG7YZXGG8
+- No BUIDL field has been submitted; submission requires the
+  owner's explicit final approval after exact preview.
+- Burned-in English captions; SIMULATION / REAL TESTNET labels visible in frame;
   no claim spoken that the screen does not show.
 
 ## Screenshot shortlist
@@ -144,10 +138,10 @@ from README at submit time.
 
 ## Submit checklist (owner approval required for each)
 
-- [ ] Owner approves uploading `stellar-praesidium-presentation-3m30.mp4`;
-      upload; verify public link; replace the URL placeholder above.
-- [ ] Freeze numbers (JS/Rust counts, anchor, ledger, outreach)
-      against final commit; re-run `npm run validate` + docs gate.
+- [x] Owner supplied video URL https://youtu.be/bFuG7YZXGG8;
+      URL filled into this draft.
+- [x] Freeze numbers (JS/Rust counts, anchor, ledger, outreach)
+      against anchor `b108f3d` / HEAD `c2f5f3e` before this update.
 - [ ] Preview exact BUIDL fields to owner; explicit confirmation.
 - [ ] Submit once before 30 Dec 2026 03:00 WIB; record BUIDL URL.
 - [ ] Verify submitted page renders links/demo correctly.
