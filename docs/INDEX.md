@@ -18,8 +18,8 @@ documents deleted. Workflow everywhere: **PROTECT → RECOVER →
 VERIFY** (three pillars; checking a payment is valid is the first part of PROTECT). Recent updates: [../CHANGELOG.md](../CHANGELOG.md).
 
 **One reading path only:** the seven documents below, in order.
-Every other active document (34 active `.md` in total: 11 at the
-root, 23 in `docs/`, this index included) is reference — linked
+Every other active document (33 active `.md` in total: 11 at the
+root, 22 in `docs/`, this index included) is reference — linked
 when a claim needs it, never required reading and never a second
 path. `docs/archive/` (12 `.md`) is historical evidence only.
 The docs-consistency gate locks this classification: an active
@@ -77,11 +77,13 @@ reviewer reference tooling, not reading-path material;
 component READMEs (`docs/examples/`, `contracts/`, `rust/fuzz/`)
 document their own directory only.
 
-### Submission draft — not reading, not submitted
+### Submitted BUIDL
 
-[BUIDL-DRAFT.md](BUIDL-DRAFT.md) is a draft prepared for owner
-review. It is not part of the reading path, not evidence, and
-not submitted; it must not be treated as a published claim.
+Stellar Praesidium was submitted to Stellar Hacks: Full Orbit on
+29 Dec 2026: https://dorahacks.io/build/57355 (video
+https://youtu.be/bFuG7YZXGG8). The pre-submission draft was
+deleted after submission; git history retains it. Pilot 0,
+independent reviewer 0, not production-ready.
 
 ### Archive — historical evidence only
 
@@ -127,7 +129,6 @@ is not network-wide exactly-once. Pilot operators 0.
 | Test evidence / counts | PROOF-MATRIX.md + ../TEST-RESULTS.md |
 | Claims and limits | ../CLAIMS.md |
 | Validation record | VALIDATION-REPORT.md + VALIDATION-RESULTS.json |
-| Submission draft (not submitted) | BUIDL-DRAFT.md |
 | Historical evidence | archive/README.md |
 
 If two documents disagree, the authoritative source wins and the

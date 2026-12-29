@@ -4,6 +4,20 @@ Five most recent updates. Full history: git log. Product workflow
 throughout: **PROTECT → RECOVER → VERIFY**. Pilot 0, independent
 reviewer 0, not production-ready.
 
+## 29 Dec 2026 — BUIDL submitted; stale draft removed
+Stellar Praesidium submitted to Stellar Hacks: Full Orbit
+(https://dorahacks.io/build/57355, video
+https://youtu.be/bFuG7YZXGG8) with logo and four screenshots.
+Post-submit sweep deleted the now-stale pre-submission draft
+(`docs/BUIDL-DRAFT.md`, retained in git history) and its INDEX
+references; active documents 34 -> 33. Re-audit found no other
+dead or duplicate tracked files safe to remove: the one exact
+duplicate (`sample-evidence-bundle.json`) is the deliberate
+independent-validation fixture, and everything else is
+referenced, manifest-locked evidence, or test-bound. No
+evidence artifact, test, or product behavior removed. Pilot 0,
+reviewer 0, not production-ready.
+
 ## 29 Dec 2026 — SBOM regenerated; last stale screenshots removed
 `docs/sbom.cdx.json` regenerated with Syft 1.58.0 from a clean
 checkout (404 components: npm, Rust kernel + fuzz, Soroban anchor
@@ -56,21 +70,3 @@ with an edited head is UNANCHORED, not ok; MATCHED / SUCCESS /
 VERIFIED labels require bound hash + ledger + network + terms.
 JS 818 pass / 0 fail / 35 skipped; Rust 65 pass. Pilot 0,
 reviewer 0, audit 0, not production-ready.
-
-## 28 Dec 2026 — Five weaknesses: execution boundary, reproduction, reading path
-Exactly-once wording bounded everywhere: at most one execution
-permission per tenant + obligation (stable business reference),
-only for attempts through the gate against the same shared store —
-not a network-wide guarantee; manual/outside-gate payments, new
-references, and separate stores are outside it; UNKNOWN is not
-FAILED. Integration golden path now self-checking
-(`npm run example`: ALLOW, DUPLICATE, CONFLICT, UNKNOWN held,
-VERIFIED receipt-bound, passport integrity) with examples/README;
-independent-reproduction package one command
-(`independent-validation/reproduce.sh`) + result template, reviewer
-still 0. Shadow-replay operator ask unchanged; Palremit replied
-'No' 28 Dec 2026 at 16:01, pilot 0, no follow-up to Palremit.
-Documentation: one seven-document reading path locked by gate;
-everything else reference or archive. JS 806 pass / 0 fail /
-35 skipped; Rust 65 pass. Pilot 0, reviewer 0, audit 0.
-

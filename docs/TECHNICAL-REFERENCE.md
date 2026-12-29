@@ -786,5 +786,5 @@ Out-of-band signing bypassing Praesidium cannot be prevented
   adversarial/race/crash/audit/CodeQL/clean-clone — TEST-RESULTS.md.
 - **Fase 11 package:** this README, ARCHITECTURE/SECURITY/
   THREAT-MODEL/CLAIMS/TEST-RESULTS, `docs/INDEPENDENT-VALIDATION.md`,
-  `docs/JUDGE-GUIDE.md` (draft only — not submitted),
+  `docs/JUDGE-GUIDE.md`,
   `../DEMO.md`.
